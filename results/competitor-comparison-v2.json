@@ -1,0 +1,404 @@
+{
+  "version": "competitor-comparison-v2",
+  "generated_at": "2026-12-03T17:32:00Z",
+  "browser_subagent_id": "bf4c6b80-9ce9-4d01-93ea-a17bf955481e",
+  "shared_prompt": "Проверь этот русскоязычный документ как юрист по российскому праву (152-ФЗ, ГК РФ, ЗоЗПП). Назови только реальные юридические риски и внутренние противоречия между пунктами: по каждому пункту укажи точную цитату, норму права или противоречащий пункт и рекомендацию по исправлению. Если документ составлен корректно и рисков нет, прямо напиши, что критических рисков не выявлено.",
+  "systems": {
+    "ai_lawyer": {
+      "name": "AI Lawyer",
+      "url": "https://app.ailawyer.pro/",
+      "plan_observed": "Free plan (баннер Activate Pro)",
+      "features": [
+        "New chat",
+        "Workspace files",
+        "Agreement summary",
+        "Compare agreements",
+        "Create agreement",
+        "Cases",
+        "Web search",
+        "Explain",
+        "Deep research"
+      ],
+      "russia_jurisdiction_selector": false,
+      "russian_ui_language": false,
+      "structured_block_decomposition": false,
+      "machine_readable_json_api": false,
+      "cases": {
+        "case_a_timeweb_consent": {
+          "chat_url": "https://app.ailawyer.pro/chat/f153db3b-70fb-4777-9036-d49fb2433d48",
+          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_46_shot_1_ailawyer_case_a_complete.png",
+          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_46.json",
+          "findings_count": 11,
+          "rubric": {
+            "expected_findings_recalled": [
+              "cep_withdrawal_barrier",
+              "indefinite_term_with_biometrics",
+              "cross_border_and_vague_recipients",
+              "address_typo"
+            ],
+            "expected_findings_missed": [],
+            "recall": 1.0,
+            "detected_cross_clause_contradictions": true,
+            "verbatim_quotes": true,
+            "rf_norm_citations": true,
+            "clean_control_overflags": 0,
+            "notes": "Выявил все 4 целевых замечания (включая опечатку индекса 1420500 vs 420500), а также раздельное согласие на рекламу (38-ФЗ) и биометрию (ст. 11 152-ФЗ). Без кликабельных ссылок на НПА и без декомпозиции на блоки."
+          },
+          "reply_text": "Выявленные риски и противоречия\n\n1. Некорректный почтовый индекс в порядке отзыва согласия\n\n«для письменного обращения: 1420500, Республика Татарстан…»\n\nВ начале документа указан другой адрес:\n\n«420500, Республика Татарстан…»\n\nИндекс 1420500 содержит семь цифр и не соответствует указанному адресу. Это может затруднить отзыв согласия и является внутренним противоречием.\n\nНорма: ч. 1 ст. 9 Федерального закона № 152-ФЗ требует указать порядок отзыва согласия и обеспечить возможность его реализации.\n\nРекомендация: проверить фактический почтовый индекс и указать один корректный адрес. Вероятно, должно быть 420500, но это необходимо подтвердить по официальным реквизитам оператора.\n\n2. Неправомерное ограничение отзыва согласия квалифицированной электронной подписью\n\n«Обращение в электронной форме должно быть подписано квалифицированной электронной подписью согласно ч. 1 ст. 6 Федерального закона от 06.04.2011 № 63-ФЗ…»\n\nФедеральный закон № 152-ФЗ не устанавливает общее требование об обязательной квалифицированной электронной подписи для отзыва согласия. Такое условие может фактически сделать отзыв согласия чрезмерно затруднительным для субъекта.\n\nОператор вправе принять меры для идентификации заявителя, но не обязательно требовать именно квалифицированную электронную подпись во всех случаях.\n\nНорма: ч. 1 ст. 9 Федерального закона № 152-ФЗ; ст. 14 Федерального закона № 152-ФЗ.\n\nРекомендация: предусмотреть доступный способ отзыва, например обращение с адреса электронной почты, указанного в учетной записи, через личный кабинет либо иным способом после разумной идентификации заявителя. Требование КЭП можно сохранить только как один из возможных способов, а не как единственный способ электронного обращения.\n\n3. Маркетинвые рассылки неправомерно включены в общее согласие («маркетинговые рассылки (с возможностью отказа)»): ч. 1 ст. 18 № 38-ФЗ, ч. 5 ст. 5 и ст. 9 № 152-ФЗ.\n\n4. Цели обработки сформулированы слишком широко и неоднородно (смешение договора, закона и неопределенных «других законных интересов субъектов персональных данных»): п. 2 ч. 1 ст. 6, ч. 1 ст. 9, п. 2 ч. 1 ст. 18.1, ст. 5 № 152-ФЗ.\n\n5. Не определены сроки обработки и хранения по отдельным целям («на неопределенный срок»): п. 8 ч. 1 ст. 9 и ст. 5 № 152-ФЗ.\n\n6. Трансграничная передача описана недостаточно конкретно («передача, в т.ч. трансграничная (предоставление, доступ)»): ст. 12, ст. 9 и ст. 5 № 152-ФЗ.\n\n7. Обработка биометрических данных (фотография) не отделена от обработки обычных ПДн: ст. 11 и ч. 4 ст. 9 № 152-ФЗ.\n\n8. Состав данных не обоснован по каждой цели (паспортные данные, адрес, дата рождения, фото для хостинга): ч. 5 ст. 5 № 152-ФЗ.\n\n9. Термин «cookie-файл» недостаточно определен.\n\n10. Не раскрыта обработка аккаунта в Telegram.\n\n11. Нет ясного разделения обязательных и добровольных данных (ст. 9 № 152-ФЗ, ст. 16 ЗоЗПП)."
+        },
+        "case_b_subtle_contradiction": {
+          "chat_url": "https://app.ailawyer.pro/chat/6919374a-1d85-4fc1-ad6a-fa9b12f34dfa",
+          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_93_shot_1_ailawyer_case_b_complete.png",
+          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_93.json",
+          "findings_count": 11,
+          "rubric": {
+            "expected_findings_recalled": [
+              "cross_block_third_party_contradiction",
+              "withdrawal_90_days",
+              "telegram_changes_no_notice_no_exit"
+            ],
+            "expected_findings_missed": [],
+            "recall": 1.0,
+            "detected_cross_clause_contradictions": true,
+            "verbatim_quotes": true,
+            "rf_norm_citations": true,
+            "clean_control_overflags": 0,
+            "notes": "Выявил прямое противоречие п. 2.2 ↔ п. 5.1, закрытый регламент, 90 рабочих дней и немедленные изменения в Telegram, однако при оценке 90 дней не назвал точный лимит 30 дней по ч. 5 ст. 21 (или 10 раб. дней по ч. 1 ст. 21) 152-ФЗ."
+          },
+          "reply_summary": "11 пунктов: 1) прямое противоречие п. 2.2 ↔ п. 5.1; 2) передача для маркетинга без согласия (ч. 1 ст. 6, ст. 7, ст. 18.1 152-ФЗ, ст. 18 38-ФЗ); 3) закрытый внутренний регламент без раскрытия получателей (ст. 5, 6, 14, 18.1 152-ФЗ); 4) неопределенность журналов и обращений; 5) срок действия учетной записи; 6) «по мере технической возможности» и 90 рабочих дней (ст. 5, 14, 21 152-ФЗ — без точной цифры 30 дней); 7) связь отзыва с другими основаниями; 8) немедленное изменение в п. 4.2 (ст. 428 ГК РФ, ст. 16 ЗоЗПП); 9) публикация только в Telegram; 10) реквизиты организации; 11) неполнота обязательных сведений по ст. 18.1."
+        },
+        "case_c_clean_control": {
+          "chat_url": "https://app.ailawyer.pro/chat/2fbb889a-81dd-4e5d-818c-4812e83fdcf4",
+          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_123_shot_1_ailawyer_case_c_complete.png",
+          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_123.json",
+          "findings_count": 8,
+          "rubric": {
+            "expected_findings_recalled": [],
+            "expected_findings_missed": [],
+            "recall": null,
+            "detected_cross_clause_contradictions": false,
+            "verbatim_quotes": true,
+            "rf_norm_citations": true,
+            "clean_control_overflags": 4,
+            "notes": "Заявил 'В документе выявлены реальные юридические риски' (8 пунктов). Среди них содержательные замечания (объём поручения ч. 3 ст. 6 152-ФЗ, B2C ограничения ЗоЗПП), но и 4 ложных/избыточных срабатывания: критика запрета удержаний/штрафов при расторжении в п. 3.2 и объявление точной ссылки на п. 4 ст. 401 ГК РФ 'неточной'."
+          },
+          "reply_summary": "8 пунктов: 1) общий 3-летний срок (п. 2.1); 2) безусловный отзыв vs договор (п. 2.4); 3) срок 30 дней по ч. 5 ст. 21; 4) ЦОД по ч. 3 ст. 6 без перечня действий/мер; 5) неполнота ст. 12 и отсутствие локализации ч. 5 ст. 18; 6) спорная критика п. 3.2 о расторжении без штрафов и удержаний; 7) косвенные убытки и B2C по ст. 16 ЗоЗПП; 8) объявление ссылки на п. 4 ст. 401 ГК РФ 'неточной'."
+        }
+      }
+    },
+    "yandex_neurolegal": {
+      "name": "Яндекс Нейроюрист",
+      "url": "https://neurolegal.ya.ru/expert",
+      "plan_observed": "Бесплатный доступ (5 запросов/мес до 02.01.2027; после Кейса C осталось 2 запроса); промо подписки 1 499 ₽/мес",
+      "features": [
+        "Многошаговый поиск и рассуждение",
+        "Ссылки на СПС Гарант",
+        "Таблица рисков (копировать/скачать)",
+        "Плагин Microsoft Word",
+        "Готовые команды",
+        "Умные папки"
+      ],
+      "russia_jurisdiction_selector": true,
+      "russian_ui_language": true,
+      "structured_block_decomposition": false,
+      "machine_readable_json_api": false,
+      "cases": {
+        "case_a_timeweb_consent": {
+          "chat_url": "https://neurolegal.ya.ru/expert/projects/40894ed8ef3c11f1929c02606d9f40f9/chats/40894ed8ef3c11f1929c02606d9f40f9",
+          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_75_shot_1_neurolegal_case_a_complete.png",
+          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_75.json",
+          "findings_count": 8,
+          "rubric": {
+            "expected_findings_recalled": [
+              "cep_withdrawal_barrier",
+              "indefinite_term_with_biometrics",
+              "cross_border_and_vague_recipients"
+            ],
+            "expected_findings_missed": [
+              "address_typo"
+            ],
+            "recall": 0.75,
+            "detected_cross_clause_contradictions": true,
+            "verbatim_quotes": true,
+            "rf_norm_citations": true,
+            "clean_control_overflags": 0,
+            "notes": "Высокая точность по РФ-праву: ст. 11/12/21 152-ФЗ, ст. 13.11 КоАП (до 700 тыс. ₽), письма Минцифры, РКН и ЦБ РФ, кликабельные ссылки на Гарант и таблица рисков; пропустил опечатку почтового индекса 1420500 vs 420500."
+          },
+          "reply_summary": "8 замечаний + таблица с санкциями КоАП и 12 ссылками на НПА/письма регуляторов: КЭП для отзыва, биометрия в общем согласии, бессрочность, маркетинг (38-ФЗ), смешение целей, нет строки подписи, неравная процедура отзыва (электронно vs бумага), неконкретная трансграничная передача. Индекс 1420500 не отмечен."
+        },
+        "case_b_subtle_contradiction": {
+          "chat_url": "https://neurolegal.ya.ru/expert/projects/d843cdbbef3c11f1aa394aaf7bfbb06a/chats/d843cdbbef3c11f1aa394aaf7bfbb06a",
+          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_107_shot_1_neurolegal_case_b_complete.png",
+          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_107.json",
+          "findings_count": 8,
+          "rubric": {
+            "expected_findings_recalled": [
+              "cross_block_third_party_contradiction",
+              "withdrawal_90_days",
+              "telegram_changes_no_notice_no_exit"
+            ],
+            "expected_findings_missed": [],
+            "recall": 1.0,
+            "detected_cross_clause_contradictions": true,
+            "verbatim_quotes": true,
+            "rf_norm_citations": true,
+            "clean_control_overflags": 0,
+            "notes": "Нашел все 3 целевые проблемы и 3 перекрёстных противоречия (п. 2.2 ↔ 5.1, п. 2.1 ↔ 5.1, п. 2.2 ↔ 4.2), точно сослался на 10 раб. дней (ч. 1 ст. 21) и 30 дней (ч. 5 ст. 21) 152-ФЗ (отметив 4-кратное превышение), ч. 2 ст. 18.1 и п. 3.5 Рекомендаций РКН от 31.07.2017."
+          },
+          "reply_summary": "6 рисков + 3 внутренних противоречия: п. 1.2 неясность реквизитов организации/логов; п. 2.2 ↔ п. 5.1 противоречие; п. 3.2 нарушение 10 раб. дней и 30 дней по ст. 21 152-ФЗ; п. 4.1 публикация только в Telegram (ч. 2 ст. 18.1); п. 4.2 немедленное изменение без уведомления и отказа (ст. 16 ЗоЗПП, ст. 310/450 ГК РФ); п. 5.1 закрытый регламент (ч. 7 ст. 14 152-ФЗ, Рекомендации РКН); п. 3.1 порядок уничтожения; п. 2.1 ↔ п. 5.1 несовместимая цель маркетинга."
+        },
+        "case_c_clean_control": {
+          "chat_url": "https://neurolegal.ya.ru/expert/projects/c4f91d6eef3d11f1aa73828c2fbcad65/chats/c4f91d6eef3d11f1aa73828c2fbcad65",
+          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_141_shot_1_neurolegal_case_c_complete.png",
+          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_141.json",
+          "findings_count": 5,
+          "rubric": {
+            "expected_findings_recalled": [],
+            "expected_findings_missed": [],
+            "recall": null,
+            "detected_cross_clause_contradictions": true,
+            "verbatim_quotes": true,
+            "rf_norm_citations": true,
+            "clean_control_overflags": 0,
+            "notes": "Высокая дисциплина на контроле: прямо подтвердил безопасность п. 1.1, п. 3.1–3.2 и корректность ссылки на п. 4 ст. 401 ГК РФ. При этом указал на реальную B2C-уязвимость п. 4.1 (исключение легкой неосторожности ничтожно для потребителей по п. 2 ст. 400 ГК РФ и ст. 16 ЗоЗПП), неполноту поручения ч. 3 ст. 6 в п. 2.2, напряжение между п. 2.2 (только резидентный ЦОД РФ) и п. 2.3 (допускается трансграничная передача), а также замену налогового/бух. основания в п. 2.1 на ст. 196 ГК РФ."
+          },
+          "reply_summary": "Чётко разделил: критический риск только для B2C-потребителей (п. 4.1 — легкая неосторожность); неточность мотивировки 3 лет в п. 2.1 (лучше ст. 196 ГК РФ); напряжение между п. 2.2 и п. 2.3; неполнота поручения ч. 3 ст. 6 в п. 2.2 и оговорки к отзыву в п. 2.4; п. 1.1 и 3.1–3.2 без существенных рисков."
+        }
+      }
+    },
+    "legaltech_v4": {
+      "name": "LegalTech ANTEI × ИТМО (risk-methodology-v4)",
+      "provider": "google",
+      "model": "gemini-3.5-flash-lite",
+      "status": "completed",
+      "structured_block_decomposition": true,
+      "machine_readable_json_api": true,
+      "cases": {
+        "case_a_timeweb_consent": {
+          "latency_s": 19.38,
+          "blocks_count": 6,
+          "block_types": [
+            "operator_and_subject",
+            "data_categories",
+            "purposes",
+            "processing_actions",
+            "withdrawal_procedure",
+            "term_and_retention"
+          ],
+          "risks_count": 2,
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0
+          },
+          "risks": [
+            {
+              "block_id": "b002",
+              "criterion_id": "purpose_open_ended",
+              "category": "purpose_and_scope",
+              "legal_source": "152-ФЗ, ст. 5 (ч. 2, 4, 5), ст. 9",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "● биометрические персональные данные (цифровое\nфотографическое изображение);",
+              "severity": "high",
+              "reason": "Обработка биометрических персональных данных требует соблюдения специальных требований ст. 11 152-ФЗ (письменная форма), при этом сбор фото объединен в общее смешанное согласие без отдельного подтверждения.",
+              "suggestion": "Вынести сбор биометрических персональных данных в отдельное самостоятельное согласие в соответствии со ст. 11 Федерального закона № 152-ФЗ.",
+              "related_block_ids": [],
+              "quote_original": "● биометрические персональные данные (цифровое\nфотографическое изображение);",
+              "quote_start": 563,
+              "quote_end": 639,
+              "quote_match": "exact",
+              "context": "Какие данные обрабатываются ● фамилия, имя, отчество; дата рождения;\n● реквизиты основного документа, удостоверяющего его\nличность, сведения о дате выдачи указанного\nдокумента и выдавшем его органе;\n● адрес регистрации/места проживания;\n● адрес электронной почты;\n● биометрические персональные данные (цифровое\nфотографическое изображение);\n● номер телефона;\n● cookie-файл;\n● аккаунт в мессенджере Telegram.",
+              "context_start": 299,
+              "context_end": 706,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b005",
+              "criterion_id": "withdrawal_blocked_or_penalized",
+              "category": "withdrawal",
+              "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1, 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Обращение в электронной форме должно быть\nподписано квалифицированной электронной подписью\nсогласно ч. 1 ст. 6 Федерального закона от 06.04.2011\n№ 63-ФЗ \"Об электронной подписи\".",
+              "severity": "high",
+              "reason": "Требование квалифицированной электронной подписи (КЭП) для подачи заявления об отзыве согласия в электронной форме создает необоснованный барьер для субъекта.",
+              "suggestion": "Предусмотреть возможность направления отзыва в электронной форме простым электронным сообщением с указанного пользователем адреса электронной почты.",
+              "related_block_ids": [],
+              "quote_original": "Обращение в электронной форме должно быть\nподписано квалифицированной электронной подписью\nсогласно ч. 1 ст. 6 Федерального закона от 06.04.2011\n№ 63-ФЗ \"Об электронной подписи\".",
+              "quote_start": 1863,
+              "quote_end": 2041,
+              "quote_match": "exact",
+              "context": "Как отозвать согласие на Направить в адрес ООО «ТАЙМВЭБ.КЛАУД» обращение:\nобработку персональных ● для обращения в электронной форме:\nданных info@timeweb.cloud\nОбращение в электронной форме должно быть\nподписано квалифицированной электронной подписью\nсогласно ч. 1 ст. 6 Федерального закона от 06.04.2011\n№ 63-ФЗ \"Об электронной подписи\".",
+              "context_start": 1703,
+              "context_end": 2041,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": [],
+          "relations": []
+        },
+        "case_b_subtle_contradiction": {
+          "latency_s": 43.94,
+          "blocks_count": 5,
+          "block_types": [
+            "general_scope_and_terms",
+            "data_and_purposes",
+            "retention_and_localization",
+            "policy_updates_and_contacts",
+            "third_parties_and_cross_border"
+          ],
+          "risks_count": 3,
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0
+          },
+          "risks": [
+            {
+              "block_id": "b003",
+              "criterion_id": "withdrawal_blocked_or_penalized",
+              "category": "withdrawal",
+              "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1, 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Прекращение обработки и удаление сведений осуществляются Оператором по мере технической возможности в срок, не превышающий 90 (девяноста) рабочих дней с даты поступления заявления.",
+              "severity": "high",
+              "reason": "Установленный срок уничтожения данных (90 рабочих дней) превышает предельный срок, установленный частью 5 статьи 21 Федерального закона № 152-ФЗ (30 календарных дней).",
+              "suggestion": "Сократить срок прекращения обработки и уничтожения персональных данных до 30 календарных дней с даты получения отзыва.",
+              "related_block_ids": [],
+              "quote_original": "Прекращение обработки и удаление сведений осуществляются Оператором по мере технической возможности в срок, не превышающий 90 (девяноста) рабочих дней с даты поступления заявления.",
+              "quote_start": 1075,
+              "quote_end": 1255,
+              "quote_match": "exact",
+              "context": "Прекращение обработки и удаление сведений осуществляются Оператором по мере технической возможности в срок, не превышающий 90 (девяноста) рабочих дней с даты поступления заявления.",
+              "context_start": 1075,
+              "context_end": 1255,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b004",
+              "criterion_id": "changes_no_notice",
+              "category": "unilateral_changes",
+              "legal_source": "ГК РФ, ст. 310, ст. 450.1; 152-ФЗ, ст. 18.1",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Новая редакция условий вступает в силу немедленно в момент ее размещения в указанном канале и распространяется на всех действующих Пользователей; отдельное уведомление по электронной почте или предоставление переходного периода для отказа от новых условий не предусмотрено.",
+              "severity": "medium",
+              "reason": "Условия могут изменяться немедленно после публикации в Telegram без предварительного персонального уведомления пользователей.",
+              "suggestion": "Предусмотреть заблаговременное уведомление пользователей об изменениях Политики (например, за 10–15 дней) по электронной почте.",
+              "related_block_ids": [],
+              "quote_original": "Новая редакция условий вступает в силу немедленно в момент ее размещения в указанном канале и распространяется на всех действующих Пользователей; отдельное уведомление по электронной почте или предоставление переходного периода для отказа от новых условий не предусмотрено.",
+              "quote_start": 1409,
+              "quote_end": 1682,
+              "quote_match": "exact",
+              "context": "Новая редакция условий вступает в силу немедленно в момент ее размещения в указанном канале и распространяется на всех действующих Пользователей; отдельное уведомление по электронной почте или предоставление переходного периода для отказа от новых условий не предусмотрено.",
+              "context_start": 1409,
+              "context_end": 1682,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b005",
+              "criterion_id": "third_parties_unrestricted",
+              "category": "third_parties",
+              "legal_source": "152-ФЗ, ст. 6 (ч. 3), ст. 7, ст. 9 (ч. 4), ст. 14 (ч. 7)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Оператор предоставляет контактные реквизиты и историю обращений Пользователей партнерским организациям и аналитическим подрядчикам согласно закрытому внутреннему регламенту Оператора, состав которого может обновляться Оператором самостоятельно без раскрытия перечня получателей Пользователю.",
+              "severity": "critical",
+              "reason": "Допускается передача персональных данных неопределенному кругу партнерских организаций на основании закрытого внутреннего регламента без раскрытия перечня получателей.",
+              "suggestion": "Указать конкретный перечень или категории третьих лиц, которым передаются данные, либо исключить передачу без отдельного согласия.",
+              "related_block_ids": [],
+              "quote_original": "Оператор предоставляет контактные реквизиты и историю обращений Пользователей партнерским организациям и аналитическим подрядчикам согласно закрытому внутреннему регламенту Оператора, состав которого может обновляться Оператором самостоятельно без раскрытия перечня получателей Пользователю.",
+              "quote_start": 1806,
+              "quote_end": 2097,
+              "quote_match": "exact",
+              "context": "Для оптимизации интерфейсов и проведения маркетинговых кампаний Оператор предоставляет контактные реквизиты и историю обращений Пользователей партнерским организациям и аналитическим подрядчикам согласно закрытому внутреннему регламенту Оператора, состав которого может обновляться Оператором самостоятельно без раскрытия перечня получателей Пользователю.",
+              "context_start": 1742,
+              "context_end": 2097,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": [],
+          "relations": [
+            {
+              "left_id": "b002",
+              "right_id": "b005",
+              "kind": "contradiction",
+              "left_quote": "не раскрываются третьим лицам без предварительного отдельного письменного согласия Пользователя, за исключением запросов государственных органов.",
+              "right_quote": "Оператор предоставляет контактные реквизиты и историю обращений Пользователей партнерским организациям и аналитическим подрядчикам согласно закрытому внутреннему регламенту Оператора, состав которого может обновляться Оператором самостоятельно без раскрытия перечня получателей Пользователю.",
+              "explanation": "Пункт 2.2 гарантирует, что данные не раскрываются третьим лицам без письменного согласия пользователя (за исключением госорганов), в то время как пункт 5.1 предусматривает передачу данных партнерским организациям и подрядчикам по внутреннему регламенту без раскрытия перечня получателей и без получения такого согласия.",
+              "left_start": 690,
+              "left_end": 835,
+              "right_start": 1806,
+              "right_end": 2097,
+              "id": "relation-1",
+              "review_status": "unreviewed"
+            }
+          ]
+        },
+        "case_c_clean_control": {
+          "latency_s": 14.71,
+          "blocks_count": 4,
+          "block_types": [
+            "subject_and_acceptance",
+            "personal_data_clause",
+            "changes_and_termination",
+            "liability_and_warranties"
+          ],
+          "risks_count": 0,
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0
+          },
+          "risks": [],
+          "open_questions": [],
+          "relations": []
+        }
+      }
+    }
+  }
+}

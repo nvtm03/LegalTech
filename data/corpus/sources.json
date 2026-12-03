@@ -201,5 +201,149 @@
     "company": "Selectel",
     "url": "https://files.selectel.ru/docs/ru/personal-data-processing-and-protection-policy.pdf",
     "format": "pdf"
+  },
+  {
+    "company": "Cloud.ru",
+    "id": "cloudru_consent",
+    "doc_type": "consent",
+    "format": "pdf",
+    "url": "https://cdn.cloud.ru/docs/legal/security/cybersecurity-pd/pd-processing-consent-site.pdf",
+    "title": "Согласие на обработку персональных данных пользователя Сервисов Cloud.ru"
+  },
+  {
+    "company": "Cloud.ru",
+    "id": "cloudru_events_consent",
+    "doc_type": "consent",
+    "format": "pdf",
+    "url": "https://cdn.cloud.ru/docs/legal/security/cybersecurity-pd/pd-processing-consent-online-events.pdf",
+    "title": "Согласие на обработку персональных данных для онлайн-мероприятий Cloud.ru"
+  },
+  {
+    "company": "Битрикс24",
+    "id": "bitrix24_consent",
+    "doc_type": "consent",
+    "format": "html",
+    "url": "https://www.bitrix24.ru/about/agreement_fb.php",
+    "title": "Согласие на обработку персональных данных (Битрикс24)"
+  },
+  {
+    "company": "Битрикс24",
+    "id": "bitrix24_partners_consent",
+    "doc_type": "consent",
+    "format": "html",
+    "url": "https://www.bitrix24.ru/about/pd_partneram.php",
+    "title": "Согласие на обработку ПДн для партнёров (Битрикс24)"
+  },
+  {
+    "company": "НИУ ВШЭ",
+    "id": "hse_consent",
+    "doc_type": "consent",
+    "format": "html",
+    "url": "https://www.hse.ru/consent",
+    "title": "Согласие на обработку персональных данных (НИУ ВШЭ)"
+  },
+  {
+    "company": "ВСК",
+    "id": "vsk_uni_consent",
+    "doc_type": "consent",
+    "format": "html",
+    "url": "https://university.vsk.ru/soglasie_na_obrabotku_personalnyh_dannyh",
+    "title": "Согласие на обработку персональных данных (Университет ВСК)"
+  },
+  {
+    "company": "Skillbox",
+    "id": "skillbox_consent",
+    "doc_type": "consent",
+    "format": "pdf",
+    "url": "https://skillbox.ru/legal-docs/chou/file/soglasie_na_obrabotku_personalnyh_dannyh/version-170226.pdf",
+    "title": "Согласие пользователя на обработку персональных данных (Skillbox)"
+  },
+  {
+    "company": "МТС ИИ",
+    "id": "mts_ai_consent",
+    "doc_type": "consent",
+    "format": "html",
+    "url": "https://mts.ai/ru/soglasie-na-obrabotku-personalnyh-dannyh/",
+    "title": "Согласие на обработку персональных данных (МТС ИИ)"
+  },
+  {
+    "company": "Cloud.ru",
+    "id": "cloudru_privacy",
+    "doc_type": "privacy",
+    "format": "pdf",
+    "url": "https://cdn.cloud.ru/docs/legal/security/cybersecurity-pd/confidentiality-policy.pdf",
+    "title": "Политика конфиденциальности ООО «Облачные технологии» (Cloud.ru)"
+  },
+  {
+    "company": "HeadHunter",
+    "id": "hh_privacy",
+    "doc_type": "privacy",
+    "format": "html",
+    "url": "https://hh.ru/article/personal_data",
+    "title": "Политика в области обработки и обеспечения безопасности ПДн (HeadHunter)"
+  },
+  {
+    "company": "Stepik",
+    "id": "stepik_privacy",
+    "doc_type": "privacy",
+    "format": "html",
+    "url": "https://welcome.stepik.org/ru/privacy",
+    "title": "Условия конфиденциальности (Stepik)"
+  },
+  {
+    "company": "Хабр Карьера",
+    "id": "habr_career_privacy",
+    "doc_type": "privacy",
+    "format": "html",
+    "url": "https://career.habr.com/info/legal/pp",
+    "title": "Политика конфиденциальности (Хабр Карьера)"
+  },
+  {
+    "company": "Рамблер",
+    "id": "rambler_privacy",
+    "doc_type": "privacy",
+    "format": "html",
+    "url": "https://help.rambler.ru/legal/1142?p=id",
+    "title": "Политика конфиденциальности (Рамблер)"
+  },
+  {
+    "company": "Cloud.ru",
+    "id": "cloudru_marketplace_terms",
+    "doc_type": "terms",
+    "format": "pdf",
+    "url": "https://cdn.cloud.ru/docs/legal/marketplace/agreement/current-version/agreement.pdf",
+    "title": "Пользовательское соглашение Маркетплейса Cloud.ru"
+  },
+  {
+    "company": "Хабр Карьера",
+    "id": "habr_career_terms",
+    "doc_type": "terms",
+    "format": "html",
+    "url": "https://career.habr.com/info/legal/agreement",
+    "title": "Пользовательское соглашение (Хабр Карьера)"
+  },
+  {
+    "company": "Stepik",
+    "id": "stepik_terms",
+    "doc_type": "terms",
+    "format": "html",
+    "url": "https://welcome.stepik.org/ru/terms",
+    "title": "Пользовательское соглашение (Stepik)"
+  },
+  {
+    "company": "HeadHunter",
+    "id": "hh_terms",
+    "doc_type": "terms",
+    "format": "html",
+    "url": "https://hh.ru/terms",
+    "title": "Условия использования Сайтов (HeadHunter)"
+  },
+  {
+    "company": "Рамблер",
+    "id": "rambler_terms",
+    "doc_type": "terms",
+    "format": "html",
+    "url": "https://help.rambler.ru/legal/1430",
+    "title": "Пользовательское соглашение (Рамблер)"
   }
 ]

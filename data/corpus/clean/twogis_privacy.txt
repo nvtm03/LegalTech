@@ -1,0 +1,362 @@
+Политика конфиденциальности
+Политика использования файлов cookie 2ГИС
+Настоящая Политика конфиденциальности определяет порядок обработки и защиты информации о Пользователях, включая персональные данные Пользователей, которую 2ГИС может получить во время регистрации / авторизации и/или использования Пользователями любого из программных продуктов и/или Сервисов 2ГИС (далее совместно именуются «
+Сервисы 2ГИС
+»).
+Перед использованием Сервисов 2ГИС, Вам необходимо обязательно ознакомиться с условиями настоящей Политики.
+Общие положения
+Состав Информации, которую собирает и обрабатывает 2ГИС
+Цели сбора и обработки Информации
+Обработка Информации
+Права Пользователей
+Меры по защите Информации
+Заключительные положения
+1. Общие положения
+1.1. В настоящей Политике используются следующие термины и определения:
+Закон № 152-ФЗ
+— Федеральный закон от 27.07.2006 N 152-ФЗ «О персональных данных».
+Закон № 149-ФЗ
+— Федеральный закон от 27.07.2006 N 149-ФЗ «Об информации, информационных технологиях и о защите информации».
+Информация
+— информация о Пользователях, включая персональные данные Пользователей.
+Персональные данные
+— любая информация, относящаяся к прямо или косвенно определенному (конкретному) или определяемому Пользователю (субъекту персональных данных).
+Пользователь
+— физическое лицо, действующее в своем или чужом интересе (от имени и в интересах представляемого им Клиента).
+С 14 лет Пользователь вправе самостоятельно осуществлять регистрацию в Сервисах 2ГИС, если это требуется для использования ряда функций, и пользоваться последними в пределах правоспособности, установленной законодательством.
+Клиент
+—
+юридическое лицо и/или индивидуальный предприниматель, информация о котором размещена в Справочнике организаций 2ГИС.
+Сервисы 2ГИС
+— Программные продукты 2ГИС
+: Мобильная версия 2ГИС для Android, Мобильная версия 2ГИС для iOS
+, Программный продукт 2ГИС Онлайн-версия, Мобильное приложение для бронирования жилья «Отелло» для Android, Мобильное приложение для бронирования жилья «Отелло» для iOS, Программный продукт 2ГИС ГеоПоток, Сервис «Data.2gis», Сервис визуализации данных 2ГИС ПРО и иные.
+Cookies
+— данные из файлов «cookie», как они определены в Политике использования файлов cookie 2ГИС.
+Нотификаторы
+— информационные и/или рекламные электронные сообщения, push-уведомления.
+Политика
+— настоящая Политика конфиденциальности.
+В Политике могут быть использованы термины и определения, не указанные в настоящем пункте. В этом случае толкование такого термина производится в соответствии с текстом Политики. В случае отсутствия однозначного толкования термина или определения в тексте Политики, следует руководствоваться его толкованием, определенным в Лицензионном соглашении, доступном в сети Интернет по адресам, указанным выше.
+1.2. Пользуясь Сервисами 2ГИС, Вы соглашаетесь с тем, что:
+Вы ознакомились с условиями настоящей Политики в полном объеме до начала использования Сервисов 2ГИС.
+Обработка Информации необходима для выполнения договорных обязательств 2ГИС перед Вами в рамках Лицензионных соглашений (
+https://law.2gis.ru/licensing-agreement/
+,
+https://law.2gis.kz/licensing-agreement/
+,
+https://law.2gis.kg/licensing-agreement/
+,
+https://law.2gis.uz/licensing-agreement/
+,
+https://law.2gis.az/licensing-agreement/
+,
+https://law.2gis.by/licensing-agreement/
+),
+https://law.2gis.ge/licensing-agreement/
+,
+law.2gis.am/licensing-agreement/
+,
+law.2gis.tj/licensing-agreement/
+включая обеспечение работы Сервисов 2ГИС. Начало использования Вами Сервисов 2ГИС в любой форме означает, что Вы принимаете все условия настоящей Политики в полном объеме без каких-либо изъятий и ограничений с Вашей стороны.
+Политика может быть изменена 2ГИС без специального уведомления Вас об этом и без выплаты какой-либо компенсации в связи с этим. Новая редакция Политики вступает в силу с момента ее размещения на сайте 2ГИС, размещенном в домене по адресу 2gis.ru, если иное не предусмотрено новой редакцией Политики.
+1.3. Если Вы не согласны с условиями настоящей Политики, не начинайте или незамедлительно прекратите любое использование Сервисов 2ГИС.
+1.4. Принимая условия настоящей Политики, Вы акцептуете условия обработки 2ГИС Информации в целях, предусмотренных настоящей Политикой, а также на передачу Информации третьим лицам в случаях, перечисленных в настоящей Политике.
+1.5. Используя Сервисы 2ГИС с помощью веб-браузера, который принимает данные из cookies, Вы принимаете условия сбора и обработки данных из cookies 2ГИС в целях, предусмотренных настоящей Политикой, и передачу 2ГИС данных из cookies третьим лицам в случаях, перечисленных в Политике использования файлов cookie 2ГИС.
+1.6. Отключение и/или блокировка Вами опции веб-браузера по приему данных из cookies означает запрет на сбор и обработку 2ГИС данных из cookies.
+1.7. При обработке Информации 2ГИС руководствуется Законом № 152-ФЗ, Законом № 149-ФЗ и иным применимым российским законодательством.
+2. Состав Информации, которую собирает и обрабатывает 2ГИС.
+2.1. 2ГИС собирает и обрабатывает следующие виды Информации:
+2.1.1. Персональные данные, размещаемые Пользователями о себе самостоятельно при регистрации / использовании Сервисов 2ГИС, в т. ч. в Личном кабинете.
+2.1.2. Персональные данные, размещаемые Пользователями в формах обратной связи.
+2.1.3. Иные персональные данные, доступ к которым Пользователь предоставляет 2ГИС через веб-сайты или сервисы третьих лиц, в том числе при авторизации Пользователя в Сервисах 2ГИС.
+2.1.4. Данные, не являющиеся персональными данными, необходимые для функционирования Сервисов 2ГИС.
+К ним относятся данные, автоматически передаваемые Сервисам 2ГИС в процессе их использования с помощью установленного на устройстве Пользователя программного обеспечения, в т. ч. IP-адрес, геопозиция Пользователя (мобильное приложение), рекламные идентификаторы (GAID, IDFA, OAID и иные, соотносящиеся с операционной системой Пользователя), данные из cookies, информация о браузере, операционной системе, времени доступа, поисковых запросах, сведения о местоположении и перемещении устройства Пользователя (чтобы адаптировать Сервисы 2ГИС к текущему местоположению Пользователя), данные об устройстве Пользователя (производитель устройства, модель устройства, размер внутренней памяти устройства, версия операционной системы устройства, платформа (мобильное приложение, веб, планшет и прочее), размер экрана, версия приложения, название оператора сотовой связи, тип связи); язык операционной системы/приложения пользователя; хешированный номер мобильного телефона пользователя, хешированный номер адрес электронной почты Пользователя.
+Если на основании этих данных 2ГИС может идентифицировать субъекта, данные относятся к персональным данным.
+2.1.5. Данные, дополнительно предоставляемые Пользователями по запросу 2ГИС для выполнения обязательств 2ГИС перед Пользователями в отношении использования Сервисов 2ГИС.
+2.1.6. Номера телефонов контактов из адресной книги устройства Пользователя, после подтверждения Пользователем доступа к адресной книге посредством операционной системы устройства.
+2.1.7. Иная информация о Пользователях, сбор и/или обработка которой установлены соглашениями об использовании отдельных Сервисов 2ГИС и/или правилами оказания услуг с использованием отдельных Сервисов 2ГИС.
+2.1.8. Использование данных о физической активности устройства Сервисы 2ГИС могут использовать данные о физической активности (Activity Recognition), предоставляемые операционной системой мобильного устройства, исключительно в технических целях — для определения факта движения устройства и оптимизации работы функций, связанных с отображением местоположения (в том числе функции «Друзья на карте»), а также для снижения энергопотребления. 2ГИС не получает, не собирает, не анализирует и не обрабатывает данные о состоянии здоровья Пользователя, медицинскую информацию или иные сведения, относящиеся к специальным категориям персональных данных. Используемые сигналы отражают только факт движения устройства и НЕ позволяют делать выводы о состоянии здоровья Пользователя.
+2.1.9. Данные о количестве шагов Пользователя, получаемые с его разрешения из приложений и сервисов, отслеживающих физическую активность, для участия Пользователя в пользовательских активностях, заданиях и мотивационных программах.
+В рамках пользовательских активностей, заданий и мотивационных программ другим участникам могут быть доступны имя/никнейм, изображение профиля, результат участия и место Пользователя в рейтинге.
+2.2. Обязательная для использования программных продуктов и/или предоставления Сервисов 2ГИС или отдельных их функциональных возможностей информация помечена специальным образом. Иная информация предоставляется Пользователем на его усмотрение.
+2.3. Запрещается предоставление Пользователем персональных данных третьих лиц без полученного от третьих лиц согласия на такую передачу.
+2.4. По общему правилу 2ГИС не проверяет достоверность предоставляемых Пользователями персональных данных, и не имеет возможности оценивать дееспособность Пользователя. В случаях, предусмотренных соглашениями об использовании отдельных Сервисов 2ГИС, Пользователь обязан предоставить подтверждение достоверности предоставленных им своих персональных данных.
+2.5. 2ГИС не обрабатывает персональные данные Пользователей, не прошедших регистрацию, авторизацию и/или не разместивших персональные данные в процессе использования Сервисов 2ГИС, в формах обратной связи и/или не предоставивших персональные данные 2ГИС самостоятельно посредством оформления заявки в карточке Клиента, в т. ч. на оформление доставки.
+2.6. 2ГИС не контролирует и не несет ответственность за обработку Информации сайтами третьих лиц, на которые Пользователь может перейти по ссылкам, доступным Сервисах 2ГИС.
+2.7. В тех случаях, когда это применимо в соответствии с действующим законодательном и/или обеспечено функциональностью соответствующей версии Сервиса 2ГИС, Пользователь может использовать Google OAuth / Google Sign-In для авторизации. 2ГИС при авторизации через Google получает базовые данные аккаунта Пользователя (ID, email, имя, фамилию, фото профиля, если доступны). Эти данные используются только для регистрации, авторизации, идентификации, работы аккаунта, безопасности Сервисов и поддержки Пользователя и не применяются для рекламы, ретаргетинга, продажи данных, кредитного скоринга, создания аудиторий или обучения моделей ИИ/ML. Данные не передаются третьим лицам, их использование соответствует Google API Services User Data Policy (включая требования Limited Use). Хранение осуществляется на срок существования аккаунта или до его удаления/отзыва доступа к данным самим Пользователем. Отозвать доступ можно в настройках Google:
+https://myaccount.google.com/permissions
+.
+3. Цели сбора и обработки Информации
+3.1. 2ГИС осуществляет сбор и обработку только той Информации, которая необходима для выполнения обязательств 2ГИС по предоставлению Сервисов 2ГИС.
+3.2. 2ГИС может использовать следующую информацию:
+3.2.1. персональные данные пользователей 2ГИС для цели предоставления продуктов, сервисов пользователям 2ГИС, включая взаимодействие по вопросам предоставления и сопровождения продуктов, сервисов и услуг. Подробные процессы обработки персональных данных, перечень обрабатываемых персональных данных, способы, сроки их обработки и хранения, порядок уничтожения указаны в
+Таблице
+;
+3.2.2. обезличенные данные, не являющиеся персональными данными, в целях выполнения статистических и иных исследований;
+3.2.3. данные, не являющиеся персональными данными, необходимые для функционирования Сервисов 2ГИС, для целей предоставления данных из cookies третьим лицам, с которыми у 2ГИС заключены договоры, для демонстрации третьими лицами Пользователям таргетированных рекламных и информационных материалов в сети Интернет и/или для целей оказания третьими лицами иных услуг Пользователям в установленном законом порядке.
+3.2.4. данные о количестве шагов используются 2ГИС для проведения пользовательских активностей, заданий и мотивационных программ, учета прогресса, определения результатов, отображения достижений, рейтингов и предоставления наград. 2ГИС не использует данные о количестве шагов для медицинских целей, оценки состояния здоровья, рекламы, скоринга или принятия решений, порождающих юридические последствия для Пользователя.
+3.3. Вы подтверждаете готовность получать от 2ГИС:
+3.3.1. на указанный в Вашем аккаунте электронный адрес и на мобильное устройство, на котором осуществляется просмотр Сервисов 2ГИС, нотификаторы о важных событиях, происходящих в рамках Сервисов 2ГИС или в связи с ними, а также в случае отдельной подписки — получать на указанный при подписке адрес электронной почты информационные и/или рекламные сообщения о новостях 2ГИС, вакансиях, анонсы мероприятий для разработчиков и материалы с таких мероприятий, рассылку о вышедших статьях (нерекламные интервью) о компаниях разных сфер бизнеса;
+3.3.2. на указанный в Вашем Личном кабинете номер телефона, в том числе в мессенджерах, и/или по адресу электронной почты, нотификаторы, в том числе уведомления об изменениях в функционале Личного кабинета 2ГИС, информирование о новинках Сервисов 2ГИС и услуг 2ГИС (уведомления могут сопровождаться рекламными сообщениями от третьих лиц);
+3.3.3 на указанный Вами номер мобильного телефона SMS-сообщения, содержащие проверочный код для входа в Сервисы 2ГИС, а также на передачу ваших персональных данных и передачу их третьим лицам, в частности, на передачу информации, содержащей ваши персональные данные, операторам связи, организациям-посредникам в предоставлении услуг по рассылке SMS-сообщений и уполномоченному органу государственной власти.
+3.4. Пользователь вправе отказаться от получения push-уведомления через предложенные формы обратной связи в мобильной версии Сервисов 2ГИС или самостоятельно отключить возможность получения push-уведомления через настройки мобильных устройств.
+3.5. 2ГИС вправе использовать нотификаторы для информирования Пользователя о возможностях Сервисов 2ГИС и/или об изменении информационных ресурсов.
+3.6. Для использования персональных данных Пользователя в целях, не предусмотренных настоящей Политикой, 2ГИС обеспечивает наличие отдельного правового основания на такое использование.
+3.7. Пользователь осознает и принимает условие о том, что персональные данные, размещаемые Пользователем самостоятельно в аккаунте/Личном кабинете, могут отображаться при опубликовании материалов (контента) в результате использования Сервисов 2ГИС и будут доступны для неограниченного круга лиц. Пользователь принимает условия о том, что 2ГИС вправе отображать персональные данные Пользователя в Сервисах 2ГИС.
+3.8. Указанные Пользователем персональные данные и иная загруженная Пользователем информация доступная в Сервисах 2ГИС, подлежит отображению для неограниченного круга лиц исключительно для целей предоставления соответствующего Сервиса 2ГИС и персонализации Пользователей. Данная информация не предназначена для ее сбора и дальнейшего распространения третьими лицами за исключением случаев, когда такая цель прямо указана в условиях соответствующего Сервиса 2ГИС.
+4. Обработка Информации
+4.1. Информация обрабатывается в соответствии с применимым законодательством.
+4.2. Информация не передается третьим лицам, за исключением следующих случаев:
+4.2.1. Пользователь принял условия, которые предусматривают такую передачу.
+4.2.2. Передача аффилированному лицу 2ГИС — ООО "ДГ-Софт" и/или иным аффилированным лицам 2ГИС для обеспечения функционирования Сервисов 2ГИС и/или отдельных функциональных возможностей Сервисов 2ГИС, администрирования информационных систем персональных данных, реализации партнерских и иных программ Сервисов 2ГИС, реагирования на запросы в службу поддержки, а также для целей проведения маркетинговых исследований, аналитики пользовательской активности с последующим предоставлением 2ГИС обобщенных аналитических данных и использования таких аналитических данных 2ГИС по своему усмотрению.
+4.2.3. Передача
+партнерам 2ГИС
+данных авторизовавшихся в аккаунте и/или личном кабинете Пользователей в целях взаимодействия при добавлении и/или актуализации последним информации в Сервисе 2ГИС на локации партнера 2ГИС.
+4.2.4. Передача предусмотрена применимым правом.
+4.2.5. Передача осуществляется в целях обеспечения возможности защиты прав и законных интересов 2ГИС и/или третьих лиц в случаях, когда Пользователь нарушает условия соглашений об использовании отдельных Сервисов 2ГИС.
+4.2.6. Передача обезличенного идентификатора (IDFA (IDentifier For Advertisers) или GAID (Google Advertiser ID)) устройства Пользователя маркетинговым партнерам 2ГИС на территории РФ для создания рекламных продуктов для отдельных групп пользователей или исключения отдельных групп пользователей из списка получателей специальных рекламных предложений.
+Пользователь может в любой момент отключить дальнейшие сбор, хранение и передачу идентификатора устройства, изменив настройки мобильного устройства.
+4.2.7. Передача рекламного идентификатора (IDFA (IDentifier For Advertisers) или GAID (Google Advertiser ID)) устройства Пользователя компании AppsFlyer Лтд для анализа и систематизации данных о действиях пользователей в Продукте.
+Пользователь может в любой момент отключить дальнейшие сбор, хранение и передачу идентификатора устройства, изменив настройки мобильного устройства. С политикой конфиденциальности AppsFlyer Лтд Пользователь может ознакомиться по адресу:
+www.appsflyer.com/legal/privacy-policy
+.
+4.2.8. Передача Информации, формирующей профиль Пользователя, партнерам 2ГИС (владельцы сайтов и приложений, рекламные сети, компании в сфере интернет-бизнеса и/или финансов) для создания рекламных продуктов для отдельных групп пользователей и/или отображения рекламы на сайтах, в программах, продуктах или сервисах партнеров.
+4.2.9. Передача
+партнерам 2ГИС
+на территории РФ данных авторизовавшихся в аккаунте и/или личном кабинете Пользователей в целях принятия решения о возможности предоставления им банковских продуктов и/или небанковских сервисов и других электронных сервисов и услуг.
+4.2.10. Передача персональных данных, доступ к которым Пользователь предоставляет 2ГИС через интернет-сервис поддержки клиентов (онлайн-чат) «Jivo», в целях хранения персональных данных на его серверах с использованием необходимых программно-аппаратных средств защиты. С документацией сервиса можно ознакомиться по адресу:
+www.jivo.ru/terms/
+.
+4.2.11. Передача персональных данных Пользователей, а также персональных данных сопровождающих (сопровождаемых) их/ими лиц, которые предоставили Пользователи, третьим лицам, с которыми Пользователи заключили договоры по временному размещению и проживанию в средстве размещения (поставщики услуг), а также Партнерам, Партнерам программы лояльности, указанным в Правилах бронирования средств размещения с использованием сервиса «Отелло» и Приложений 2ГИС:
+law.2gis.ru/hotel-servises/booking-rules
+в объёме необходимом для заключения и исполнения соответствующих договоров, на основании договора и/или иных правовых оснований, предусмотренных законодательством Российской Федерации.
+4.2.12. Персональные данные Пользователя в составе имя, фамилия, номер телефона, адрес электронной почты становятся доступными всем Пользователям Личного кабинета.
+4.2.13. Некоторые персональные данные Пользователя (к примеру, имя, фамилия), включая сведения о том, каких Клиентов (места из Справочника организаций) он посетил, становятся доступны только тем Пользователям, которые относятся к категории «друзей» в сервисах третьих лиц и авторизовались в Сервисах 2ГИС.
+Пользователь может в любой момент отключить дальнейшие сбор, хранение и передачу сведений о местоположении 2ГИС, в т. ч. собираемых в фоновом режиме (когда Пользователь не использует Сервисы 2ГИС и когда они закрыты), изменив настройки мобильного устройства.
+Пользователь может в любой момент отключить дальнейший сбор, хранение и передачу 2ГИС сведений о том, каких Клиентов (места из Справочника организаций) он посетил, изменив настройки Сервиса 2ГИС на мобильном устройстве.
+4.2.14. Передача по запросу государственных или иных органов в целях исполнения требований законодательства.
+4.3. Трансграничная передача персональных данных, в том числе на территории иностранных государств, не обеспечивающих адекватной защиты прав субъектов персональных данных, осуществляется при наличии правового основания для передачи и/или в целях исполнения договора и/или для выполнения требований законодательства в случаях, указанных в статье 12 Закона N 152-ФЗ.
+4.4. Перечень третьих лиц и передаваемых им персональных данных может быть запрошен у Ответственного за организацию обработки и защиты персональных данных 2ГИС.
+4.5. При использовании сервиса flamp.ru Пользователь принимает условия, которые предусматривают, что определенная размещаемая им на сервисе flamp.ru информация, может быть доступна для других Пользователей, как непосредственно на интернет-сайтах, размещенных в домене flamp.ru и его поддоменах, так и путем трансляции различными техническими средствами со ссылкой на первоначальный источник (с помощью почтовой рассылки, RSS-трансляции и т. д.), в частности, информация об имени, фамилии Пользователя, указанные им в Личном кабинете, фотографии, добавленные Пользователем в Личном кабинете, а также предоставленная Пользователем ссылка на его персональные страницы в социальных сетях, является доступной для всех других Пользователей сервиса flamp.ru.
+4.6. Пользователь настоящим уведомлен и подтверждает, что 2ГИС может использовать и передавать персональные данные третьих лиц, которые предоставляются Пользователем при использовании Сервисов 2ГИС, для реализации отдельных функций Сервисов 2ГИС, при условии, что Пользователь гарантирует 2ГИС наличие правового основания для передачи персональных данных третьих лиц на такое использование и передачу.
+4.7. Пользователь настоящим уведомлен и подтверждает, что при использовании Сервисов 2ГИС 2ГИС может получать данные об установленных на мобильном устройстве Пользователя приложениях, но только тех, которые необходимы для функционирования Сервисов 2ГИС, и использовать их для реализации отдельных функций Сервисов 2ГИС.
+4.8. Пользователь настоящим уведомлен и подтверждает, что 2ГИС может получать статистические обезличенные (без привязки к Пользователю) данные о действиях Пользователя при использовании Сервисов 2ГИС и об установленных Пользователем настройках Сервисов 2ГИС.
+4.9. 2ГИС осуществляет сбор, запись, систематизацию, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передачу (распространение, предоставление, доступ), блокирование, удаление, уничтожение персональных данных граждан Российской Федерации с использованием баз данных, находящихся на территории Российской Федерации. Обработка персональных данных осуществляется как с использованием автоматизированных средств, так и без использования средств автоматизации.
+4.10. Персональные данные удаляются 2ГИС в соответствии с Законом N 152-ФЗ.
+5. Права Пользователей
+5.1. Пользователи вправе:
+5.1.1. самостоятельно вносить изменения, дополнения в информацию о себе в аккаунте, Личном кабинете на Сайте 2ГИС.
+5.1.2. удалять Информацию о себе, предоставленную в рамках аккаунта, Личного кабинета на Сайте 2ГИС. Удаление аккаунта, Личного кабинета, Информации может повлечь невозможность использования некоторых Сервисов 2ГИС.
+5.1.3. по запросу получать от 2ГИС информацию, касающуюся обработки своих персональных данных.
+5.1.4. отключить доступ 2ГИС к данным о количестве шагов в настройках устройства или соответствующего приложения/сервиса, отслеживающего физическую активность. Отключение доступа может ограничить участие Пользователя в пользовательских активностях, заданиях и мотивационных программах.
+5.1.5. Удалить свой аккаунт, используя функционал мобильного приложения 2ГИС или путём авторизации на сайте 2ГИС с последующим выбором раздела «Удалить профиль» в разделе «Редактирование профиля».
+6. Меры по защите Информации
+6.1. 2ГИС принимает все необходимые и достаточные правовые, организационные и технические меры для защиты персональных данных Пользователей и третьих лиц от неправомерного или случайного доступа к ним, уничтожения, изменения, блокирования, распространения, а также от иных неправомерных действий с ними. К таким мерам относятся, в частности, внутренняя проверка процессов сбора, хранения и обработки персональных данных и мер безопасности, включая соответствующее шифрование и меры по обеспечению физической безопасности персональных данных для предотвращения неавторизированного доступа к системам, в которых хранятся персональные данные.
+6.2. Авторизация в Сервисе 2ГИС осуществляется в соответствии с ч.10 ст.8 от Федерального закона N 149-ФЗ «Об информации, информационных технологиях и о защите информации» 27.07.2006
+7. Заключительные положения
+7.1. Настоящая Политика, отношения между Пользователем и 2ГИС, возникающие в связи с применением настоящей Политики, а также вопросы, не урегулированные настоящей Политикой, регулируются действующим законодательством Российской Федерации.
+7.2. Любые обращения, касающиеся обработки персональных данных, направляются в 2ГИС на электронную почту:
+inf@2gis.ru
+, либо на почтовый адрес: 630 048 г. Новосибирск, пл. имени Карла Маркса, д. 7, этаж 13.
+7.3. В случае необходимости прекратить обработку персональных данных, выявления факта неправомерной обработки персональных данных или при наличии иных оснований, субъект персональных данных, чьи данные незаконно используются, обязан направить в адрес 2ГИС письменное заявление об удалении таких персональных данных. В заявлении необходимо указать фамилию, имя, отчество субъекта персональных данных, серию, номер основного документа, удостоверяющего личность, сведения о дате выдачи указанного документа и выдавшем его органе, перечень персональных данных, которые незаконно используются в отзыве, размещенном в сервисах 2ГИС без согласия субъекта персональных данных, имя Пользователя, разместившего отзыв. Заявление необходимо направить по адресу: 630 048, Российская Федерация, г. Новосибирск, площадь им. Карла Маркса, д. 7, 13 этаж. Данные условия направления заявления применяются, если иной порядок направления заявления субъектом персональных данных не предусмотрен нормами действующего законодательства о персональных данных.
+7.4. Действующая редакция настоящей Политики размещена на сайте 2ГИС и доступна в сети Интернет по адресу:
+http://law.2gis.ru/privacy/
+.
+Редакция от 29 октября 2026 года
+Privacy Policy
+2GIS Cookie Policy
+This Privacy Policy determines the procedure for processing and protecting information about Users, including personal data of Users, which 2GIS may receive during registration/authorization and/or use of any of the software products and/or 2GIS Services by Users (hereinafter collectively referred to as
+2GIS Services
+).
+Before using 2GIS Services, please read the terms of this Policy.
+General Provisions
+Composition of the Information that 2GIS Collects and Processes
+Purposes of Collecting and Processing the Information
+Information Processing
+User Rights
+Information Protection Measures
+Final Provisions
+1. General Provisions
+1.1. The following terms and definitions are used in this Policy:
+Law No. 152-ФЗ
+shall mean Federal Law No. 152-ФЗ dated 27.07.2006 "On Personal Data".
+Law No. 149-ФЗ
+shall mean Federal Law No. 149-ФЗ dated 27.07.2006 "On Information, Information Technology and Information Protection".
+Information
+shall mean
+information about Users, including personal data of Users.
+Personal Data
+shall mean any information relating directly or indirectly to an identified (specific) or identifiable user (personal data subject).
+User
+shall mean an individual acting in their own or other person’s interests (on behalf of and in the interests of the Client they represent).
+From the age of 14, the User shall have the right to independently register in the 2GIS Services, if this is required to use a number of functions, and to use the latter to the extent of legal capacity stipulated by law.
+Client
+shall mean a legal entity and/or individual entrepreneur, information about which/whom is available in the Directory of 2GIS Organizations.
+2GIS Services
+shall mean 2GIS Software Products,
+2GIS mobile version for Android, 2GIS mobile version for iOS
+, 2GIS Online Version software product, Otello mobile application for housing booking for Android, Otello mobile application for housing booking for iOS, 2GIS GeoPotok software product, the Data.2gis service, the 2GIS PRO data visualization service, and others.
+Cookies
+shall mean data from cookie files as defined in 2GIS Cookie Policy.
+Notifiers
+shall mean informational and/or promotional e-mail messages and push notifications.
+Policy
+shall mean this Privacy Policy.
+The Policy may use terms and definitions not specified in this Clause. In this case, such a term shall be interpreted in compliance with the text of the Policy. In the absence of an unambiguous interpretation of the term or definition in the text of the Policy, its interpretation defined in the License Agreement available on the Internet at the addresses specified above shall be followed.
+1.2. By using 2GIS Services, you agree that:
+You have read the terms of this Policy in full before using 2GIS Services.
+Information processing is necessary to fulfill 2GIS contractual obligations to you under the License Agreements (
+https://law.2gis.ru/licensing-agreement/
+,
+https://law.2gis.kz/licensing-agreement/
+,
+https://law.2gis.kg/licensing-agreement/
+,
+https://law.2gis.uz/licensing-agreement/
+,
+https://law.2gis.az/licensing-agreement/
+,
+https://law.2gis.by/licensing-agreement/
+),
+https://law.2gis.ge/licensing-agreement/
+,
+law.2gis.am/licensing-agreement/
+,
+law.2gis.tj/licensing-agreement/
+including ensuring the operation of 2GIS Services. Starting to use 2GIS Services in any form means that you accept all the terms of this Policy in full without any exceptions and restrictions on your part.
+The Policy may be amended by 2GIS without special notice and without payment of any compensation in connection therewith. The new version of the Policy shall become effective on the date of its publication on the 2GIS website, located in the domain at 2gis.ru, unless otherwise provided by the new version of the Policy.
+1.3. If you do not agree with the terms of this Policy, do not proceed with or immediately cease any use of 2GIS Services.
+1.4. By accepting the terms of this Policy, you accept the terms of processing of the Information by 2GIS for the purposes provided for in this Policy, as well as agree to the transfer of Information to third parties in the cases listed in this Policy.
+1.5. By using 2GIS Services with a web browser that accepts data from cookies, you accept the terms of collection and processing of data from 2GIS cookies for the purposes provided for in this Policy, and the transfer of data from 2GIS cookies to third parties in the cases listed in the 2GIS Cookie Policy.
+1.6. Disabling and/or blocking the option of the web browser to receive data from cookies means a prohibition on the collection and processing of 2GIS data from cookies.
+1.7. When processing Information, 2GIS shall be guided by Law No. 152-ФЗ, Law No. 149-ФЗ and other applicable Russian legislation.
+2. Composition of the Information that 2GIS collects and processes.
+2.1. 2GIS collects and processes the following types of Information:
+2.1.1. Personal data posted by Users about themselves when registering/using 2GIS Services, including in the Personal Account.
+2.1.2. Personal data posted by Users in feedback forms.
+2.1.3. Other personal data that the User provides to 2GIS through websites or services of third parties, including when authorizing the User in 2GIS Services.
+2.1.4. Data that is not personal data required for the operation of 2GIS Services.
+These include data automatically transmitted to 2GIS Services in the course of their use using the software installed on the User device, including IP address, location of the User (mobile application), advertising identifiers (GAID, IDFA, OAID and others related to the operating system of the User), data from cookies, information about the browser, operating system, access time, search queries, location information and movement of the User device (to adapt 2GIS Services to the current location of the User), data about the User device (device manufacturer, device model, device internal memory size, device operating system version, platform (mobile application, web, tablet, etc.), screen size, application version, name of the mobile operator, type of connection); User’s operating system/application language; hash mobile phone number of the User, hash e-mail address of the User.
+If 2GIS can identify the subject based on these data, the data shall be considered personal data.
+2.1.5. Data additionally provided by Users at the request of 2GIS to fulfill 2GIS obligations to Users in relation to the use of 2GIS Services.
+2.1.6. Phone numbers of contacts from the address book of the User device, after confirmation by the User of access to the address book through the operating system of the device.
+2.1.7. Other information about the Users, the collection and/or processing whereof is stipulated by agreements on the use of individual 2GIS Services and/or the rules for the provision of services using individual 2GIS Services.
+2.1.8. Use of device physical activity data.
+2GIS Services may use physical activity data (Activity Recognition) provided by the mobile device operating system solely for technical purposes, that is, to determine whether the device is in motion and to optimize the operation of location-related features (including the "Friends on the Map" feature), as well as to reduce energy consumption. 2GIS does not receive, collect, analyze, or process data about the User’s health status, medical information, or other information pertaining to special categories of personal data. The signals used reflect only the fact of the device movement and do NOT allow conclusions to be drawn about the User’s health status.
+2.1.9. User’s step count data obtained with their permission from applications and services that track physical activity, for the User’s participation in user activities, tasks, and incentive programs.
+As part of user activities, tasks, and incentive programs, other participants may have access to the User’s name/nickname, profile image, participation results, and ranking.
+2.2. Information required for the use of software products and/or provision of 2GIS Services or their individual functionality is marked in a special way. Other information shall be provided by the User at their sole discretion.
+2.3. It is prohibited to provide the User with personal data of third parties without the consent received from the third parties.
+2.4. As a general rule, 2GIS does not verify the accuracy of the personal data provided by Users, and is unable to assess the legal capacity of the User. In cases stipulated by agreements on the use of individual 2GIS Services, the User shall provide confirmation of the authenticity of their personal data.
+2.5. 2GIS does not process the personal data of Users who have not passed registration, authorization and/or who have not posted personal data in the process of using 2GIS Services in the feedback forms and/or have not provided 2GIS personal data independently by filling out an application in the Client card, including for delivery.
+2.6. 2GIS does not control and is not responsible for the processing of Information by third-party websites which the User may access via the links available in 2GIS Services.
+2.7. In cases where this is applicable under the legislation in force and/or is supported by the functionality of the relevant version of the 2GIS Service, the User may use Google OAuth / Google Sign-In for authorization. When authorizing via Google, 2GIS receives the basic data of the User’s account (ID, email, first name, last name, profile photo, if available). This data is used solely for registration, authorization, identification, account operation, security of the Services and User support, and is not used for advertising, retargeting, data sales, credit scoring, audience creation or AI/ML model training. The data is not transferred to third parties, and its use complies with the Google API Services User Data Policy (including the Limited Use requirements). Storage is carried out for the term of the account’s existence or until its deletion/revocation of access to the data by the User. Access can be revoked in the Google settings:
+myaccount.google.com/permissions
+.
+3. Purposes of Collecting and Processing the Information
+3.1. 2GIS collects and processes only the Information that is necessary to fulfill 2GIS obligations to provide 2GIS Services.
+3.2. 2GIS may use the following information:
+3.2.1. personal data of 2GIS users for the purpose of providing products and services to 2GIS users, including interaction on issues of providing and supporting products and services. Detailed processes for personal data processing, a list of personal data processed, methods, terms of their processing and storage, and the procedure for destruction are specified in
+the Table
+;
+3.2.2. Anonymized data that is not personal data for the purpose of performing statistical and other research;
+3.2.3. Data that is not personal data necessary for the operation of 2GIS Services, for providing data from cookies to third parties with whom 2GIS has contracts, for demonstration by third parties to Users of targeted advertising and information materials on the Internet and/or for rendering by third parties other services to Users in the manner prescribed by law.
+3.2.4. Step count data shall be used by 2GIS to conduct user activities, tasks and incentive programs, track progress, determine results, display achievements, ranking and provide rewards. 2GIS does not use step count data for medical purposes, health assessment, advertising, scoring, or decision-making that may have legal consequences for the User.
+3.3. You confirm your readiness to receive the following from 2GIS:
+3.3.1. Notifiers of important events occurring within 2GIS Services or in connection with them to the e-mail address specified in your account and to the mobile device on which 2GIS Services are viewed, as well as in case of a separate subscription, information and/or advertising messages on 2GIS news, vacancies, announcements of events for developers and materials from such events, mailing about published articles (non-advertising interviews) about companies in different business areas to the e-mail address specified during the subscription;
+3.3.2. Notifiers, including notifications of changes in the functionality of the 2GIS Personal Account, informing about new products of 2GIS Services and 2GIS services (notifications may be accompanied by promotional messages from third parties) to the phone number specified in your Personal Account, including in instant messengers, and/or to the e-mail address;
+3.3.3. SMS messages containing a verification code to enter 2GIS Services to the mobile phone number you specified, and to the processing of your personal data and their transfer to third parties, in particular, to the transfer of information containing your personal data to telecom operators, intermediary organizations in the provision of services for sending SMS messages and to the authorized public authority.
+3.4. The User may refuse to receive push notifications through the proposed feedback forms in the mobile version of 2GIS Services or independently disable the possibility of receiving push notifications through the settings of mobile devices.
+3.5. 2GIS is entitled to use notifiers to inform the User about the capabilities of 2GIS Services and/or about changes in information resources.
+3.6. To use the User’s personal data for purposes not provided for in this Policy, 2GIS shall ensure the existence of separate legal grounds for such use.
+3.7. The User understands and accepts the term according to which the personal data posted by the User independently in the account/Personal Account may be displayed when publishing materials (content) as a result of using 2GIS Services and will be available to the general public. The User accepts the term according to which 2GIS is entitled to display the User’s personal data in 2GIS Services.
+3.8. Personal data specified by the User and other information uploaded by the User available in 2GIS Services shall be displayed to the general public solely for the purpose of providing the relevant 2GIS Service and personalization of Users. This information is not intended for its collection and further dissemination by third parties, except for cases where such purpose is expressly specified in the terms of the relevant 2GIS Service.
+4. Information Processing
+4.1. The information shall be processed in accordance with applicable law.
+4.2. The information shall not be transferred to third parties, except for the following cases:
+4.2.1. The User has accepted the terms and conditions that provide for such transfer.
+4.2.2. Transfer to the 2GIS affiliate, DG-Soft LLC and/or other affiliates of 2GIS, to ensure the operation of 2GIS Services and/or individual functional capabilities of 2GIS Services, administration of personal data information systems, implementation of partner and other programs of 2GIS Services, response to requests in support service, as well as for marketing research, user activity analytics with the subsequent provision of generalized analytical data to 2GIS and the use of such analytical data by 2GIS at its discretion.
+4.2.3. Transfer of the data of the Users authorized in the account and/or Personal Account
+to 2GIS partners
+for interaction when adding and/or updating the latter information in the 2GIS Service at the location of the 2GIS partner.
+4.2.4. The transfer shall be provided for by applicable law.
+4.2.5. The transfer shall be performed to ensure the possibility of protecting the rights and legitimate interests of 2GIS and/or third parties in cases where the User violates the terms of agreements on the use of individual 2GIS Services.
+4.2.6. Transfer of anonymized identifier (IDFA (IDentifier For Advertisers) or GAID (Google Advertiser ID)) of the User device to 2GIS marketing partners in the Russian Federation to create advertising products for certain groups of users or exclude certain groups of users from the list of recipients of special advertising offers.
+The User may at any time disable further collection, storage and transfer of the device identifier by changing the settings of the mobile device.
+4.2.7. Transfer of the advertising identifier (IDFA (IDentifier For Advertisers) or GAID (Google Advertiser ID)) of the User device to AppsFlyer Ltd. for the purpose of analyzing and systematizing data on user actions in the Product.
+The User may at any time disable further collection, storage and transfer of the device identifier by changing the settings of the mobile device. The User may read the privacy policy of AppsFlyer Ltd at
+www.appsflyer.com/legal/privacy-policy
+.
+4.2.8. Transfer of the Information that forms the User profile to 2GIS partners (website and application owners, advertising networks, companies in the field of Internet business and/or finance) to create advertising products for certain groups of users and/or display advertisements on websites, in programs, products or partner services.
+4.2.9. Transfer of data of Users who have authorized in the account and/or Personal Account
+to 2GIS partners
+in the Russian Federation to make a decision on the possibility of providing them with banking products and/or non-banking services and other electronic services and functionality.
+4.2.10. Transfer of personal data to which the User provides 2GIS through the Jivo Internet client support service (online chat) to store personal data on its servers using the necessary software and hardware protection. The service documentation is available at:
+www.jivo.ru/terms/
+.
+4.2.11. Transfer of Users' personal data, as well as personal data of persons accompanying (accompanied by) them, provided by Users, to third parties with whom Users have entered into agreements for temporary accommodation and stay at the accommodation facility (service providers), as well as to Partners, Loyalty Program Partners specified in the Accommodation Booking Rules using the Otello service and 2GIS Applications:
+law.2gis.ru/hotel-servises/booking-rules
+to the extent necessary for the execution and performance of the relevant agreements, based on the agreement and/or other legal grounds stipulated by the legislation of the Russian Federation.
+4.2.12. The User’s personal data including first name, last name, phone number, e-mail address shall be available to all Users of the Personal Account.
+4.2.13. Some of the User’s personal data (for example, first name, last name), including information about Clients (places from the Directory of Organizations) it has visited, shall become available only to those Users who belong to the "Friends" category in the services of third parties and are authorized in the 2GIS Services.
+The User may at any time disable further collection, storage and transfer of location information by 2GIS, including that collected in the background (when the User does not use 2GIS Services and when they are closed) by changing the mobile device settings.
+The User may at any time disable further collection, storage and transfer to 2GIS of information about Clients (places from the Directory of Organizations) it has visited by changing the settings of the 2GIS Service on the mobile device.
+4.2.14. Transfer at the request of state or other authorities to comply with the requirements of the law.
+4.3. Cross-border transfer of personal data, inter alia, in the territory of foreign states that do not provide adequate protection of the rights of personal data subjects, shall be carried out if there are legal grounds for the transfer and/or for the purpose of executing an agreement and/or to comply with legal requirements in the cases specified in Article 12 of Law No. 152-ФЗ.
+4.4. The list of third parties and the personal data transferred to them may be requested from the 2GIS Responsible Person for the organization of processing and protection of personal data.
+4.5. When using the flamp.ru service, the User accepts the terms according to which certain information posted on the flamp.ru service may be available to other Users, both directly on the Internet sites located in the flamp.ru domain and its subdomains, and by broadcasting various technical means with a link to the original source (via mailing list, RSS broadcast, etc.), in particular, information about the User’s first name and last name specified in the Personal Account, photos added by the User in the Personal Account, as well as the link provided by the User to its account profiles on social media is available to all other Users of the flamp.ru service.
+4.6. The User is hereby notified and acknowledges that 2GIS may use and transfer personal data of third parties that are provided by the User when using 2GIS Services to implement certain functions of 2GIS Services, provided the User guarantees to 2GIS the presence of legal grounds for the transfer of personal data of third parties for such use and transfer.
+4.7. The User is hereby notified and acknowledges that when using the 2GIS Services, 2GIS may receive data about applications installed on the User’s mobile device, but only those that are necessary for the operation of the 2GIS Services, and use them to implement individual functions of the 2GIS Services.
+4.8. The User is hereby notified and acknowledges that 2GIS may receive statistical anonymized (without reference to the User) data on the User’s actions when using 2GIS Services and on the settings of 2GIS Services established by the User.
+4.9. 2GIS shall collect, record, systematize, accumulate, store, clarify (update, change), extract, use, transfer (distribute, provide, get access to), block, delete and destroy personal data of citizens of the Russian Federation using databases located in the territory of the Russian Federation. Personal data shall be processed both with and without the use of automation tools.
+4.10. Personal data shall be deleted by 2GIS in accordance with Law No. 152-ФЗ.
+5. User Rights
+5.1. Users shall be entitled to:
+5.1.1. Independently make changes, additions to the information about themselves in their account, Personal Account on the 2GIS Website.
+5.1.2. Delete the Information about themselves provided within the account, Personal Account on the 2GIS Website. Deletion of an account, Personal Account, or Information may result in the inability to use some 2GIS Services.
+5.1.3. Upon request, receive information from 2GIS regarding the processing of their personal data.
+5.1.4. Disable 2GIS access to step count data in the device settings or the corresponding application/service that tracks physical activity. Disabling access may limit the User’s participation in user activities, tasks, and incentive programs.
+5.1.5. Delete your account using the 2GIS mobile app or by logging in to the 2GIS website and then selecting "Delete Profile" in the "Edit Profile" section.
+6. Information Protection Measures
+6.1. 2GIS shall take all necessary and sufficient legal, organizational and technical measures to protect personal data of Users and third parties from unauthorized or accidental access to them, destruction, modification, blocking, distribution, as well as from other illegal actions with them. These measures include, in particular, internal verification of the processes of collection, storage and processing of personal data and security measures, including appropriate encryption and measures to ensure the physical security of personal data to prevent unauthorized access to the systems in which personal data are stored.
+6.2. Authorization in the 2GIS Service is carried out in accordance with Part 10 of Article 8 of Federal Law № 149-ФЗ "On Information, Information Technologies and Information Protection" dated 27.07.2006.
+7. Final Provisions
+7.1. This Policy, the relationship between the User and 2GIS arising in connection with the application of this Policy, as well as issues not regulated by this Policy, shall be governed by the applicable legislation of the Russian Federation.
+7.2. Any requests regarding the personal data processing shall be sent to 2GIS by email at:
+inf@2gis.ru
+, or by postal address: 7 Karla Marksa Square, Floor 13, 630 048 Novosibirsk.
+7.3. If it is necessary to cease the personal data processing, to identify the fact of unlawful personal data processing or if there are other grounds, the personal data subject whose data is illegally used shall send a written request to 2GIS to delete such personal data. The request shall specify the first name, patronymic and last name of the personal data subject, series, number of the main identity document, information on the date of issue of this document and the issuing authority, a list of personal data that are illegally used in the review posted in 2GIS services without the consent of the personal data subject, the name of the User who posted the review. The request shall be sent to 7 Karla Marksa Square, Floor 13, 630 048 Novosibirsk, Russian Federation. These conditions for the request submission shall apply unless a different procedure for the request submission by the personal data subject is provided for by the provisions of the applicable legislation on personal data.
+7.4. The current version of this Policy is posted on the 2GIS website and is available on the Internet at
+http://law.2gis.ru/privacy/
+.
+As amended on October 29, 2026
+Смотрите также:
+Политика конфиденциальности
+(утратила силу 29.10.2026 г.)
+Политика конфиденциальности
+(утратила силу 02.09.2026 г.)
+Политика конфиденциальности
+(утратила силу 08.05.2026 г.)
+Политика конфиденциальности
+(утратила силу 10.04.2026 г.)
+Политика конфиденциальности
+(утратила силу 18.03.2026 г.)
+Политика конфиденциальности
+(утратила силу 14.11.2025 г.)
+Политика конфиденциальности
+(утратила силу 05.08.2025 г.)
+Политика конфиденциальности
+(утратила силу 28.06.2024 г.)
+Политика конфиденциальности
+(утратила силу 23.05.2024 г.)
+Политика конфиденциальности
+(утратила силу 28.02.2024 г.)
+Политика конфиденциальности
+(утратила силу 08.12.2023 г.)
+Политика конфиденциальности
+(утратила силу 07.06.2023 г.)
+Политика конфиденциальности
+(утратила силу 29.03.2023 г.)
+Политика конфиденциальности
+(утратила силу 30.06.2022 г.)

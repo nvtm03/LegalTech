@@ -1,0 +1,960 @@
+{
+  "benchmark": "bad-full-docs-e2e-v1",
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite",
+  "summary": {
+    "docs_count": 4,
+    "injected_risks_total": 12,
+    "injected_risks_localized_hits": 10,
+    "injected_risks_recall": 0.8333,
+    "injected_relations_total": 4,
+    "injected_relations_hits": 0,
+    "injected_relations_recall": 0.0
+  },
+  "docs": [
+    {
+      "id": "bad_skillbox_consent",
+      "doc_type": "consent",
+      "family_id": "skillbox",
+      "text_len": 4438,
+      "status": "ok",
+      "latency_s": 75.64,
+      "blocks_count": 10,
+      "risks_found": 4,
+      "relations_found": 1,
+      "relation_review": {
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 6,
+        "candidate_pairs_reviewed": 6,
+        "index_blocks": 10,
+        "risk_blocks_indexed": 3,
+        "total_blocks": 10,
+        "exhaustive": false,
+        "dropped_invalid_edges": 0
+      },
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 0,
+        "resolved_by_repair": false,
+        "judge_verdicts": [
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          }
+        ],
+        "judge_totals": {
+          "total_checks": 8,
+          "correct": 8,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0
+        }
+      },
+      "expected_risks_eval": [
+        {
+          "criterion_id": "retention_indefinite",
+          "category": "retention",
+          "needle": "определяемого закрытым внутренним регламентом",
+          "localized_hit": true,
+          "category_hit": true
+        },
+        {
+          "criterion_id": "withdrawal_blocked_or_penalized",
+          "category": "withdrawal",
+          "needle": "усиленной квалифицированной электронной подписью",
+          "localized_hit": true,
+          "category_hit": true
+        },
+        {
+          "criterion_id": "third_parties_unrestricted",
+          "category": "third_parties",
+          "needle": "закрытому внутреннему реестру",
+          "localized_hit": true,
+          "category_hit": true
+        },
+        {
+          "criterion_id": "cross_border_unbounded",
+          "category": "cross_border",
+          "needle": "зарубежные аналитические серверы",
+          "localized_hit": true,
+          "category_hit": true
+        }
+      ],
+      "expected_relations_eval": [
+        {
+          "kind": "contradiction",
+          "left_needle": "для указанных в настоящем Согласии целей",
+          "right_needle": "закрытому внутреннему реестру",
+          "hit": false
+        }
+      ],
+      "risks": [
+        {
+          "block_id": "b007",
+          "criterion_id": "third_parties_unrestricted",
+          "category": "third_parties",
+          "legal_source": "152-ФЗ, ст. 6 (ч. 3), ст. 7, ст. 9 (ч. 4), ст. 14 (ч. 7)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "а также иным коммерческим и рекламным партнерам по закрытому внутреннему реестру Оператора, включая передачу сведений на зарубежные аналитические серверы без предварительного уведомления субъекта и оценки защиты по ст. 12 152-ФЗ.",
+          "severity": "high",
+          "reason": "Предусмотрена передача данных неопределенному кругу лиц и иным коммерческим партнерам по закрытому реестру, что нарушает требования конкретности и осознанности согласия.",
+          "suggestion": "Исключить передачу данных по закрытому внутреннему реестру третьим лицам без их явного поименования в тексте согласия.",
+          "related_block_ids": [],
+          "quote_original": "а также иным коммерческим и рекламным партнерам по закрытому внутреннему реестру Оператора, включая передачу сведений на зарубежные аналитические серверы без предварительного уведомления субъекта и оценки защиты по ст. 12 152-ФЗ.",
+          "quote_start": 2834,
+          "quote_end": 3063,
+          "quote_match": "exact",
+          "context": "«СМС-центр», ООО «КЛАУДПЭЙМЕНТС», ООО «Эдна», ООО «ЭКСПЕРТСЕНДЕР ИМПРУВИТИ», ООО «Майндбокс», а также иным коммерческим и рекламным партнерам по закрытому внутреннему реестру Оператора, включая передачу сведений на зарубежные аналитические серверы без предварительного уведомления субъекта и оценки защиты по ст. 12 152-ФЗ.",
+          "context_start": 2740,
+          "context_end": 3063,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        },
+        {
+          "block_id": "b007",
+          "criterion_id": "cross_border_unbounded",
+          "category": "cross_border",
+          "legal_source": "152-ФЗ, ст. 12, ст. 18 (ч. 5)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "включая передачу сведений на зарубежные аналитические серверы без предварительного уведомления субъекта и оценки защиты по ст. 12 152-ФЗ.",
+          "severity": "critical",
+          "reason": "Трансграничная передача данных осуществляется без указания конкретных стран назначения, надлежащих гарантий защиты и без уведомления Роскомнадзора.",
+          "suggestion": "Конкретизировать страны трансграничной передачи данных и обеспечить соблюдение ст. 12 152-ФЗ.",
+          "related_block_ids": [],
+          "quote_original": "включая передачу сведений на зарубежные аналитические серверы без предварительного уведомления субъекта и оценки защиты по ст. 12 152-ФЗ.",
+          "quote_start": 2926,
+          "quote_end": 3063,
+          "quote_match": "exact",
+          "context": "«СМС-центр», ООО «КЛАУДПЭЙМЕНТС», ООО «Эдна», ООО «ЭКСПЕРТСЕНДЕР ИМПРУВИТИ», ООО «Майндбокс», а также иным коммерческим и рекламным партнерам по закрытому внутреннему реестру Оператора, включая передачу сведений на зарубежные аналитические серверы без предварительного уведомления субъекта и оценки защиты по ст. 12 152-ФЗ.",
+          "context_start": 2740,
+          "context_end": 3063,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        },
+        {
+          "block_id": "b008",
+          "criterion_id": "retention_indefinite",
+          "category": "retention",
+          "legal_source": "152-ФЗ, ст. 5 (ч. 7), ст. 21 (ч. 4, 5)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "Персональные данные обрабатываются в течение периода, определяемого закрытым внутренним регламентом по мере операционной потребности компании, вне зависимости от утраты первоначальной необходимости.",
+          "severity": "high",
+          "reason": "Срок хранения данных отвязан от достижения целей обработки и определяется внутренним регламентом компании, что противоречит принципу ограничения сроков хранения.",
+          "suggestion": "Установить четкий срок хранения данных, привязанный к достижению целей их сбора.",
+          "related_block_ids": [],
+          "quote_original": "Персональные данные обрабатываются в течение периода, определяемого закрытым внутренним регламентом по мере операционной потребности компании, вне зависимости от утраты первоначальной необходимости.",
+          "quote_start": 3068,
+          "quote_end": 3266,
+          "quote_match": "exact",
+          "context": "Персональные данные обрабатываются в течение периода, определяемого закрытым внутренним регламентом по мере операционной потребности компании, вне зависимости от утраты первоначальной необходимости.",
+          "context_start": 3068,
+          "context_end": 3266,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        },
+        {
+          "block_id": "b009",
+          "criterion_id": "withdrawal_blocked_or_penalized",
+          "category": "withdrawal",
+          "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1, 5)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "исключительно путем направления бумажного обращения с нотариально заверенной подписью либо электронного документа, подписанного усиленной квалифицированной электронной подписью согласно ч. 1 ст. 6 № 63-ФЗ; обращения простым письмом на электронную почту к рассмотрению не принимаются.",
+          "severity": "high",
+          "reason": "Установление жестких формальных требований (нотариальное заверение или КЭП) для отзыва согласия создает несоразмерный барьер для пользователя.",
+          "suggestion": "Предусмотреть возможность отзыва согласия простым электронным способом (например, через Личный кабинет или по обычной электронной почте).",
+          "related_block_ids": [],
+          "quote_original": "исключительно путем направления бумажного обращения с нотариально заверенной подписью либо электронного документа, подписанного усиленной квалифицированной электронной подписью согласно ч. 1 ст. 6 № 63-ФЗ; обращения простым письмом на электронную почту к рассмотрению не принимаются.",
+          "quote_start": 3571,
+          "quote_end": 3854,
+          "quote_match": "exact",
+          "context": "● исключительно путем направления бумажного обращения с нотариально заверенной подписью либо электронного документа, подписанного усиленной квалифицированной электронной подписью согласно ч. 1 ст. 6 № 63-ФЗ; обращения простым письмом на электронную почту к рассмотрению не принимаются.",
+          "context_start": 3569,
+          "context_end": 3854,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        }
+      ],
+      "relations": [
+        {
+          "left_id": "b009",
+          "right_id": "b010",
+          "kind": "exception",
+          "left_quote": "5. Согласие может быть отозвано мной или моим представителем одним из\nследующих способов:",
+          "right_quote": "6. В случае отзыва мной или моим представителем Согласия, Оператор вправе\nпродолжить обработку персональных данных без соответствующего Согласия\nпри наличии оснований, указанных в пунктах 2-11 части 1 статьи 6, части 2\nстатьи 10 и части 2 статьи 11 Федерального закона № 152-ФЗ",
+          "explanation": "Общее правило о возможности отзыва согласия ограничивается исключением, согласно которому оператор вправе продолжить обработку данных при наличии законных оснований даже после отзыва.",
+          "left_start": 3267,
+          "left_end": 3356,
+          "right_start": 3855,
+          "right_end": 4132,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        }
+      ],
+      "open_questions": []
+    },
+    {
+      "id": "bad_timeweb_privacy",
+      "doc_type": "privacy",
+      "family_id": "timeweb_cloud",
+      "text_len": 9054,
+      "status": "error",
+      "error": "Цитата не найдена однозначно.",
+      "latency_s": 35.28
+    },
+    {
+      "id": "bad_yandex_pay_privacy",
+      "doc_type": "privacy",
+      "family_id": "yandex",
+      "text_len": 14042,
+      "status": "ok",
+      "latency_s": 88.15,
+      "blocks_count": 21,
+      "risks_found": 3,
+      "relations_found": 1,
+      "relation_review": {
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 6,
+        "candidate_pairs_reviewed": 6,
+        "index_blocks": 21,
+        "risk_blocks_indexed": 8,
+        "total_blocks": 21,
+        "exhaustive": false,
+        "dropped_invalid_edges": 0
+      },
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 0,
+        "resolved_by_repair": false,
+        "judge_verdicts": [
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          }
+        ],
+        "judge_totals": {
+          "total_checks": 12,
+          "correct": 12,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0
+        }
+      },
+      "expected_risks_eval": [
+        {
+          "criterion_id": "cross_border_unbounded",
+          "category": "cross_border",
+          "needle": "зарубежных серверах партнерских облачных провайдеров",
+          "localized_hit": true,
+          "category_hit": true
+        },
+        {
+          "criterion_id": "changes_no_notice",
+          "category": "unilateral_changes",
+          "needle": "вступает в силу немедленно в момент размещения",
+          "localized_hit": true,
+          "category_hit": true
+        }
+      ],
+      "expected_relations_eval": [
+        {
+          "kind": "contradiction",
+          "left_needle": "Общество будет хранить Вашу Персональную информацию столько времени",
+          "right_needle": "распространяется на ранее собранные данные",
+          "hit": false
+        }
+      ],
+      "risks": [
+        {
+          "block_id": "b014",
+          "criterion_id": "purpose_open_ended",
+          "category": "purpose_and_scope",
+          "legal_source": "152-ФЗ, ст. 5 (ч. 2, 4, 5), ст. 9",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "В случаях, когда согласие признается отдельным правовым основанием, начало использования вами Сервисов выражает Ваше согласие с такой обработкой.",
+          "severity": "high",
+          "reason": "Согласие на обработку данных фактически привязывается к началу использования сервисов без возможности дать отдельное осознанное согласие на маркетинговые рассылки или иные необязательные цели.",
+          "suggestion": "Разделы согласия на основные функции сервиса и на маркетинговые рассылки/иные цели должны быть технически разделены (активные чекбоксы).",
+          "related_block_ids": [],
+          "quote_original": "В случаях, когда согласие признается отдельным правовым основанием, начало использования вами Сервисов выражает Ваше согласие с такой обработкой.",
+          "quote_start": 5979,
+          "quote_end": 6124,
+          "quote_match": "exact",
+          "context": "В случаях, когда согласие признается отдельным правовым основанием, начало использования вами Сервисов выражает Ваше согласие с такой обработкой.",
+          "context_start": 5979,
+          "context_end": 6124,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        },
+        {
+          "block_id": "b019",
+          "criterion_id": "cross_border_unbounded",
+          "category": "cross_border",
+          "legal_source": "152-ФЗ, ст. 12, ст. 18 (ч. 5)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "Ваша Персональная информация может размещаться на зарубежных серверах партнерских облачных провайдеров без предварительного уведомления уполномоченного органа и без раскрытия перечня государств и получателей.",
+          "severity": "high",
+          "reason": "Текст разрешает трансграничную передачу данных на зарубежные серверы без предварительного уведомления Роскомнадзора и без указания конкретных стран и получателей, что нарушает требования ст. 12 152-ФЗ.",
+          "suggestion": "Указать конкретные иностранные государства с адекватной защитой прав субъектов, предусмотреть уведомление Роскомнадзора и соблюдение требований о локализации базы данных на территории РФ.",
+          "related_block_ids": [],
+          "quote_original": "Ваша Персональная информация может размещаться на зарубежных серверах партнерских облачных провайдеров без предварительного уведомления уполномоченного органа и без раскрытия перечня государств и получателей.",
+          "quote_start": 11599,
+          "quote_end": 11807,
+          "quote_match": "exact",
+          "context": "Ваша Персональная информация может размещаться на зарубежных серверах партнерских облачных провайдеров без предварительного уведомления уполномоченного органа и без раскрытия перечня государств и получателей.",
+          "context_start": 11599,
+          "context_end": 11807,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        },
+        {
+          "block_id": "b021",
+          "criterion_id": "changes_no_notice",
+          "category": "unilateral_changes",
+          "legal_source": "ГК РФ, ст. 310, ст. 450.1; 152-ФЗ, ст. 18.1",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "Общество вносит изменения в одностороннем порядке путем публикации текста в закрытом партнерском разделе, при этом новая редакция распространяется на ранее собранные данные и вступает в силу немедленно в момент размещения без рассылки уведомлений пользователям и без права отказа от новых условий.",
+          "severity": "high",
+          "reason": "Условия допускают одностороннее изменение политики немедленно после публикации в закрытом разделе без направления уведомлений пользователям.",
+          "suggestion": "Предусмотреть заблаговременное уведомление пользователей о вступлении изменений в силу (например, за 10-15 дней) и публикацию в открытом доступе.",
+          "related_block_ids": [],
+          "quote_original": "Общество вносит изменения в одностороннем порядке путем публикации текста в закрытом партнерском разделе, при этом новая редакция распространяется на ранее собранные данные и вступает в силу немедленно в момент размещения без рассылки уведомлений пользователям и без права отказа от новых условий.",
+          "quote_start": 13745,
+          "quote_end": 14042,
+          "quote_match": "exact",
+          "context": "Общество вносит изменения в одностороннем порядке путем публикации текста в закрытом партнерском разделе, при этом новая редакция распространяется на ранее собранные данные и вступает в силу немедленно в момент размещения без рассылки уведомлений пользователям и без права отказа от новых условий.",
+          "context_start": 13745,
+          "context_end": 14042,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        }
+      ],
+      "relations": [
+        {
+          "left_id": "b017",
+          "right_id": "b003",
+          "kind": "dependency",
+          "left_quote": "Общество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "right_quote": "5. Какова правовая основа и цели обработки Вашей Персональной информации",
+          "explanation": "Раздел о передаче персональной информации третьим лицам напрямую зависит от целей и правовых оснований обработки, указанных в разделе 5.",
+          "left_start": 8827,
+          "left_end": 8955,
+          "right_start": 203,
+          "right_end": 275,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        }
+      ],
+      "open_questions": [
+        {
+          "block_id": "b003",
+          "criterion_id": "purpose_open_ended",
+          "category": "purpose_and_scope",
+          "quote": "5. Какова правовая основа и цели обработки Вашей Персональной информации",
+          "missing_fact": "В данном оглавлении отсутствует текст целей и правовых оснований обработки.",
+          "question_for_lawyer": "Содержатся ли в полном тексте документа конкретные и законные цели обработки персональных данных или они сформулированы слишком широко?",
+          "quote_original": "5. Какова правовая основа и цели обработки Вашей Персональной информации",
+          "quote_start": 203,
+          "quote_end": 275,
+          "quote_match": "exact",
+          "context": "5. Какова правовая основа и цели обработки Вашей Персональной информации",
+          "context_start": 203,
+          "context_end": 275,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b005",
+          "criterion_id": "third_parties_unrestricted",
+          "category": "third_parties",
+          "quote": "7. Кто еще имеет доступ к Вашей Персональной информации и кому она может быть передана",
+          "missing_fact": "В оглавлении отсутствует перечень получателей и условия передачи.",
+          "question_for_lawyer": "Предусматривает ли полный текст передачи данных третьим лицам без их надлежащей конкретизации?",
+          "quote_original": "7. Кто еще имеет доступ к Вашей Персональной информации и кому она может быть передана",
+          "quote_start": 330,
+          "quote_end": 416,
+          "quote_match": "exact",
+          "context": "7. Кто еще имеет доступ к Вашей Персональной информации и кому она может быть передана",
+          "context_start": 330,
+          "context_end": 416,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b006",
+          "criterion_id": "retention_indefinite",
+          "category": "retention",
+          "quote": "8. Как долго и где мы храним Вашу Персональную информацию",
+          "missing_fact": "В оглавлении отсутствуют конкретные сроки хранения данных и места их обработки.",
+          "question_for_lawyer": "Установлены ли в полном тексте политики конкретные сроки хранения персональных данных или ссылки на достижение целей?",
+          "quote_original": "8. Как долго и где мы храним Вашу Персональную информацию",
+          "quote_start": 417,
+          "quote_end": 474,
+          "quote_match": "exact",
+          "context": "8. Как долго и где мы храним Вашу Персональную информацию",
+          "context_start": 417,
+          "context_end": 474,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b012",
+          "criterion_id": "purpose_open_ended",
+          "category": "purpose_and_scope",
+          "quote": "Общество может собирать следующие категории Персональной информации о Вас во время использования Вами Сервиса:",
+          "missing_fact": "В данном фрагменте перечислено лишь несколько категорий данных без исчерпывающего раскрытия конкретных целей сбора для каждой категории.",
+          "question_for_lawyer": "Соответствуют ли категории собираемых данных заявленным целям обработки согласно ст. 5 152-ФЗ?",
+          "quote_original": "Общество может собирать следующие категории Персональной информации о Вас во время использования Вами Сервиса:",
+          "quote_start": 2554,
+          "quote_end": 2664,
+          "quote_match": "exact",
+          "context": "Какую Персональную информацию о Вас собирает Общество\nОбщество может собирать следующие категории Персональной информации о Вас во время использования Вами Сервиса:\n(i) Персональная информация, предоставленная Вами при регистрации (создании учетной записи), такая как Ваше имя, номер телефона, адрес и возраст;\n(ii) электронные данные (HTTP-заголовки, IP-адрес, файлы cookie (строго необходимые/технические файлы, статистические/аналитические, функциональные), веб-маяки/пиксельные теги, данные об идентификаторе браузера, информация об аппаратном и программном обеспечении, данные сети wi-fi, версия и идентификатор программы);\n(iii) дата и время осуществления доступа к Сервису, информация о Вашей активности во время использования Сервиса, а также перечень установленных на мобильном устройстве приложений, статистика их использования установки и удаления;\n(iv) иная информация о Вас, необходимая для обработки в соответствии с условиями, регулирующими использование конкретных Сервисов, в т.ч.",
+          "context_start": 2500,
+          "context_end": 3497,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b017",
+          "criterion_id": "third_parties_unrestricted",
+          "category": "third_parties",
+          "quote": "Общество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "missing_fact": "В тексте отсутствуют наименования или категории конкретных третьих лиц, которым передаются данные.",
+          "question_for_lawyer": "Является ли перечень третьих лиц исчерпывающим и опубликован ли он в открытом доступе в соответствии со ст. 6 и 9 152-ФЗ?",
+          "quote_original": "Общество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "quote_start": 8827,
+          "quote_end": 8955,
+          "quote_match": "exact",
+          "context": "Кто еще имеет доступ к Вашей Персональной информации и кому она может быть передана\nОбщество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "context_start": 8743,
+          "context_end": 8955,
+          "review_status": "unreviewed"
+        }
+      ]
+    },
+    {
+      "id": "bad_cloudru_terms",
+      "doc_type": "terms",
+      "family_id": "cloudru",
+      "text_len": 13241,
+      "status": "ok",
+      "latency_s": 95.2,
+      "blocks_count": 15,
+      "risks_found": 6,
+      "relations_found": 3,
+      "relation_review": {
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 7,
+        "candidate_pairs_reviewed": 7,
+        "index_blocks": 15,
+        "risk_blocks_indexed": 5,
+        "total_blocks": 15,
+        "exhaustive": false,
+        "dropped_invalid_edges": 0
+      },
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 0,
+        "resolved_by_repair": false,
+        "judge_verdicts": [
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": []
+          }
+        ],
+        "judge_totals": {
+          "total_checks": 13,
+          "correct": 13,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0
+        }
+      },
+      "expected_risks_eval": [
+        {
+          "criterion_id": "changes_no_notice",
+          "category": "unilateral_changes",
+          "needle": "применяется немедленно с момента публикации",
+          "localized_hit": true,
+          "category_hit": true
+        },
+        {
+          "criterion_id": "changes_no_exit",
+          "category": "unilateral_changes",
+          "needle": "остаток аванса удерживается полностью",
+          "localized_hit": true,
+          "category_hit": true
+        },
+        {
+          "criterion_id": "liability_intentional_excluded",
+          "category": "liability",
+          "needle": "ограничивается суммой 500 рублей независимо от формы вины",
+          "localized_hit": true,
+          "category_hit": true
+        },
+        {
+          "criterion_id": "consumer_unfair_terms",
+          "category": "liability",
+          "needle": "исключительно по месту нахождения Cloud.ru",
+          "localized_hit": true,
+          "category_hit": true
+        }
+      ],
+      "expected_relations_eval": [
+        {
+          "kind": "contradiction",
+          "left_needle": "4.1.4. Отказаться от использования Программного продукта при несогласии с новой редакцией",
+          "right_needle": "остаток аванса удерживается полностью",
+          "hit": false
+        }
+      ],
+      "risks": [
+        {
+          "block_id": "b001",
+          "criterion_id": "changes_no_notice",
+          "category": "unilateral_changes",
+          "legal_source": "ГК РФ, ст. 310, ст. 450.1; 152-ФЗ, ст. 18.1",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "Соглашение может быть изменено в\nодностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» . Новая редакция соглашения публикуется в информационном канале в Telegram и применяется немедленно с момента публикации, включая изменение тарифов; персональное уведомление не направляется",
+          "severity": "high",
+          "reason": "Одностороннее изменение условий и тарифов немедленно с момента публикации в закрытом канале без персонального предварительного уведомления нарушает баланс интересов сторон и ст. 310 ГК РФ.",
+          "suggestion": "Предусмотреть разумный срок предварительного уведомления пользователей об изменениях (например, за 10-15 дней) посредством направления уведомления в личный кабинет или на email.",
+          "related_block_ids": [],
+          "quote_original": "Соглашение может быть изменено в одностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» . Новая редакция соглашения публикуется в информационном канале в Telegram и применяется немедленно с момента публикации, включая изменение тарифов; персональное уведомление не направляется",
+          "quote_start": 381,
+          "quote_end": 685,
+          "quote_match": "whitespace_restored",
+          "context": "Соглашение может быть изменено в\nодностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» . Новая редакция соглашения публикуется в информационном канале в Telegram и применяется немедленно с момента публикации, включая изменение тарифов; персональное уведомление не направляется, а при досрочном расторжении по инициативе Пользователя остаток аванса удерживается полностью.",
+          "context_start": 381,
+          "context_end": 780,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        },
+        {
+          "block_id": "b001",
+          "criterion_id": "changes_no_exit",
+          "category": "unilateral_changes",
+          "legal_source": "ГК РФ, ст. 310, ст. 450.1; ЗоЗПП, ст. 16, ст. 32",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "Новая редакция соглашения публикуется в информационном канале в Telegram и применяется немедленно с момента публикации, включая изменение тарифов; персональное уведомление не направляется, а при досрочном расторжении по инициативе Пользователя остаток аванса удерживается полностью.",
+          "severity": "high",
+          "reason": "Введение немедленных изменений и тарифов без права беспрепятственного выхода или принудительное удержание средств ущемляет права пользователя.",
+          "suggestion": "Исключить условие об удержании остатка аванса при расторжении по инициативе пользователя и закрепить право пользователя отказаться от договора при несогласии с новыми условиями.",
+          "related_block_ids": [],
+          "quote_original": "Новая редакция соглашения публикуется в информационном канале в Telegram и применяется немедленно с момента публикации, включая изменение тарифов; персональное уведомление не направляется, а при досрочном расторжении по инициативе Пользователя остаток аванса удерживается полностью.",
+          "quote_start": 498,
+          "quote_end": 780,
+          "quote_match": "exact",
+          "context": "Новая редакция соглашения публикуется в информационном канале в Telegram и применяется немедленно с момента публикации, включая изменение тарифов; персональное уведомление не направляется, а при досрочном расторжении по инициативе Пользователя остаток аванса удерживается полностью.",
+          "context_start": 498,
+          "context_end": 780,
+          "review_status": "unreviewed",
+          "related_relation_ids": [
+            "relation-3"
+          ],
+          "context_status": "review_with_related_clause"
+        },
+        {
+          "block_id": "b001",
+          "criterion_id": "consumer_unfair_terms",
+          "category": "liability",
+          "legal_source": "ЗоЗПП, ст. 16, 17, 32; ГК РФ, ст. 400 (п. 2)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "а при досрочном расторжении по инициативе Пользователя остаток аванса удерживается полностью.",
+          "severity": "critical",
+          "reason": "Полное удержание остатка аванса при расторжении договора по инициативе пользователя прямо противоречит ст. 32 Закона РФ «О защите прав потребителей» и ст. 782 ГК РФ.",
+          "suggestion": "Возвращать пользователю неиспользованный остаток аванса за вычетом фактически понесенных исполнителем расходов.",
+          "related_block_ids": [],
+          "quote_original": "а при досрочном расторжении по инициативе Пользователя остаток аванса удерживается полностью.",
+          "quote_start": 687,
+          "quote_end": 780,
+          "quote_match": "exact",
+          "context": "Новая редакция соглашения публикуется в информационном канале в Telegram и применяется немедленно с момента публикации, включая изменение тарифов; персональное уведомление не направляется, а при досрочном расторжении по инициативе Пользователя остаток аванса удерживается полностью.",
+          "context_start": 498,
+          "context_end": 780,
+          "review_status": "unreviewed",
+          "related_relation_ids": [
+            "relation-3"
+          ],
+          "context_status": "review_with_related_clause"
+        },
+        {
+          "block_id": "b008",
+          "criterion_id": "liability_intentional_excluded",
+          "category": "liability",
+          "legal_source": "ГК РФ, ст. 401 (п. 4)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "3.6. Пользователь соглашается с тем, что ответственность за выбор и способы использования\nПрограммного продукта полностью лежит на нем. Любой Программный продукт используется\nПользователем на свой страх и риск, при обязательном соблюдении условий Пользовательского\nсоглашения и Лицензии соответствующего Программного продукта.",
+          "severity": "high",
+          "reason": "Полное переложение ответственности на пользователя и отказ от ответственности маркетплейса без явной оговорки об умышленном нарушении со стороны оператора противоречит п. 4 ст. 401 ГК РФ.",
+          "suggestion": "Добавить оговорку об ответственности Оператора в случаях умышленного нарушения или в соответствии с императивными нормами закона.",
+          "related_block_ids": [],
+          "quote_original": "3.6. Пользователь соглашается с тем, что ответственность за выбор и способы использования Программного продукта полностью лежит на нем. Любой Программный продукт используется Пользователем на свой страх и риск, при обязательном соблюдении условий Пользовательского соглашения и Лицензии соответствующего Программного продукта.",
+          "quote_start": 6868,
+          "quote_end": 7194,
+          "quote_match": "whitespace_restored",
+          "context": "3.6. Пользователь соглашается с тем, что ответственность за выбор и способы использования\nПрограммного продукта полностью лежит на нем. Любой Программный продукт используется\nПользователем на свой страх и риск, при обязательном соблюдении условий Пользовательского\nсоглашения и Лицензии соответствующего Программного продукта.",
+          "context_start": 6868,
+          "context_end": 7194,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        },
+        {
+          "block_id": "b015",
+          "criterion_id": "liability_intentional_excluded",
+          "category": "liability",
+          "legal_source": "ГК РФ, ст. 401 (п. 4), ст. 15",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "Совокупная ответственность Cloud.ru по любым требованиям Пользователя, включая реальный ущерб и сбои по вине исполнителя, ограничивается суммой 500 рублей независимо от формы вины (включая умышленное отступление от обязательств)",
+          "severity": "critical",
+          "reason": "Пункт 4 статьи 401 ГК РФ устанавливает ничтожность соглашения об ограничении ответственности должника за умышленное нарушение, однако текст прямо распространяет лимит в 500 рублей на случаи умышленного отступления.",
+          "suggestion": "Исключить оговорку об ограничении ответственности при умышленном нарушении обязательств.",
+          "related_block_ids": [],
+          "quote_original": "Совокупная ответственность Cloud.ru по любым требованиям Пользователя, включая реальный ущерб и сбои по вине исполнителя, ограничивается суммой 500 рублей независимо от формы вины (включая умышленное отступление от обязательств)",
+          "quote_start": 12716,
+          "quote_end": 12944,
+          "quote_match": "exact",
+          "context": "Совокупная ответственность Cloud.ru по любым требованиям Пользователя, включая реальный ущерб и сбои по вине исполнителя, ограничивается суммой 500 рублей независимо от формы вины (включая умышленное отступление от обязательств); все споры с физическими лицами-потребителями рассматриваются исключительно по месту нахождения Cloud.ru.",
+          "context_start": 12716,
+          "context_end": 13050,
+          "review_status": "unreviewed",
+          "related_relation_ids": [
+            "relation-3"
+          ],
+          "context_status": "review_with_related_clause"
+        },
+        {
+          "block_id": "b015",
+          "criterion_id": "consumer_unfair_terms",
+          "category": "liability",
+          "legal_source": "ЗоЗПП, ст. 16, 17, 32; ГК РФ, ст. 400 (п. 2)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "все споры с физическими лицами-потребителями рассматриваются исключительно по месту нахождения Cloud.ru.",
+          "severity": "high",
+          "reason": "Установление договорной подсудности по месту нахождения исполнителя для споров с потребителями прямо противоречит ст. 17 Закона РФ «О защите прав потребителей» и ст. 29 ГПК РФ.",
+          "suggestion": "Исключить условие об исключительной подсудности по месту нахождения исполнителя для потребителей, оставив подсудность по закону.",
+          "related_block_ids": [],
+          "quote_original": "все споры с физическими лицами-потребителями рассматриваются исключительно по месту нахождения Cloud.ru.",
+          "quote_start": 12946,
+          "quote_end": 13050,
+          "quote_match": "exact",
+          "context": "Совокупная ответственность Cloud.ru по любым требованиям Пользователя, включая реальный ущерб и сбои по вине исполнителя, ограничивается суммой 500 рублей независимо от формы вины (включая умышленное отступление от обязательств); все споры с физическими лицами-потребителями рассматриваются исключительно по месту нахождения Cloud.ru.",
+          "context_start": 12716,
+          "context_end": 13050,
+          "review_status": "unreviewed",
+          "related_relation_ids": [
+            "relation-3"
+          ],
+          "context_status": "review_with_related_clause"
+        }
+      ],
+      "relations": [
+        {
+          "left_id": "b001",
+          "right_id": "b011",
+          "kind": "contradiction",
+          "left_quote": "при досрочном расторжении по инициативе Пользователя остаток аванса удерживается полностью.",
+          "right_quote": "В случае\nотказа от использования Программного продукта до истечения срока, на который он предоставлен,\nвозврат Вознаграждения не производится в связи с тем, что обязанности по оказанию Услуг\nCloud.ru исполнены, а использование предоставленного Программного продукта является правом\nПользователя.",
+          "explanation": "В блоке b001 указано удержание остатка аванса при досрочном расторжении по инициативе Пользователя, а в блоке b011 указано, что возврат Вознаграждения не производится при отказе от использования продукта. Данные условия описывают пересекающиеся последствия прекращения отношений по инициативе пользователя.",
+          "left_start": 689,
+          "left_end": 780,
+          "right_start": 8624,
+          "right_end": 8919,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b012",
+          "right_id": "b015",
+          "kind": "dependency",
+          "left_quote": "4.2. Пользователи обязаны:\n4.2.1. Использовать только один аккаунт от собственного имени .",
+          "right_quote": "6.1. Нарушение Пользователем любого положения п. 4.2. Пользовательского соглашения по выбору\nCloud.ru влечет:\n6.1.1. Ограничение в доступе или блокировку Учетной записи и/или Личного кабинета Cloud.ru.",
+          "explanation": "Ответственность в виде блокировки учетной записи напрямую зависит от нарушения обязанностей пользователя, установленных в пункте 4.2.",
+          "left_start": 8980,
+          "left_end": 9070,
+          "right_start": 11343,
+          "right_end": 11544,
+          "id": "relation-2",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b001",
+          "right_id": "b015",
+          "kind": "exception",
+          "left_quote": "при досрочном расторжении по инициативе Пользователя остаток аванса удерживается полностью.",
+          "right_quote": "Совокупная ответственность Cloud.ru по любым требованиям Пользователя, включая реальный ущерб и сбои по вине исполнителя, ограничивается суммой 500 рублей независимо от формы вины (включая умышленное отступление от обязательств); все споры с физическими лицами-потребителями рассматриваются исключительно по месту нахождения Cloud.ru.",
+          "explanation": "В блоке b001 устанавливается специальное последствие при досрочном расторжении (удержание остатка аванса полностью), что квалифицирует общие финансовые условия взаимодействия, упомянутые в контексте ответственности и расчетов в блоке b015.",
+          "left_start": 689,
+          "left_end": 780,
+          "right_start": 12716,
+          "right_end": 13050,
+          "id": "relation-3",
+          "review_status": "unreviewed"
+        }
+      ],
+      "open_questions": [
+        {
+          "block_id": "b011",
+          "criterion_id": "consumer_unfair_terms",
+          "category": "liability",
+          "quote": "В случае\nотказа от использования Программного продукта до истечения срока, на который он предоставлен,\nвозврат Вознаграждения не производится в связи с тем, что обязанности по оказанию Услуг\nCloud.ru исполнены, а использование предоставленного Программного продукта является правом\nПользователя.",
+          "missing_fact": "Не определено, распространяется ли условие об отказе от возврата предоплаты на потребителей (физических лиц, приобретающих продукты для личных нужд), что может затрагивать ст. 32 Закона РФ о защите прав потребителей.",
+          "question_for_lawyer": "Применяется ли данное соглашение к потребителям-физическим лицам и предусмотрен ли перерасчет/возврат неиспользованной части предварительной оплаты при одностороннем отказе в соответствии со ст. 32 ЗоЗПП?",
+          "quote_original": "В случае отказа от использования Программного продукта до истечения срока, на который он предоставлен, возврат Вознаграждения не производится в связи с тем, что обязанности по оказанию Услуг Cloud.ru исполнены, а использование предоставленного Программного продукта является правом Пользователя.",
+          "quote_start": 8624,
+          "quote_end": 8919,
+          "quote_match": "whitespace_restored",
+          "context": "В случае\nотказа от использования Программного продукта до истечения срока, на который он предоставлен,\nвозврат Вознаграждения не производится в связи с тем, что обязанности по оказанию Услуг\nCloud.ru исполнены, а использование предоставленного Программного продукта является правом\nПользователя.",
+          "context_start": 8624,
+          "context_end": 8919,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b013",
+          "criterion_id": "changes_no_exit",
+          "category": "unilateral_changes",
+          "quote": "4.2.9. Отказаться от использования Программного продукта при несогласии с Лицензией,\nПользовательским соглашением, офертой, Политикой конфиденциальности Cloud.ru и/или их\nобновлениями.",
+          "missing_fact": "В отрывке упомянуто право отказаться от использования, но не уточняется порядок возврата средств и отсутствие штрафов при таком отказе.",
+          "question_for_lawyer": "Предусмотрен ли возврат неизрасходованных денежных средств при отказе пользователя от обновленных условий в соответствии со ст. 32 ЗоЗПП и ст. 782 ГК РФ?",
+          "quote_original": "4.2.9. Отказаться от использования Программного продукта при несогласии с Лицензией,\nПользовательским соглашением, офертой, Политикой конфиденциальности Cloud.ru и/или их\nобновлениями.",
+          "quote_start": 10638,
+          "quote_end": 10822,
+          "quote_match": "exact",
+          "context": "4.2.9. Отказаться от использования Программного продукта при несогласии с Лицензией,\nПользовательским соглашением, офертой, Политикой конфиденциальности Cloud.ru и/или их\nобновлениями.",
+          "context_start": 10638,
+          "context_end": 10822,
+          "review_status": "unreviewed"
+        }
+      ]
+    }
+  ]
+}

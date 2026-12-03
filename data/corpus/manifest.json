@@ -585,12 +585,14 @@
     "company": "СКБ Контур",
     "url": "https://kontur.ru/about/policy",
     "format": "html",
-    "retrieved_at": "2026-11-25T21:45:27.059772+00:00",
+    "retrieved_at": "2026-12-03T14:21:42.928520+00:00",
     "label": "reference_candidate",
     "expert_reviewed": false,
     "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
-    "status": "failed",
-    "error": "URLError: <urlopen error _ssl.c:990: The handshake operation timed out>"
+    "status": "downloaded",
+    "extraction": "Embedded browser DOM innerText",
+    "characters": 43553,
+    "text_sha256": "7a39056a88cc0cbbca04166a48f6db7fb734b4a11faa5f7dde958c698600ddbc"
   },
   {
     "id": "kontur_site_consent",
@@ -611,12 +613,14 @@
     "company": "СКБ Контур",
     "url": "https://kontur.ru/about/policy/cookies",
     "format": "html",
-    "retrieved_at": "2026-11-25T21:45:27.077844+00:00",
+    "retrieved_at": "2026-12-03T14:21:42.930440+00:00",
     "label": "reference_candidate",
     "expert_reviewed": false,
     "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
-    "status": "failed",
-    "error": "URLError: <urlopen error _ssl.c:990: The handshake operation timed out>"
+    "status": "downloaded",
+    "extraction": "Embedded browser DOM innerText",
+    "characters": 6160,
+    "text_sha256": "51e453d0d221432e81a709c71d61830f19202c9dc8c65174f8ebdac6fcb1554c"
   },
   {
     "id": "mts_privacy",
@@ -1022,5 +1026,185 @@
     "sha256": "42d746b6ddd82062671d524aaddebce3f6ee3d0d6455df8f324fae89220f81d6",
     "text_sha256": "c724a81c86ac826adeda3dc0acc7d242c24da6d567a22be06d5088f4f2fc6c97",
     "characters": 76029
+  },
+  {
+    "id": "cloudru_consent",
+    "doc_type": "consent",
+    "company": "Cloud.ru",
+    "url": "https://cdn.cloud.ru/docs/legal/security/cybersecurity-pd/pd-processing-consent-site.pdf",
+    "format": "pdf",
+    "status": "downloaded",
+    "characters": 6184,
+    "text_sha256": "0eefb443e62446447a06e95419d42d0dcc0761c44c692dec2430c00aeb647f09"
+  },
+  {
+    "id": "cloudru_events_consent",
+    "doc_type": "consent",
+    "company": "Cloud.ru",
+    "url": "https://cdn.cloud.ru/docs/legal/security/cybersecurity-pd/pd-processing-consent-online-events.pdf",
+    "format": "pdf",
+    "status": "downloaded",
+    "characters": 5822,
+    "text_sha256": "e218136716d274ea96880abdd47c5c18c6003f42697ec2adbeee56684951e870"
+  },
+  {
+    "id": "bitrix24_consent",
+    "doc_type": "consent",
+    "company": "Битрикс24",
+    "url": "https://www.bitrix24.ru/about/agreement_fb.php",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 13822,
+    "text_sha256": "9b1a4835eb77844ddce0d97de690caf96f90c55eeae82fe465c9298d42f53ddf"
+  },
+  {
+    "id": "bitrix24_partners_consent",
+    "doc_type": "consent",
+    "company": "Битрикс24",
+    "url": "https://www.bitrix24.ru/about/pd_partneram.php",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 14520,
+    "text_sha256": "fa6fcc70aa304ba43b29cbd4ffa2090ac3d3699f09bcc4f28e5f6b1981dad2bd"
+  },
+  {
+    "id": "hse_consent",
+    "doc_type": "consent",
+    "company": "НИУ ВШЭ",
+    "url": "https://www.hse.ru/consent",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 4277,
+    "text_sha256": "2d262ccda75751c35dd071b75272589896ed67a7d7e95cf2e0daaadf2524723a"
+  },
+  {
+    "id": "vsk_uni_consent",
+    "doc_type": "consent",
+    "company": "ВСК",
+    "url": "https://university.vsk.ru/soglasie_na_obrabotku_personalnyh_dannyh",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 5575,
+    "text_sha256": "d48ded339627fe18240686d78ab676900cb173cfec4cb5e93b5d59987d1e8d49"
+  },
+  {
+    "id": "skillbox_consent",
+    "doc_type": "consent",
+    "company": "Skillbox",
+    "url": "https://skillbox.ru/legal-docs/chou/file/soglasie_na_obrabotku_personalnyh_dannyh/version-170226.pdf",
+    "format": "pdf",
+    "status": "downloaded",
+    "characters": 4045,
+    "text_sha256": "d287cd10a46c0b2a9d8e785acf8a02e90ac666f8bb3e01c64c06068837653409"
+  },
+  {
+    "id": "mts_ai_consent",
+    "doc_type": "consent",
+    "company": "МТС ИИ",
+    "url": "https://mts.ai/ru/soglasie-na-obrabotku-personalnyh-dannyh/",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 8233,
+    "text_sha256": "f2ac12b931e4d530cce2b4858d12b23167bf980f0e50321b3f5adfedddcfd74c"
+  },
+  {
+    "id": "cloudru_privacy",
+    "doc_type": "privacy",
+    "company": "Cloud.ru",
+    "url": "https://cdn.cloud.ru/docs/legal/security/cybersecurity-pd/confidentiality-policy.pdf",
+    "format": "pdf",
+    "status": "downloaded",
+    "characters": 46299,
+    "text_sha256": "40b1b47044a0eb5869e693ecb4ff91afec3dd1fecd1a061ee7bb1e8000be7014"
+  },
+  {
+    "id": "hh_privacy",
+    "doc_type": "privacy",
+    "company": "HeadHunter",
+    "url": "https://hh.ru/article/personal_data",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 9047,
+    "text_sha256": "8bc2a7898d0762b48b4f3db4426396ef499e1f3a981b2a1aad6b79052309296c"
+  },
+  {
+    "id": "stepik_privacy",
+    "doc_type": "privacy",
+    "company": "Stepik",
+    "url": "https://welcome.stepik.org/ru/privacy",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 41962,
+    "text_sha256": "0bcde97aba463036b869d9555b14cc7918b97f6366d8e519f3bc903e9365f89a"
+  },
+  {
+    "id": "habr_career_privacy",
+    "doc_type": "privacy",
+    "company": "Хабр Карьера",
+    "url": "https://career.habr.com/info/legal/pp",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 15705,
+    "text_sha256": "7cd51a0d00eb1d334617cebcaaad6b30738d89c33a5e96b4f0890ef72a152e20"
+  },
+  {
+    "id": "rambler_privacy",
+    "doc_type": "privacy",
+    "company": "Рамблер",
+    "url": "https://help.rambler.ru/legal/1142?p=id",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 13068,
+    "text_sha256": "45c84ce8649f5f3c6f7f1d31b708578305a8029d7898f970597120cf32eeecbf"
+  },
+  {
+    "id": "cloudru_marketplace_terms",
+    "doc_type": "terms",
+    "company": "Cloud.ru",
+    "url": "https://cdn.cloud.ru/docs/legal/marketplace/agreement/current-version/agreement.pdf",
+    "format": "pdf",
+    "status": "downloaded",
+    "characters": 13664,
+    "text_sha256": "1c8ead23e791bc5eb55959721c44a63819cae79f4e7c21bef390373de4ccc061"
+  },
+  {
+    "id": "habr_career_terms",
+    "doc_type": "terms",
+    "company": "Хабр Карьера",
+    "url": "https://career.habr.com/info/legal/agreement",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 37437,
+    "text_sha256": "404494963e1c50062140c1d84ddbb08690e543dc77bb5fecf00edcf9c7897477"
+  },
+  {
+    "id": "stepik_terms",
+    "doc_type": "terms",
+    "company": "Stepik",
+    "url": "https://welcome.stepik.org/ru/terms",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 49569,
+    "text_sha256": "3933075e22baacb81e36e299f9aada580c16a2378216a741e1f12926461a7d02"
+  },
+  {
+    "id": "hh_terms",
+    "doc_type": "terms",
+    "company": "HeadHunter",
+    "url": "https://hh.ru/terms",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 129746,
+    "text_sha256": "a8122edd73dfb9be5c526d6087d3d2f5febc01484a6d947a2f8650ef172c0770"
+  },
+  {
+    "id": "rambler_terms",
+    "doc_type": "terms",
+    "company": "Рамблер",
+    "url": "https://help.rambler.ru/legal/1430",
+    "format": "html",
+    "status": "downloaded",
+    "characters": 16679,
+    "text_sha256": "c9e1b21e24a61b57fd7265c78dbc570b52041d69039a7cea43d70781369c01b0"
   }
 ]

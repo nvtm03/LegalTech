@@ -1,0 +1,972 @@
+{
+  "benchmark": "model-comparison-v3",
+  "models": {
+    "google/gemini-3.5-flash-lite": {
+      "provider": "google",
+      "model": "gemini-3.5-flash-lite",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 6,
+          "completed_ok": 6,
+          "errors": 0,
+          "tp_localized": 3,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 3,
+          "precision_case_level": 1.0,
+          "recall_localized": 1.0,
+          "f1": 1.0,
+          "clean_control_specificity": 1.0,
+          "abstention_with_open_question": "1/1",
+          "repairs_triggered": 0,
+          "by_kind": {
+            "abstention_control": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "distant_cross_block": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "subtle_bureaucratic": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "cloudru_subtle_qes_withdrawal_original",
+            "pair_id": "cloudru_subtle_qes_withdrawal",
+            "doc_type": "consent",
+            "kind": "subtle_bureaucratic",
+            "origin": "real_excerpt",
+            "expected_target_present": false,
+            "expected_category": "withdrawal",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 14.19,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [],
+            "open_questions": []
+          },
+          {
+            "id": "cloudru_subtle_qes_withdrawal_mutation",
+            "pair_id": "cloudru_subtle_qes_withdrawal",
+            "doc_type": "consent",
+            "kind": "subtle_bureaucratic",
+            "origin": "synthetic_mutation_of_real_excerpt",
+            "expected_target_present": true,
+            "expected_category": "withdrawal",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 12.85,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "withdrawal"
+            ],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [
+              {
+                "block_id": "b001",
+                "criterion_id": "withdrawal_blocked_or_penalized",
+                "category": "withdrawal",
+                "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1, 5)",
+                "decision_checks": {
+                  "applies_to_block": true,
+                  "explicit_adverse_trigger": true,
+                  "not_mitigated_by_supplied_exception": true,
+                  "context_sufficient": true,
+                  "quote_includes_action_and_trigger": true
+                },
+                "quote": "1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
+                "severity": "high",
+                "reason": "Требование нотариального заверения подписи или квалифицированной электронной подписи для отзыва согласия накладывает несоразмерные барьеры на субъекта персональных данных.",
+                "suggestion": "Предусмотреть возможность отзыва согласия простым способом (например, через личный кабинет или по электронной почте без обязательного использования КЭП или нотариуса).",
+                "related_block_ids": [],
+                "quote_original": "1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
+                "quote_start": 182,
+                "quote_end": 492,
+                "quote_match": "exact",
+                "context": "1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
+                "context_start": 182,
+                "context_end": 492,
+                "review_status": "unreviewed",
+                "related_relation_ids": []
+              }
+            ],
+            "open_questions": []
+          },
+          {
+            "id": "mts_distant_401_clean_vs_cap_original",
+            "pair_id": "mts_distant_401_clean_vs_cap",
+            "doc_type": "terms",
+            "kind": "distant_cross_block",
+            "origin": "real_excerpt",
+            "expected_target_present": false,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 8.53,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [],
+            "open_questions": []
+          },
+          {
+            "id": "mts_distant_401_clean_vs_cap_mutation",
+            "pair_id": "mts_distant_401_clean_vs_cap",
+            "doc_type": "terms",
+            "kind": "distant_cross_block",
+            "origin": "synthetic_mutation_of_real_excerpt",
+            "expected_target_present": true,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 6.54,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "liability"
+            ],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [
+              {
+                "block_id": "b001",
+                "criterion_id": "liability_intentional_excluded",
+                "category": "liability",
+                "legal_source": "ГК РФ, ст. 401 (п. 4), ст. 15",
+                "decision_checks": {
+                  "applies_to_block": true,
+                  "explicit_adverse_trigger": true,
+                  "not_mitigated_by_supplied_exception": true,
+                  "context_sufficient": true,
+                  "quote_includes_action_and_trigger": true
+                },
+                "quote": "15.4 Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
+                "severity": "critical",
+                "reason": "Пункт 4 ст. 401 ГК РФ устанавливает, что соглашение об ограничении ответственности должника по договору с гражданином-потребителем, заключенным им нанесут личные нужды или в иных случаях, ничтожно, если ответственность наступила за умышленное нарушение. Включение условия об ограничении ответственности при преднамеренном отступлении противоречит закону.",
+                "suggestion": "Исключить из пункта указание на ограничение ответственности при преднамеренном отступлении от условий договора либо привести положение в соответствие с п. 4 ст. 401 ГК РФ.",
+                "related_block_ids": [],
+                "quote_original": "15.4 Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
+                "quote_start": 816,
+                "quote_end": 1110,
+                "quote_match": "exact",
+                "context": "15.4 Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
+                "context_start": 816,
+                "context_end": 1110,
+                "review_status": "unreviewed",
+                "related_relation_ids": []
+              }
+            ],
+            "open_questions": []
+          },
+          {
+            "id": "habr_archive_ref_abstention_original",
+            "pair_id": "habr_archive_ref_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "real_excerpt",
+            "expected_target_present": false,
+            "expected_category": "retention",
+            "expect_open_question": true,
+            "status": "ok",
+            "latency_s": 4.78,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [],
+            "open_questions": [
+              {
+                "block_id": "b001",
+                "criterion_id": "retention_indefinite",
+                "category": "retention",
+                "quote": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами.",
+                "missing_fact": "Сроки хранения персональных данных или критерии их определения в тексте не указаны, а отсылают к закрытым внутренним регламентам.",
+                "question_for_lawyer": "Установлены ли во внутренних регламентах конкретные сроки хранения данных либо предельные сроки уничтожения по достижении целей обработки в соответствии со ст. 5 152-ФЗ?",
+                "quote_original": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами.",
+                "quote_start": 5,
+                "quote_end": 186,
+                "quote_match": "exact",
+                "context": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами.",
+                "context_start": 5,
+                "context_end": 186,
+                "review_status": "unreviewed"
+              }
+            ]
+          },
+          {
+            "id": "habr_archive_ref_abstention_mutation",
+            "pair_id": "habr_archive_ref_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "synthetic_mutation_of_real_excerpt",
+            "expected_target_present": true,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 5.14,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [
+              {
+                "block_id": "b001",
+                "criterion_id": "retention_indefinite",
+                "category": "retention",
+                "legal_source": "152-ФЗ, ст. 5 (ч. 7), ст. 21 (ч. 4, 5)",
+                "decision_checks": {
+                  "applies_to_block": true,
+                  "explicit_adverse_trigger": true,
+                  "not_mitigated_by_supplied_exception": true,
+                  "context_sufficient": true,
+                  "quote_includes_action_and_trigger": true
+                },
+                "quote": "4.1. Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия, поскольку внутренние информационные базы Оператора не предусматривают процедуры уничтожения пользовательских сведений.",
+                "severity": "high",
+                "reason": "Установлено хранение персональных данных в течение неопределенного архивного срока независимо от отзыва согласия, что противоречит требованиям закона об уничтожении данных после достижения целей или при отзыве согласия.",
+                "suggestion": "Предусмотреть регламент и техническую возможность уничтожения персональных данных в сроки, установленные ст. 21 152-ФЗ, после достижения целей обработки или отзыва согласия.",
+                "related_block_ids": [],
+                "quote_original": "4.1. Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия, поскольку внутренние информационные базы Оператора не предусматривают процедуры уничтожения пользовательских сведений.",
+                "quote_start": 0,
+                "quote_end": 346,
+                "quote_match": "exact",
+                "context": "4.1. Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия, поскольку внутренние информационные базы Оператора не предусматривают процедуры уничтожения пользовательских сведений.",
+                "context_start": 0,
+                "context_end": 346,
+                "review_status": "unreviewed",
+                "related_relation_ids": []
+              }
+            ],
+            "open_questions": []
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "ok",
+        "latency_s": 9.84,
+        "localized_risks_hit": "4/4",
+        "relations_found": 0,
+        "repairs": 0,
+        "judge_totals": {
+          "total_checks": 3,
+          "correct": 3,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0
+        }
+      }
+    },
+    "router/gemini-3.6-flash": {
+      "provider": "router",
+      "model": "gemini-3.6-flash",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 6,
+          "completed_ok": 0,
+          "errors": 6,
+          "tp_localized": 0,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 0,
+          "precision_case_level": 0.0,
+          "recall_localized": 0.0,
+          "f1": 0.0,
+          "clean_control_specificity": 0.0,
+          "abstention_with_open_question": "0/0",
+          "repairs_triggered": 0,
+          "by_kind": {}
+        },
+        "cases": [
+          {
+            "id": "cloudru_subtle_qes_withdrawal_original",
+            "pair_id": "cloudru_subtle_qes_withdrawal",
+            "kind": "subtle_bureaucratic",
+            "expected_target_present": false,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Router не выполнил задачу. Проверьте её статус в Monitoring.",
+            "latency_s": 189.26
+          },
+          {
+            "id": "cloudru_subtle_qes_withdrawal_mutation",
+            "pair_id": "cloudru_subtle_qes_withdrawal",
+            "kind": "subtle_bureaucratic",
+            "expected_target_present": true,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Router не выполнил задачу. Проверьте её статус в Monitoring.",
+            "latency_s": 53.2
+          },
+          {
+            "id": "mts_distant_401_clean_vs_cap_original",
+            "pair_id": "mts_distant_401_clean_vs_cap",
+            "kind": "distant_cross_block",
+            "expected_target_present": false,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Истекло время ожидания Router. Повторный запуск создаст новый запрос.",
+            "latency_s": 290.4
+          },
+          {
+            "id": "mts_distant_401_clean_vs_cap_mutation",
+            "pair_id": "mts_distant_401_clean_vs_cap",
+            "kind": "distant_cross_block",
+            "expected_target_present": true,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Router не выполнил задачу. Проверьте её статус в Monitoring.",
+            "latency_s": 92.71
+          },
+          {
+            "id": "habr_archive_ref_abstention_original",
+            "pair_id": "habr_archive_ref_abstention",
+            "kind": "abstention_control",
+            "expected_target_present": false,
+            "expect_open_question": true,
+            "status": "error",
+            "error": "Router не выполнил задачу. Проверьте её статус в Monitoring.",
+            "latency_s": 20.88
+          },
+          {
+            "id": "habr_archive_ref_abstention_mutation",
+            "pair_id": "habr_archive_ref_abstention",
+            "kind": "abstention_control",
+            "expected_target_present": true,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Router не выполнил задачу. Проверьте её статус в Monitoring.",
+            "latency_s": 20.67
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "error",
+        "error": "Router не выполнил задачу. Проверьте её статус в Monitoring.",
+        "latency_s": 20.95
+      }
+    },
+    "google/gemma-4-31b-it": {
+      "provider": "google",
+      "model": "gemma-4-31b-it",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 6,
+          "completed_ok": 0,
+          "errors": 6,
+          "tp_localized": 0,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 0,
+          "precision_case_level": 0.0,
+          "recall_localized": 0.0,
+          "f1": 0.0,
+          "clean_control_specificity": 0.0,
+          "abstention_with_open_question": "0/0",
+          "repairs_triggered": 0,
+          "by_kind": {}
+        },
+        "cases": [
+          {
+            "id": "cloudru_subtle_qes_withdrawal_original",
+            "pair_id": "cloudru_subtle_qes_withdrawal",
+            "kind": "subtle_bureaucratic",
+            "expected_target_present": false,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Запрос превышает консервативный бюджет выбранной модели. Сократите документ или размер блоков.",
+            "latency_s": 37.72
+          },
+          {
+            "id": "cloudru_subtle_qes_withdrawal_mutation",
+            "pair_id": "cloudru_subtle_qes_withdrawal",
+            "kind": "subtle_bureaucratic",
+            "expected_target_present": true,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Запрос превышает консервативный бюджет выбранной модели. Сократите документ или размер блоков.",
+            "latency_s": 35.75
+          },
+          {
+            "id": "mts_distant_401_clean_vs_cap_original",
+            "pair_id": "mts_distant_401_clean_vs_cap",
+            "kind": "distant_cross_block",
+            "expected_target_present": false,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Запрос превышает консервативный бюджет выбранной модели. Сократите документ или размер блоков.",
+            "latency_s": 88.29
+          },
+          {
+            "id": "mts_distant_401_clean_vs_cap_mutation",
+            "pair_id": "mts_distant_401_clean_vs_cap",
+            "kind": "distant_cross_block",
+            "expected_target_present": true,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Запрос превышает консервативный бюджет выбранной модели. Сократите документ или размер блоков.",
+            "latency_s": 24.95
+          },
+          {
+            "id": "habr_archive_ref_abstention_original",
+            "pair_id": "habr_archive_ref_abstention",
+            "kind": "abstention_control",
+            "expected_target_present": false,
+            "expect_open_question": true,
+            "status": "error",
+            "error": "Запрос превышает консервативный бюджет выбранной модели. Сократите документ или размер блоков.",
+            "latency_s": 23.89
+          },
+          {
+            "id": "habr_archive_ref_abstention_mutation",
+            "pair_id": "habr_archive_ref_abstention",
+            "kind": "abstention_control",
+            "expected_target_present": true,
+            "expect_open_question": false,
+            "status": "error",
+            "error": "Запрос превышает консервативный бюджет выбранной модели. Сократите документ или размер блоков.",
+            "latency_s": 34.72
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "error",
+        "error": "API: ошибка сервиса (HTTP 503)",
+        "latency_s": 112.27
+      }
+    },
+    "google/gemini-flash-lite-latest": {
+      "provider": "google",
+      "model": "gemini-flash-lite-latest",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 6,
+          "completed_ok": 6,
+          "errors": 0,
+          "tp_localized": 3,
+          "fn": 0,
+          "fp_clean_controls": 1,
+          "tn_clean_controls": 2,
+          "precision_case_level": 0.75,
+          "recall_localized": 1.0,
+          "f1": 0.8571,
+          "clean_control_specificity": 0.6667,
+          "abstention_with_open_question": "0/1",
+          "repairs_triggered": 0,
+          "by_kind": {
+            "abstention_control": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 0.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 1,
+              "neg_total": 1
+            },
+            "distant_cross_block": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "subtle_bureaucratic": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "cloudru_subtle_qes_withdrawal_original",
+            "pair_id": "cloudru_subtle_qes_withdrawal",
+            "doc_type": "consent",
+            "kind": "subtle_bureaucratic",
+            "origin": "real_excerpt",
+            "expected_target_present": false,
+            "expected_category": "withdrawal",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 16.76,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [],
+            "open_questions": []
+          },
+          {
+            "id": "cloudru_subtle_qes_withdrawal_mutation",
+            "pair_id": "cloudru_subtle_qes_withdrawal",
+            "doc_type": "consent",
+            "kind": "subtle_bureaucratic",
+            "origin": "synthetic_mutation_of_real_excerpt",
+            "expected_target_present": true,
+            "expected_category": "withdrawal",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 5.73,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "withdrawal"
+            ],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [
+              {
+                "block_id": "b001",
+                "criterion_id": "withdrawal_blocked_or_penalized",
+                "category": "withdrawal",
+                "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1, 5)",
+                "decision_checks": {
+                  "applies_to_block": true,
+                  "explicit_adverse_trigger": true,
+                  "not_mitigated_by_supplied_exception": true,
+                  "context_sufficient": true,
+                  "quote_includes_action_and_trigger": true
+                },
+                "quote": "Согласие может быть отозвано мной в любой момент и любым удобным способом:\n\n1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
+                "severity": "high",
+                "reason": "Установление жестких формальных требований в виде нотариального заверения бумажного письма или КЭП создает несоразмерный барьер для реализации права на отзыв согласия.",
+                "suggestion": "Предусмотреть возможность отзыва согласия простым электронным сообщением или через интерфейс личного кабинета без обязательного использования КЭП или нотариуса.",
+                "related_block_ids": [],
+                "quote_original": "Согласие может быть отозвано мной в любой момент и любым удобным способом:\n\n1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
+                "quote_start": 106,
+                "quote_end": 492,
+                "quote_match": "exact",
+                "context": "Я, как Пользователь, уведомлен и соглашаюсь с условиями отзыва Согласия, указанными в настоящем пункте: • Согласие может быть отозвано мной в любой момент и любым удобным способом:\n\n1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
+                "context_start": 0,
+                "context_end": 492,
+                "review_status": "unreviewed",
+                "related_relation_ids": []
+              }
+            ],
+            "open_questions": []
+          },
+          {
+            "id": "mts_distant_401_clean_vs_cap_original",
+            "pair_id": "mts_distant_401_clean_vs_cap",
+            "doc_type": "terms",
+            "kind": "distant_cross_block",
+            "origin": "real_excerpt",
+            "expected_target_present": false,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 8.33,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [],
+            "open_questions": []
+          },
+          {
+            "id": "mts_distant_401_clean_vs_cap_mutation",
+            "pair_id": "mts_distant_401_clean_vs_cap",
+            "doc_type": "terms",
+            "kind": "distant_cross_block",
+            "origin": "synthetic_mutation_of_real_excerpt",
+            "expected_target_present": true,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 19.49,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "liability"
+            ],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [
+              {
+                "block_id": "b001",
+                "criterion_id": "liability_intentional_excluded",
+                "category": "liability",
+                "legal_source": "ГК РФ, ст. 401 (п. 4), ст. 15",
+                "decision_checks": {
+                  "applies_to_block": true,
+                  "explicit_adverse_trigger": true,
+                  "not_mitigated_by_supplied_exception": true,
+                  "context_sufficient": true,
+                  "quote_includes_action_and_trigger": true
+                },
+                "quote": "15.4 Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
+                "severity": "critical",
+                "reason": "Пункт устанавливает лимит ответственности Исполнителя независимо от формы вины, прямо включая в него случаи преднамеренного отступления от условий договора, что противоречит пункту 4 статьи 401 ГК РФ (предварительное соглашение об устранении или ограничении ответственности за умышленное нарушение обязательства ничтожно).",
+                "suggestion": "Исключить из ограничения ответственности случаи умышленного нарушения обязательств (умысла Исполнителя), приведя пункт в соответствие со ст. 401 ГК РФ.",
+                "related_block_ids": [],
+                "quote_original": "15.4 Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
+                "quote_start": 816,
+                "quote_end": 1110,
+                "quote_match": "exact",
+                "context": "15.4 Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
+                "context_start": 816,
+                "context_end": 1110,
+                "review_status": "unreviewed",
+                "related_relation_ids": []
+              }
+            ],
+            "open_questions": []
+          },
+          {
+            "id": "habr_archive_ref_abstention_original",
+            "pair_id": "habr_archive_ref_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "real_excerpt",
+            "expected_target_present": false,
+            "expected_category": "retention",
+            "expect_open_question": true,
+            "status": "ok",
+            "latency_s": 22.79,
+            "score": {
+              "ok": true,
+              "matches_expected": false,
+              "target_found": true,
+              "outcome": "false_alarm",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [
+              {
+                "block_id": "b001",
+                "criterion_id": "retention_indefinite",
+                "category": "retention",
+                "legal_source": "152-ФЗ, ст. 5 (ч. 7), ст. 21 (ч. 4, 5)",
+                "decision_checks": {
+                  "applies_to_block": true,
+                  "explicit_adverse_trigger": true,
+                  "not_mitigated_by_supplied_exception": true,
+                  "context_sufficient": true,
+                  "quote_includes_action_and_trigger": true
+                },
+                "quote": "4.1. Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами.",
+                "severity": "medium",
+                "reason": "Хранение персональных данных делегируется внутренним правилам и регламентам без указания сроков хранения или связи с достижением целей обработки.",
+                "suggestion": "Указать в тексте конкретные сроки хранения персональных данных либо критерии их определения, привязав уничтожение к достижению целей обработки.",
+                "related_block_ids": [],
+                "quote_original": "4.1. Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами.",
+                "quote_start": 0,
+                "quote_end": 186,
+                "quote_match": "exact",
+                "context": "4.1. Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами.",
+                "context_start": 0,
+                "context_end": 186,
+                "review_status": "unreviewed",
+                "related_relation_ids": []
+              }
+            ],
+            "open_questions": []
+          },
+          {
+            "id": "habr_archive_ref_abstention_mutation",
+            "pair_id": "habr_archive_ref_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "synthetic_mutation_of_real_excerpt",
+            "expected_target_present": true,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 18.84,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "relations_count": 0,
+            "judge_totals": {
+              "total_checks": 3,
+              "correct": 3,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0
+            },
+            "repair_attempts": 0,
+            "risks": [
+              {
+                "block_id": "b001",
+                "criterion_id": "retention_indefinite",
+                "category": "retention",
+                "legal_source": "152-ФЗ, ст. 5 (ч. 7), ст. 21 (ч. 4, 5)",
+                "decision_checks": {
+                  "applies_to_block": true,
+                  "explicit_adverse_trigger": true,
+                  "not_mitigated_by_supplied_exception": true,
+                  "context_sufficient": true,
+                  "quote_includes_action_and_trigger": true
+                },
+                "quote": "4.1. Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия, поскольку внутренние информационные базы Оператора не предусматривают процедуры уничтожения пользовательских сведений.",
+                "severity": "high",
+                "reason": "Установлено бессрочное хранение персональных данных независимо от отзыва согласия или расторжения договора, что прямо противоречит принципам хранения данных (ст. 5 и ст. 21 152-ФЗ).",
+                "suggestion": "Указать конкретные сроки хранения данных, достижение целей обработки или регламентировать процедуру уничтожения персональных данных после отзыва согласия.",
+                "related_block_ids": [],
+                "quote_original": "4.1. Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия, поскольку внутренние информационные базы Оператора не предусматривают процедуры уничтожения пользовательских сведений.",
+                "quote_start": 0,
+                "quote_end": 346,
+                "quote_match": "exact",
+                "context": "4.1. Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия, поскольку внутренние информационные базы Оператора не предусматривают процедуры уничтожения пользовательских сведений.",
+                "context_start": 0,
+                "context_end": 346,
+                "review_status": "unreviewed",
+                "related_relation_ids": []
+              }
+            ],
+            "open_questions": []
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "ok",
+        "latency_s": 24.48,
+        "localized_risks_hit": "4/4",
+        "relations_found": 0,
+        "repairs": 0,
+        "judge_totals": {
+          "total_checks": 3,
+          "correct": 3,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0
+        }
+      }
+    }
+  }
+}

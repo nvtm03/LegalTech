@@ -23,7 +23,7 @@ def _methodology_answer(blocks, *, risks=None, open_questions=None):
 
 class MethodologyV3Tests(unittest.TestCase):
     def test_prompt_and_schema_have_harness_guide_properties(self):
-        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v3")
+        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v4")
         self.assertIn("propertyOrdering", METHODOLOGY_SCHEMA)
         self.assertEqual(METHODOLOGY_SCHEMA["propertyOrdering"], ["blocks", "open_questions", "risks"])
         risk_props = METHODOLOGY_SCHEMA["properties"]["risks"]["items"]["propertyOrdering"]
@@ -185,7 +185,7 @@ class MethodologyV3Tests(unittest.TestCase):
         from generate_stage3_revision_report import build_report
 
         html = build_report()
-        self.assertIn("risk-methodology-v3", html)
+        self.assertIn(METHODOLOGY_VERSION, html)
         self.assertIn("heldout-hard-v1", html)
         self.assertNotIn("fonts.googleapis.com", html)
         self.assertNotIn("<script src=", html)

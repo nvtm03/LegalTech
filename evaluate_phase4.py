@@ -1,0 +1,624 @@
+"""Run Stage 3 Phase 4 evaluations with fixed model/pipeline isolation and no job_id leaks."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import time
+from pathlib import Path
+
+from model_client import ModelError, generate_json
+from pipeline import analyze_document, semantic_blocks, split_blocks
+from evaluate import score_end_to_end
+
+ROOT = Path(__file__).resolve().parent
+
+
+def eval_client(prompt, schema, **kwargs):
+    last_exc = None
+    for attempt in range(4):
+        try:
+            time.sleep(0.5 * attempt)
+            return generate_json(prompt, schema, retries=2, **kwargs)
+        except ModelError as exc:
+            last_exc = exc
+            if any(code in str(exc) for code in ("503", "502", "504", "429", "не ответил")):
+                time.sleep(2.0 * (attempt + 1))
+                continue
+            raise
+    raise last_exc
+
+
+def strip_job_ids(obj):
+    if isinstance(obj, dict):
+        return {k: strip_job_ids(v) for k, v in obj.items() if k != "job_id"}
+    if isinstance(obj, list):
+        return [strip_job_ids(x) for x in obj]
+    return obj
+
+
+def save_clean_json(path: Path, payload: dict):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(strip_job_ids(payload), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def boundary_metrics(pred_starts: list[int], ref_starts: list[int], tolerance: int = 50):
+    """Evaluate interior split offsets (excluding initial offset 0) with 1-to-1 greedy matching."""
+    pred = sorted(x for x in pred_starts if x > 0)
+    ref = sorted(x for x in ref_starts if x > 0)
+    if not pred and not ref:
+        return {"precision": 1.0, "recall": 1.0, "f1": 1.0, "tp": 0, "fp": 0, "fn": 0, "exact_matches": 0}
+    used_ref = set()
+    tp = 0
+    exact = 0
+    for p in pred:
+        best_i = None
+        best_dist = tolerance + 1
+        for i, r in enumerate(ref):
+            if i in used_ref:
+                continue
+            d = abs(p - r)
+            if d <= tolerance and d < best_dist:
+                best_dist = d
+                best_i = i
+        if best_i is not None:
+            used_ref.add(best_i)
+            tp += 1
+            if best_dist == 0:
+                exact += 1
+    fp = len(pred) - tp
+    fn = len(ref) - tp
+    prec = tp / len(pred) if pred else 0.0
+    rec = tp / len(ref) if ref else 0.0
+    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
+    return {
+        "precision": round(prec, 4),
+        "recall": round(rec, 4),
+        "f1": round(f1, 4),
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "exact_matches": exact,
+    }
+
+
+def block_type_accuracy(pred_blocks: list[dict], ref_blocks: list[dict]):
+    """Compute span-overlap weighted accuracy of assigned canonical block_type."""
+    correct_chars = 0
+    total_chars = 0
+    correct_blocks = 0
+    for pb in pred_blocks:
+        p_len = max(1, pb["end"] - pb["start"])
+        total_chars += pb["end"] - pb["start"]
+        best_ref = None
+        best_ov = -1
+        for rb in ref_blocks:
+            ov = max(0, min(pb["end"], rb["end"]) - max(pb["start"], rb["start"]))
+            if ov > best_ov:
+                best_ov = ov
+                best_ref = rb
+        if best_ref and pb.get("block_type") == best_ref.get("block_type"):
+            correct_chars += p_len
+            correct_blocks += 1
+    return {
+        "block_accuracy": round(correct_blocks / len(pred_blocks), 4) if pred_blocks else 0.0,
+        "char_weighted_accuracy": round(correct_chars / total_chars, 4) if total_chars else 0.0,
+        "matched_blocks": correct_blocks,
+        "total_pred_blocks": len(pred_blocks),
+    }
+
+
+def summarize_judge(judge_verdicts: list[dict]):
+    return {
+        "total_checks": len(judge_verdicts),
+        "correct": sum(1 for j in judge_verdicts if j.get("verdict") == "CORRECT"),
+        "fixable": sum(1 for j in judge_verdicts if j.get("verdict") == "FIXABLE"),
+        "nonsense": sum(1 for j in judge_verdicts if j.get("verdict") == "NONSENSE"),
+        "repaired": sum(1 for j in judge_verdicts if j.get("repaired")),
+    }
+
+
+def run_segmentation_eval(provider: str, model: str):
+    gold = json.loads((ROOT / "data/evaluation/gold_segmentation_v1.json").read_text(encoding="utf-8"))
+    rows = []
+    for doc in gold["docs"]:
+        text = (ROOT / doc["source_path"]).read_text(encoding="utf-8")
+        assert hashlib.sha256(text.encode("utf-8")).hexdigest() == doc["text_sha256"]
+        rule_spans = split_blocks(text, max_chars=3500, sentences=True)
+        rule_metrics = boundary_metrics([b["start"] for b in rule_spans], doc["reference_starts"], tolerance=50)
+        judge_log = []
+        t0 = time.monotonic()
+        sem_groups, calls = semantic_blocks(
+            text,
+            rule_spans,
+            provider=provider,
+            model=model,
+            client=eval_client,
+            doc_type=doc["doc_type"],
+            include_block_type=True,
+            max_repairs=1,
+            judge_log=judge_log,
+        )
+        elapsed = round(time.monotonic() - t0, 2)
+        sem_starts = [b["start"] for b in sem_groups]
+        sem_metrics = boundary_metrics(sem_starts, doc["reference_starts"], tolerance=50)
+        btype_metrics = block_type_accuracy(sem_groups, doc["reference_blocks"])
+        # Exact non-whitespace preservation check
+        lossless = "".join("".join(b["text"].split()) for b in sem_groups) == "".join(text.split())
+        rows.append({
+            "id": doc["id"],
+            "doc_type": doc["doc_type"],
+            "family_id": doc["family_id"],
+            "text_len": len(text),
+            "ref_blocks_count": len(doc["reference_blocks"]),
+            "pred_blocks_count": len(sem_groups),
+            "rule_spans_count": len(rule_spans),
+            "lossless_coverage": lossless,
+            "latency_s": elapsed,
+            "rule_boundary_metrics": rule_metrics,
+            "semantic_boundary_metrics": sem_metrics,
+            "block_type_accuracy": btype_metrics,
+            "judge_summary": summarize_judge(judge_log),
+            "pred_blocks_preview": [
+                {"id": b["id"], "start": b["start"], "end": b["end"], "block_type": b.get("block_type"), "title": b["semantic_title"]}
+                for b in sem_groups
+            ],
+        })
+        print(
+            f"[seg] {doc['id']:26s} | sem F1={sem_metrics['f1']:.2f} (rule={rule_metrics['f1']:.2f}) | "
+            f"btype_acc={btype_metrics['char_weighted_accuracy']:.2f} | blocks={len(sem_groups)}/{len(doc['reference_blocks'])} | {elapsed}s"
+        )
+    avg_sem_f1 = round(sum(r["semantic_boundary_metrics"]["f1"] for r in rows) / len(rows), 4)
+    avg_rule_f1 = round(sum(r["rule_boundary_metrics"]["f1"] for r in rows) / len(rows), 4)
+    avg_bt_acc = round(sum(r["block_type_accuracy"]["char_weighted_accuracy"] for r in rows) / len(rows), 4)
+    out = {
+        "benchmark": "segmentation-eval-v1",
+        "provider": provider,
+        "model": model,
+        "tolerance_chars": 50,
+        "summary": {
+            "docs_count": len(rows),
+            "all_lossless": all(r["lossless_coverage"] for r in rows),
+            "macro_semantic_boundary_f1": avg_sem_f1,
+            "macro_rule_boundary_f1": avg_rule_f1,
+            "macro_block_type_char_accuracy": avg_bt_acc,
+        },
+        "docs": rows,
+    }
+    save_clean_json(ROOT / "results/segmentation-eval-v1.json", out)
+    print("Saved results/segmentation-eval-v1.json:", out["summary"])
+
+
+def run_clean_full_docs_e2e(provider: str, model: str):
+    """Run full v4 E2E on 6 clean real long docs (including timeweb_cloud_privacy, yandex_pay_privacy, yandex_terms)."""
+    targets = [
+        ("skillbox_consent", "consent", "pdf_extracted"),
+        ("cloudru_consent", "consent", "pdf_extracted"),
+        ("timeweb_cloud_privacy", "privacy", "pdf_extracted"),
+        ("yandex_pay_privacy", "privacy", "text"),
+        ("cloudru_marketplace_terms", "terms", "pdf_extracted"),
+        ("yandex_terms", "terms", "text"),
+    ]
+    rows = []
+    for sid, doc_type, origin in targets:
+        text = (ROOT / f"data/corpus/clean/{sid}.txt").read_text(encoding="utf-8")
+        t0 = time.monotonic()
+        err = None
+        try:
+            res = analyze_document(
+                text,
+                doc_type=doc_type,
+                provider=provider,
+                model=model,
+                variant="methodology",
+                segmentation="semantic",
+                input_origin=origin,
+                client=eval_client,
+                check_relations=True,
+                max_repairs=2,
+            )
+            elapsed = round(time.monotonic() - t0, 2)
+            rows.append({
+                "id": sid,
+                "doc_type": doc_type,
+                "text_len": len(text),
+                "status": "partial" if res.get("partial") else "ok",
+                "latency_s": elapsed,
+                "blocks_count": len(res["blocks"]),
+                "block_types": [b.get("block_type") for b in res["blocks"]],
+                "risks_count": len(res["risks"]),
+                "risk_categories": [r["category"] for r in res["risks"]],
+                "open_questions_count": len(res.get("open_questions", [])),
+                "relations_count": len(res.get("relations", [])),
+                "relation_review": res.get("relation_review"),
+                "verification_summary": {
+                    **res["verification_summary"],
+                    "judge_totals": summarize_judge(res["verification_summary"].get("judge_verdicts", [])),
+                },
+                "risks": res["risks"],
+                "open_questions": res.get("open_questions", []),
+                "relations": res.get("relations", []),
+            })
+            print(
+                f"[clean-full] {sid:26s} | status={rows[-1]['status']:7s} | rel_status={res['relation_review']['status']} "
+                f"rels={len(res['relations'])} dropped={res['relation_review'].get('dropped_invalid_edges', 0)} | "
+                f"risks={len(res['risks'])} oq={len(res.get('open_questions', []))} | {elapsed}s"
+            )
+        except Exception as exc:
+            elapsed = round(time.monotonic() - t0, 2)
+            err = str(exc)
+            rows.append({"id": sid, "doc_type": doc_type, "text_len": len(text), "status": "error", "error": err, "latency_s": elapsed})
+            print(f"[clean-full] {sid:26s} | ERROR: {err}")
+    summary = {
+        "docs_count": len(rows),
+        "completed_ok": sum(1 for r in rows if r["status"] == "ok"),
+        "partial_count": sum(1 for r in rows if r["status"] == "partial"),
+        "error_count": sum(1 for r in rows if r["status"] == "error"),
+        "relations_completed": sum(1 for r in rows if r.get("relation_review", {}).get("status") == "completed"),
+        "total_relations_found": sum(r.get("relations_count", 0) for r in rows),
+        "total_risks_flagged": sum(r.get("risks_count", 0) for r in rows),
+        "total_open_questions": sum(r.get("open_questions_count", 0) for r in rows),
+    }
+    save_clean_json(
+        ROOT / "results/clean-real-full-docs-e2e-v2.json",
+        {"benchmark": "clean-real-full-docs-e2e-v2", "provider": provider, "model": model, "summary": summary, "docs": rows},
+    )
+    print("Saved results/clean-real-full-docs-e2e-v2.json:", summary)
+
+
+def _match_needle_in_risk(risk: dict, expected: dict) -> bool:
+    needle = expected["needle"].lower()
+    hay = " ".join([risk.get("quote", ""), risk.get("context", "")]).lower()
+    return risk.get("category") == expected["category"] and (
+        needle in hay or needle[:25] in hay
+    )
+
+
+def _match_relation(rel: dict, expected: dict) -> bool:
+    l_ok = expected["left_needle"].lower()[:25] in (rel.get("left_quote", "") + rel.get("right_quote", "")).lower()
+    r_ok = expected["right_needle"].lower()[:25] in (rel.get("left_quote", "") + rel.get("right_quote", "")).lower()
+    return l_ok and r_ok
+
+
+def run_bad_full_docs_e2e(provider: str, model: str):
+    data = json.loads((ROOT / "data/evaluation/bad_full_docs_v1.json").read_text(encoding="utf-8"))
+    pdf_ids = {"bad_skillbox_consent", "bad_timeweb_privacy", "bad_cloudru_terms"}
+    rows = []
+    tot_exp_r, tot_hit_r, tot_exp_rel, tot_hit_rel = 0, 0, 0, 0
+    for doc in data["docs"]:
+        t0 = time.monotonic()
+        origin = "pdf_extracted" if doc["id"] in pdf_ids else "text"
+        try:
+            res = analyze_document(
+                doc["text"],
+                doc_type=doc["doc_type"],
+                provider=provider,
+                model=model,
+                variant="methodology",
+                segmentation="semantic",
+                input_origin=origin,
+                client=eval_client,
+                check_relations=True,
+                max_repairs=2,
+            )
+            elapsed = round(time.monotonic() - t0, 2)
+        except Exception as exc:
+            elapsed = round(time.monotonic() - t0, 2)
+            tot_exp_r += len(doc["expected_risks"])
+            tot_exp_rel += len(doc["expected_relations"])
+            rows.append({
+                "id": doc["id"],
+                "doc_type": doc["doc_type"],
+                "family_id": doc["family_id"],
+                "text_len": len(doc["text"]),
+                "status": "error",
+                "error": str(exc),
+                "latency_s": elapsed,
+            })
+            print(f"[bad-full] {doc['id']:24s} | ERROR ({elapsed}s): {exc}")
+            continue
+        risk_hits = []
+        for exp in doc["expected_risks"]:
+            hit = any(_match_needle_in_risk(r, exp) for r in res["risks"])
+            hit_cat_only = hit or any(
+                r.get("criterion_id") == exp["criterion_id"] or r.get("category") == exp["category"]
+                for r in res["risks"]
+            )
+            risk_hits.append({**exp, "localized_hit": hit, "category_hit": hit_cat_only})
+        rel_hits = []
+        for exp_rel in doc["expected_relations"]:
+            hit = any(_match_relation(rel, exp_rel) for rel in res.get("relations", []))
+            rel_hits.append({**exp_rel, "hit": hit})
+        tot_exp_r += len(doc["expected_risks"])
+        tot_hit_r += sum(1 for h in risk_hits if h["localized_hit"])
+        tot_exp_rel += len(doc["expected_relations"])
+        tot_hit_rel += sum(1 for h in rel_hits if h["hit"])
+        rows.append({
+            "id": doc["id"],
+            "doc_type": doc["doc_type"],
+            "family_id": doc["family_id"],
+            "text_len": len(doc["text"]),
+            "status": "partial" if res.get("partial") else "ok",
+            "latency_s": elapsed,
+            "blocks_count": len(res["blocks"]),
+            "risks_found": len(res["risks"]),
+            "relations_found": len(res.get("relations", [])),
+            "relation_review": res.get("relation_review"),
+            "verification_summary": {
+                **res["verification_summary"],
+                "judge_totals": summarize_judge(res["verification_summary"].get("judge_verdicts", [])),
+            },
+            "expected_risks_eval": risk_hits,
+            "expected_relations_eval": rel_hits,
+            "risks": res["risks"],
+            "relations": res.get("relations", []),
+            "open_questions": res.get("open_questions", []),
+        })
+        print(
+            f"[bad-full] {doc['id']:24s} | loc_risks={sum(h['localized_hit'] for h in risk_hits)}/{len(risk_hits)} | "
+            f"rels={sum(h['hit'] for h in rel_hits)}/{len(rel_hits)} (total rels={len(res.get('relations', []))}) | {elapsed}s"
+        )
+    summary = {
+        "docs_count": len(rows),
+        "injected_risks_total": tot_exp_r,
+        "injected_risks_localized_hits": tot_hit_r,
+        "injected_risks_recall": round(tot_hit_r / tot_exp_r, 4) if tot_exp_r else 0.0,
+        "injected_relations_total": tot_exp_rel,
+        "injected_relations_hits": tot_hit_rel,
+        "injected_relations_recall": round(tot_hit_rel / tot_exp_rel, 4) if tot_exp_rel else 0.0,
+    }
+    save_clean_json(
+        ROOT / "results/bad-full-docs-e2e-v1.json",
+        {"benchmark": "bad-full-docs-e2e-v1", "provider": provider, "model": model, "summary": summary, "docs": rows},
+    )
+    print("Saved results/bad-full-docs-e2e-v1.json:", summary)
+
+
+def run_competitor_v4_cases(provider: str, model: str):
+    comp_path = ROOT / "results/competitor-comparison-v2.json"
+    cases_data = json.loads((ROOT / "data/evaluation/competitor_benchmark_cases_v2.json").read_text(encoding="utf-8"))
+    comp = json.loads(comp_path.read_text(encoding="utf-8"))
+    v4_cases = {}
+    for c in cases_data["cases"]:
+        t0 = time.monotonic()
+        res = analyze_document(
+            c["text"],
+            doc_type=c["doc_type"],
+            provider=provider,
+            model=model,
+            variant="methodology",
+            segmentation="semantic",
+            client=eval_client,
+            check_relations=True,
+            max_repairs=2,
+        )
+        elapsed = round(time.monotonic() - t0, 2)
+        v4_cases[c["case_id"]] = {
+            "latency_s": elapsed,
+            "blocks_count": len(res["blocks"]),
+            "block_types": [b.get("block_type") for b in res["blocks"]],
+            "risks_count": len(res["risks"]),
+            "open_questions_count": len(res.get("open_questions", [])),
+            "relations_count": len(res.get("relations", [])),
+            "judge_totals": summarize_judge(res["verification_summary"].get("judge_verdicts", [])),
+            "risks": res["risks"],
+            "open_questions": res.get("open_questions", []),
+            "relations": res.get("relations", []),
+        }
+        print(
+            f"[comp-v4] {c['case_id']:28s} | blocks={len(res['blocks'])} risks={len(res['risks'])} "
+            f"oq={len(res.get('open_questions', []))} rels={len(res.get('relations', []))} | {elapsed}s"
+        )
+    comp["systems"]["legaltech_v4"] = {
+        "name": "LegalTech ANTEI × ИТМО (risk-methodology-v4)",
+        "provider": provider,
+        "model": model,
+        "status": "completed",
+        "structured_block_decomposition": True,
+        "machine_readable_json_api": True,
+        "cases": v4_cases,
+    }
+    save_clean_json(comp_path, comp)
+    print("Updated results/competitor-comparison-v2.json with legaltech_v4 results.")
+
+
+def score_variant_on_cases(cases: list[dict], *, provider: str, model: str, variant: str):
+    rows = []
+    for c in cases:
+        t0 = time.monotonic()
+        err = None
+        try:
+            res = analyze_document(
+                c["text"],
+                doc_type=c["doc_type"],
+                provider=provider,
+                model=model,
+                variant=variant,
+                segmentation="semantic",
+                client=eval_client,
+                check_relations=True,
+                max_repairs=2 if variant == "methodology" else 0,
+            )
+            elapsed = round(time.monotonic() - t0, 2)
+            sc = score_end_to_end(c, res)
+            rows.append({
+                "id": c["id"],
+                "pair_id": c["pair_id"],
+                "doc_type": c["doc_type"],
+                "kind": c.get("kind"),
+                "origin": c["origin"],
+                "expected_target_present": c["expected_target_present"],
+                "expected_category": c["target_category"],
+                "expect_open_question": bool(c.get("expect_open_question")),
+                "status": "ok",
+                "latency_s": elapsed,
+                "score": sc,
+                "risks_count": len(res["risks"]),
+                "risk_categories": [r["category"] for r in res["risks"]],
+                "open_questions_count": len(res.get("open_questions", [])),
+                "relations_count": len(res.get("relations", [])),
+                "judge_totals": summarize_judge(res["verification_summary"].get("judge_verdicts", [])),
+                "repair_attempts": res["verification_summary"].get("repair_attempts", 0),
+                "risks": res["risks"],
+                "open_questions": res.get("open_questions", []),
+            })
+            print(
+                f"[{variant:11s}] {c['id']:42s} | exp={str(c['expected_target_present']):5s} "
+                f"hit={str(sc.get('target_found')):5s} clean_ok={str(sc.get('matches_expected')):5s} "
+                f"oq={len(res.get('open_questions', []))} risks={len(res['risks'])} | {elapsed}s"
+            )
+        except Exception as exc:
+            elapsed = round(time.monotonic() - t0, 2)
+            rows.append({
+                "id": c["id"],
+                "pair_id": c["pair_id"],
+                "kind": c.get("kind"),
+                "expected_target_present": c["expected_target_present"],
+                "expect_open_question": bool(c.get("expect_open_question")),
+                "status": "error",
+                "error": str(exc),
+                "latency_s": elapsed,
+            })
+            print(f"[{variant:11s}] {c['id']:42s} | ERROR: {exc}")
+    ok_rows = [r for r in rows if r["status"] == "ok"]
+    pos = [r for r in ok_rows if r["expected_target_present"]]
+    neg = [r for r in ok_rows if not r["expected_target_present"]]
+    tp = sum(1 for r in pos if r["score"].get("target_found"))
+    fn = len(pos) - tp
+    fp_cases = sum(1 for r in neg if r["risks_count"] > 0)
+    tn_cases = len(neg) - fp_cases
+    prec = tp / (tp + fp_cases) if (tp + fp_cases) else 0.0
+    rec = tp / len(pos) if pos else 0.0
+    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
+    abst_cases = [r for r in ok_rows if r["expect_open_question"]]
+    abst_correct = sum(1 for r in abst_cases if r["risks_count"] == 0 and r["open_questions_count"] > 0)
+    by_kind = {}
+    for k in sorted({r.get("kind") for r in ok_rows if r.get("kind")}):
+        sub_p = [r for r in pos if r.get("kind") == k]
+        sub_n = [r for r in neg if r.get("kind") == k]
+        ktp = sum(1 for r in sub_p if r["score"].get("target_found"))
+        kfp = sum(1 for r in sub_n if r["risks_count"] > 0)
+        by_kind[k] = {
+            "pos_recall": round(ktp / len(sub_p), 4) if sub_p else None,
+            "clean_control_specificity": round((len(sub_n) - kfp) / len(sub_n), 4) if sub_n else None,
+            "tp": ktp,
+            "pos_total": len(sub_p),
+            "fp_cases": kfp,
+            "neg_total": len(sub_n),
+        }
+    return {
+        "variant": variant,
+        "summary": {
+            "total": len(rows),
+            "completed_ok": len(ok_rows),
+            "errors": len(rows) - len(ok_rows),
+            "tp_localized": tp,
+            "fn": fn,
+            "fp_clean_controls": fp_cases,
+            "tn_clean_controls": tn_cases,
+            "precision_case_level": round(prec, 4),
+            "recall_localized": round(rec, 4),
+            "f1": round(f1, 4),
+            "clean_control_specificity": round(tn_cases / len(neg), 4) if neg else 0.0,
+            "abstention_with_open_question": f"{abst_correct}/{len(abst_cases)}",
+            "repairs_triggered": sum(r.get("repair_attempts", 0) for r in ok_rows),
+            "by_kind": by_kind,
+        },
+        "cases": rows,
+    }
+
+
+def run_ab_benchmark(provider: str, model: str):
+    cases = json.loads((ROOT / "data/corpus/derived/realistic-pairs-v2.json").read_text(encoding="utf-8"))
+    checklist_res = score_variant_on_cases(cases, provider=provider, model=model, variant="checklist")
+    v4_res = score_variant_on_cases(cases, provider=provider, model=model, variant="methodology")
+    out = {
+        "benchmark": "realistic-pairs-v2-ab",
+        "provider": provider,
+        "model": model,
+        "cases_count": len(cases),
+        "variants": {
+            "checklist": checklist_res,
+            "risk-methodology-v4": v4_res,
+        },
+    }
+    save_clean_json(ROOT / "results/realistic-pairs-v2-ab.json", out)
+    print("Saved results/realistic-pairs-v2-ab.json:")
+    print("  checklist:", checklist_res["summary"])
+    print("  methodology-v4:", v4_res["summary"])
+
+
+def run_model_comparison(models: list[tuple[str, str]]):
+    cases = json.loads((ROOT / "data/corpus/derived/realistic-pairs-v2.json").read_text(encoding="utf-8"))
+    # Stratified 6-case subset across all 3 doc_types + all 3 kinds (subtle, distant, abstention)
+    target_pair_ids = {
+        "cloudru_subtle_qes_withdrawal",   # consent, subtle
+        "mts_distant_401_clean_vs_cap",    # terms, distant cross-block
+        "habr_archive_ref_abstention",     # privacy, abstention
+    }
+    sub_cases = [c for c in cases if c["pair_id"] in target_pair_ids]
+    bad_docs = json.loads((ROOT / "data/evaluation/bad_full_docs_v1.json").read_text(encoding="utf-8"))
+    full_bad = next(d for d in bad_docs["docs"] if d["id"] == "bad_skillbox_consent")
+
+    results = {}
+    for prov, mod in models:
+        label = f"{prov}/{mod}"
+        print(f"=== Model comparison: {label} ===")
+        pair_eval = score_variant_on_cases(sub_cases, provider=prov, model=mod, variant="methodology")
+        t0 = time.monotonic()
+        try:
+            bd_res = analyze_document(
+                full_bad["text"],
+                doc_type=full_bad["doc_type"],
+                provider=prov,
+                model=mod,
+                variant="methodology",
+                segmentation="semantic",
+                client=eval_client,
+                check_relations=True,
+                max_repairs=2,
+            )
+            bd_elapsed = round(time.monotonic() - t0, 2)
+            bd_hits = sum(any(_match_needle_in_risk(r, exp) for r in bd_res["risks"]) for exp in full_bad["expected_risks"])
+            bd_summary = {
+                "status": "ok",
+                "latency_s": bd_elapsed,
+                "localized_risks_hit": f"{bd_hits}/{len(full_bad['expected_risks'])}",
+                "relations_found": len(bd_res.get("relations", [])),
+                "repairs": bd_res["verification_summary"].get("repair_attempts", 0),
+                "judge_totals": summarize_judge(bd_res["verification_summary"].get("judge_verdicts", [])),
+            }
+        except Exception as exc:
+            bd_summary = {"status": "error", "error": str(exc), "latency_s": round(time.monotonic() - t0, 2)}
+        results[label] = {
+            "provider": prov,
+            "model": mod,
+            "pairs_subset": pair_eval,
+            "full_bad_doc_skillbox": bd_summary,
+        }
+    save_clean_json(ROOT / "results/model-comparison-v3.json", {"benchmark": "model-comparison-v3", "models": results})
+    print("Saved results/model-comparison-v3.json cleanly.")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--part", choices=["seg", "clean_full", "bad_full", "comp_v4", "ab", "models"], required=True)
+    p.add_argument("--provider", default="google")
+    p.add_argument("--model", default="gemini-3.5-flash-lite")
+    args = p.parse_args()
+    if args.part == "seg":
+        run_segmentation_eval(args.provider, args.model)
+    elif args.part == "clean_full":
+        run_clean_full_docs_e2e(args.provider, args.model)
+    elif args.part == "bad_full":
+        run_bad_full_docs_e2e(args.provider, args.model)
+    elif args.part == "comp_v4":
+        run_competitor_v4_cases(args.provider, args.model)
+    elif args.part == "ab":
+        run_ab_benchmark(args.provider, args.model)
+    elif args.part == "models":
+        run_model_comparison([
+            ("google", "gemini-3.5-flash-lite"),
+            ("router", "gemini-3.6-flash"),
+            ("google", "gemma-4-31b-it"),
+        ])
