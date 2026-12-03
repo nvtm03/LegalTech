@@ -56,6 +56,9 @@ def summarize(records):
             "missed_mutations": sum(row["expected_target_present"] and not row["target_found"] for row in measured),
             "flagged_controls": sum(not row["expected_target_present"] and not row["matches_expected"] for row in measured),
             "technical_failures": len(rows) - len(measured),
+            "repair_attempts_total": sum((row.get("verification_summary") or {}).get("repair_attempts", 0) for row in measured),
+            "open_questions_total": sum(len(row.get("open_questions", [])) for row in measured),
+            "non_target_findings_total": sum(len(row.get("non_target_findings", [])) for row in measured),
         }
     return counts
 
@@ -89,28 +92,43 @@ def main():
         "fingerprints": {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths},
         "records": [],
     }
-    client = partial(generate_json, timeout=args.timeout)
+    client = partial(generate_json, timeout=args.timeout, retries=2)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("x", encoding="utf-8") as output:
-        for index, case in enumerate(cases):
-            variants = VARIANTS if index % 2 == 0 else reversed(VARIANTS)
-            for variant in variants:
-                record = {key: value for key, value in case.items() if key not in {"text", "reference_starts"}}
-                record["variant"] = variant
-                try:
-                    result = analyze_document(case["text"], case["doc_type"], model=args.model,
-                                              provider=args.provider, variant=variant, segmentation="paragraphs",
-                                              input_origin=case.get("input_origin", "text"), client=client)
-                    record["served_by"] = sorted({call["served_by"] for call in result["calls"]})
-                    record.update(score_end_to_end(case, result))
-                except ModelError as exc:
-                    record.update(score_end_to_end(case, None), error=str(exc))
-                report["records"].append(record)
-                print(case["id"], variant, record["outcome"], flush=True)
-        report["summary"] = summarize(report["records"])
-        report["finished_at"] = datetime.now(timezone.utc).isoformat()
-        json.dump(report, output, ensure_ascii=False, indent=2)
-        output.write("\n")
+    partial_path = ROOT / "results/private" / f"{args.output.stem}.partial.json"
+    partial_path.parent.mkdir(parents=True, exist_ok=True)
+    for index, case in enumerate(cases):
+        variants = VARIANTS if index % 2 == 0 else reversed(VARIANTS)
+        for variant in variants:
+            record = {key: value for key, value in case.items() if key not in {"text", "reference_starts"}}
+            record["variant"] = variant
+            try:
+                result = analyze_document(case["text"], case["doc_type"], model=args.model,
+                                          provider=args.provider, variant=variant, segmentation="paragraphs",
+                                          input_origin=case.get("input_origin", "text"), client=client)
+                record["served_by"] = sorted({call["served_by"] for call in result["calls"]})
+                record["verification_summary"] = result.get("verification_summary")
+                record["open_questions"] = [
+                    {k: q[k] for k in ("block_id", "criterion_id", "category", "quote", "missing_fact")}
+                    for q in result.get("open_questions", [])
+                ]
+                target_cat = case["target_category"]
+                record["target_findings"] = [
+                    {k: r.get(k) for k in ("block_id", "criterion_id", "category", "quote", "quote_start", "quote_end", "reason")}
+                    for r in result["risks"] if r["category"] == target_cat
+                ]
+                record["non_target_findings"] = [
+                    {k: r.get(k) for k in ("block_id", "criterion_id", "category", "quote", "reason")}
+                    for r in result["risks"] if r["category"] != target_cat
+                ]
+                record.update(score_end_to_end(case, result))
+            except ModelError as exc:
+                record.update(score_end_to_end(case, None), error=str(exc))
+            report["records"].append(record)
+            partial_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(case["id"], variant, record["outcome"], flush=True)
+    report["summary"] = summarize(report["records"])
+    report["finished_at"] = datetime.now(timezone.utc).isoformat()
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

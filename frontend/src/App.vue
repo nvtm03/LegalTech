@@ -1,13 +1,13 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import { sameInput, decodeText, request } from './analysis-state.js'
-const text = ref(''), docType = ref('consent'), model = ref('gemini-3.1-flash-lite'), provider = ref('router')
+const text = ref(''), docType = ref('consent'), model = ref('gemini-3.5-flash-lite'), provider = ref('router'), variant = ref('methodology'), autoFallback = ref(true)
 const historyItems = ref([])
 const health = ref(null), error = ref(''), job = ref(null), busy = ref(false), selected = ref(null)
 let timer, disposed = false
 const labels = { purpose_and_scope:'Цели и объём данных', retention:'Срок хранения', third_parties:'Третьи лица', cross_border:'Трансграничная передача', withdrawal:'Отзыв согласия', unilateral_changes:'Изменение условий', liability:'Ответственность', other:'Другой риск' }
 const severity = {low:'Низкий', medium:'Средний', high:'Высокий', critical:'Критический'}
-const draftInput = computed(()=>({text:text.value,doc_type:docType.value,model:model.value,provider:provider.value}))
+const draftInput = computed(()=>({text:text.value,doc_type:docType.value,model:model.value,provider:provider.value,variant:variant.value}))
 const stale = computed(()=>Boolean(job.value?.result) && !sameInput(job.value.input,draftInput.value))
 const result = computed(() => stale.value ? null : job.value?.result)
 const visibleRisks = computed(() => (result.value?.risks || []).filter(r => !selected.value || r.block_id === selected.value))
@@ -27,7 +27,7 @@ async function poll(id, restore=false) {
     if (disposed) return
     job.value = next
     if (restore && next.input) {
-      text.value=next.input.text;docType.value=next.input.doc_type;model.value=next.input.model;provider.value=next.input.provider
+      text.value=next.input.text;docType.value=next.input.doc_type;model.value=next.input.model;provider.value=next.input.provider;variant.value=next.input.variant||'methodology';autoFallback.value=next.input.fallback ?? true
     }
     error.value=''
     if (['queued','running'].includes(next.status)) timer = setTimeout(() => poll(id), 2000)
@@ -47,7 +47,7 @@ async function analyze() {
   if (busy.value) return
   error.value=''; selected.value=null; busy.value=true; job.value=null
   try {
-    const started = await request('/api/analyses', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.value,doc_type:docType.value,model:model.value,provider:provider.value})})
+    const started = await request('/api/analyses', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.value,doc_type:docType.value,model:model.value,provider:provider.value,variant:variant.value,fallback:autoFallback.value})})
     if (!disposed) {job.value=started; localStorage.setItem('legaltech-last-analysis', started.id); history.replaceState(null,'','?analysis='+encodeURIComponent(started.id)); await poll(started.id)}
   } catch (e) {error.value=e.message; busy.value=false}
 }
@@ -104,6 +104,7 @@ async function removeAnalysis() {
         <textarea id="document" v-model="text" :disabled="busy" maxlength="120000" placeholder="Вставьте текст или загрузите файл .txt…"></textarea>
         <label class="file-input">Загрузить .txt<input type="file" accept=".txt,text/plain" :disabled="busy" @change="loadFile"></label>
         <div class="settings"><label>Подключение<select v-model="provider" :disabled="busy"><option value="router">Router ANTEI</option><option value="google">Google напрямую</option></select></label><label>Модель<select v-model="model" :disabled="busy"><option v-for="m in health?.models || [model]" :key="m">{{m}}</option></select></label></div>
+        <div class="settings"><label>Методика<select v-model="variant" :disabled="busy"><option value="methodology">Методика v3 (источники + Fixer)</option><option value="checklist">Чеклист v1 (базовый)</option></select></label><label>Резервирование API<select v-model="autoFallback" :disabled="busy"><option :value="true">Повторы и резервная модель</option><option :value="false">Строго одна модель</option></select></label></div>
         <p class="privacy">При запуске текст передаётся выбранному сервису моделей. Используйте публичные или синтетические документы. Результат сохраняется локально.</p>
         <p v-if="health && !configured" class="error" role="alert">Ключ выбранного подключения ещё не настроен.</p>
         <button class="primary" :disabled="busy || text.trim().length<20 || !configured" @click="analyze">{{busy ? 'Анализируем документ…' : 'Проанализировать документ'}}<span aria-hidden="true">↗</span></button>
@@ -118,16 +119,26 @@ async function removeAnalysis() {
         <p v-if="stale" class="notice">Текст или настройки изменены. Предыдущий результат скрыт — запустите анализ новой версии.</p>
         <div v-if="!result" class="empty"><span class="empty-mark" aria-hidden="true">§</span><h3>{{busy ? 'Проверяем формулировки' : 'Здесь появится разбор'}}</h3><p>{{busy ? 'Сопоставляем риски с точными цитатами исходного текста.' : 'Добавьте документ слева или начните с короткого примера.'}}</p><div class="steps"><span>Блоки документа</span><span>Возможные риски</span><span>Что проверить</span></div></div>
         <template v-else>
-          <div class="metrics"><div><strong>{{result.blocks.length}}</strong><span>блоков</span></div><div><strong>{{result.risks.length}}</strong><span>возможных рисков</span></div><div><strong>{{result.calls.reduce((s,c)=>s+c.latency_s,0).toFixed(1)}} с</strong><span>вызовы моделей</span></div></div>
-          <p class="notice">Это исследовательский разбор, требующий проверки юристом. Отсутствие найденных рисков не подтверждает безопасность документа.</p>
+          <div class="metrics"><div><strong>{{result.blocks.length}}</strong><span>блоков</span></div><div><strong>{{result.risks.length}}</strong><span>возможных рисков</span></div><div><strong>{{result.open_questions?.length || 0}}</strong><span>открытых вопросов</span></div><div><strong>{{result.calls.reduce((s,c)=>s+c.latency_s,0).toFixed(1)}} с</strong><span>вызовы моделей</span></div></div>
+          <p class="notice">Это исследовательский разбор, требующий проверки юристом. Отсутствие найденных рисков не подтверждает безопасность документа.<template v-if="result.verification_summary?.repair_attempts"> Выполнена автопочинка цитат/схемы (попыток: {{result.verification_summary.repair_attempts}}).</template></p>
           <p v-if="result.partial" class="notice">Анализ блоков сохранён, но проверка связей не завершена: {{result.relation_review?.error}}. Связи требуют отдельной проверки.</p>
           <p v-if="result.relation_review?.status==='no_candidates'" class="notice">Модель не выбрала пары для проверки связей. Отсутствие противоречий не установлено.</p>
           <h3>Блоки документа</h3><div class="block-tabs"><button :class="{active:!selected}" @click="selected=null">Все риски</button><button v-for="b in result.blocks" :key="b.id" :class="{active:selected===b.id}" @click="selected=selected===b.id?null:b.id">{{b.id}} · {{b.title}}</button></div>
           <details v-for="b in result.blocks.filter(b=>!selected || b.id===selected)" :key="b.id" class="block"><summary>{{b.title}}</summary><p>{{b.summary}}</p><pre>{{b.text}}</pre></details>
           <h3>Что стоит проверить</h3><p v-if="!visibleRisks.length" class="muted">В выбранных блоках модель не отметила рисков.</p>
-          <article v-for="(r,i) in visibleRisks" :key="i" class="risk"><div class="risk-heading"><span>{{labels[r.category]}}</span><span class="badge" :class="r.severity">{{severity[r.severity]}}</span></div><blockquote v-if="r.context">{{r.context.slice(0,r.quote_start-r.context_start)}}<mark>{{r.quote}}</mark>{{r.context.slice(r.quote_end-r.context_start)}}</blockquote><blockquote v-else>{{r.quote}}</blockquote><p>{{r.reason}}</p><p v-if="r.context_status==='review_with_related_clause'" class="notice">К процитированному условию найдена оговорка. Рассмотрите замечание вместе со связанной формулировкой ниже.</p><div class="suggestion"><span>Рекомендация для проверки</span><p>{{r.suggestion}}</p></div><small>Источник: {{r.block_id}}<template v-if="r.related_block_ids.length"> · Связи: {{r.related_block_ids.join(', ')}}</template><template v-if="r.related_relation_ids?.length"> · Подтверждённые связи: {{r.related_relation_ids.join(', ')}}</template></small></article>
+          <article v-for="(r,i) in visibleRisks" :key="i" class="risk"><div class="risk-heading"><span>{{labels[r.category]}}<template v-if="r.criterion_id"> · {{r.criterion_id}}</template></span><span class="badge" :class="r.severity">{{severity[r.severity]}}</span></div><blockquote v-if="r.context">{{r.context.slice(0,r.quote_start-r.context_start)}}<mark>{{r.quote}}</mark>{{r.context.slice(r.quote_end-r.context_start)}}</blockquote><blockquote v-else>{{r.quote}}</blockquote><p>{{r.reason}}</p><p v-if="r.legal_source" class="muted">Источник критерия: {{r.legal_source}}</p><p v-if="r.context_status==='review_with_related_clause'" class="notice">К процитированному условию найдена оговорка. Рассмотрите замечание вместе со связанной формулировкой ниже.</p><div class="suggestion"><span>Рекомендация для проверки</span><p>{{r.suggestion}}</p></div><small>Источник: {{r.block_id}}<template v-if="r.related_block_ids.length"> · Связи: {{r.related_block_ids.join(', ')}}</template><template v-if="r.related_relation_ids?.length"> · Подтверждённые связи: {{r.related_relation_ids.join(', ')}}</template></small></article>
+          <template v-if="result.open_questions?.length">
+            <h3>Недостаточно контекста — уточнить у юриста</h3>
+            <article v-for="(q,i) in result.open_questions" :key="'oq'+i" class="risk">
+              <div class="risk-heading"><span>{{labels[q.category] || q.category}} · {{q.criterion_id}}</span><span class="badge">Нужен контекст</span></div>
+              <blockquote>{{q.quote}}</blockquote>
+              <p><strong>Чего не хватает в тексте:</strong> {{q.missing_fact}}</p>
+              <p><strong>Вопрос юристу:</strong> {{q.question_for_lawyer}}</p>
+              <small>Блок: {{q.block_id}}</small>
+            </article>
+          </template>
           <h3 v-if="result.relation_review?.status==='completed'">Связи и оговорки между разделами</h3>
-          <p v-if="result.relation_review?.status==='completed'" class="muted">Это сопоставление условий для проверки человеком. Оговорка может уточнять общий пункт и сама по себе не является риском. Для длинного документа проверяются до четырёх выбранных пар.<template v-if="result.relation_review.review_groups_completed!=null"> Завершено групп проверки: {{result.relation_review.review_groups_completed}}. Блоков в индексе: {{result.relation_review.index_blocks}} из {{result.relation_review.total_blocks}}.</template></p>
+          <p v-if="result.relation_review?.status==='completed'" class="muted">Это сопоставление условий для проверки человеком. Оговорка может уточнять общий пункт и сама по себе не является риском. Для длинного документа приоритизируются блоки с рисками и проверяются до шести пар.<template v-if="result.relation_review.review_groups_completed!=null"> Завершено групп проверки: {{result.relation_review.review_groups_completed}}. Блоков в индексе: {{result.relation_review.index_blocks}} из {{result.relation_review.total_blocks}}.</template></p>
           <p v-if="result.relation_review?.status==='completed' && !result.relations?.length" class="muted">Модель не указала подтверждённых связей в проверенных парах. Это не доказывает отсутствие противоречий.</p>
           <article v-for="(edge,i) in result.relations || []" :key="'edge'+i" class="risk">
             <strong>{{edge.id ? edge.id+' · ' : ''}}{{({exception:'Оговорка или исключение',contradiction:'Возможное противоречие',dependency:'Связанные условия'})[edge.kind]}}</strong>

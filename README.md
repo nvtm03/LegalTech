@@ -11,17 +11,17 @@
 
 Исследовательский вопрос — помогает ли проверка по типу документа обнаруживать конкретные рискованные условия и показывать место, которое нужно проверить. Для этого сравниваются два промпта на одном наборе пар. В каждой паре сохраняется окружающий контекст, меняется одно условие, заранее размечены категория и диапазон. Примеры авторские, результат измеряет обнаружение этой категории в указанном месте.
 
-`risk_methodology.py` содержит промпт `risk-methodology-v2` с чеклистами по видам документов, деревом решений и двумя примерами по выходной JSON-схеме. Обработка идёт по шагам: исходные фрагменты → смысловые блоки и проверка покрытия → гипотезы о рисках и проверка цитат → оговорки и связи между блоками. Для фиксированного сравнения используется абзацное разбиение, чтобы сравнивать один изменяемый компонент.
+`risk_methodology.py` содержит методику `risk-methodology-v3` (обновлённую по *Specific Prompt-Based Harness Guide*: `propertyOrdering` в JSON-схеме, 5 булевых `decision_checks` до вывода вердикта, отдельная ветка `open_questions` при нехватке контекста и разделение пограничных признаков). В `pipeline.py` добавлены склейка разорванных `pypdf`-спанов с сохранением точных смещений, детерминированный чекер обрывочных цитат, цикл автопочинки `Fixer` (до 2 итераций) и приоритетный отбор блоков с рисками/ссылками для `review_relations`. В `model_client.py` реализованы backoff-ретраи и каскадное резервирование `fallback_models`.
 
 ```bash
 .venv/bin/python collect_corpus.py --retry-failed
-.venv/bin/python evaluate_methodology.py --pairs 1 --output results/methodology-pilot.json
-.venv/bin/python evaluate_methodology.py --output results/methodology-comparison.json
-.venv/bin/python analyze_file.py path/to/document.txt --doc-type consent --variant methodology \
-  --model gemini-3.6-flash --router-fallback --output results/private/methodology-example.json
+.venv/bin/python build_benchmark.py --specs data/evaluation/heldout_hard_specs.json --output data/corpus/derived/heldout-hard-v1.json
+.venv/bin/python evaluate_methodology.py --cases data/corpus/derived/heldout-hard-v1.json --output results/heldout-hard-bench-v1.json
+.venv/bin/python evaluate_full_docs.py --output results/heldout-full-docs-v1.json
+.venv/bin/python generate_stage3_revision_report.py
 ```
 
-На 12 парах полный эксперимент делает 48 анализов с Gemini 3.5 Flash Lite по умолчанию. Он сохраняет версии кода и набора, указывает реально ответившую модель, считает попадания, пропуски, ложные срабатывания на контролях и технические отказы. `--router-fallback` в CLI включает штатную подмену Router для Gemini 3.8/3.6. В сравнении она выключена, чтобы сохранить сопоставимость. Веб-интерфейс использует прежний промпт.
+Методика `risk-methodology-v3` подключена по умолчанию как в CLI (`analyze_file.py`), так и в веб-интерфейсе (`app.py`, `frontend/`). В сравнительных бенчмарках модель фиксируется без автоподмены; в локальном корпусе скачаны **22 из 29** публичных документов (`4` согласия, `10` политик, `8` соглашений из `9` семейств). На новом контрольном наборе `heldout-hard-v1` (20 кейсов из 4 новых семейств: Ростелеком, Timeweb Cloud, МТС, Яндекс) `risk-methodology-v3` поднял общую точность всех срабатываний с `62,5%` до `90,9%` и убрал внецелевой шум (`4 → 0`). Протокол разметки зафиксирован в [`docs/annotation_protocol.md`](docs/annotation_protocol.md), пакет спорных кейсов для юриста — в [`docs/lawyer_review_pack.md`](docs/lawyer_review_pack.md), данные для формы сдачи — в [`docs/portal_submission_kit.md`](docs/portal_submission_kit.md), а автономный итоговый отчёт — в [`reports/LegalTech-stage3-revision.html`](reports/LegalTech-stage3-revision.html).
 
 Прогон через Router Test Bench сохранён в [`results/methodology-comparison-bench-v1.json`](results/methodology-comparison-bench-v1.json). Оба промпта локализовали 12 из 12 целевых условий и оставили все 12 контролей без замечаний. В синтетическом наборе для каждого текста размечена одна категория. Дополнительные замечания сохранены для отдельной проверки.
 

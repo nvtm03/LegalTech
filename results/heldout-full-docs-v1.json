@@ -1,0 +1,263 @@
+{
+  "created_at": "2026-12-03T12:03:14.970075+00:00",
+  "dataset": "heldout-full-real-docs-v1",
+  "families": [
+    "rostelecom",
+    "timeweb_cloud",
+    "yandex"
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "provider": "router",
+  "variant": "methodology",
+  "segmentation": "semantic",
+  "check_relations": true,
+  "annotation": "Unmodified public documents from unseen families; model outputs require legal expert review.",
+  "fingerprints": {
+    "pipeline.py": "afe3c42bbc3a29e6da7242df2349ae835ba1dd4dc83261fb934ed48b837c9fba",
+    "risk_methodology.py": "35d40bd68d09cba28c9380e6769f3ffbf671df21a4209f99deb3520dd9983759",
+    "model_client.py": "dcb4c7e67fe6e4337612a14d77b41b32a4681066904f38bab68b545b8fe73033",
+    "evaluate_full_docs.py": "e41c8ddf2d722c99dfccb8c1cf6ea629f24a038ffe24b331f1f5e21ee784f4c9"
+  },
+  "records": [
+    {
+      "id": "rostelecom_hr_consent",
+      "doc_type": "consent",
+      "family_id": "rostelecom",
+      "input_origin": "text",
+      "characters": 2852,
+      "source_text_sha256": "4fab3658790391efbf3182f3747b17b460992a7d84023e66a8d3e2f53177f48b",
+      "raw_sentence_spans": 7,
+      "ok": true,
+      "served_by": [
+        "gemini-3.5-flash-lite"
+      ],
+      "semantic_blocks": 5,
+      "compression_ratio": 1.4,
+      "lossless_coverage": true,
+      "calls_count": 3,
+      "total_latency_s": 32.59,
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 0,
+        "resolved_by_repair": false
+      },
+      "risks_count": 0,
+      "risk_categories": [],
+      "risks": [],
+      "open_questions_count": 0,
+      "open_questions": [],
+      "relations_count": 0,
+      "relation_review": {
+        "status": "completed",
+        "scope": "all_blocks_in_one_call",
+        "review_groups_completed": 1,
+        "candidate_pairs_reviewed": null,
+        "index_blocks": 5,
+        "risk_blocks_indexed": 0,
+        "total_blocks": 5,
+        "exhaustive": true
+      },
+      "relations": [],
+      "partial": false
+    },
+    {
+      "id": "timeweb_cloud_consent",
+      "doc_type": "consent",
+      "family_id": "timeweb_cloud",
+      "input_origin": "pdf_extracted",
+      "characters": 3533,
+      "source_text_sha256": "0606f33f7b928bc1dcd361fa1dda5f4e423834cdebb26b5ed7b2b066aaadd480",
+      "raw_sentence_spans": 16,
+      "ok": true,
+      "served_by": [
+        "gemini-3.5-flash-lite"
+      ],
+      "semantic_blocks": 6,
+      "compression_ratio": 2.67,
+      "lossless_coverage": true,
+      "calls_count": 3,
+      "total_latency_s": 33.08,
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 0,
+        "resolved_by_repair": false
+      },
+      "risks_count": 1,
+      "risk_categories": [
+        "withdrawal"
+      ],
+      "risks": [
+        {
+          "block_id": "b005",
+          "criterion_id": "withdrawal_blocked_or_penalized",
+          "category": "withdrawal",
+          "severity": "high",
+          "quote_match": "whitespace_restored",
+          "quote": "Обращение\n \nв\n \nэлектронной\n \nформе\n \nдолжно\n \nбыть\n \nподписано\n \nквалифицированной\n \nэлектронной\n \nподписью\n \nсогласно\n \nч.\n \n1\n \nст.\n \n6\n \nФедерального\n \nзакона\n \nот\n \n06.04.2011\n \n№\n \n63-ФЗ\n \n\"Об\n \nэлектронной\n \nподписи\".",
+          "reason": "Требование обязательного наличия квалифицированной электронной подписи (КЭП) для электронного отзыва согласия создает чрезмерный барьер для субъекта, поскольку большинство пользователей не имеют КЭП.",
+          "context_status": null
+        }
+      ],
+      "open_questions_count": 1,
+      "open_questions": [
+        {
+          "block_id": "b004",
+          "criterion_id": "cross_border_unbounded",
+          "category": "cross_border",
+          "quote": "передача,\n \nв\n \nт.ч.\n \nтрансграничная\n \n(предоставление,\n \nдоступ);",
+          "missing_fact": "Не указаны конкретные иностранные государства, получатели и меры защиты при трансграничной передаче данных."
+        }
+      ],
+      "relations_count": 1,
+      "relation_review": {
+        "status": "completed",
+        "scope": "all_blocks_in_one_call",
+        "review_groups_completed": 1,
+        "candidate_pairs_reviewed": null,
+        "index_blocks": 6,
+        "risk_blocks_indexed": 2,
+        "total_blocks": 6,
+        "exhaustive": true
+      },
+      "relations": [
+        {
+          "id": "relation-1",
+          "left_id": "b005",
+          "right_id": "b006",
+          "kind": "exception",
+          "explanation": "В блоке b006 указано, что согласие действует до момента его отзыва, однако в блоке b005 содержится исключение, согласно которому оператор вправе продолжить обработку данных и после их отзыва при наличии законных оснований."
+        }
+      ],
+      "partial": false
+    },
+    {
+      "id": "timeweb_cloud_privacy",
+      "doc_type": "privacy",
+      "family_id": "timeweb_cloud",
+      "input_origin": "pdf_extracted",
+      "characters": 10997,
+      "source_text_sha256": "abc2f6eb06dd266b735fe7ccaee4bc53286d17df09a220b12e082bde85468fb7",
+      "raw_sentence_spans": 60,
+      "ok": true,
+      "served_by": [
+        "gemini-3.5-flash-lite"
+      ],
+      "semantic_blocks": 13,
+      "compression_ratio": 4.62,
+      "lossless_coverage": true,
+      "calls_count": 7,
+      "total_latency_s": 76.36,
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 0,
+        "resolved_by_repair": false
+      },
+      "risks_count": 0,
+      "risk_categories": [],
+      "risks": [],
+      "open_questions_count": 1,
+      "open_questions": [
+        {
+          "block_id": "b012",
+          "criterion_id": "changes_no_notice",
+          "category": "unilateral_changes",
+          "quote": "Мы\n \nможем\n \nобновлять\n \nэту\n \nполитику.\n \nАктуальная\n \nверсия\n \nвсегда\n \nдоступна\n \nна\n \ntimeweb.cloud.",
+          "missing_fact": "В тексте не указано, за сколько дней до вступления изменений в силу пользователи уведомляются о них, либо вступают ли изменения немедленно."
+        }
+      ],
+      "relations_count": 0,
+      "relation_review": {
+        "status": "no_candidates",
+        "scope": "up_to_6_candidate_pairs",
+        "review_groups_completed": 0,
+        "candidate_pairs_reviewed": 0,
+        "index_blocks": 13,
+        "risk_blocks_indexed": 1,
+        "total_blocks": 13,
+        "exhaustive": false
+      },
+      "relations": [],
+      "partial": false
+    },
+    {
+      "id": "yandex_pay_privacy",
+      "doc_type": "privacy",
+      "family_id": "yandex",
+      "input_origin": "text",
+      "characters": 13904,
+      "source_text_sha256": "fbd9d72ca8b69350641f2b77573f5ed03d8d9c6f804f68959707456cae1a264e",
+      "raw_sentence_spans": 55,
+      "ok": true,
+      "served_by": [
+        "gemini-3.5-flash-lite"
+      ],
+      "semantic_blocks": 16,
+      "compression_ratio": 3.44,
+      "lossless_coverage": true,
+      "calls_count": 7,
+      "total_latency_s": 77.09,
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 0,
+        "resolved_by_repair": false
+      },
+      "risks_count": 0,
+      "risk_categories": [],
+      "risks": [],
+      "open_questions_count": 2,
+      "open_questions": [
+        {
+          "block_id": "b011",
+          "criterion_id": "third_parties_unrestricted",
+          "category": "third_parties",
+          "quote": "Общество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "missing_fact": "В тексте блока не конкретизирован перечень третьих лиц, которым передаются данные, и отсутствуют требования о соблюдении ими конфиденциальности."
+        },
+        {
+          "block_id": "b016",
+          "criterion_id": "changes_no_notice",
+          "category": "unilateral_changes",
+          "quote": "Общество имеет право вносить изменения по своему усмотрению, в том числе, но не ограничиваясь, в случаях, когда соответствующие изменения связаны с изменениями в применимом законодательстве, а также когда соответствующие изменения связаны с изменениями в работе Сервиса.",
+          "missing_fact": "В отрывке не указан срок и порядок предварительного уведомления пользователей об изменении Политики до вступления их в силу."
+        }
+      ],
+      "relations_count": 0,
+      "relation_review": {
+        "status": "no_candidates",
+        "scope": "up_to_6_candidate_pairs",
+        "review_groups_completed": 0,
+        "candidate_pairs_reviewed": 0,
+        "index_blocks": 16,
+        "risk_blocks_indexed": 2,
+        "total_blocks": 16,
+        "exhaustive": false
+      },
+      "relations": [],
+      "partial": false
+    },
+    {
+      "id": "yandex_terms",
+      "doc_type": "terms",
+      "family_id": "yandex",
+      "input_origin": "text",
+      "characters": 28293,
+      "source_text_sha256": "f3e7e2a75285b2932ebe3578271f6efee1a72fe0cd3284156813b545c8a6b387",
+      "raw_sentence_spans": 120,
+      "ok": false,
+      "error": "API: достигнут лимит запросов (HTTP 429)",
+      "retry_action": "retry"
+    }
+  ],
+  "summary": {
+    "documents_total": 5,
+    "documents_succeeded": 4,
+    "technical_failures": 1,
+    "lossless_coverage_all": true,
+    "total_semantic_blocks": 40,
+    "total_risks": 1,
+    "total_open_questions": 4,
+    "total_relations": 1,
+    "total_repairs": 0
+  },
+  "finished_at": "2026-12-03T12:08:21.299555+00:00"
+}

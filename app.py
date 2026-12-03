@@ -26,7 +26,17 @@ from model_client import ModelError, generate_json
 from pipeline import analyze_document
 
 ROOT = Path(__file__).resolve().parent
-MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash", "gemma-4-26b-a4b-it", "gemma-4-31b-it"]
+MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
+    "gemini-decision-1",
+    "gemma-4-26b-a4b-it",
+    "gemma-4-31b-it",
+]
+FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
 log = logging.getLogger("legaltech")
 
 
@@ -34,8 +44,10 @@ class AnalysisRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     text: str = Field(min_length=20, max_length=120000)
     doc_type: Literal["consent", "terms", "privacy", "unknown"] = "unknown"
-    model: str = "gemini-3.1-flash-lite"
+    model: str = "gemini-3.5-flash-lite"
     provider: Literal["router", "google"] = "router"
+    variant: Literal["methodology", "checklist", "baseline"] | None = None
+    fallback: bool | None = None
 
     @field_validator("model")
     @classmethod
@@ -160,10 +172,31 @@ def create_app(db_path=None):
                 row=app.state.db.execute('SELECT job_json FROM model_calls WHERE analysis_id=? AND call_key=?',(job_id,key)).fetchone()
             return json.loads(row['job_json']) if row else None
         try:
-            result = analyze_document(payload.text, payload.doc_type, model=payload.model, provider=payload.provider,
-                                      check_relations=True,
-                                      client=partial(generate_json,checkpoint=checkpoint),
-                                      stage_progress=lambda stage,done,total:update(job_id,progress=json.dumps({'stage':stage,'done':done,'total':total})))
+            variant = payload.variant or "methodology"
+            use_fallback = True if payload.fallback is None else payload.fallback
+            fallback_chain = (
+                [m for m in FALLBACK_CHAIN if m != payload.model]
+                if use_fallback and payload.provider == "router"
+                else None
+            )
+            result = analyze_document(
+                payload.text,
+                payload.doc_type,
+                model=payload.model,
+                provider=payload.provider,
+                variant=variant,
+                check_relations=True,
+                client=partial(
+                    generate_json,
+                    checkpoint=checkpoint,
+                    retries=2 if use_fallback else 0,
+                    router_fallback=use_fallback,
+                    fallback_models=fallback_chain,
+                ),
+                stage_progress=lambda stage, done, total: update(
+                    job_id, progress=json.dumps({"stage": stage, "done": done, "total": total})
+                ),
+            )
             is_partial = result.get('partial', False)
             review = result.get('relation_review', {})
             update(job_id, status='partial' if is_partial else 'done', result=json.dumps(result, ensure_ascii=False),
@@ -191,7 +224,7 @@ def create_app(db_path=None):
             if active >= 2:
                 raise HTTPException(429, "Дождитесь завершения текущих анализов.")
             app.state.db.execute("INSERT INTO jobs (id,status,created_at,progress,owner,input) VALUES (?, 'queued', ?, ?, ?, ?)",
-                                 (job_id, datetime.now(timezone.utc).isoformat(), '{"done":0,"total":0}',request.state.owner,payload.model_dump_json()))
+                                 (job_id, datetime.now(timezone.utc).isoformat(), '{"done":0,"total":0}',request.state.owner,payload.model_dump_json(exclude_none=True)))
             app.state.db.commit()
         app.state.pool.submit(work, job_id, payload)
         return {"id": job_id, "status": "queued"}
