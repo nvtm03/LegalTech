@@ -568,5 +568,323 @@
         "end": 53734
       }
     ]
+  },
+  {
+    "id": "kontur_privacy",
+    "doc_type": "privacy",
+    "company": "СКБ Контур",
+    "url": "https://kontur.ru/about/policy",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.059772+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "kontur_site_consent",
+    "doc_type": "consent",
+    "company": "СКБ Контур",
+    "url": "https://kontur.ru/about/policy/web",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.076513+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "kontur_cookie_consent",
+    "doc_type": "consent",
+    "company": "СКБ Контур",
+    "url": "https://kontur.ru/about/policy/cookies",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.077844+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "mts_privacy",
+    "doc_type": "privacy",
+    "company": "МТС",
+    "url": "https://static.ssl.mts.ru/mts_rf/images/politika-obrabotka-personalnih-dannih-v-pao-mts.html",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.079511+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "mts_terms",
+    "doc_type": "terms",
+    "company": "МТС",
+    "url": "https://static.ssl.mts.ru/mts_rf/images/usloviya_edinogo_dostupa_k_servisam_MTS.html",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.081047+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "rostelecom_hr_consent",
+    "doc_type": "consent",
+    "company": "Ростелеком",
+    "url": "https://rabota.rt.ru/pd",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.082050+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "rostelecom_gaming_privacy",
+    "doc_type": "privacy",
+    "company": "Ростелеком",
+    "url": "https://static.rt.ru/s3/game/agreements/Politika_konfidentsialnosti.pdf",
+    "format": "pdf",
+    "retrieved_at": "2026-11-25T21:45:27.082950+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "timeweb_cloud_privacy",
+    "doc_type": "privacy",
+    "company": "Timeweb Cloud",
+    "url": "https://st.timeweb.com/cloud-static/legal-info/personal-data-policy.pdf",
+    "format": "pdf",
+    "retrieved_at": "2026-11-25T21:45:27.084272+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "timeweb_cloud_consent",
+    "doc_type": "consent",
+    "company": "Timeweb Cloud",
+    "url": "https://st.timeweb.com/cloud-static/legal-info/personal-data-consent.pdf",
+    "format": "pdf",
+    "retrieved_at": "2026-11-25T21:45:27.085363+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "ptsecurity_consent",
+    "doc_type": "consent",
+    "company": "Positive Technologies",
+    "url": "https://ptsecurity.com/legal/consent/",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.086365+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "yandex_id_terms",
+    "doc_type": "terms",
+    "company": "Яндекс",
+    "url": "https://www.yandex.ru/legal/id_termsofuse/ru/",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.087274+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "yandex_paid_offer",
+    "doc_type": "terms",
+    "company": "Яндекс",
+    "url": "https://yandex.ru/legal/general_offer/ru/",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.088209+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "yandex_pay_privacy",
+    "doc_type": "privacy",
+    "company": "Яндекс",
+    "url": "https://www.yandex.ru/legal/confidential_pay/ru/",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.090322+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "vk_ads_privacy",
+    "doc_type": "privacy",
+    "company": "VK",
+    "url": "https://help.mail.ru/legal/terms/adsvk/privacy/",
+    "format": "html",
+    "retrieved_at": "2026-11-25T21:45:27.091782+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "status": "failed",
+    "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "id": "selectel_privacy",
+    "doc_type": "privacy",
+    "company": "Selectel",
+    "url": "https://files.selectel.ru/docs/ru/personal-data-processing-and-protection-policy.pdf",
+    "format": "pdf",
+    "retrieved_at": "2026-11-25T21:57:05.501422+00:00",
+    "label": "reference_candidate",
+    "expert_reviewed": false,
+    "license": "Source rights retained by publisher; local research snapshot, not redistributed.",
+    "final_url": "https://files.selectel.ru/docs/ru/personal-data-processing-and-protection-policy.pdf",
+    "content_type": "application/pdf",
+    "retrieval_method": "Downloaded via publisher document directory in browser.",
+    "page_map": [
+      {
+        "page": 1,
+        "start": 0,
+        "end": 375
+      },
+      {
+        "page": 2,
+        "start": 377,
+        "end": 5393
+      },
+      {
+        "page": 3,
+        "start": 5395,
+        "end": 9822
+      },
+      {
+        "page": 4,
+        "start": 9824,
+        "end": 14459
+      },
+      {
+        "page": 5,
+        "start": 14461,
+        "end": 19424
+      },
+      {
+        "page": 6,
+        "start": 19426,
+        "end": 24287
+      },
+      {
+        "page": 7,
+        "start": 24289,
+        "end": 29331
+      },
+      {
+        "page": 8,
+        "start": 29333,
+        "end": 35347
+      },
+      {
+        "page": 9,
+        "start": 35349,
+        "end": 41291
+      },
+      {
+        "page": 10,
+        "start": 41293,
+        "end": 46633
+      },
+      {
+        "page": 11,
+        "start": 46635,
+        "end": 51308
+      },
+      {
+        "page": 12,
+        "start": 51310,
+        "end": 54913
+      },
+      {
+        "page": 13,
+        "start": 54915,
+        "end": 55076
+      },
+      {
+        "page": 14,
+        "start": 55078,
+        "end": 57414
+      },
+      {
+        "page": 15,
+        "start": 57416,
+        "end": 59450
+      },
+      {
+        "page": 16,
+        "start": 59452,
+        "end": 61824
+      },
+      {
+        "page": 17,
+        "start": 61826,
+        "end": 63993
+      },
+      {
+        "page": 18,
+        "start": 63995,
+        "end": 66703
+      },
+      {
+        "page": 19,
+        "start": 66705,
+        "end": 69208
+      },
+      {
+        "page": 20,
+        "start": 69210,
+        "end": 70381
+      },
+      {
+        "page": 21,
+        "start": 70383,
+        "end": 73033
+      },
+      {
+        "page": 22,
+        "start": 73035,
+        "end": 75141
+      },
+      {
+        "page": 23,
+        "start": 75143,
+        "end": 76029
+      }
+    ],
+    "extraction": "pypdf; no OCR; fragmented whitespace; visual review pending",
+    "status": "downloaded",
+    "sha256": "42d746b6ddd82062671d524aaddebce3f6ee3d0d6455df8f324fae89220f81d6",
+    "text_sha256": "c724a81c86ac826adeda3dc0acc7d242c24da6d567a22be06d5088f4f2fc6c97",
+    "characters": 76029
   }
 ]

@@ -8,6 +8,7 @@ import re
 from jsonschema import Draft202012Validator
 
 from model_client import ModelError, generate_json
+from risk_methodology import METHODOLOGY_VERSION, risk_instructions
 
 PROMPT_VERSION = "risk-checklist-v1"
 CATEGORIES = ["purpose_and_scope", "retention", "third_parties", "cross_border", "withdrawal", "unilateral_changes", "liability", "other"]
@@ -257,7 +258,7 @@ def review_relations(blocks, *, client, provider=None, model=None, allow_pdf_whi
 
 
 def analyze_document(text, doc_type="unknown", *, provider=None, model=None, variant="checklist", segmentation="semantic", input_origin="text", client=generate_json, progress=None, stage_progress=None, check_relations=False):
-    if variant not in ("checklist", "baseline"):
+    if variant not in ("checklist", "baseline", "methodology"):
         raise ValueError("Неизвестный вариант промпта.")
     if segmentation not in ("paragraphs", "semantic"):
         raise ValueError("Неизвестный способ разбиения.")
@@ -270,16 +271,24 @@ def analyze_document(text, doc_type="unknown", *, provider=None, model=None, var
         blocks, segmentation_calls = semantic_blocks(text, blocks, provider=provider, model=model, client=client,
             progress=(lambda done,total,stage:stage_progress(stage,done,total)) if stage_progress else None)
     batches = list(_batches(blocks,max_chars=budget,max_items=20 if budget==3500 else 60))
+    prompt_version, instruction = {
+        "baseline": ("baseline-v1", "Identify potential drafting risks in these blocks, grounded only in explicit wording."),
+        "checklist": (PROMPT_VERSION, CHECKLIST),
+        "methodology": (METHODOLOGY_VERSION, None),
+    }[variant]
+    if variant == "methodology":
+        instruction = risk_instructions(doc_type)
     result = {"blocks": [], "risks": [], "calls": segmentation_calls, "document_sha256": hashlib.sha256(text.encode()).hexdigest(),
-              "doc_type": doc_type, "input_origin": input_origin, "prompt_version": PROMPT_VERSION if variant == "checklist" else "baseline-v1",
+              "doc_type": doc_type, "input_origin": input_origin, "prompt_version": prompt_version,
               "segmentation_version": "semantic-contiguous-v1" if segmentation == "semantic" else "paragraphs-v1",
               "limitations": ["Исследовательские гипотезы о рисках; требуется проверка юристом.",
                                "Смысловые группы выбирает модель; полнота текста проверяется кодом, качество границ требует оценки." if segmentation == "semantic" else "Границы блоков выделены по абзацам и нумерации.",
                                "Связи проверяются только внутри одной группы блоков; нормативная база не подключена."]}
     for index, batch in enumerate(batches):
         if stage_progress:stage_progress('risk_analysis',index,len(batches))
-        instruction = CHECKLIST if variant == "checklist" else "Identify potential drafting risks in these blocks, grounded only in explicit wording."
         prompt = instruction + "\nDocument type: " + doc_type + "\n<document_blocks>\n" + json.dumps(batch, ensure_ascii=False) + "\n</document_blocks>"
+        if variant == "methodology":
+            prompt += "\nReturn only schema-valid JSON. Use actual block IDs and quotes from the document, never from examples."
         answer, metadata = client(prompt, SCHEMA, provider=provider, model=model, system=SYSTEM)
         validate_answer(answer, batch, allow_pdf_whitespace=input_origin == 'pdf_extracted')
         by_id = {b["id"]: b for b in answer["blocks"]}

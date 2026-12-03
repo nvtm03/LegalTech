@@ -1,0 +1,47 @@
+[
+  {
+    "id": "selectel_withdrawal_context",
+    "source_id": "selectel_consent",
+    "doc_type": "consent",
+    "family_id": "selectel",
+    "replacement": "В случае отзыва согласия Компания продолжает ту же обработку в полном объёме. Отзыв не изменяет перечень данных, целей и действий по их обработке.",
+    "context_note": "В исходнике право на отзыв описано отдельно. Продолжение обработки привязано к отдельно названным основаниям и оговорке о правах субъекта. В мутации дальнейшая обработка прямо сохраняется в полном объёме.",
+    "split": "context_diagnostic_v1",
+    "source_text_sha256": "2f88814f6e91f056a2881689b60c4d63825a35655d7989b8c57d78f90663d201",
+    "start": 2656,
+    "end": 3526,
+    "context_split": 2903,
+    "replace_start": 2903,
+    "target_category": "withdrawal"
+  },
+  {
+    "id": "selectel_agreement_notice",
+    "source_id": "selectel_terms",
+    "doc_type": "terms",
+    "family_id": "selectel",
+    "replacement": "Существенные изменения вступают в силу немедленно без уведомления Заказчика и обязательны для него с момента размещения.",
+    "context_note": "В исходнике право на изменение ограничено сроком предварительного уведомления в следующем предложении. Мутация меняет только это условие. Разметка относится к фрагменту.",
+    "split": "context_diagnostic_v1",
+    "source_text_sha256": "e603058e49f54ca17b7c52f7eb158f4bba68f6b4a9a618c0d83527e3ed9ecc22",
+    "start": 43161,
+    "end": 43461,
+    "context_split": 43268,
+    "replace_start": 43268,
+    "target_category": "unilateral_changes"
+  },
+  {
+    "id": "twogis_partner_scope",
+    "source_id": "twogis_privacy",
+    "doc_type": "privacy",
+    "family_id": "twogis",
+    "replacement": "4.2.3. Администрация может передавать сведения любым получателям для любых их целей по своему усмотрению, без ограничений.",
+    "context_note": "В исходнике названы партнёры и конкретный сценарий взаимодействия. Мутация заменяет это условие на неограниченное раскрытие, оставляя предыдущий пункт об аффилированных лицах.",
+    "split": "context_diagnostic_v1",
+    "source_text_sha256": "e7b36ba8c63f17fd630e07eb597b300224f7c1a01266213e083fd59a07f0bbdc",
+    "start": 15295,
+    "end": 16107,
+    "context_split": 15887,
+    "replace_start": 15887,
+    "target_category": "third_parties"
+  }
+]

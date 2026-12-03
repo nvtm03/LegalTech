@@ -15,12 +15,16 @@ if __name__ == '__main__':
     parser.add_argument('--model',default='gemini-3.1-flash-lite')
     parser.add_argument('--timeout',type=float,default=120)
     parser.add_argument('--input-origin',choices=['text','pdf_extracted'],default='text')
+    parser.add_argument('--variant',choices=['checklist','baseline','methodology'],default='checklist')
+    parser.add_argument('--router-fallback',action='store_true',help='Разрешить штатную замену Gemini 3.8/3.6 на Router.')
     parser.add_argument('--skip-relations',action='store_true')
     args=parser.parse_args()
     if args.output.exists():
         parser.error('Выберите новое имя результата: файл уже существует.')
-    result=analyze_document(args.input.read_text(encoding='utf-8'),args.doc_type,provider='router',model=args.model,input_origin=args.input_origin,check_relations=not args.skip_relations,
-                            client=partial(generate_json,timeout=args.timeout))
+    if args.router_fallback and args.model not in ('gemini-3.8-flash','gemini-3.6-flash'):
+        parser.error('Штатная замена Router доступна для gemini-3.8-flash и gemini-3.6-flash.')
+    result=analyze_document(args.input.read_text(encoding='utf-8'),args.doc_type,provider='router',model=args.model,input_origin=args.input_origin,variant=args.variant,check_relations=not args.skip_relations,
+                            client=partial(generate_json,timeout=args.timeout,router_fallback=args.router_fallback))
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({'blocks':len(result['blocks']),'risks':len(result['risks']),'calls':len(result['calls']),'segmentation':result['segmentation_version']},ensure_ascii=False))

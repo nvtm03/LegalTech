@@ -1,22 +1,172 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import examples from './data.json'
-const active=ref(examples[0].id)
-const sample=computed(()=>examples.find(e=>e.id===active.value))
-const result=computed(()=>sample.value.result)
-const categories={retention:'Срок хранения',third_parties:'Третьи лица',purpose_and_scope:'Цель и объём обработки',withdrawal:'Отзыв согласия',unilateral_changes:'Изменение условий',liability:'Ответственность',cross_border:'Трансграничная передача',other:'Другая формулировка'}
-const kinds={exception:'Оговорка или исключение',contradiction:'Возможное противоречие',dependency:'Связанные условия'}
-function download(){const url=URL.createObjectURL(new Blob([JSON.stringify(sample.value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='legaltech-'+sample.value.id+'.json';a.click();URL.revokeObjectURL(url)}
+import { relatedExceptions, sourceSegments } from './evidence.js'
+
+const categories = {
+  retention: 'Срок хранения',
+  third_parties: 'Передача третьим лицам',
+  purpose_and_scope: 'Цель и объём обработки',
+  withdrawal: 'Отзыв согласия',
+  unilateral_changes: 'Изменение условий',
+  liability: 'Ответственность',
+  cross_border: 'Трансграничная передача',
+  other: 'Другая формулировка',
+}
+const relationKinds = {
+  exception: 'Правило и исключение',
+  contradiction: 'Возможное противоречие',
+  dependency: 'Связанные условия',
+}
+const dateFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow' })
+
+const active = ref('consent')
+const selectedEvidence = ref(null)
+const sourcePanel = ref(null)
+const evidenceTrigger = ref(null)
+const sample = computed(() => examples.find(example => example.id === active.value))
+const result = computed(() => sample.value.result)
+const segments = computed(() => sourceSegments(sample.value.text, selectedEvidence.value?.quotes ?? []))
+const findings = computed(() => result.value.risks.map(risk => ({
+  risk,
+  exceptions: relatedExceptions(risk, result.value.relations),
+})))
+const inlineExceptions = computed(() => new Set(findings.value.flatMap(finding => finding.exceptions)))
+const otherRelations = computed(() => result.value.relations.filter(relation => !inlineExceptions.value.has(relation)))
+
+function selectExample(id) {
+  selectedEvidence.value = null
+  evidenceTrigger.value = null
+  active.value = id
+}
+
+async function showInSource(event, title, quotes) {
+  evidenceTrigger.value = event.currentTarget
+  selectedEvidence.value = { title, quotes }
+  await nextTick()
+  sourcePanel.value?.focus()
+}
+
+function showFinding(event, risk) {
+  showInSource(event, categories[risk.category] ?? categories.other, [{
+    start: risk.quote_start,
+    end: risk.quote_end,
+    quote: risk.quote_original ?? risk.quote,
+    label: 'Цитата замечания',
+  }])
+}
+
+function showRelation(event, relation) {
+  const isException = relation.kind === 'exception'
+  showInSource(event, relationKinds[relation.kind], [
+    { start: relation.left_start, end: relation.left_end, quote: relation.left_quote, label: isException ? 'Общее правило' : 'Первое условие' },
+    { start: relation.right_start, end: relation.right_end, quote: relation.right_quote, label: isException ? 'Исключение' : 'Второе условие' },
+  ])
+}
+
+function download() {
+  const blob = new Blob([JSON.stringify(sample.value, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `legaltech-${sample.value.id}.json`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
+}
 </script>
-<template><main>
-  <header><a class="brand" href="/">LegalTech<span> / лаборатория договоров</span></a><span class="status">Демонстрация</span></header>
-  <section class="intro"><p class="eyebrow">ОТ ФОРМУЛИРОВКИ К ПРОВЕРЯЕМОМУ ЗАМЕЧАНИЮ</p><h1>Документ.<br>Смысл. Связи.</h1><p>Посмотрите, как анализатор разбирает текст на темы, находит возможные риски и сопоставляет оговорки разных разделов.</p></section>
-  <p class="notice">Здесь показаны сохранённые ответы модели на трёх авторских примерах. Это не действующие документы компаний. Страница не принимает ваши документы и не вызывает модели. Живой анализ реализован отдельно в приложении Python + Vue.</p>
-  <div class="workspace"><section class="input-panel"><div class="section-heading"><h2>01 / Исходный пример</h2></div><label>Выберите документ<select v-model="active"><option v-for="example in examples" :key="example.id" :value="example.id">{{example.title}}</option></select></label><pre>{{sample.text}}</pre><p class="privacy">Примеры специально содержат спорные формулировки. Найденное моделью замечание — гипотеза для проверки юристом.</p><button class="primary" @click="download">Скачать текст и результат JSON <span>↓</span></button></section>
-  <section class="output-panel"><div class="section-heading"><h2>02 / Сохранённый разбор</h2></div><div class="metrics"><div><strong>{{result.blocks.length}}</strong><span>смысловых блоков</span></div><div><strong>{{result.risks.length}}</strong><span>замечаний модели</span></div><div><strong>{{result.relations.length}}</strong><span>связей и оговорок</span></div></div>
-  <h3>Смысловые блоки</h3><details v-for="block in result.blocks" :key="block.id" class="block"><summary>{{block.title}}</summary><p>{{block.summary}}</p><pre>{{block.text}}</pre></details>
-  <h3>Возможные риски</h3><p v-if="!result.risks.length" class="muted">Модель не отметила рисков. Это не подтверждает безопасность документа.</p><article v-for="(risk,i) in result.risks" :key="i" class="risk"><div class="risk-heading">{{categories[risk.category]}}</div><blockquote>{{risk.quote}}</blockquote><p>{{risk.reason}}</p><div class="suggestion"><span>Что проверить или уточнить</span><p>{{risk.suggestion}}</p></div><p v-if="risk.context_status==='review_with_related_clause'" class="notice">В другом пункте найдена оговорка. Замечание следует рассматривать вместе с ней.</p><small>Блок {{risk.block_id}} · проверка юристом не выполнена</small></article>
-  <h3>Связи между разделами</h3><p v-if="!result.relations.length" class="muted">В этом ответе модель не указала подтверждённых связей.</p><article v-for="(edge,i) in result.relations" :key="'r'+i" class="risk"><strong>{{kinds[edge.kind]}}</strong><blockquote>{{edge.left_quote}}</blockquote><small>{{edge.left_id}}</small><blockquote>{{edge.right_quote}}</blockquote><small>{{edge.right_id}}</small><p>{{edge.explanation}}</p></article>
-  <details class="limitations"><summary>Метод и ограничения</summary><ol><li>Отдельный вызов модели группирует исходные фрагменты по смыслу.</li><li>Далее выполняются анализ формулировок и проверка связей.</li><li>Код проверяет полноту текста, идентификаторы блоков и обе цитаты каждой связи.</li></ol><p>Модель: {{result.calls[0].model}}. {{sample.created_at.slice(0,10)}}. Один сохранённый прогон; нормативная база не подключена, экспертная валидация не проведена.</p><ul><li v-for="item in result.limitations" :key="item">{{item}}</li></ul></details>
-  </section></div><footer>LegalTech · учебный исследовательский прототип<span>Фиксированные примеры / без пользовательских данных</span></footer>
-</main></template>
+
+<template>
+  <main>
+    <header class="site-header">
+      <span class="brand">LegalTech</span>
+      <span class="project">Учебный проект ИТМО × ANTEI</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Анализ условий документов</h1>
+      <p>Изучите, как модель выделяет смысловые блоки, находит спорные формулировки и учитывает оговорки.</p>
+      <p class="demo-note">Здесь доступны сохранённые разборы трёх авторских примеров. Новый документ можно проанализировать в локальном приложении.</p>
+    </section>
+
+    <fieldset class="examples">
+      <legend>Пример для разбора</legend>
+      <div class="example-options">
+        <label v-for="example in examples" :key="example.id" class="example-option">
+          <input type="radio" name="example" :value="example.id" :checked="active === example.id" @change="selectExample(example.id)">
+          <span>{{ example.title }}</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="workspace">
+      <section class="analysis" aria-labelledby="analysis-title" :key="active">
+        <h2 id="analysis-title">Разбор примера</h2>
+        <p class="model-note">{{ result.calls[0].served_by ?? result.calls[0].model }} · сохранённый прогон от {{ dateFormat.format(new Date(sample.created_at)) }}</p>
+
+        <h3>Замечания модели <span class="count">{{ findings.length }}</span></h3>
+        <p v-if="!findings.length" class="muted">В сохранённом разборе модель не отметила спорных формулировок.</p>
+        <article v-for="({ risk, exceptions }, index) in findings" :key="index" class="finding">
+          <h4>{{ categories[risk.category] ?? categories.other }}</h4>
+          <blockquote>{{ risk.quote_original ?? risk.quote }}</blockquote>
+          <p>{{ risk.reason }}</p>
+
+          <div v-for="relation in exceptions" :key="relation.right_start" class="exception">
+            <h5>Оговорка в документе</h5>
+            <blockquote>{{ relation.right_quote }}</blockquote>
+            <p>{{ relation.explanation }}</p>
+            <button type="button" @click="showRelation($event, relation)">Подсветить правило и оговорку</button>
+          </div>
+
+          <p v-if="!exceptions.length && risk.context_status === 'review_with_related_clause'" class="muted">Модель отметила, что для оценки нужен контекст связанных условий.</p>
+          <details class="suggestion">
+            <summary>Предложение модели</summary>
+            <p>{{ risk.suggestion }}</p>
+          </details>
+          <button v-if="!exceptions.length" type="button" @click="showFinding($event, risk)">Подсветить цитату в документе</button>
+        </article>
+
+        <section v-if="otherRelations.length" aria-labelledby="relations-title">
+          <h3 id="relations-title">Связи между условиями</h3>
+          <article v-for="(relation, index) in otherRelations" :key="index" class="finding">
+            <h4>{{ relationKinds[relation.kind] }}</h4>
+            <blockquote>{{ relation.left_quote }}</blockquote>
+            <blockquote>{{ relation.right_quote }}</blockquote>
+            <p>{{ relation.explanation }}</p>
+            <button type="button" @click="showRelation($event, relation)">Подсветить обе цитаты</button>
+          </article>
+        </section>
+
+        <h3>Смысловые блоки <span class="count">{{ result.blocks.length }}</span></h3>
+        <details v-for="block in result.blocks" :key="block.id" class="block">
+          <summary>{{ block.title }}</summary>
+          <p>{{ block.summary }}</p>
+          <pre>{{ block.text }}</pre>
+        </details>
+      </section>
+
+      <section ref="sourcePanel" class="source" tabindex="-1" aria-labelledby="source-title">
+        <h2 id="source-title">Исходный документ</h2>
+        <p class="model-note">{{ sample.title }} · авторский пример</p>
+        <div v-if="selectedEvidence" class="evidence-key" role="status">
+          <strong>{{ selectedEvidence.title }}</strong>
+          <span v-for="(quote, index) in selectedEvidence.quotes" :key="index" :class="'quote-' + index">{{ quote.label }}</span>
+        </div>
+        <pre class="document"><template v-for="(segment, index) in segments" :key="index"><mark v-if="segment.highlight !== undefined" :class="'quote-' + segment.highlight">{{ segment.text }}</mark><span v-else>{{ segment.text }}</span></template></pre>
+        <div class="source-actions">
+          <button type="button" @click="download">Скачать пример и разбор (JSON)</button>
+          <button v-if="selectedEvidence" type="button" @click="evidenceTrigger?.focus()">Вернуться к разбору</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="method" aria-labelledby="method-title">
+      <h2 id="method-title">Метод и проверка</h2>
+      <p>Модель группирует фрагменты документа, проверяет формулировки и ищет связи между условиями. Код проверяет покрытие исходного текста и сверяет цитаты с оригиналом. Замечания и предложенные редакции требуют проверки юристом.</p>
+      <p>В отдельном прогоне Gemini 3.5 Flash-Lite нашла заданный риск в нужном фрагменте во всех трёх примерах с внесёнными изменениями и не отметила эту категорию в трёх контрольных примерах. Выборка состоит из фрагментов документов двух компаний, разметка авторская.</p>
+      <div class="method-links">
+        <a href="https://github.com/nvtm03/LegalTech/blob/a7e1aedee91f245b5cb8e3b8fab109f466f764d7/results/e2e-reaggregated-v2.json">Данные эксперимента</a>
+        <a href="https://github.com/nvtm03/LegalTech#быстрый-запуск">Код и запуск анализа новых документов</a>
+      </div>
+    </section>
+  </main>
+</template>

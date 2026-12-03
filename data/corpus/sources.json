@@ -96,5 +96,110 @@
     "company": "Selectel",
     "url": "https://files.selectel.ru/docs/ru/user-agreement.pdf",
     "format": "pdf"
+  },
+  {
+    "id": "kontur_privacy",
+    "doc_type": "privacy",
+    "company": "СКБ Контур",
+    "url": "https://kontur.ru/about/policy",
+    "format": "html"
+  },
+  {
+    "id": "kontur_site_consent",
+    "doc_type": "consent",
+    "company": "СКБ Контур",
+    "url": "https://kontur.ru/about/policy/web",
+    "format": "html"
+  },
+  {
+    "id": "kontur_cookie_consent",
+    "doc_type": "consent",
+    "company": "СКБ Контур",
+    "url": "https://kontur.ru/about/policy/cookies",
+    "format": "html"
+  },
+  {
+    "id": "mts_privacy",
+    "doc_type": "privacy",
+    "company": "МТС",
+    "url": "https://static.ssl.mts.ru/mts_rf/images/politika-obrabotka-personalnih-dannih-v-pao-mts.html",
+    "format": "html"
+  },
+  {
+    "id": "mts_terms",
+    "doc_type": "terms",
+    "company": "МТС",
+    "url": "https://static.ssl.mts.ru/mts_rf/images/usloviya_edinogo_dostupa_k_servisam_MTS.html",
+    "format": "html"
+  },
+  {
+    "id": "rostelecom_hr_consent",
+    "doc_type": "consent",
+    "company": "Ростелеком",
+    "url": "https://rabota.rt.ru/pd",
+    "format": "html"
+  },
+  {
+    "id": "rostelecom_gaming_privacy",
+    "doc_type": "privacy",
+    "company": "Ростелеком",
+    "url": "https://static.rt.ru/s3/game/agreements/Politika_konfidentsialnosti.pdf",
+    "format": "pdf"
+  },
+  {
+    "id": "timeweb_cloud_privacy",
+    "doc_type": "privacy",
+    "company": "Timeweb Cloud",
+    "url": "https://st.timeweb.com/cloud-static/legal-info/personal-data-policy.pdf",
+    "format": "pdf"
+  },
+  {
+    "id": "timeweb_cloud_consent",
+    "doc_type": "consent",
+    "company": "Timeweb Cloud",
+    "url": "https://st.timeweb.com/cloud-static/legal-info/personal-data-consent.pdf",
+    "format": "pdf"
+  },
+  {
+    "id": "ptsecurity_consent",
+    "doc_type": "consent",
+    "company": "Positive Technologies",
+    "url": "https://ptsecurity.com/legal/consent/",
+    "format": "html"
+  },
+  {
+    "id": "yandex_id_terms",
+    "doc_type": "terms",
+    "company": "Яндекс",
+    "url": "https://www.yandex.ru/legal/id_termsofuse/ru/",
+    "format": "html"
+  },
+  {
+    "id": "yandex_paid_offer",
+    "doc_type": "terms",
+    "company": "Яндекс",
+    "url": "https://yandex.ru/legal/general_offer/ru/",
+    "format": "html"
+  },
+  {
+    "id": "yandex_pay_privacy",
+    "doc_type": "privacy",
+    "company": "Яндекс",
+    "url": "https://www.yandex.ru/legal/confidential_pay/ru/",
+    "format": "html"
+  },
+  {
+    "id": "vk_ads_privacy",
+    "doc_type": "privacy",
+    "company": "VK",
+    "url": "https://help.mail.ru/legal/terms/adsvk/privacy/",
+    "format": "html"
+  },
+  {
+    "id": "selectel_privacy",
+    "doc_type": "privacy",
+    "company": "Selectel",
+    "url": "https://files.selectel.ru/docs/ru/personal-data-processing-and-protection-policy.pdf",
+    "format": "pdf"
   }
 ]

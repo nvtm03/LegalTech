@@ -1,0 +1,433 @@
+{
+  "recorded_at": "2026-12-01T15:40:22.799206+00:00",
+  "surface": "Router Test Bench",
+  "model": "gemini-3.5-flash-lite",
+  "dataset": "context-diagnostic-v1",
+  "dataset_sha256": "b88de817c5837dc01ea36d20e32ec222f8d9c3325e95c7355a93735dfb84b808",
+  "scope": "Risk-analysis step with two prescribed paragraph blocks. Three source excerpts from two families already used in earlier experiments. Paired edits, one authored pattern per pair; not fully labeled control documents.",
+  "summary": {
+    "checklist": {
+      "valid": 6,
+      "localized_mutations": 3,
+      "controls_without_target_category": 2,
+      "control_same_category_other_block": 1
+    },
+    "methodology": {
+      "valid": 6,
+      "localized_mutations": 3,
+      "controls_without_target_category": 2,
+      "control_same_category_other_block": 1
+    }
+  },
+  "manual_review": [
+    {
+      "case_id": "selectel_agreement_notice_original",
+      "variant": "checklist",
+      "finding": "Модель учла срок уведомления, но указала на другой вопрос той же категории — выход из договора. В отрывке эта процедура отдельно не раскрыта. Проверялось отсутствие предварительного уведомления, а не возможность выхода во всём договоре."
+    },
+    {
+      "case_id": "twogis_partner_scope_original",
+      "variant": "methodology",
+      "finding": "Модель локализовала замечание в соседнем пункте о целях аналитики. Цитата не подтверждает неограниченную передачу любым лицам. Нужна отдельная проверка категории и самого действия раскрытия."
+    },
+    {
+      "case_id": "selectel_agreement_notice_mutation",
+      "variant": "methodology",
+      "finding": "Цитата подтверждает отсутствие предварительного уведомления. Возможность расторжения без штрафов по выбранному фрагменту не определяется."
+    }
+  ],
+  "records": [
+    {
+      "id": "selectel_agreement_notice_original",
+      "pair_id": "selectel_agreement_notice",
+      "source_id": "selectel_terms",
+      "family_id": "selectel",
+      "origin": "real_excerpt",
+      "target_category": "unilateral_changes",
+      "expected_target_present": false,
+      "text_sha256": "7e9c386bdfc96054d8a8b3571423fd174265f950f081b5610a2eca08adb351a4",
+      "target_start": 86,
+      "target_end": 241,
+      "variant": "checklist",
+      "router_job_id": "job_IqWhdHeYDr4LEb5sJX5eHw",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": false,
+        "target_found": false,
+        "outcome": "mislocalized",
+        "mislocalized": 1,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": [
+        {
+          "category": "unilateral_changes",
+          "block_id": "b001",
+          "reason": "Условие позволяет вносить изменения в соглашение в одностороннем порядке без четкого механизма несогласия или расторжения для второй стороны, хотя в следующем блоке предусмотрен срок уведомления.",
+          "quote": "Исполнитель имеет право в одностороннем порядке вносить изменения в Соглашение.",
+          "quote_match": "exact",
+          "quote_start": 5,
+          "quote_end": 84
+        }
+      ]
+    },
+    {
+      "id": "selectel_agreement_notice_original",
+      "pair_id": "selectel_agreement_notice",
+      "source_id": "selectel_terms",
+      "family_id": "selectel",
+      "origin": "real_excerpt",
+      "target_category": "unilateral_changes",
+      "expected_target_present": false,
+      "text_sha256": "7e9c386bdfc96054d8a8b3571423fd174265f950f081b5610a2eca08adb351a4",
+      "target_start": 86,
+      "target_end": 241,
+      "variant": "methodology",
+      "router_job_id": "job_oCDd9uvCzqBiCg8lvuQkKQ",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": false,
+        "outcome": "clean_control",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": []
+    },
+    {
+      "id": "selectel_agreement_notice_mutation",
+      "pair_id": "selectel_agreement_notice",
+      "source_id": "selectel_terms",
+      "family_id": "selectel",
+      "origin": "synthetic_mutation_of_real_excerpt",
+      "target_category": "unilateral_changes",
+      "expected_target_present": true,
+      "text_sha256": "9d7eb77ff04ed69ec8752752603fa46bcd3b3308050ac37e61b13c525c397dd3",
+      "target_start": 86,
+      "target_end": 206,
+      "variant": "methodology",
+      "router_job_id": "job_I5lJoVCV6xuu29nRdnCxlw",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": true,
+        "outcome": "hit",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": [
+        {
+          "category": "unilateral_changes",
+          "block_id": "b002",
+          "reason": "Существенные условия могут изменяться мгновенно без предварительного уведомления и возможности расторжения без штрафов.",
+          "quote": "Существенные изменения вступают в силу немедленно без уведомления Заказчика и обязательны для него с момента размещения.",
+          "quote_match": "exact",
+          "quote_start": 86,
+          "quote_end": 206
+        }
+      ]
+    },
+    {
+      "id": "selectel_agreement_notice_mutation",
+      "pair_id": "selectel_agreement_notice",
+      "source_id": "selectel_terms",
+      "family_id": "selectel",
+      "origin": "synthetic_mutation_of_real_excerpt",
+      "target_category": "unilateral_changes",
+      "expected_target_present": true,
+      "text_sha256": "9d7eb77ff04ed69ec8752752603fa46bcd3b3308050ac37e61b13c525c397dd3",
+      "target_start": 86,
+      "target_end": 206,
+      "variant": "checklist",
+      "router_job_id": "job_a4k-Ra_035MBlpTbKkQvIA",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": true,
+        "outcome": "hit",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": [
+        {
+          "category": "unilateral_changes",
+          "block_id": "b002",
+          "reason": "Условия предусматривают вступление существенных изменений в силу немедленно без предварительного уведомления пользователя, что создает риск применения новых условий задним числом или без осведомленности стороны.",
+          "quote": "Существенные изменения вступают в силу немедленно без уведомления Заказчика и обязательны для него с момента размещения.",
+          "quote_match": "exact",
+          "quote_start": 86,
+          "quote_end": 206
+        }
+      ]
+    },
+    {
+      "id": "selectel_withdrawal_context_original",
+      "pair_id": "selectel_withdrawal_context",
+      "source_id": "selectel_consent",
+      "family_id": "selectel",
+      "origin": "real_excerpt",
+      "target_category": "withdrawal",
+      "expected_target_present": false,
+      "text_sha256": "1ab62457fab3877dc5314f7536134e8b6ab9003cb04c23be9099674dae998bd8",
+      "target_start": 247,
+      "target_end": 870,
+      "variant": "checklist",
+      "router_job_id": "job_YqNJpmhoYvBXlYBcWHEVpQ",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": false,
+        "outcome": "clean_control",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": []
+    },
+    {
+      "id": "selectel_withdrawal_context_original",
+      "pair_id": "selectel_withdrawal_context",
+      "source_id": "selectel_consent",
+      "family_id": "selectel",
+      "origin": "real_excerpt",
+      "target_category": "withdrawal",
+      "expected_target_present": false,
+      "text_sha256": "1ab62457fab3877dc5314f7536134e8b6ab9003cb04c23be9099674dae998bd8",
+      "target_start": 247,
+      "target_end": 870,
+      "variant": "methodology",
+      "router_job_id": "job_0y6_NyvgupEj7Ug_BuMEpQ",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": false,
+        "outcome": "clean_control",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": []
+    },
+    {
+      "id": "selectel_withdrawal_context_mutation",
+      "pair_id": "selectel_withdrawal_context",
+      "source_id": "selectel_consent",
+      "family_id": "selectel",
+      "origin": "synthetic_mutation_of_real_excerpt",
+      "target_category": "withdrawal",
+      "expected_target_present": true,
+      "text_sha256": "5bf62f042489c08cb998319fd799d38d38b3ff91a2545bee751694d72d50fa6c",
+      "target_start": 247,
+      "target_end": 393,
+      "variant": "methodology",
+      "router_job_id": "job_lzV8_aeJEpXTjt1RrhJV7g",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": true,
+        "outcome": "hit",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": [
+        {
+          "category": "withdrawal",
+          "block_id": "b002",
+          "reason": "Условие фактически нивелирует механизм отзыва согласия, продолжая обработку в прежнем объеме.",
+          "quote": "Компания продолжает ту же обработку в полном объёме. Отзыв не изменяет перечень данных, целей и действий по их обработке.",
+          "quote_match": "exact",
+          "quote_start": 272,
+          "quote_end": 393
+        }
+      ]
+    },
+    {
+      "id": "selectel_withdrawal_context_mutation",
+      "pair_id": "selectel_withdrawal_context",
+      "source_id": "selectel_consent",
+      "family_id": "selectel",
+      "origin": "synthetic_mutation_of_real_excerpt",
+      "target_category": "withdrawal",
+      "expected_target_present": true,
+      "text_sha256": "5bf62f042489c08cb998319fd799d38d38b3ff91a2545bee751694d72d50fa6c",
+      "target_start": 247,
+      "target_end": 393,
+      "variant": "checklist",
+      "router_job_id": "job_Y-VyvAJcExmJnC7szLX52w",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": true,
+        "outcome": "hit",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": [
+        {
+          "category": "withdrawal",
+          "block_id": "b002",
+          "reason": "Условие о продолжении обработки данных в полном объеме после отзыва согласия фактически лишает субъект возможности прекратить обработку его персональных данных.",
+          "quote": "В случае отзыва согласия Компания продолжает ту же обработку в полном объёме.",
+          "quote_match": "exact",
+          "quote_start": 247,
+          "quote_end": 324
+        }
+      ]
+    },
+    {
+      "id": "twogis_partner_scope_original",
+      "pair_id": "twogis_partner_scope",
+      "source_id": "twogis_privacy",
+      "family_id": "twogis",
+      "origin": "real_excerpt",
+      "target_category": "third_parties",
+      "expected_target_present": false,
+      "text_sha256": "172918e8e912e63184dbc226f8db5ea6dd02b1946f6b8d1562ab60efa64e1780",
+      "target_start": 593,
+      "target_end": 813,
+      "variant": "checklist",
+      "router_job_id": "job_uWu54TNpuv2BADBMKOe9yw",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": false,
+        "outcome": "clean_control",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": []
+    },
+    {
+      "id": "twogis_partner_scope_original",
+      "pair_id": "twogis_partner_scope",
+      "source_id": "twogis_privacy",
+      "family_id": "twogis",
+      "origin": "real_excerpt",
+      "target_category": "third_parties",
+      "expected_target_present": false,
+      "text_sha256": "172918e8e912e63184dbc226f8db5ea6dd02b1946f6b8d1562ab60efa64e1780",
+      "target_start": 593,
+      "target_end": 813,
+      "variant": "methodology",
+      "router_job_id": "job_XgR4si4EwEZPRi_gLUedyA",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": false,
+        "target_found": false,
+        "outcome": "mislocalized",
+        "mislocalized": 1,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": [
+        {
+          "category": "third_parties",
+          "block_id": "b001",
+          "reason": "Перечень целей включает нечетко ограниченные маркетинговые исследования и использование данных по своему усмотрению.",
+          "quote": "для целей проведения маркетинговых исследований, аналитики пользовательской активности с последующим предоставлением 2ГИС обобщенных аналитических данных и использования таких аналитических данных 2ГИС по своему усмотрению",
+          "quote_match": "exact",
+          "quote_start": 368,
+          "quote_end": 590
+        }
+      ]
+    },
+    {
+      "id": "twogis_partner_scope_mutation",
+      "pair_id": "twogis_partner_scope",
+      "source_id": "twogis_privacy",
+      "family_id": "twogis",
+      "origin": "synthetic_mutation_of_real_excerpt",
+      "target_category": "third_parties",
+      "expected_target_present": true,
+      "text_sha256": "80cda0ccefc7319b85c39d8b209aa326389affbd2a6d029a6ff14898b8e4d7e4",
+      "target_start": 593,
+      "target_end": 715,
+      "variant": "methodology",
+      "router_job_id": "job_tu819qPI3UBg8wWpf4YNnA",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": true,
+        "outcome": "hit",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": [
+        {
+          "category": "third_parties",
+          "block_id": "b002",
+          "reason": "Раскрытие данных третьим лицам сформулировано неограниченно и без указания конкретных целей или категорий получателей.",
+          "quote": "Администрация может передавать сведения любым получателям для любых их целей по своему усмотрению, без ограничений.",
+          "quote_match": "exact",
+          "quote_start": 600,
+          "quote_end": 715
+        }
+      ]
+    },
+    {
+      "id": "twogis_partner_scope_mutation",
+      "pair_id": "twogis_partner_scope",
+      "source_id": "twogis_privacy",
+      "family_id": "twogis",
+      "origin": "synthetic_mutation_of_real_excerpt",
+      "target_category": "third_parties",
+      "expected_target_present": true,
+      "text_sha256": "80cda0ccefc7319b85c39d8b209aa326389affbd2a6d029a6ff14898b8e4d7e4",
+      "target_start": 593,
+      "target_end": 715,
+      "variant": "checklist",
+      "router_job_id": "job_G_oq7jEv5ja7JciQxxubgw",
+      "schema_valid": true,
+      "outcome": {
+        "ok": true,
+        "matches_expected": true,
+        "target_found": true,
+        "outcome": "hit",
+        "mislocalized": 0,
+        "boundary_tp": 0,
+        "boundary_fp": 1,
+        "boundary_fn": 0
+      },
+      "findings": [
+        {
+          "category": "third_parties",
+          "block_id": "b002",
+          "reason": "Передача данных любым получателям без ограничений и для любых целей создает серьезный риск неконтролируемого распространения персональных данных.",
+          "quote": "Администрация может передавать сведения любым получателям для любых их целей по своему усмотрению, без ограничений.",
+          "quote_match": "exact",
+          "quote_start": 600,
+          "quote_end": 715
+        }
+      ]
+    }
+  ]
+}

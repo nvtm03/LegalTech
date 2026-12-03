@@ -23,9 +23,28 @@ def build_pairs(specs, source_dir):
         if not isinstance(start, int) or not isinstance(end, int) or not 0 <= start < end <= len(text):
             raise ValueError('Границы фрагмента вне документа.')
         excerpt = text[start:end]
-        if not spec['replace'] or excerpt.count(spec['replace']) != 1:
-            raise ValueError('Заменяемый фрагмент должен встречаться ровно один раз.')
-        if spec['replacement'] == spec['replace']:
+        if 'replace_start' in spec:
+            replace_start, replace_end = spec['replace_start'], spec.get('replace_end', end)
+            if not isinstance(replace_start, int) or not isinstance(replace_end, int) or not start <= replace_start < replace_end <= end:
+                raise ValueError('Диапазон мутации вне фрагмента.')
+            before, original, after = text[start:replace_start], text[replace_start:replace_end], text[replace_end:end]
+        else:
+            if not spec['replace'] or excerpt.count(spec['replace']) != 1:
+                raise ValueError('Заменяемый фрагмент должен встречаться ровно один раз.')
+            before, original, after = excerpt.partition(spec['replace'])
+        replacement = spec['replacement']
+        context_split = spec.get('context_split')
+        if context_split is not None:
+            if not isinstance(context_split, int) or not start < context_split <= start + len(before):
+                raise ValueError('Граница контекста должна предшествовать заменяемому фрагменту.')
+            preceding = ' '.join(text[start:context_split].split())
+            leading = ' '.join(text[context_split:start + len(before)].split())
+            before = preceding + '\n\n' + (leading + ' ' if leading else '')
+            after = ' '.join(after.split())
+            after = ' ' + after if after else ''
+            original = ' '.join(original.split())
+            replacement = ' '.join(replacement.split())
+        if replacement == original:
             raise ValueError('Мутация не меняет текст.')
         family = spec['family_id']
         if family in family_splits and family_splits[family] != spec['split']:
@@ -33,8 +52,11 @@ def build_pairs(specs, source_dir):
         family_splits[family] = spec['split']
         common = {k: spec[k] for k in ('source_id','source_text_sha256','doc_type','family_id','split','start','end','target_category')}
         common.update(annotation_scope='Only presence of the specified drafting-risk pattern, not full legal compliance.', expert_reviewed=False)
-        for kind, value, expected in [('original',excerpt,False), ('mutation',excerpt.replace(spec['replace'],spec['replacement'],1),True)]:
+        for kind, marked, expected in [('original',original,False), ('mutation',replacement,True)]:
+            value = before + marked + after
             rows.append({**common, 'id':spec['id']+'_'+kind, 'pair_id':spec['id'], 'origin':'real_excerpt' if kind=='original' else 'synthetic_mutation_of_real_excerpt',
+                         'target_start':len(before), 'target_end':len(before)+len(marked),
+                         'layout':'normalized_whitespace' if context_split is not None else 'source_text',
                          'text':value, 'text_sha256':hashlib.sha256(value.encode()).hexdigest(),'expected_target_present':expected})
     return rows
 

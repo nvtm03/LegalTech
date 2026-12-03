@@ -34,7 +34,7 @@ def _request(url, key, body=None, timeout=30, google=False):
         raise ModelError("API не ответил корректно. Проверьте соединение и повторите позже.", retry_action="resume") from None
 
 
-def generate_json(prompt, schema, *, provider=None, model=None, timeout=None, system="", checkpoint=None):
+def generate_json(prompt, schema, *, provider=None, model=None, timeout=None, system="", checkpoint=None, router_fallback=False):
     load_env()
     provider = provider or os.getenv("LLM_PROVIDER", "router")
     model = model or os.getenv("LLM_MODEL", "gemini-3.1-flash-lite")
@@ -56,7 +56,7 @@ def generate_json(prompt, schema, *, provider=None, model=None, timeout=None, sy
             raise ModelError("Настройте ROUTER_API_KEY в локальном .env.")
         # Fixed destination: a browser client cannot redirect credentials elsewhere.
         base = "https://router-ai-pe.ai360.group/api/v1/jobs"
-        payload = {"model": model, "contents": contents, "config": config, "fallback": False}
+        payload = {"model": model, "contents": contents, "config": config, "fallback": router_fallback}
         if instruction:
             payload["systemInstruction"] = instruction
         cache_key=hashlib.sha256(json.dumps({'provider':provider,**payload},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
@@ -81,7 +81,7 @@ def generate_json(prompt, schema, *, provider=None, model=None, timeout=None, sy
         if result.get("finishReason") not in (None, "STOP"):
             raise ModelError("Модель вернула незавершённый ответ. Уменьшите размер документа.")
         raw = result.get("text", "")
-        metadata = {"job_id": job_id, "usage": result.get("usage", {}), "served_by": job.get("fallback", {}).get("served_by", model),'resumed':cache_hit}
+        metadata = {"job_id": job_id, "usage": result.get("usage", {}), "served_by": (job.get("fallback") or {}).get("served_by", model),'resumed':cache_hit}
     elif provider == "google":
         key = os.getenv("GEMINI_API_KEY")
         if not key:
