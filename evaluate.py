@@ -42,7 +42,10 @@ def summarize_target_records(records):
 def score_end_to_end(case,result):
     if result is None:return {'ok':False,'matches_expected':False,'target_found':False,'mislocalized':0,'outcome':'technical_error'}
     same_category=[r for r in result['risks'] if r['category']==case['target_category']]
-    localized=[r for r in same_category if r['quote_start']<case['target_end'] and r['quote_end']>case['target_start']]
+    if case.get('target_start') is not None and case.get('target_end') is not None:
+        localized=[r for r in same_category if r['quote_start']<case['target_end'] and r['quote_end']>case['target_start']]
+    else:
+        localized=same_category if case['expected_target_present'] else []
     expected=set(case.get('reference_starts',[]))-{0}
     predicted={b['start'] for b in result['blocks']}-{0}
     # Coarse author reference, exact source-coordinate tolerance, one-to-one matches.

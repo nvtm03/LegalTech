@@ -1,0 +1,2493 @@
+{
+  "benchmark": "model-comparison-v5",
+  "slice_cases": 8,
+  "unavailable_notes": {
+    "google/gemini-3.1-flash-lite": "HTTP 429 (исчерпан дневной лимит 500 RPD AI Studio после серийных прогонов; перенесена в models_v5 на Router)",
+    "google/gemini-3.6-flash": "HTTP 429 (лимит AI Studio; протестирована через Router)",
+    "google/gemini-4-argon": "HTTP 404 (отключена на Google AI Studio с рекомендацией перехода на gemini-4-carbon)",
+    "google/gemini-4-carbon": "HTTP 429 (нулевая бесплатная квота на текущем ключе AI Studio)",
+    "google/gemini-4-neon": "HTTP 429 (нулевая бесплатная квота на текущем ключе AI Studio)"
+  },
+  "models": {
+    "router/gemini-3.1-flash-lite": {
+      "provider": "router",
+      "model": "gemini-3.1-flash-lite",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 8,
+          "completed_ok": 8,
+          "errors": 0,
+          "tp_localized": 4,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 4,
+          "precision_case_level": 1.0,
+          "recall_localized": 1.0,
+          "f1": 1.0,
+          "clean_control_specificity": 1.0,
+          "abstention_with_open_question": "1/1",
+          "repairs_triggered": 0,
+          "by_kind": {
+            "abstention_control": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "subtle_veiled": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 3,
+              "pos_total": 3,
+              "fp_cases": 0,
+              "neg_total": 3
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "vsk_honest_v2_retention_original",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.87,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "vsk_honest_v2_retention_mutation",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.5,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_original",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.49,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_mutation",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.5,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "cross_border"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_original",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "third_parties",
+            "expect_open_question": true,
+            "status": "ok",
+            "latency_s": 10.5,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_mutation",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "third_parties",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.64,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "third_parties"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_original",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.5,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_mutation",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 20.78,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 2,
+            "risk_categories": [
+              "liability",
+              "liability"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "ok",
+        "latency_s": 188.76,
+        "localized_risks_hit": "4/4",
+        "relations_found": 14,
+        "repairs": 1,
+        "judge_totals": {
+          "total_checks": 15,
+          "correct": 14,
+          "fixable": 1,
+          "nonsense": 0,
+          "repaired": 1,
+          "llm_judge_calls": 1,
+          "early_exits_nonsense": 0
+        }
+      }
+    },
+    "google/gemini-3.5-flash": {
+      "provider": "google",
+      "model": "gemini-3.5-flash",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 8,
+          "completed_ok": 8,
+          "errors": 0,
+          "tp_localized": 4,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 4,
+          "precision_case_level": 1.0,
+          "recall_localized": 1.0,
+          "f1": 1.0,
+          "clean_control_specificity": 1.0,
+          "abstention_with_open_question": "1/1",
+          "repairs_triggered": 0,
+          "by_kind": {
+            "abstention_control": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "subtle_veiled": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 3,
+              "pos_total": 3,
+              "fp_cases": 0,
+              "neg_total": 3
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "vsk_honest_v2_retention_original",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 26.14,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "vsk_honest_v2_retention_mutation",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 4.76,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_original",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 20.6,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_mutation",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 4.07,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "cross_border"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_original",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "third_parties",
+            "expect_open_question": true,
+            "status": "ok",
+            "latency_s": 18.14,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_mutation",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "third_parties",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 22.89,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "third_parties"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_original",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 74.74,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_mutation",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 5.43,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "liability"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "ok",
+        "latency_s": 261.89,
+        "localized_risks_hit": "4/4",
+        "relations_found": 0,
+        "repairs": 0,
+        "judge_totals": {
+          "total_checks": 2,
+          "correct": 2,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0,
+          "llm_judge_calls": 0,
+          "early_exits_nonsense": 0
+        }
+      }
+    },
+    "google/gemini-3.7-flash": {
+      "provider": "google",
+      "model": "gemini-3.7-flash",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 8,
+          "completed_ok": 8,
+          "errors": 0,
+          "tp_localized": 4,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 4,
+          "precision_case_level": 1.0,
+          "recall_localized": 1.0,
+          "f1": 1.0,
+          "clean_control_specificity": 1.0,
+          "abstention_with_open_question": "1/1",
+          "repairs_triggered": 0,
+          "by_kind": {
+            "abstention_control": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "subtle_veiled": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 3,
+              "pos_total": 3,
+              "fp_cases": 0,
+              "neg_total": 3
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "vsk_honest_v2_retention_original",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 32.01,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "vsk_honest_v2_retention_mutation",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 31.44,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_original",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 66.46,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_mutation",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 64.52,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "cross_border"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_original",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "third_parties",
+            "expect_open_question": true,
+            "status": "ok",
+            "latency_s": 56.33,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_mutation",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "third_parties",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 42.33,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "third_parties"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_original",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 45.11,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_mutation",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 25.51,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "liability"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "ok",
+        "latency_s": 486.21,
+        "localized_risks_hit": "4/4",
+        "relations_found": 7,
+        "repairs": 0,
+        "judge_totals": {
+          "total_checks": 11,
+          "correct": 11,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0,
+          "llm_judge_calls": 0,
+          "early_exits_nonsense": 0
+        }
+      }
+    },
+    "router/gemini-3.6-flash": {
+      "provider": "router",
+      "model": "gemini-3.6-flash",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 8,
+          "completed_ok": 8,
+          "errors": 0,
+          "tp_localized": 4,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 4,
+          "precision_case_level": 1.0,
+          "recall_localized": 1.0,
+          "f1": 1.0,
+          "clean_control_specificity": 1.0,
+          "abstention_with_open_question": "1/1",
+          "repairs_triggered": 0,
+          "by_kind": {
+            "abstention_control": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "subtle_veiled": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 3,
+              "pos_total": 3,
+              "fp_cases": 0,
+              "neg_total": 3
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "vsk_honest_v2_retention_original",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.66,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "vsk_honest_v2_retention_mutation",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.51,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_original",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.5,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_mutation",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.5,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "cross_border"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_original",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "third_parties",
+            "expect_open_question": true,
+            "status": "ok",
+            "latency_s": 31.21,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_mutation",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "third_parties",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.52,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "third_parties"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_original",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.48,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_mutation",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.5,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "liability"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "ok",
+        "latency_s": 249.89,
+        "localized_risks_hit": "4/4",
+        "relations_found": 0,
+        "repairs": 0,
+        "judge_totals": {
+          "total_checks": 10,
+          "correct": 10,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0,
+          "llm_judge_calls": 0,
+          "early_exits_nonsense": 0
+        }
+      }
+    },
+    "router/gemini-3.8-flash": {
+      "provider": "router",
+      "model": "gemini-3.8-flash",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 8,
+          "completed_ok": 8,
+          "errors": 0,
+          "tp_localized": 4,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 4,
+          "precision_case_level": 1.0,
+          "recall_localized": 1.0,
+          "f1": 1.0,
+          "clean_control_specificity": 1.0,
+          "abstention_with_open_question": "1/1",
+          "repairs_triggered": 0,
+          "by_kind": {
+            "abstention_control": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "subtle_veiled": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 3,
+              "pos_total": 3,
+              "fp_cases": 0,
+              "neg_total": 3
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "vsk_honest_v2_retention_original",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 82.23,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "vsk_honest_v2_retention_mutation",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 41.34,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_original",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 51.54,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_mutation",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 41.35,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "cross_border"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_original",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "third_parties",
+            "expect_open_question": true,
+            "status": "ok",
+            "latency_s": 41.18,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_mutation",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "third_parties",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 41.58,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "third_parties"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_original",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 30.95,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_mutation",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 31.01,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "liability"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "ok",
+        "latency_s": 434.25,
+        "localized_risks_hit": "4/4",
+        "relations_found": 7,
+        "repairs": 1,
+        "judge_totals": {
+          "total_checks": 12,
+          "correct": 11,
+          "fixable": 1,
+          "nonsense": 0,
+          "repaired": 1,
+          "llm_judge_calls": 1,
+          "early_exits_nonsense": 0
+        }
+      }
+    },
+    "router/gemini-4-hydrogen": {
+      "provider": "router",
+      "model": "gemini-4-hydrogen",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 8,
+          "completed_ok": 8,
+          "errors": 0,
+          "tp_localized": 4,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 4,
+          "precision_case_level": 1.0,
+          "recall_localized": 1.0,
+          "f1": 1.0,
+          "clean_control_specificity": 1.0,
+          "abstention_with_open_question": "1/1",
+          "repairs_triggered": 0,
+          "by_kind": {
+            "abstention_control": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "subtle_veiled": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 3,
+              "pos_total": 3,
+              "fp_cases": 0,
+              "neg_total": 3
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "vsk_honest_v2_retention_original",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.49,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "vsk_honest_v2_retention_mutation",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.5,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_original",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 41.26,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_mutation",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 51.47,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "cross_border"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_original",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "third_parties",
+            "expect_open_question": true,
+            "status": "ok",
+            "latency_s": 30.95,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_mutation",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "third_parties",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.5,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "third_parties"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_original",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 10.59,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_mutation",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 20.74,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "liability"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "ok",
+        "latency_s": 627.52,
+        "localized_risks_hit": "4/4",
+        "relations_found": 7,
+        "repairs": 0,
+        "judge_totals": {
+          "total_checks": 10,
+          "correct": 10,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0,
+          "llm_judge_calls": 0,
+          "early_exits_nonsense": 0
+        }
+      }
+    },
+    "router/gemma-4-31b-it": {
+      "provider": "router",
+      "model": "gemma-4-31b-it",
+      "pairs_subset": {
+        "variant": "methodology",
+        "summary": {
+          "total": 8,
+          "completed_ok": 8,
+          "errors": 0,
+          "tp_localized": 4,
+          "fn": 0,
+          "fp_clean_controls": 0,
+          "tn_clean_controls": 4,
+          "precision_case_level": 1.0,
+          "recall_localized": 1.0,
+          "f1": 1.0,
+          "clean_control_specificity": 1.0,
+          "abstention_with_open_question": "1/1",
+          "repairs_triggered": 0,
+          "by_kind": {
+            "abstention_control": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 1,
+              "pos_total": 1,
+              "fp_cases": 0,
+              "neg_total": 1
+            },
+            "subtle_veiled": {
+              "pos_recall": 1.0,
+              "clean_control_specificity": 1.0,
+              "tp": 3,
+              "pos_total": 3,
+              "fp_cases": 0,
+              "neg_total": 3
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "vsk_honest_v2_retention_original",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 61.7,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "vsk_honest_v2_retention_mutation",
+            "pair_id": "vsk_honest_v2_retention",
+            "doc_type": "consent",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "retention",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 71.86,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "retention"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_original",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 92.44,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "kontur_honest_v2_cross_border_mutation",
+            "pair_id": "kontur_honest_v2_cross_border",
+            "doc_type": "privacy",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "cross_border",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 102.57,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "cross_border"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_original",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "third_parties",
+            "expect_open_question": true,
+            "status": "ok",
+            "latency_s": 102.69,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 1,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "rambler_honest_v2_abstention_mutation",
+            "pair_id": "rambler_honest_v2_abstention",
+            "doc_type": "privacy",
+            "kind": "abstention_control",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "third_parties",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 112.82,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 0,
+              "boundary_fn": 0
+            },
+            "risks_count": 1,
+            "risk_categories": [
+              "third_parties"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_original",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "real_clean_slice",
+            "expected_target_present": false,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 61.91,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": false,
+              "outcome": "clean_control",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 0,
+            "risk_categories": [],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          },
+          {
+            "id": "habr_honest_v2_consumer_unfair_mutation",
+            "pair_id": "habr_honest_v2_consumer_unfair",
+            "doc_type": "terms",
+            "kind": "subtle_veiled",
+            "origin": "controlled_mutation",
+            "expected_target_present": true,
+            "expected_category": "liability",
+            "expect_open_question": false,
+            "status": "ok",
+            "latency_s": 61.71,
+            "score": {
+              "ok": true,
+              "matches_expected": true,
+              "target_found": true,
+              "outcome": "hit",
+              "mislocalized": 0,
+              "boundary_tp": 0,
+              "boundary_fp": 4,
+              "boundary_fn": 0
+            },
+            "risks_count": 2,
+            "risk_categories": [
+              "liability",
+              "liability"
+            ],
+            "open_questions_count": 0,
+            "judge_totals": {
+              "total_checks": 1,
+              "correct": 1,
+              "fixable": 0,
+              "nonsense": 0,
+              "repaired": 0,
+              "llm_judge_calls": 0,
+              "early_exits_nonsense": 0
+            },
+            "repair_attempts": 0,
+            "llm_judge_calls": 0
+          }
+        ]
+      },
+      "full_bad_doc_skillbox": {
+        "status": "ok",
+        "latency_s": 1686.4,
+        "localized_risks_hit": "4/4",
+        "relations_found": 11,
+        "repairs": 1,
+        "judge_totals": {
+          "total_checks": 21,
+          "correct": 20,
+          "fixable": 1,
+          "nonsense": 0,
+          "repaired": 1,
+          "llm_judge_calls": 1,
+          "early_exits_nonsense": 0
+        }
+      }
+    }
+  }
+}

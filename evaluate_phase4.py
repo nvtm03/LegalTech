@@ -8,7 +8,7 @@ import re
 import time
 from pathlib import Path
 
-from model_client import ModelError, generate_json
+from model_client import ModelError, call_decision_model, generate_json
 from pipeline import analyze_document, semantic_blocks, split_blocks
 from evaluate import score_end_to_end
 
@@ -17,13 +17,17 @@ ROOT = Path(__file__).resolve().parent
 
 def eval_client(prompt, schema, **kwargs):
     last_exc = None
-    for attempt in range(4):
+    for attempt in range(5):
         try:
             time.sleep(0.5 * attempt)
             return generate_json(prompt, schema, retries=2, **kwargs)
         except ModelError as exc:
             last_exc = exc
-            if any(code in str(exc) for code in ("503", "502", "504", "429", "не ответил")):
+            msg = str(exc)
+            if "429" in msg:
+                time.sleep(min(20.0, 5.0 * (attempt + 1)))
+                continue
+            if any(code in msg for code in ("503", "502", "504", "не ответил")):
                 time.sleep(2.0 * (attempt + 1))
                 continue
             raise
@@ -160,7 +164,7 @@ def run_segmentation_eval(provider: str, model: str):
     for doc in gold["docs"]:
         text = (ROOT / doc["source_path"]).read_text(encoding="utf-8")
         assert hashlib.sha256(text.encode("utf-8")).hexdigest() == doc["text_sha256"]
-        rule_spans = split_blocks(text, max_chars=3500, sentences=True)
+        rule_spans = split_blocks(text, max_chars=2500, sentences=False)
         rule_metrics = boundary_metrics([b["start"] for b in rule_spans], doc["reference_starts"], tolerance=50)
         rh_spans = rule_heading_blocks(text)
         rh_metrics = boundary_metrics([b["start"] for b in rh_spans], doc["reference_starts"], tolerance=50)
@@ -215,7 +219,7 @@ def run_segmentation_eval(provider: str, model: str):
     avg_rh_f1 = round(sum(r["rule_heading_boundary_metrics"]["f1"] for r in rows) / len(rows), 4)
     avg_bt_acc = round(sum(r["block_type_accuracy"]["char_weighted_accuracy"] for r in rows) / len(rows), 4)
     out = {
-        "benchmark": "segmentation-eval-v2",
+        "benchmark": "segmentation-eval-v3",
         "provider": provider,
         "model": model,
         "tolerance_chars": 50,
@@ -229,8 +233,8 @@ def run_segmentation_eval(provider: str, model: str):
         },
         "docs": rows,
     }
-    save_clean_json(ROOT / "results/segmentation-eval-v2.json", out)
-    print("Saved results/segmentation-eval-v2.json:", out["summary"])
+    save_clean_json(ROOT / "results/segmentation-eval-v3.json", out)
+    print("Saved results/segmentation-eval-v3.json:", out["summary"])
 
 
 def run_clean_full_docs_e2e(provider: str, model: str):
@@ -305,10 +309,10 @@ def run_clean_full_docs_e2e(provider: str, model: str):
         "total_open_questions": sum(r.get("open_questions_count", 0) for r in rows),
     }
     save_clean_json(
-        ROOT / "results/clean-real-full-docs-e2e-v3.json",
-        {"benchmark": "clean-real-full-docs-e2e-v3", "provider": provider, "model": model, "summary": summary, "docs": rows},
+        ROOT / "results/clean-real-full-docs-e2e-v4.json",
+        {"benchmark": "clean-real-full-docs-e2e-v4", "provider": provider, "model": model, "summary": summary, "docs": rows},
     )
-    print("Saved results/clean-real-full-docs-e2e-v3.json:", summary)
+    print("Saved results/clean-real-full-docs-e2e-v4.json:", summary)
 
 
 def _match_needle_in_risk(risk: dict, expected: dict) -> bool:
@@ -448,6 +452,7 @@ def run_bad_full_docs_e2e(provider: str, model: str):
             f"[bad-full] {doc['id']:24s} | loc_risks={sum(h['localized_hit'] for h in risk_hits)}/{len(risk_hits)} | "
             f"rels={sum(h['hit'] for h in rel_hits)}/{len(rel_hits)} (verb={sum(h['verbatim_hit'] for h in rel_hits)}, total={len(res.get('relations', []))}) | {elapsed}s"
         )
+    tot_contra = sum(sum(1 for r in d.get("relations", []) if r.get("kind") == "contradiction") for d in rows)
     summary = {
         "docs_count": len(rows),
         "completed_ok": sum(1 for r in rows if r["status"] == "ok"),
@@ -459,19 +464,20 @@ def run_bad_full_docs_e2e(provider: str, model: str):
         "injected_relations_verbatim_hits": tot_verb_rel,
         "injected_relations_hits": tot_hit_rel,
         "injected_relations_recall": round(tot_hit_rel / tot_exp_rel, 4) if tot_exp_rel else 0.0,
+        "total_contradiction_edges_found": tot_contra,
     }
     save_clean_json(
-        ROOT / "results/bad-full-docs-e2e-v2.json",
-        {"benchmark": "bad-full-docs-e2e-v2", "provider": provider, "model": model, "summary": summary, "docs": rows},
+        ROOT / "results/bad-full-docs-e2e-v3.json",
+        {"benchmark": "bad-full-docs-e2e-v3", "provider": provider, "model": model, "summary": summary, "docs": rows},
     )
-    print("Saved results/bad-full-docs-e2e-v2.json:", summary)
+    print("Saved results/bad-full-docs-e2e-v3.json:", summary)
 
 
-def run_competitor_v5_cases(provider: str, model: str):
+def run_competitor_v6_cases(provider: str, model: str):
     comp_path = ROOT / "results/competitor-comparison-v2.json"
     cases_data = json.loads((ROOT / "data/evaluation/competitor_benchmark_cases_v2.json").read_text(encoding="utf-8"))
     comp = json.loads(comp_path.read_text(encoding="utf-8"))
-    v5_cases = {}
+    v6_cases = {}
     for c in cases_data["cases"]:
         t0 = time.monotonic()
         res = analyze_document(
@@ -487,7 +493,7 @@ def run_competitor_v5_cases(provider: str, model: str):
             enable_llm_judge=True,
         )
         elapsed = round(time.monotonic() - t0, 2)
-        v5_cases[c["case_id"]] = {
+        v6_cases[c["case_id"]] = {
             "latency_s": elapsed,
             "blocks_count": len(res["blocks"]),
             "block_types": [b.get("block_type") for b in res["blocks"]],
@@ -509,20 +515,20 @@ def run_competitor_v5_cases(provider: str, model: str):
             "relations": res.get("relations", []),
         }
         print(
-            f"[comp-v5] {c['case_id']:28s} | blocks={len(res['blocks'])} risks={len(res['risks'])} "
+            f"[comp-v6] {c['case_id']:28s} | blocks={len(res['blocks'])} risks={len(res['risks'])} "
             f"oq={len(res.get('open_questions', []))} rels={len(res.get('relations', []))} | {elapsed}s"
         )
-    comp["systems"]["legaltech_v5"] = {
-        "name": "LegalTech ANTEI × ИТМО (risk-methodology-v5)",
+    comp["systems"]["legaltech_v6"] = {
+        "name": "LegalTech ANTEI × ИТМО (risk-methodology-v6)",
         "provider": provider,
         "model": model,
         "status": "completed",
         "structured_block_decomposition": True,
         "machine_readable_json_api": True,
-        "cases": v5_cases,
+        "cases": v6_cases,
     }
     save_clean_json(comp_path, comp)
-    print("Updated results/competitor-comparison-v2.json with legaltech_v5 results.")
+    print("Updated results/competitor-comparison-v2.json with legaltech_v6 results.")
 
 
 def summarize_scored_rows(rows: list[dict]) -> dict:
@@ -608,6 +614,7 @@ def score_variant_on_cases(cases: list[dict], *, provider: str, model: str, vari
                 "relations_count": len(res.get("relations", [])),
                 "judge_totals": summarize_judge(res["verification_summary"].get("judge_verdicts", [])),
                 "repair_attempts": res["verification_summary"].get("repair_attempts", 0),
+                "llm_judge_calls": res["verification_summary"].get("llm_judge_calls", 0),
                 "risks": res["risks"],
                 "open_questions": res.get("open_questions", []),
             })
@@ -639,7 +646,7 @@ def score_variant_on_cases(cases: list[dict], *, provider: str, model: str, vari
 def run_ab_benchmark(provider: str, model: str):
     cases = json.loads((ROOT / "data/corpus/derived/realistic-pairs-v2.json").read_text(encoding="utf-8"))
     checklist_res = score_variant_on_cases(cases, provider=provider, model=model, variant="checklist")
-    v5_res = score_variant_on_cases(cases, provider=provider, model=model, variant="methodology")
+    v6_res = score_variant_on_cases(cases, provider=provider, model=model, variant="methodology")
     out = {
         "benchmark": "realistic-pairs-v2-ab",
         "provider": provider,
@@ -647,13 +654,66 @@ def run_ab_benchmark(provider: str, model: str):
         "cases_count": len(cases),
         "variants": {
             "checklist": checklist_res,
-            "risk-methodology-v5": v5_res,
+            "risk-methodology-v6": v6_res,
         },
     }
     save_clean_json(ROOT / "results/realistic-pairs-v2-ab.json", out)
     print("Saved results/realistic-pairs-v2-ab.json:")
     print("  checklist:", checklist_res["summary"])
-    print("  methodology-v5:", v5_res["summary"])
+    print("  methodology-v6:", v6_res["summary"])
+
+
+def run_unseen_v2_ab_benchmark(provider: str, model: str):
+    cases = json.loads((ROOT / "data/evaluation/unseen_honest_v2.json").read_text(encoding="utf-8"))
+    checklist_res = score_variant_on_cases(cases, provider=provider, model=model, variant="checklist")
+    v6_res = score_variant_on_cases(cases, provider=provider, model=model, variant="methodology")
+    out = {
+        "benchmark": "unseen-honest-v2-ab",
+        "provider": provider,
+        "model": model,
+        "cases_count": len(cases),
+        "variants": {
+            "checklist": checklist_res,
+            "risk-methodology-v6": v6_res,
+        },
+    }
+    save_clean_json(
+        ROOT / "results/unseen-honest-v2-ab.json", out
+    )
+    print("Saved results/unseen-honest-v2-ab.json:")
+    print("  checklist:", checklist_res["summary"])
+    print("  methodology-v6:", v6_res["summary"])
+
+
+def run_repair_unseen_v2_errors(provider: str, model: str):
+    """Re-run only rows in unseen-honest-v2-ab.json that failed due to pre-fix evaluate.py KeyError('target_end')."""
+    path = ROOT / "results/unseen-honest-v2-ab.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    cases_by_id = {
+        c["id"]: c
+        for c in json.loads((ROOT / "data/evaluation/unseen_honest_v2.json").read_text(encoding="utf-8"))
+    }
+    repaired_count = 0
+    for vkey, variant in [("checklist", "checklist"), ("risk-methodology-v6", "methodology")]:
+        vdata = data["variants"][vkey]
+        rows = vdata["cases"]
+        targets = [cases_by_id[r["id"]] for r in rows if r.get("status") != "ok" and "target_end" in str(r.get("error", ""))]
+        if targets:
+            resumed = score_variant_on_cases(targets, provider=provider, model=model, variant=variant)
+            by_id = {r["id"]: r for r in resumed["cases"]}
+            rows = [by_id.get(r["id"], r) for r in rows]
+            repaired_count += len(targets)
+        vdata["cases"] = rows
+        vdata["summary"] = summarize_scored_rows(rows)
+    data["provider_note"] = (
+        f"31/36 cases on {data.get('provider')}/{data.get('model')}; "
+        f"{repaired_count} rows affected by pre-fix evaluate.py KeyError('target_end') completed on {provider}/{model} "
+        "after Google AI Studio 500 RPD limit (checklist quote mismatch kept untouched)."
+    )
+    save_clean_json(path, data)
+    print(f"Repaired {repaired_count} rows in results/unseen-honest-v2-ab.json:")
+    print("  checklist:", data["variants"]["checklist"]["summary"])
+    print("  methodology-v6:", data["variants"]["risk-methodology-v6"]["summary"])
 
 
 def run_resume_ab(provider: str, model: str):
@@ -777,56 +837,74 @@ def run_refresh_honest_2(provider: str, model: str):
     print("  methodology-v5:", hab["variants"]["risk-methodology-v5"]["summary"])
 
 
-def run_model_comparison(models: list[tuple[str, str]]):
-    cases = json.loads((ROOT / "data/evaluation/unseen_honest_v1.json").read_text(encoding="utf-8"))
-    # Stratified 6-case subset across all 3 doc_types + abstention_control
+def run_model_comparison_v5(models: list[tuple[str, str]]):
+    """Compare 6 live models on an 8-case hard slice of unseen_honest_v2 + bad_skillbox_consent."""
+    cases = json.loads((ROOT / "data/evaluation/unseen_honest_v2.json").read_text(encoding="utf-8"))
     target_pair_ids = {
-        "mts_ai_honest_abstention",      # consent + abstention_control
-        "hh_honest_third_parties",       # privacy + subtle_honest
-        "habr_honest_consumer_unfair",   # terms + subtle_honest
+        "vsk_honest_v2_retention",       # consent + veiled retention
+        "kontur_honest_v2_cross_border", # privacy + veiled cross-border
+        "rambler_honest_v2_abstention",  # privacy + real abstention_control
+        "habr_honest_v2_consumer_unfair",# terms + veiled B2C unfair terms
     }
     sub_cases = [c for c in cases if c["pair_id"] in target_pair_ids]
     bad_docs = json.loads((ROOT / "data/evaluation/bad_full_docs_v1.json").read_text(encoding="utf-8"))
     full_bad = next(d for d in bad_docs["docs"] if d["id"] == "bad_skillbox_consent")
 
     results = {}
-
-    # Reuse same-day google/gemini-3.5-flash-lite results from unseen-honest-v1-ab + bad-full-docs-e2e-v2 (quota-safe)
-    honest_ab_path = ROOT / "results/unseen-honest-v1-ab.json"
-    bad_full_path = ROOT / "results/bad-full-docs-e2e-v2.json"
-    if honest_ab_path.exists() and bad_full_path.exists():
-        hab = json.loads(honest_ab_path.read_text(encoding="utf-8"))
-        bfd = json.loads(bad_full_path.read_text(encoding="utf-8"))
-        sub_rows = [
-            r for r in hab["variants"]["risk-methodology-v5"]["cases"]
-            if r["pair_id"] in target_pair_ids
-        ]
-        bd_doc = next(d for d in bfd["docs"] if d["id"] == "bad_skillbox_consent")
-        bd_hits = sum(1 for x in bd_doc["expected_risks_eval"] if x.get("localized_hit"))
-        results["google/gemini-3.5-flash-lite"] = {
-            "provider": "google",
-            "model": "gemini-3.5-flash-lite",
-            "source_note": "Reused from same-day risk-methodology-v5 runs (unseen-honest-v1-ab + bad-full-docs-e2e-v2)",
-            "pairs_subset": {
-                "variant": "methodology",
-                "summary": summarize_scored_rows(sub_rows),
-                "cases": sub_rows,
-            },
-            "full_bad_doc_skillbox": {
-                "status": bd_doc["status"],
-                "latency_s": bd_doc["latency_s"],
-                "localized_risks_hit": f"{bd_hits}/{len(full_bad['expected_risks'])}",
-                "relations_found": bd_doc.get("relations_found", 0),
-                "repairs": bd_doc["verification_summary"].get("repair_attempts", 0),
-                "judge_totals": bd_doc["verification_summary"].get("judge_totals", {}),
-            },
-        }
-        print("=== Reused google/gemini-3.5-flash-lite baseline cleanly ===")
-
     for prov, mod in models:
         label = f"{prov}/{mod}"
-        print(f"=== Model comparison: {label} ===")
-        pair_eval = score_variant_on_cases(sub_cases, provider=prov, model=mod, variant="methodology")
+        print(f"=== Model comparison v5: {label} ===")
+        # Keep short slice runs to 1-2 calls/case so low-RPD models (e.g. gemini-4-hydrogen 19/20) fit comfortably.
+        rows = []
+        for c in sub_cases:
+            t0 = time.monotonic()
+            try:
+                res = analyze_document(
+                    c["text"],
+                    doc_type=c["doc_type"],
+                    provider=prov,
+                    model=mod,
+                    variant="methodology",
+                    segmentation="paragraphs",
+                    client=eval_client,
+                    check_relations=False,
+                    max_repairs=1,
+                    enable_llm_judge=True,
+                )
+                elapsed = round(time.monotonic() - t0, 2)
+                sc = score_end_to_end(c, res)
+                rows.append({
+                    "id": c["id"],
+                    "pair_id": c["pair_id"],
+                    "doc_type": c["doc_type"],
+                    "kind": c.get("kind"),
+                    "origin": c["origin"],
+                    "expected_target_present": c["expected_target_present"],
+                    "expected_category": c["target_category"],
+                    "expect_open_question": bool(c.get("expect_open_question")),
+                    "status": "ok",
+                    "latency_s": elapsed,
+                    "score": sc,
+                    "risks_count": len(res["risks"]),
+                    "risk_categories": [r["category"] for r in res["risks"]],
+                    "open_questions_count": len(res.get("open_questions", [])),
+                    "judge_totals": summarize_judge(res["verification_summary"].get("judge_verdicts", [])),
+                    "repair_attempts": res["verification_summary"].get("repair_attempts", 0),
+                    "llm_judge_calls": res["verification_summary"].get("llm_judge_calls", 0),
+                })
+            except Exception as exc:
+                elapsed = round(time.monotonic() - t0, 2)
+                rows.append({
+                    "id": c["id"],
+                    "pair_id": c["pair_id"],
+                    "kind": c.get("kind"),
+                    "expected_target_present": c["expected_target_present"],
+                    "expect_open_question": bool(c.get("expect_open_question")),
+                    "status": "error",
+                    "error": str(exc),
+                    "latency_s": elapsed,
+                })
+        pair_eval = {"variant": "methodology", "summary": summarize_scored_rows(rows), "cases": rows}
         t0 = time.monotonic()
         try:
             bd_res = analyze_document(
@@ -839,7 +917,7 @@ def run_model_comparison(models: list[tuple[str, str]]):
                 input_origin="pdf_extracted",
                 client=eval_client,
                 check_relations=True,
-                max_repairs=2,
+                max_repairs=1,
                 enable_llm_judge=True,
             )
             bd_elapsed = round(time.monotonic() - t0, 2)
@@ -860,19 +938,123 @@ def run_model_comparison(models: list[tuple[str, str]]):
             "pairs_subset": pair_eval,
             "full_bad_doc_skillbox": bd_summary,
         }
-    save_clean_json(ROOT / "results/model-comparison-v4.json", {"benchmark": "model-comparison-v4", "models": results})
-    print("Saved results/model-comparison-v4.json cleanly.")
+        print(f"  {label}: pairs={pair_eval['summary']} | bad_skillbox={bd_summary}")
+    save_clean_json(
+        ROOT / "results/model-comparison-v5.json",
+        {
+            "benchmark": "model-comparison-v5",
+            "slice_cases": len(sub_cases),
+            "unavailable_notes": {
+                "google/gemini-3.1-flash-lite": "HTTP 429 (исчерпан дневной лимит 500 RPD AI Studio после серийных прогонов; перенесена в models_v5 на Router)",
+                "google/gemini-3.6-flash": "HTTP 429 (лимит AI Studio; протестирована через Router)",
+                "google/gemini-4-argon": "HTTP 404 (отключена на Google AI Studio с рекомендацией перехода на gemini-4-carbon)",
+                "google/gemini-4-carbon": "HTTP 429 (нулевая бесплатная квота на текущем ключе AI Studio)",
+                "google/gemini-4-neon": "HTTP 429 (нулевая бесплатная квота на текущем ключе AI Studio)",
+            },
+            "models": results,
+        },
+    )
+    print("Saved results/model-comparison-v5.json cleanly.")
+
+
+def run_decision_pilot():
+    """Pilot Router's `gemini-decision-1` on the 8-case hard slice of unseen_honest_v2."""
+    cases = json.loads((ROOT / "data/evaluation/unseen_honest_v2.json").read_text(encoding="utf-8"))
+    target_pair_ids = {
+        "vsk_honest_v2_retention",
+        "kontur_honest_v2_cross_border",
+        "rambler_honest_v2_abstention",
+        "habr_honest_v2_consumer_unfair",
+    }
+    sub_cases = [c for c in cases if c["pair_id"] in target_pair_ids]
+    questions = {
+        "retention": {
+            "type": "noul",
+            "instructions": "Does the clause allow indefinite or operator-discretionary data retention unrelated to purpose or law?",
+        },
+        "cross_border": {
+            "type": "noul",
+            "instructions": "Does the clause permit cross-border data transfer/storage without adequacy checks, safeguards, or regulatory notification?",
+        },
+        "third_parties": {
+            "type": "noul",
+            "instructions": "Does the clause authorize sharing personal data with an undisclosed/non-public list of third parties without stated purpose bounds or confidentiality obligations? Do NOT trigger merely because a public external policy is referenced.",
+        },
+        "liability": {
+            "type": "noul",
+            "instructions": "Does the clause impose consumer-unfair terms (forced exclusive venue, advance forfeiture) or cap/waive liability for intentional breach?",
+        },
+        "needs_context": {
+            "type": "noul",
+            "instructions": "Does the clause delegate key rules (recipients, retention period, or exit rights) to an unprovided external document without containing an explicit violation itself?",
+        },
+    }
+    rows = []
+    tp = fp = fn = tn = abst_ok = abst_tot = 0
+    for c in sub_cases:
+        answers, meta = call_decision_model(c["text"], questions, provider="router", model="gemini-decision-1")
+        target_cat = c["target_category"]
+        p_target = (answers.get(target_cat) or {}).get("noul", 0.0)
+        p_ctx = (answers.get("needs_context") or {}).get("noul", 0.0)
+        flagged = any((answers.get(k) or {}).get("noul", 0.0) >= 0.5 for k in ("retention", "cross_border", "third_parties", "liability"))
+        if c["expected_target_present"]:
+            if p_target >= 0.5:
+                tp += 1
+            else:
+                fn += 1
+        else:
+            if flagged:
+                fp += 1
+            else:
+                tn += 1
+        if c.get("expect_open_question"):
+            abst_tot += 1
+            if not flagged and p_ctx >= 0.5:
+                abst_ok += 1
+        rows.append({
+            "id": c["id"],
+            "expected_target_present": c["expected_target_present"],
+            "target_category": target_cat,
+            "expect_open_question": bool(c.get("expect_open_question")),
+            "target_prob": p_target,
+            "needs_context_prob": p_ctx,
+            "flagged_any": flagged,
+            "latency_s": meta["latency_s"],
+            "answers": answers,
+        })
+        print(f"[decision-1] {c['id']:38s} | exp={str(c['expected_target_present']):5s} p_target={p_target:.2f} p_ctx={p_ctx:.2f} | {meta['latency_s']}s")
+    prec = tp / (tp + fp) if (tp + fp) else 0.0
+    rec = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
+    summary = {
+        "total": len(rows),
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "precision": round(prec, 4),
+        "recall": round(rec, 4),
+        "f1": round(f1, 4),
+        "specificity": round(tn / (tn + fp), 4) if (tn + fp) else 0.0,
+        "abstention_flagged": f"{abst_ok}/{abst_tot}",
+        "avg_latency_s": round(sum(r["latency_s"] for r in rows) / len(rows), 2),
+    }
+    save_clean_json(
+        ROOT / "results/decision-model-pilot-v1.json",
+        {"benchmark": "decision-model-pilot-v1", "provider": "router", "model": "gemini-decision-1", "summary": summary, "cases": rows},
+    )
+    print("Saved results/decision-model-pilot-v1.json:", summary)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument(
         "--part",
-        choices=["seg", "clean_full", "bad_full", "rescore_bad_full", "comp_v5", "ab", "resume_ab", "honest_ab", "refresh_honest_2", "models"],
+        choices=["seg", "clean_full", "bad_full", "rescore_bad_full", "comp_v6", "ab", "unseen_v2", "repair_unseen_v2", "models_v5", "decision_probe"],
         required=True,
     )
     p.add_argument("--provider", default="google")
-    p.add_argument("--model", default="gemini-3.5-flash-lite")
+    p.add_argument("--model", default="gemini-3.1-flash-lite")
     args = p.parse_args()
     if args.part == "seg":
         run_segmentation_eval(args.provider, args.model)
@@ -882,19 +1064,23 @@ if __name__ == "__main__":
         run_bad_full_docs_e2e(args.provider, args.model)
     elif args.part == "rescore_bad_full":
         rescore_bad_full_docs()
-    elif args.part == "comp_v5":
-        run_competitor_v5_cases(args.provider, args.model)
+    elif args.part == "comp_v6":
+        run_competitor_v6_cases(args.provider, args.model)
     elif args.part == "ab":
         run_ab_benchmark(args.provider, args.model)
-    elif args.part == "resume_ab":
-        run_resume_ab(args.provider, args.model)
-    elif args.part == "honest_ab":
-        run_honest_ab_benchmark(args.provider, args.model)
-    elif args.part == "refresh_honest_2":
-        run_refresh_honest_2(args.provider, args.model)
-    elif args.part == "models":
-        run_model_comparison([
+    elif args.part == "unseen_v2":
+        run_unseen_v2_ab_benchmark(args.provider, args.model)
+    elif args.part == "repair_unseen_v2":
+        run_repair_unseen_v2_errors(args.provider, args.model)
+    elif args.part == "models_v5":
+        run_model_comparison_v5([
             ("router", "gemini-3.1-flash-lite"),
+            ("google", "gemini-3.5-flash"),
+            ("google", "gemini-3.7-flash"),
             ("router", "gemini-3.6-flash"),
+            ("router", "gemini-3.8-flash"),
+            ("router", "gemini-4-hydrogen"),
             ("router", "gemma-4-31b-it"),
         ])
+    elif args.part == "decision_probe":
+        run_decision_pilot()

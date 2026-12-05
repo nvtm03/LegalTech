@@ -40,7 +40,11 @@ const findings = computed(() => result.value.risks
     exceptions: relatedExceptions(risk, result.value.relations),
   })))
 const inlineExceptions = computed(() => new Set(findings.value.flatMap(finding => finding.exceptions)))
-const otherRelations = computed(() => result.value.relations.filter(relation => !inlineExceptions.value.has(relation)))
+const visibleOpenQuestions = computed(() => (result.value.open_questions || []).filter(q => !selectedBlock.value || q.block_id === selectedBlock.value))
+const otherRelations = computed(() => (result.value.relations || []).filter(relation =>
+  !inlineExceptions.value.has(relation)
+  && (!selectedBlock.value || relation.left_id === selectedBlock.value || relation.right_id === selectedBlock.value)
+))
 const graphLayout = computed(() => {
   const blocks = result.value?.blocks || []
   const rels = result.value?.relations || []
@@ -155,7 +159,7 @@ function download() {
 
     <section class="intro" aria-labelledby="page-title">
       <h1 id="page-title">Анализ условий документов</h1>
-      <p>Изучите, как методика v5 (Judge→Fixer) декомпозирует документ на типизированные блоки, находит риски, открытые вопросы и межблоковые противоречия.</p>
+      <p>Изучите, как методика v6 (Judge→Fixer) декомпозирует документ на типизированные блоки, находит риски, открытые вопросы и межблоковые противоречия.</p>
       <p class="demo-note">Здесь доступны сохранённые разборы трёх реальных/контрольных документов. Новые файлы (.txt, .pdf, .docx) можно проанализировать в локальном приложении.</p>
     </section>
 
@@ -172,7 +176,7 @@ function download() {
     <div class="workspace">
       <section class="analysis" aria-labelledby="analysis-title" :key="active">
         <h2 id="analysis-title">Разбор примера</h2>
-        <p class="model-note">{{ result.calls[0]?.served_by ?? result.calls[0]?.model }} · {{ result.prompt_version || 'risk-methodology-v5' }} · прогон от {{ dateFormat.format(new Date(sample.created_at)) }}</p>
+        <p class="model-note">{{ result.calls[0]?.served_by ?? result.calls[0]?.model }} · {{ result.prompt_version || 'risk-methodology-v6' }} · прогон от {{ dateFormat.format(new Date(sample.created_at)) }}</p>
 
         <section v-if="graphLayout" class="graph-card" aria-label="Схема блоков и связей">
           <div class="graph-header">
@@ -217,9 +221,9 @@ function download() {
           <button v-if="!exceptions.length" type="button" @click="showFinding($event, risk)">Подсветить цитату в документе</button>
         </article>
 
-        <section v-if="result.open_questions?.length" aria-labelledby="oq-title">
-          <h3 id="oq-title">Недостаточно контекста — уточнить у юриста <span class="count">{{ result.open_questions.length }}</span></h3>
-          <article v-for="(q, index) in result.open_questions" :key="'oq'+index" class="finding">
+        <section v-if="visibleOpenQuestions.length" aria-labelledby="oq-title">
+          <h3 id="oq-title">Недостаточно контекста — уточнить у юриста <span class="count">{{ visibleOpenQuestions.length }}</span></h3>
+          <article v-for="(q, index) in visibleOpenQuestions" :key="'oq'+index" class="finding">
             <h4>{{ categories[q.category] ?? categories.other }} · {{ q.criterion_id }}</h4>
             <blockquote>{{ q.quote }}</blockquote>
             <p><strong>Не хватает факта:</strong> {{ q.missing_fact }}</p>
@@ -249,7 +253,7 @@ function download() {
 
       <section ref="sourcePanel" class="source" tabindex="-1" aria-labelledby="source-title">
         <h2 id="source-title">Исходный документ</h2>
-        <p class="model-note">{{ sample.title }} · авторский пример</p>
+        <p class="model-note">{{ sample.title }} · {{ sample.source_label || 'реальный документ / пример' }}</p>
         <div v-if="selectedEvidence" class="evidence-key" role="status">
           <strong>{{ selectedEvidence.title }}</strong>
           <span v-for="(quote, index) in selectedEvidence.quotes" :key="index" :class="'quote-' + index">{{ quote.label }}</span>
@@ -263,8 +267,8 @@ function download() {
     </div>
 
     <section class="method" aria-labelledby="method-title">
-      <h2 id="method-title">Метод и проверка (Этап 3 · v5)</h2>
-      <p>4-этапный конвейер: очистка HTML/PDF → декомпозиция на типизированные блоки (<code>block_type</code>) → методика <code>risk-methodology-v5</code> (риски + <code>open_questions</code> + <code>legal_source</code>) → верификация Tools → LLM Judge (<code>CORRECT | FIXABLE | NONSENSE</code>) → Fixer и гибридный поиск межблоковых связей.</p>
+      <h2 id="method-title">Метод и проверка (Этап 3 · v6)</h2>
+      <p>4-этапный конвейер: очистка HTML/PDF → декомпозиция на типизированные блоки (<code>block_type</code>) → методика <code>risk-methodology-v6</code> (риски + <code>open_questions</code> + <code>legal_source</code>) → верификация Tools → LLM Judge (<code>FIXABLE | NONSENSE</code>) → Fixer и гибридный поиск межблоковых связей.</p>
       <p>Разбор сохранён из живого прогона Stage 3 revision; все цитаты и спаны сверены с исходным текстом программно, а итоговые юридические выводы требуют проверки юристом.</p>
       <div class="method-links">
         <a href="https://github.com/nvtm03/LegalTech">Репозиторий проекта и запуск локального интерфейса</a>

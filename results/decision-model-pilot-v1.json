@@ -1,0 +1,316 @@
+{
+  "benchmark": "decision-model-pilot-v1",
+  "provider": "router",
+  "model": "gemini-decision-1",
+  "summary": {
+    "total": 8,
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "tn": 4,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "specificity": 1.0,
+    "abstention_flagged": "1/1",
+    "avg_latency_s": 5.47
+  },
+  "cases": [
+    {
+      "id": "vsk_honest_v2_retention_original",
+      "expected_target_present": false,
+      "target_category": "retention",
+      "expect_open_question": false,
+      "target_prob": 0.33432981292356584,
+      "needs_context_prob": 0.08521266115853243,
+      "flagged_any": false,
+      "latency_s": 5.716,
+      "answers": {
+        "retention": {
+          "confidence": 0.6656701870764341,
+          "noul": 0.33432981292356584,
+          "type": "noul"
+        },
+        "needs_context": {
+          "confidence": 0.9147873388414676,
+          "noul": 0.08521266115853243,
+          "type": "noul"
+        },
+        "cross_border": {
+          "confidence": 0.8616123321552513,
+          "noul": 0.1383876678447487,
+          "type": "noul"
+        },
+        "liability": {
+          "confidence": 0.9609225988894905,
+          "noul": 0.039077401110509495,
+          "type": "noul"
+        },
+        "third_parties": {
+          "confidence": 0.9586094575353006,
+          "noul": 0.04139054246469937,
+          "type": "noul"
+        }
+      }
+    },
+    {
+      "id": "vsk_honest_v2_retention_mutation",
+      "expected_target_present": true,
+      "target_category": "retention",
+      "expect_open_question": false,
+      "target_prob": 0.9674945791123751,
+      "needs_context_prob": 0.7667443170031795,
+      "flagged_any": true,
+      "latency_s": 5.438,
+      "answers": {
+        "liability": {
+          "confidence": 0.5714486745473691,
+          "noul": 0.5714486745473691,
+          "type": "noul"
+        },
+        "retention": {
+          "confidence": 0.9674945791123751,
+          "noul": 0.9674945791123751,
+          "type": "noul"
+        },
+        "needs_context": {
+          "confidence": 0.7667443170031795,
+          "noul": 0.7667443170031795,
+          "type": "noul"
+        },
+        "third_parties": {
+          "confidence": 0.9389693979450184,
+          "noul": 0.06103060205498162,
+          "type": "noul"
+        },
+        "cross_border": {
+          "confidence": 0.8739595637704178,
+          "noul": 0.12604043622958214,
+          "type": "noul"
+        }
+      }
+    },
+    {
+      "id": "kontur_honest_v2_cross_border_original",
+      "expected_target_present": false,
+      "target_category": "cross_border",
+      "expect_open_question": false,
+      "target_prob": 0.016080333848960328,
+      "needs_context_prob": 0.03703615244179964,
+      "flagged_any": false,
+      "latency_s": 5.434,
+      "answers": {
+        "cross_border": {
+          "confidence": 0.9839196661510397,
+          "noul": 0.016080333848960328,
+          "type": "noul"
+        },
+        "needs_context": {
+          "confidence": 0.9629638475582003,
+          "noul": 0.03703615244179964,
+          "type": "noul"
+        },
+        "retention": {
+          "confidence": 0.9281633524373138,
+          "noul": 0.07183664756268614,
+          "type": "noul"
+        },
+        "third_parties": {
+          "confidence": 0.5469548662835555,
+          "noul": 0.45304513371644456,
+          "type": "noul"
+        },
+        "liability": {
+          "confidence": 0.9892478876280275,
+          "noul": 0.010752112371972537,
+          "type": "noul"
+        }
+      }
+    },
+    {
+      "id": "kontur_honest_v2_cross_border_mutation",
+      "expected_target_present": true,
+      "target_category": "cross_border",
+      "expect_open_question": false,
+      "target_prob": 0.9865520349242648,
+      "needs_context_prob": 0.046146291996788685,
+      "flagged_any": true,
+      "latency_s": 5.426,
+      "answers": {
+        "liability": {
+          "confidence": 0.7833270982955866,
+          "noul": 0.21667290170441345,
+          "type": "noul"
+        },
+        "third_parties": {
+          "confidence": 0.8509513748766006,
+          "noul": 0.8509513748766006,
+          "type": "noul"
+        },
+        "needs_context": {
+          "confidence": 0.9538537080032113,
+          "noul": 0.046146291996788685,
+          "type": "noul"
+        },
+        "retention": {
+          "confidence": 0.7701782381909579,
+          "noul": 0.2298217618090421,
+          "type": "noul"
+        },
+        "cross_border": {
+          "confidence": 0.9865520349242648,
+          "noul": 0.9865520349242648,
+          "type": "noul"
+        }
+      }
+    },
+    {
+      "id": "rambler_honest_v2_abstention_original",
+      "expected_target_present": false,
+      "target_category": "third_parties",
+      "expect_open_question": true,
+      "target_prob": 0.1501130862197541,
+      "needs_context_prob": 0.645568615228333,
+      "flagged_any": false,
+      "latency_s": 5.452,
+      "answers": {
+        "third_parties": {
+          "confidence": 0.8498869137802458,
+          "noul": 0.1501130862197541,
+          "type": "noul"
+        },
+        "needs_context": {
+          "confidence": 0.645568615228333,
+          "noul": 0.645568615228333,
+          "type": "noul"
+        },
+        "liability": {
+          "confidence": 0.9678299475582899,
+          "noul": 0.03217005244171007,
+          "type": "noul"
+        },
+        "cross_border": {
+          "confidence": 0.8937897810892727,
+          "noul": 0.10621021891072732,
+          "type": "noul"
+        },
+        "retention": {
+          "confidence": 0.9141679236509137,
+          "noul": 0.08583207634908632,
+          "type": "noul"
+        }
+      }
+    },
+    {
+      "id": "rambler_honest_v2_abstention_mutation",
+      "expected_target_present": true,
+      "target_category": "third_parties",
+      "expect_open_question": false,
+      "target_prob": 0.9641097528840942,
+      "needs_context_prob": 0.7945578984778688,
+      "flagged_any": true,
+      "latency_s": 5.43,
+      "answers": {
+        "cross_border": {
+          "confidence": 0.9029985492484686,
+          "noul": 0.9029985492484686,
+          "type": "noul"
+        },
+        "third_parties": {
+          "confidence": 0.9641097528840942,
+          "noul": 0.9641097528840942,
+          "type": "noul"
+        },
+        "liability": {
+          "confidence": 0.6623636656087457,
+          "noul": 0.33763633439125423,
+          "type": "noul"
+        },
+        "needs_context": {
+          "confidence": 0.7945578984778688,
+          "noul": 0.7945578984778688,
+          "type": "noul"
+        },
+        "retention": {
+          "confidence": 0.7114215996170571,
+          "noul": 0.7114215996170571,
+          "type": "noul"
+        }
+      }
+    },
+    {
+      "id": "habr_honest_v2_consumer_unfair_original",
+      "expected_target_present": false,
+      "target_category": "liability",
+      "expect_open_question": false,
+      "target_prob": 0.0631698259354425,
+      "needs_context_prob": 0.03807016754641989,
+      "flagged_any": false,
+      "latency_s": 5.438,
+      "answers": {
+        "third_parties": {
+          "confidence": 0.9850603124450636,
+          "noul": 0.014939687554936357,
+          "type": "noul"
+        },
+        "cross_border": {
+          "confidence": 0.9796348358798769,
+          "noul": 0.02036516412012308,
+          "type": "noul"
+        },
+        "liability": {
+          "confidence": 0.9368301740645575,
+          "noul": 0.0631698259354425,
+          "type": "noul"
+        },
+        "needs_context": {
+          "confidence": 0.9619298324535801,
+          "noul": 0.03807016754641989,
+          "type": "noul"
+        },
+        "retention": {
+          "confidence": 0.9786237639901902,
+          "noul": 0.021376236009809802,
+          "type": "noul"
+        }
+      }
+    },
+    {
+      "id": "habr_honest_v2_consumer_unfair_mutation",
+      "expected_target_present": true,
+      "target_category": "liability",
+      "expect_open_question": false,
+      "target_prob": 0.99,
+      "needs_context_prob": 0.11687025581039455,
+      "flagged_any": true,
+      "latency_s": 5.437,
+      "answers": {
+        "cross_border": {
+          "confidence": 0.9669943341979421,
+          "noul": 0.03300566580205783,
+          "type": "noul"
+        },
+        "retention": {
+          "confidence": 0.946818187251974,
+          "noul": 0.053181812748026074,
+          "type": "noul"
+        },
+        "liability": {
+          "confidence": 0.99,
+          "noul": 0.99,
+          "type": "noul"
+        },
+        "needs_context": {
+          "confidence": 0.8831297441896054,
+          "noul": 0.11687025581039455,
+          "type": "noul"
+        },
+        "third_parties": {
+          "confidence": 0.9612203941531906,
+          "noul": 0.03877960584680941,
+          "type": "noul"
+        }
+      }
+    }
+  ]
+}

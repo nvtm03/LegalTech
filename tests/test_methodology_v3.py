@@ -23,7 +23,7 @@ def _methodology_answer(blocks, *, risks=None, open_questions=None):
 
 class MethodologyV3Tests(unittest.TestCase):
     def test_prompt_and_schema_have_harness_guide_properties(self):
-        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v5")
+        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v6")
         self.assertIn("propertyOrdering", METHODOLOGY_SCHEMA)
         self.assertEqual(METHODOLOGY_SCHEMA["propertyOrdering"], ["blocks", "open_questions", "risks"])
         risk_props = METHODOLOGY_SCHEMA["properties"]["risks"]["items"]["propertyOrdering"]
@@ -70,7 +70,7 @@ class MethodologyV3Tests(unittest.TestCase):
                 ],
             ), {"served_by": "fixture", "latency_s": 0.1}
 
-        result = analyze_document(text, "privacy", variant="methodology", segmentation="paragraphs", client=fake_client)
+        result = analyze_document(text, "privacy", variant="methodology", segmentation="paragraphs", enable_llm_judge=False, client=fake_client)
         self.assertEqual(len(calls), 2)
         self.assertEqual(result["verification_summary"]["initial_issues"], 1)
         self.assertEqual(result["verification_summary"]["repair_attempts"], 1)
@@ -113,7 +113,7 @@ class MethodologyV3Tests(unittest.TestCase):
             ), {"served_by": "fixture", "latency_s": 0.1}
 
         with self.assertRaises(ModelError):
-            analyze_document(text, "privacy", variant="methodology", segmentation="paragraphs", client=broken_client, max_repairs=2)
+            analyze_document(text, "privacy", variant="methodology", segmentation="paragraphs", enable_llm_judge=False, client=broken_client, max_repairs=2)
         self.assertEqual(calls, 3)
 
     def test_fragmentary_heuristic_allows_complete_clause_and_catches_short_phrase(self):

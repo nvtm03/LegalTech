@@ -80,6 +80,39 @@ const draftInput = computed(()=>({text:text.value,doc_type:docType.value,model:m
 const stale = computed(()=>Boolean(job.value?.result) && !sameInput(job.value.input,draftInput.value))
 const result = computed(() => stale.value ? null : job.value?.result)
 const visibleRisks = computed(() => (result.value?.risks || []).filter(r => !selected.value || r.block_id === selected.value))
+const visibleOpenQuestions = computed(() => (result.value?.open_questions || []).filter(q => !selected.value || q.block_id === selected.value))
+const visibleRelations = computed(() => (result.value?.relations || []).filter(e => !selected.value || e.left_id === selected.value || e.right_id === selected.value))
+function blockSegments(b) {
+  const txt = b?.text || ''
+  const base = b?.start ?? 0
+  const spans = []
+  for (const r of result.value?.risks || []) {
+    if (r.block_id === b.id && r.quote_start != null && r.quote_end != null) {
+      spans.push([Math.max(0, r.quote_start - base), Math.min(txt.length, r.quote_end - base)])
+    }
+  }
+  for (const q of result.value?.open_questions || []) {
+    if (q.block_id === b.id && q.quote_start != null && q.quote_end != null) {
+      spans.push([Math.max(0, q.quote_start - base), Math.min(txt.length, q.quote_end - base)])
+    }
+  }
+  spans.sort((a, c) => a[0] - c[0] || c[1] - a[1])
+  const merged = []
+  for (const [s, e] of spans) {
+    if (e <= s) continue
+    if (!merged.length || s >= merged[merged.length - 1][1]) merged.push([s, e])
+    else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], e)
+  }
+  const out = []
+  let pos = 0
+  for (const [s, e] of merged) {
+    if (s > pos) out.push({ text: txt.slice(pos, s), hit: false })
+    out.push({ text: txt.slice(s, e), hit: true })
+    pos = e
+  }
+  if (pos < txt.length) out.push({ text: txt.slice(pos), hit: false })
+  return out
+}
 const configured = computed(() => health.value?.[provider.value + '_configured'])
 const example = '1. Цель обработки\nОператор использует имя и электронную почту для регистрации и поддержки пользователя.\n\n2. Хранение и передача\nОператор вправе хранить персональные данные без ограничения срока и передавать их любым третьим лицам по своему усмотрению.\n\n3. Обращения\nВопросы о данных можно направить на privacy@example.org.'
 onMounted(async () => {
@@ -174,7 +207,7 @@ async function removeAnalysis() {
 
 <template>
   <main>
-    <header><a class="brand" href="/">LegalTech<span> / исследовательская мастерская</span></a><span class="status">{{health ? 'Локальная версия' : 'Подключение…'}}</span></header>
+    <header><a class="brand" href="/">LegalTech<span> / исследовательская мастерская</span></a><div style="display:flex;gap:12px;align-items:center"><a class="text-button" href="/report-draft" target="_blank" rel="noopener">Отчёт Этапа 3 ↗</a><span class="status">{{health ? 'Локальная версия' : 'Подключение…'}}</span></div></header>
     <section class="intro"><p class="eyebrow">МОДУЛЬНЫЙ АНАЛИЗ ДОКУМЕНТОВ</p><h1>От текста договора<br>к понятным рискам.</h1><p>Разберите документ на блоки и проверьте формулировки. Каждый найденный риск привязан к исходной цитате.</p></section>
     <div class="workspace">
       <section class="input-panel">
@@ -184,7 +217,7 @@ async function removeAnalysis() {
         <textarea id="document" v-model="text" :disabled="busy" maxlength="120000" placeholder="Вставьте текст или загрузите файл .txt, .pdf, .docx…" @input="inputOrigin='text'"></textarea>
         <label class="file-input">Загрузить .txt / .pdf / .docx<input type="file" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" :disabled="busy" @change="loadFile"></label>
         <div class="settings"><label>Подключение<select v-model="provider" :disabled="busy"><option value="router">Router ANTEI</option><option value="google">Google напрямую</option></select></label><label>Модель<select v-model="model" :disabled="busy"><option v-for="m in availableModels" :key="m">{{m}}</option></select></label></div>
-        <div class="settings"><label>Методика<select v-model="variant" :disabled="busy"><option value="methodology">Методика v5 (источники + Judge→Fixer)</option><option value="checklist">Чеклист v1 (базовый)</option></select></label><label>Резервирование API<select v-model="autoFallback" :disabled="busy"><option :value="true">Повторы и резервная модель</option><option :value="false">Строго одна модель</option></select></label></div>
+        <div class="settings"><label>Методика<select v-model="variant" :disabled="busy"><option value="methodology">Методика v6 (источники + Judge→Fixer)</option><option value="checklist">Чеклист v1 (базовый)</option></select></label><label>Резервирование API<select v-model="autoFallback" :disabled="busy"><option :value="true">Повторы и резервная модель</option><option :value="false">Строго одна модель</option></select></label></div>
         <p class="privacy">При запуске текст передаётся выбранному сервису моделей. Используйте публичные или синтетические документы. Результат сохраняется локально.</p>
         <p v-if="health && !configured" class="error" role="alert">Ключ выбранного подключения ещё не настроен.</p>
         <button class="primary" :disabled="busy || text.trim().length<20 || !configured" @click="analyze">{{busy ? 'Анализируем документ…' : 'Проанализировать документ'}}<span aria-hidden="true">↗</span></button>
@@ -223,12 +256,12 @@ async function removeAnalysis() {
             </svg>
           </section>
           <h3>Блоки документа</h3><div class="block-tabs"><button :class="{active:!selected}" @click="selected=null">Все риски</button><button v-for="b in result.blocks" :key="b.id" :class="{active:selected===b.id}" @click="selected=selected===b.id?null:b.id">{{b.id}} · {{b.title}}<span v-if="b.block_type" class="type-pill">{{b.block_type}}</span></button></div>
-          <details v-for="b in result.blocks.filter(b=>!selected || b.id===selected)" :key="b.id" class="block"><summary>{{b.id}} · {{b.title}}<span v-if="b.block_type" class="type-pill">{{b.block_type}}</span></summary><p>{{b.summary}}</p><pre>{{b.text}}</pre></details>
-          <h3>Что стоит проверить</h3><p v-if="!visibleRisks.length" class="muted">В выбранных блоках модель не отметила рисков.</p>
+          <details v-for="b in result.blocks.filter(b=>!selected || b.id===selected)" :key="b.id" class="block"><summary>{{b.id}} · {{b.title}}<span v-if="b.block_type" class="type-pill">{{b.block_type}}</span></summary><p>{{b.summary}}</p><pre><template v-for="(seg, idx) in blockSegments(b)" :key="idx"><mark v-if="seg.hit">{{seg.text}}</mark><span v-else>{{seg.text}}</span></template></pre></details>
+          <h3>Что стоит проверить<button v-if="selected" class="text-button" style="margin-left:10px" @click="selected=null">Показать все ({{selected}})</button></h3><p v-if="!visibleRisks.length" class="muted">В выбранных блоках модель не отметила рисков.</p>
           <article v-for="(r,i) in visibleRisks" :key="i" class="risk"><div class="risk-heading"><span>{{labels[r.category]}}<template v-if="r.criterion_id"> · {{r.criterion_id}}</template></span><span class="badge" :class="r.severity">{{severity[r.severity]}}</span></div><blockquote v-if="r.context">{{r.context.slice(0,r.quote_start-r.context_start)}}<mark>{{r.quote}}</mark>{{r.context.slice(r.quote_end-r.context_start)}}</blockquote><blockquote v-else>{{r.quote}}</blockquote><p>{{r.reason}}</p><p v-if="r.legal_source" class="muted">Источник критерия: {{r.legal_source}}</p><p v-if="r.context_status==='review_with_related_clause'" class="notice">К процитированному условию найдена оговорка. Рассмотрите замечание вместе со связанной формулировкой ниже.</p><div class="suggestion"><span>Рекомендация для проверки</span><p>{{r.suggestion}}</p></div><small>Источник: {{r.block_id}}<template v-if="r.related_block_ids.length"> · Связи: {{r.related_block_ids.join(', ')}}</template><template v-if="r.related_relation_ids?.length"> · Подтверждённые связи: {{r.related_relation_ids.join(', ')}}</template></small></article>
-          <template v-if="result.open_questions?.length">
+          <template v-if="visibleOpenQuestions.length">
             <h3>Недостаточно контекста — уточнить у юриста</h3>
-            <article v-for="(q,i) in result.open_questions" :key="'oq'+i" class="risk">
+            <article v-for="(q,i) in visibleOpenQuestions" :key="'oq'+i" class="risk">
               <div class="risk-heading"><span>{{labels[q.category] || q.category}} · {{q.criterion_id}}</span><span class="badge">Нужен контекст</span></div>
               <blockquote>{{q.quote}}</blockquote>
               <p><strong>Чего не хватает в тексте:</strong> {{q.missing_fact}}</p>
@@ -238,8 +271,8 @@ async function removeAnalysis() {
           </template>
           <h3 v-if="result.relation_review?.status==='completed'">Связи и оговорки между разделами</h3>
           <p v-if="result.relation_review?.status==='completed'" class="muted">Это сопоставление условий для проверки человеком. Оговорка может уточнять общий пункт и сама по себе не является риском. Для длинного документа выполняется гибридный отбор (LLM + детерминированные перекрёстные ссылки и конфликты типов блоков).<template v-if="result.relation_review.review_groups_completed!=null"> Завершено групп проверки: {{result.relation_review.review_groups_completed}}. Блоков в индексе: {{result.relation_review.index_blocks}} из {{result.relation_review.total_blocks}}.</template></p>
-          <p v-if="result.relation_review?.status==='completed' && !result.relations?.length" class="muted">Модель не указала подтверждённых связей в проверенных парах. Это не доказывает отсутствие противоречий.</p>
-          <article v-for="(edge,i) in result.relations || []" :key="'edge'+i" class="risk">
+          <p v-if="result.relation_review?.status==='completed' && !visibleRelations.length" class="muted">{{selected ? 'Для выбранного блока подтверждённых связей нет.' : 'Модель не указала подтверждённых связей в проверенных парах. Это не доказывает отсутствие противоречий.'}}</p>
+          <article v-for="(edge,i) in visibleRelations" :key="'edge'+i" class="risk">
             <strong>{{edge.id ? edge.id+' · ' : ''}}{{relationLabel[edge.kind]}}</strong>
             <blockquote>{{edge.left_quote}}</blockquote><small>{{edge.left_id}}</small>
             <blockquote>{{edge.right_quote}}</blockquote><small>{{edge.right_id}}</small><p>{{edge.explanation}}</p>

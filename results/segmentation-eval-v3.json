@@ -1,0 +1,779 @@
+{
+  "benchmark": "segmentation-eval-v3",
+  "provider": "google",
+  "model": "gemini-3.1-flash-lite",
+  "tolerance_chars": 50,
+  "summary": {
+    "docs_count": 6,
+    "all_lossless": true,
+    "macro_semantic_boundary_f1": 0.7193,
+    "macro_rule_heading_boundary_f1": 0.6282,
+    "macro_rule_boundary_f1": 0.2706,
+    "macro_block_type_char_accuracy": 0.8351
+  },
+  "docs": [
+    {
+      "id": "skillbox_consent",
+      "doc_type": "consent",
+      "family_id": "skillbox",
+      "text_len": 3965,
+      "ref_blocks_count": 7,
+      "pred_blocks_count": 7,
+      "rule_spans_count": 17,
+      "rule_heading_spans_count": 6,
+      "lossless_coverage": true,
+      "latency_s": 2.84,
+      "rule_boundary_metrics": {
+        "precision": 0.375,
+        "recall": 1.0,
+        "f1": 0.5455,
+        "tp": 6,
+        "fp": 10,
+        "fn": 0,
+        "exact_matches": 6
+      },
+      "rule_heading_boundary_metrics": {
+        "precision": 0.8,
+        "recall": 0.6667,
+        "f1": 0.7273,
+        "tp": 4,
+        "fp": 1,
+        "fn": 2,
+        "exact_matches": 4
+      },
+      "semantic_boundary_metrics": {
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333,
+        "tp": 5,
+        "fp": 1,
+        "fn": 1,
+        "exact_matches": 5
+      },
+      "block_type_accuracy": {
+        "block_accuracy": 1.0,
+        "char_weighted_accuracy": 1.0,
+        "matched_blocks": 7,
+        "total_pred_blocks": 7
+      },
+      "judge_summary": {
+        "total_checks": 1,
+        "correct": 1,
+        "fixable": 0,
+        "nonsense": 0,
+        "repaired": 0,
+        "llm_judge_calls": 0,
+        "early_exits_nonsense": 0
+      },
+      "pred_blocks_preview": [
+        {
+          "id": "b001",
+          "start": 0,
+          "end": 730,
+          "block_type": "operator_and_subject",
+          "title": "Преамбула и Стороны"
+        },
+        {
+          "id": "b002",
+          "start": 732,
+          "end": 870,
+          "block_type": "processing_actions",
+          "title": "Способы обработки"
+        },
+        {
+          "id": "b003",
+          "start": 871,
+          "end": 2219,
+          "block_type": "data_categories",
+          "title": "Категории данных, цели и действия"
+        },
+        {
+          "id": "b004",
+          "start": 2221,
+          "end": 2833,
+          "block_type": "third_parties_and_cross_border",
+          "title": "Третьи лица"
+        },
+        {
+          "id": "b005",
+          "start": 2835,
+          "end": 2900,
+          "block_type": "term_and_retention",
+          "title": "Срок действия"
+        },
+        {
+          "id": "b006",
+          "start": 2901,
+          "end": 3837,
+          "block_type": "withdrawal_procedure",
+          "title": "Порядок отзыва согласия"
+        },
+        {
+          "id": "b007",
+          "start": 3838,
+          "end": 3965,
+          "block_type": "signature_and_date",
+          "title": "Дополнительная информация"
+        }
+      ]
+    },
+    {
+      "id": "cloudru_consent",
+      "doc_type": "consent",
+      "family_id": "cloudru",
+      "text_len": 5989,
+      "ref_blocks_count": 9,
+      "pred_blocks_count": 10,
+      "rule_spans_count": 22,
+      "rule_heading_spans_count": 8,
+      "lossless_coverage": true,
+      "latency_s": 5.17,
+      "rule_boundary_metrics": {
+        "precision": 0.0952,
+        "recall": 0.25,
+        "f1": 0.1379,
+        "tp": 2,
+        "fp": 19,
+        "fn": 6,
+        "exact_matches": 2
+      },
+      "rule_heading_boundary_metrics": {
+        "precision": 0.1429,
+        "recall": 0.125,
+        "f1": 0.1333,
+        "tp": 1,
+        "fp": 6,
+        "fn": 7,
+        "exact_matches": 1
+      },
+      "semantic_boundary_metrics": {
+        "precision": 0.2222,
+        "recall": 0.25,
+        "f1": 0.2353,
+        "tp": 2,
+        "fp": 7,
+        "fn": 6,
+        "exact_matches": 2
+      },
+      "block_type_accuracy": {
+        "block_accuracy": 0.8,
+        "char_weighted_accuracy": 0.9127,
+        "matched_blocks": 8,
+        "total_pred_blocks": 10
+      },
+      "judge_summary": {
+        "total_checks": 2,
+        "correct": 2,
+        "fixable": 0,
+        "nonsense": 0,
+        "repaired": 0,
+        "llm_judge_calls": 0,
+        "early_exits_nonsense": 0
+      },
+      "pred_blocks_preview": [
+        {
+          "id": "b001",
+          "start": 0,
+          "end": 1020,
+          "block_type": "operator_and_subject",
+          "title": "Преамбула и сведения об операторе"
+        },
+        {
+          "id": "b002",
+          "start": 1021,
+          "end": 2232,
+          "block_type": "data_categories",
+          "title": "Перечень персональных данных и технические идентификаторы"
+        },
+        {
+          "id": "b003",
+          "start": 2234,
+          "end": 2550,
+          "block_type": "purposes",
+          "title": "Цели обработки персональных данных"
+        },
+        {
+          "id": "b004",
+          "start": 2551,
+          "end": 2927,
+          "block_type": "term_and_retention",
+          "title": "Сроки обработки и условия отзыва"
+        },
+        {
+          "id": "b005",
+          "start": 2928,
+          "end": 4089,
+          "block_type": "withdrawal_procedure",
+          "title": "Процедура отзыва согласия и последствия"
+        },
+        {
+          "id": "b006",
+          "start": 4090,
+          "end": 4412,
+          "block_type": "general_scope_and_terms",
+          "title": "Обязанность актуализации данных"
+        },
+        {
+          "id": "b007",
+          "start": 4413,
+          "end": 5077,
+          "block_type": "third_parties_and_cross_border",
+          "title": "Передача данных третьим лицам"
+        },
+        {
+          "id": "b008",
+          "start": 5079,
+          "end": 5414,
+          "block_type": "signature_and_date",
+          "title": "Способ выражения согласия"
+        },
+        {
+          "id": "b009",
+          "start": 5415,
+          "end": 5788,
+          "block_type": "signature_and_date",
+          "title": "9. Согласия"
+        },
+        {
+          "id": "b010",
+          "start": 5789,
+          "end": 5989,
+          "block_type": "term_and_retention",
+          "title": "10. Вступление Согласия в силу"
+        }
+      ]
+    },
+    {
+      "id": "yandex_pay_privacy",
+      "doc_type": "privacy",
+      "family_id": "yandex",
+      "text_len": 13875,
+      "ref_blocks_count": 8,
+      "pred_blocks_count": 9,
+      "rule_spans_count": 24,
+      "rule_heading_spans_count": 12,
+      "lossless_coverage": true,
+      "latency_s": 7.3,
+      "rule_boundary_metrics": {
+        "precision": 0.3043,
+        "recall": 1.0,
+        "f1": 0.4667,
+        "tp": 7,
+        "fp": 16,
+        "fn": 0,
+        "exact_matches": 7
+      },
+      "rule_heading_boundary_metrics": {
+        "precision": 0.6364,
+        "recall": 1.0,
+        "f1": 0.7778,
+        "tp": 7,
+        "fp": 4,
+        "fn": 0,
+        "exact_matches": 7
+      },
+      "semantic_boundary_metrics": {
+        "precision": 0.75,
+        "recall": 0.8571,
+        "f1": 0.8,
+        "tp": 6,
+        "fp": 2,
+        "fn": 1,
+        "exact_matches": 6
+      },
+      "block_type_accuracy": {
+        "block_accuracy": 0.8889,
+        "char_weighted_accuracy": 0.7798,
+        "matched_blocks": 8,
+        "total_pred_blocks": 9
+      },
+      "judge_summary": {
+        "total_checks": 3,
+        "correct": 3,
+        "fixable": 0,
+        "nonsense": 0,
+        "repaired": 0,
+        "llm_judge_calls": 0,
+        "early_exits_nonsense": 0
+      },
+      "pred_blocks_preview": [
+        {
+          "id": "b001",
+          "start": 0,
+          "end": 1593,
+          "block_type": "general_scope_and_terms",
+          "title": "Введение и сфера применения"
+        },
+        {
+          "id": "b002",
+          "start": 1594,
+          "end": 2496,
+          "block_type": "general_scope_and_terms",
+          "title": "Цели Политики"
+        },
+        {
+          "id": "b003",
+          "start": 2497,
+          "end": 4589,
+          "block_type": "data_and_purposes",
+          "title": "Категории собираемой информации"
+        },
+        {
+          "id": "b004",
+          "start": 4590,
+          "end": 7644,
+          "block_type": "legal_bases_and_principles",
+          "title": "5. Какова правовая основа и цели обработки Вашей Персональной информации"
+        },
+        {
+          "id": "b005",
+          "start": 7645,
+          "end": 8739,
+          "block_type": "security_measures",
+          "title": "6. Как Общество защищает Вашу Персональную информацию"
+        },
+        {
+          "id": "b006",
+          "start": 8740,
+          "end": 11116,
+          "block_type": "third_parties_and_cross_border",
+          "title": "7. Кто еще имеет доступ к Вашей Персональной информации и кому она может быть передана"
+        },
+        {
+          "id": "b007",
+          "start": 11117,
+          "end": 11950,
+          "block_type": "retention_and_localization",
+          "title": "8. Как долго и где мы храним Вашу Персональную информацию"
+        },
+        {
+          "id": "b008",
+          "start": 11951,
+          "end": 13519,
+          "block_type": "subject_rights_and_withdrawal",
+          "title": "9. Ваши права"
+        },
+        {
+          "id": "b009",
+          "start": 13520,
+          "end": 13875,
+          "block_type": "policy_updates_and_contacts",
+          "title": "10. Обновление настоящей Политики"
+        }
+      ]
+    },
+    {
+      "id": "rostelecom_gaming_privacy",
+      "doc_type": "privacy",
+      "family_id": "rostelecom",
+      "text_len": 21081,
+      "ref_blocks_count": 9,
+      "pred_blocks_count": 16,
+      "rule_spans_count": 94,
+      "rule_heading_spans_count": 15,
+      "lossless_coverage": true,
+      "latency_s": 15.12,
+      "rule_boundary_metrics": {
+        "precision": 0.086,
+        "recall": 1.0,
+        "f1": 0.1584,
+        "tp": 8,
+        "fp": 85,
+        "fn": 0,
+        "exact_matches": 8
+      },
+      "rule_heading_boundary_metrics": {
+        "precision": 0.5714,
+        "recall": 1.0,
+        "f1": 0.7273,
+        "tp": 8,
+        "fp": 6,
+        "fn": 0,
+        "exact_matches": 8
+      },
+      "semantic_boundary_metrics": {
+        "precision": 0.5333,
+        "recall": 1.0,
+        "f1": 0.6957,
+        "tp": 8,
+        "fp": 7,
+        "fn": 0,
+        "exact_matches": 8
+      },
+      "block_type_accuracy": {
+        "block_accuracy": 0.625,
+        "char_weighted_accuracy": 0.4611,
+        "matched_blocks": 10,
+        "total_pred_blocks": 16
+      },
+      "judge_summary": {
+        "total_checks": 5,
+        "correct": 5,
+        "fixable": 0,
+        "nonsense": 0,
+        "repaired": 0,
+        "llm_judge_calls": 0,
+        "early_exits_nonsense": 0
+      },
+      "pred_blocks_preview": [
+        {
+          "id": "b001",
+          "start": 0,
+          "end": 1650,
+          "block_type": "general_scope_and_terms",
+          "title": "Преамбула и предмет регулирования"
+        },
+        {
+          "id": "b002",
+          "start": 1652,
+          "end": 2532,
+          "block_type": "general_scope_and_terms",
+          "title": "1. Термины и определения, применяемые в Условиях"
+        },
+        {
+          "id": "b003",
+          "start": 2534,
+          "end": 4774,
+          "block_type": "data_and_purposes",
+          "title": "2. Информация Пользователей, которую может получать и обрабатывать Оператор"
+        },
+        {
+          "id": "b004",
+          "start": 4776,
+          "end": 5078,
+          "block_type": "legal_bases_and_principles",
+          "title": "3. Применимое законодательство"
+        },
+        {
+          "id": "b005",
+          "start": 5080,
+          "end": 5216,
+          "block_type": "general_scope_and_terms",
+          "title": "4. Условия обращения к Сервисам Оператора"
+        },
+        {
+          "id": "b006",
+          "start": 5217,
+          "end": 11335,
+          "block_type": "subject_rights_and_withdrawal",
+          "title": "4. Права и обязанности Пользователя, согласие на обработку"
+        },
+        {
+          "id": "b007",
+          "start": 11337,
+          "end": 13699,
+          "block_type": "data_and_purposes",
+          "title": "5. Сбор и обработка информации о Пользователях"
+        },
+        {
+          "id": "b008",
+          "start": 13701,
+          "end": 14035,
+          "block_type": "security_measures",
+          "title": "6. Защита информации"
+        },
+        {
+          "id": "b009",
+          "start": 14037,
+          "end": 15127,
+          "block_type": "third_parties_and_cross_border",
+          "title": "7. Доступ к информации о пользователях"
+        },
+        {
+          "id": "b010",
+          "start": 15129,
+          "end": 16316,
+          "block_type": "subject_rights_and_withdrawal",
+          "title": "8. Права Пользователя в отношении информации"
+        },
+        {
+          "id": "b011",
+          "start": 16318,
+          "end": 17183,
+          "block_type": "data_and_purposes",
+          "title": "9. Ограничение использования информации Пользователей"
+        },
+        {
+          "id": "b012",
+          "start": 17185,
+          "end": 18372,
+          "block_type": "cookies_and_analytics",
+          "title": "10. Использование информации, хранящейся на стороне браузера"
+        },
+        {
+          "id": "b013",
+          "start": 18374,
+          "end": 19637,
+          "block_type": "third_parties_and_cross_border",
+          "title": "11. Доступ к сервисам и интернет-ресурсам третьих лиц"
+        },
+        {
+          "id": "b014",
+          "start": 19639,
+          "end": 19854,
+          "block_type": "policy_updates_and_contacts",
+          "title": "12. Обращения пользователей"
+        },
+        {
+          "id": "b015",
+          "start": 19855,
+          "end": 20457,
+          "block_type": "subject_rights_and_withdrawal",
+          "title": "12.2. Срок ответа на обращения"
+        },
+        {
+          "id": "b016",
+          "start": 20459,
+          "end": 21081,
+          "block_type": "policy_updates_and_contacts",
+          "title": "13. Доступ к Условиям"
+        }
+      ]
+    },
+    {
+      "id": "cloudru_marketplace_terms",
+      "doc_type": "terms",
+      "family_id": "cloudru",
+      "text_len": 13358,
+      "ref_blocks_count": 6,
+      "pred_blocks_count": 7,
+      "rule_spans_count": 78,
+      "rule_heading_spans_count": 11,
+      "lossless_coverage": true,
+      "latency_s": 12.96,
+      "rule_boundary_metrics": {
+        "precision": 0.0649,
+        "recall": 1.0,
+        "f1": 0.122,
+        "tp": 5,
+        "fp": 72,
+        "fn": 0,
+        "exact_matches": 5
+      },
+      "rule_heading_boundary_metrics": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "tp": 5,
+        "fp": 5,
+        "fn": 0,
+        "exact_matches": 5
+      },
+      "semantic_boundary_metrics": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "exact_matches": 5
+      },
+      "block_type_accuracy": {
+        "block_accuracy": 0.8571,
+        "char_weighted_accuracy": 0.9311,
+        "matched_blocks": 6,
+        "total_pred_blocks": 7
+      },
+      "judge_summary": {
+        "total_checks": 3,
+        "correct": 3,
+        "fixable": 0,
+        "nonsense": 0,
+        "repaired": 0,
+        "llm_judge_calls": 0,
+        "early_exits_nonsense": 0
+      },
+      "pred_blocks_preview": [
+        {
+          "id": "b001",
+          "start": 0,
+          "end": 920,
+          "block_type": "subject_and_acceptance",
+          "title": "Общие положения и принятие условий"
+        },
+        {
+          "id": "b002",
+          "start": 922,
+          "end": 4932,
+          "block_type": "subject_and_acceptance",
+          "title": "Понятия и определения"
+        },
+        {
+          "id": "b003",
+          "start": 4934,
+          "end": 5419,
+          "block_type": "registration_and_account",
+          "title": "Регистрация пользователей"
+        },
+        {
+          "id": "b004",
+          "start": 5421,
+          "end": 8217,
+          "block_type": "rights_and_obligations",
+          "title": "3. ОБЩИЕ УСЛОВИЯ ИСПОЛЬЗОВАНИЯ ПРОГРАММНОГО ПРОДУКТА"
+        },
+        {
+          "id": "b005",
+          "start": 8219,
+          "end": 10962,
+          "block_type": "rights_and_obligations",
+          "title": "4. ПРАВА И ОБЯЗАННОСТИ ПОЛЬЗОВАТЕЛЕЙ"
+        },
+        {
+          "id": "b006",
+          "start": 10964,
+          "end": 11462,
+          "block_type": "personal_data_clause",
+          "title": "5. Персональные данные пользователей"
+        },
+        {
+          "id": "b007",
+          "start": 11464,
+          "end": 13358,
+          "block_type": "liability_and_warranties",
+          "title": "6. Ответственность"
+        }
+      ]
+    },
+    {
+      "id": "yandex_terms",
+      "doc_type": "terms",
+      "family_id": "yandex",
+      "text_len": 28248,
+      "ref_blocks_count": 9,
+      "pred_blocks_count": 12,
+      "rule_spans_count": 76,
+      "rule_heading_spans_count": 12,
+      "lossless_coverage": true,
+      "latency_s": 28.62,
+      "rule_boundary_metrics": {
+        "precision": 0.1067,
+        "recall": 1.0,
+        "f1": 0.1928,
+        "tp": 8,
+        "fp": 67,
+        "fn": 0,
+        "exact_matches": 8
+      },
+      "rule_heading_boundary_metrics": {
+        "precision": 0.6364,
+        "recall": 0.875,
+        "f1": 0.7368,
+        "tp": 7,
+        "fp": 4,
+        "fn": 1,
+        "exact_matches": 7
+      },
+      "semantic_boundary_metrics": {
+        "precision": 0.7273,
+        "recall": 1.0,
+        "f1": 0.8421,
+        "tp": 8,
+        "fp": 3,
+        "fn": 0,
+        "exact_matches": 8
+      },
+      "block_type_accuracy": {
+        "block_accuracy": 0.75,
+        "char_weighted_accuracy": 0.9257,
+        "matched_blocks": 9,
+        "total_pred_blocks": 12
+      },
+      "judge_summary": {
+        "total_checks": 7,
+        "correct": 6,
+        "fixable": 1,
+        "nonsense": 0,
+        "repaired": 1,
+        "llm_judge_calls": 1,
+        "early_exits_nonsense": 0
+      },
+      "pred_blocks_preview": [
+        {
+          "id": "b001",
+          "start": 0,
+          "end": 2857,
+          "block_type": "subject_and_acceptance",
+          "title": "Общие положения"
+        },
+        {
+          "id": "b002",
+          "start": 2858,
+          "end": 4906,
+          "block_type": "registration_and_account",
+          "title": "Регистрация Яндекс ID Пользователя. Авторизация с использованием Яндекс ID."
+        },
+        {
+          "id": "b003",
+          "start": 4907,
+          "end": 5889,
+          "block_type": "personal_data_clause",
+          "title": "2.4. Обработка персональных данных при авторизации"
+        },
+        {
+          "id": "b004",
+          "start": 5890,
+          "end": 9663,
+          "block_type": "rights_and_obligations",
+          "title": "3. Общие положения об использовании и хранении"
+        },
+        {
+          "id": "b005",
+          "start": 9664,
+          "end": 11321,
+          "block_type": "ip_and_content",
+          "title": "4. Контент Пользователя"
+        },
+        {
+          "id": "b006",
+          "start": 11322,
+          "end": 15222,
+          "block_type": "rights_and_obligations",
+          "title": "5. Условия использования сервисов Яндекса"
+        },
+        {
+          "id": "b007",
+          "start": 15223,
+          "end": 16852,
+          "block_type": "ip_and_content",
+          "title": "6. Исключительные права на содержание сервисов и контент"
+        },
+        {
+          "id": "b008",
+          "start": 16853,
+          "end": 17809,
+          "block_type": "rights_and_obligations",
+          "title": "7. Сайты и контент третьих лиц"
+        },
+        {
+          "id": "b009",
+          "start": 17810,
+          "end": 17970,
+          "block_type": "rights_and_obligations",
+          "title": "8. Реклама на сервисах Яндекса"
+        },
+        {
+          "id": "b010",
+          "start": 17971,
+          "end": 19882,
+          "block_type": "liability_and_warranties",
+          "title": "9. Отсутствие гарантий, ограничение ответственности"
+        },
+        {
+          "id": "b011",
+          "start": 19883,
+          "end": 23428,
+          "block_type": "disputes_and_misc",
+          "title": "10. Иные положения"
+        },
+        {
+          "id": "b012",
+          "start": 23429,
+          "end": 28248,
+          "block_type": "disputes_and_misc",
+          "title": "11. Основания освобождения от ответственности. Обстоятельства непреодолимой силы"
+        }
+      ]
+    }
+  ]
+}

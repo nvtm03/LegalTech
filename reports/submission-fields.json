@@ -2,12 +2,12 @@
   "html": "reports/LegalTech-stage3-revision.html",
   "repository_url": "https://github.com/nvtm03/LegalTech",
   "branch": "stage3-revision",
-  "methodology_version": "risk-methodology-v5",
+  "methodology_version": "risk-methodology-v6",
   "demo_url": "https://legaltech-contract-lab.bestmaxim1.chatgpt.site",
-  "demo_url_note": "На внешнем URL ChatGPT размещена более ранняя версия демо; актуальный статический бандл Stage 3 v5 с SVG-графом находится в каталоге demo/ ветки stage3-revision.",
+  "demo_url_note": "На внешнем URL ChatGPT размещена более ранняя версия демо; актуальный статический бандл Stage 3 v6 с SVG-графом и точными смещениями находится в каталоге demo/ ветки stage3-revision.",
   "comment": "reports/submission-comment.txt",
   "portal_kit": "docs/portal_submission_kit.md",
   "submitted": false,
   "status": "prepared_for_user_submission",
-  "demo_mode": "fixed_authored_and_real_v5_examples"
+  "demo_mode": "fixed_real_and_control_v6_examples"
 }

@@ -23,7 +23,7 @@ import zipfile
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from llm_layer import load_env
@@ -33,25 +33,25 @@ from prepare_clean_corpus import clean_pdf
 
 ROOT = Path(__file__).resolve().parent
 ROUTER_MODELS = [
-    "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
     "gemini-3.6-flash",
+    "gemini-3.8-flash",
     "gemini-4-hydrogen",
     "gemma-4-31b-it",
+    "gemma-4-26b-a4b-it",
 ]
 GOOGLE_MODELS = [
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
     "gemini-3.5-flash-lite",
-    "gemini-flash-lite-latest",
-]
-MODELS = [
-    *ROUTER_MODELS,
-    "gemini-3.8-flash",
-    "gemini-decision-1",
     "gemini-flash-lite-latest",
     "gemma-4-26b-a4b-it",
 ]
-FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"]
-GOOGLE_FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"]
+MODELS = list(dict.fromkeys([*ROUTER_MODELS, *GOOGLE_MODELS, "gemini-decision-1"]))
+FALLBACK_CHAIN = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]
+GOOGLE_FALLBACK_CHAIN = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"]
 log = logging.getLogger("legaltech")
 
 
@@ -71,6 +71,13 @@ class AnalysisRequest(BaseModel):
         if value not in MODELS:
             raise ValueError("Выберите доступную модель.")
         return value
+
+    @model_validator(mode="after")
+    def valid_provider_model(self):
+        allowed = ROUTER_MODELS if self.provider == "router" else GOOGLE_MODELS
+        if self.model not in allowed:
+            raise ValueError(f"Модель {self.model} не поддерживается выбранным подключением ({self.provider}).")
+        return self
 
     @field_validator("text")
     @classmethod
@@ -100,12 +107,19 @@ def _extract_docx_bytes(raw_bytes: bytes) -> str:
     paragraphs = []
     for p_node in root.iter():
         if p_node.tag.endswith("}p") or p_node.tag == "p":
-            chunks = [
-                t_node.text
-                for t_node in p_node.iter()
-                if (t_node.tag.endswith("}t") or t_node.tag == "t") and t_node.text
-            ]
-            line = "".join(chunks).strip()
+            parts = []
+            for node in p_node.iter():
+                tag = node.tag
+                if tag.endswith("}t") or tag == "t":
+                    if node.text:
+                        parts.append(node.text)
+                elif tag.endswith("}tab") or tag == "tab":
+                    parts.append(" ")
+                elif tag.endswith("}br") or tag == "br" or tag.endswith("}cr") or tag == "cr":
+                    parts.append("\n")
+            raw_line = "".join(parts)
+            cleaned_lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in raw_line.splitlines()]
+            line = "\n".join(ln for ln in cleaned_lines if ln)
             if line:
                 paragraphs.append(line)
     return "\n\n".join(paragraphs)
@@ -194,11 +208,15 @@ def create_app(db_path=None):
         app.state.db.close()
 
     def purge_expired():
-        # Seven days matches the session lifetime. Cleanup also removes orphaned traces.
+        # Seven days matches the session lifetime. Avoid write commits unless expired rows exist.
         with lock:
-            app.state.db.execute("DELETE FROM jobs WHERE status NOT IN ('queued','running') AND julianday(created_at) < julianday('now','-7 days')")
-            app.state.db.execute('DELETE FROM model_calls WHERE analysis_id NOT IN (SELECT id FROM jobs)')
-            app.state.db.commit()
+            has_expired = app.state.db.execute(
+                "SELECT 1 FROM jobs WHERE status NOT IN ('queued','running') AND julianday(created_at) < julianday('now','-7 days') LIMIT 1"
+            ).fetchone()
+            if has_expired:
+                app.state.db.execute("DELETE FROM jobs WHERE status NOT IN ('queued','running') AND julianday(created_at) < julianday('now','-7 days')")
+                app.state.db.execute('DELETE FROM model_calls WHERE analysis_id NOT IN (SELECT id FROM jobs)')
+                app.state.db.commit()
 
     app = FastAPI(title="LegalTech Workbench", lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
@@ -206,7 +224,8 @@ def create_app(db_path=None):
 
     @app.middleware("http")
     async def same_origin(request: Request, call_next):
-        purge_expired()
+        if request.url.path.startswith("/api/analyses"):
+            purge_expired()
         session=request.cookies.get('legaltech-session','')
         if not re.fullmatch('[0-9a-f]{64}',session):
             session=secrets.token_hex(32)
