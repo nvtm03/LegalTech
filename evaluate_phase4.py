@@ -335,15 +335,24 @@ def _locate_block_id(needle: str, doc_text: str, blocks: list[dict]) -> str | No
 
 def _match_relation(rel: dict, expected: dict, doc_text: str = "", blocks: list[dict] | None = None) -> dict:
     combined = (rel.get("left_quote", "") + " " + rel.get("right_quote", "")).lower()
-    l_ok = expected["left_needle"].lower()[:25] in combined
-    r_ok = expected["right_needle"].lower()[:25] in combined
+    l_prefix = expected["left_needle"].lower()[:25]
+    r_prefix = expected["right_needle"].lower()[:25]
+    l_ok = l_prefix in combined
+    r_ok = r_prefix in combined
     verbatim_hit = l_ok and r_ok
     block_pair_hit = False
     if blocks and doc_text:
         expected_kind = expected.get("kind") or expected.get("relation_type") or "contradiction"
         lb = _locate_block_id(expected["left_needle"], doc_text, blocks)
         rb = _locate_block_id(expected["right_needle"], doc_text, blocks)
-        if lb and rb and rel.get("kind") == expected_kind:
+        exp_low = (rel.get("explanation") or "").lower()
+        duplicate_note = ("дублиру" in exp_low) or ("подтвержда" in exp_low and "противореч" not in exp_low)
+        lq = (rel.get("left_quote") or "").lower()
+        rq = (rel.get("right_quote") or "").lower()
+        not_same_side = (lq[:40] != rq[:40]) and (
+            expected["left_needle"].lower()[:20] in combined or expected["right_needle"].lower()[:20] in combined
+        )
+        if lb and rb and rel.get("kind") == expected_kind and not duplicate_note and not_same_side:
             block_pair_hit = {rel.get("left_id"), rel.get("right_id")} == {lb, rb}
     return {
         "verbatim_hit": verbatim_hit,
@@ -702,6 +711,72 @@ def run_honest_ab_benchmark(provider: str, model: str):
     print("  methodology-v5:", v5_res["summary"])
 
 
+def rescore_bad_full_docs():
+    """Deterministically re-score existing bad-full-docs-e2e-v2.json under strict _match_relation."""
+    bfd_src = {d["id"]: d for d in json.loads((ROOT / "data/evaluation/bad_full_docs_v1.json").read_text(encoding="utf-8"))["docs"]}
+    out_path = ROOT / "results/bad-full-docs-e2e-v2.json"
+    out = json.loads(out_path.read_text(encoding="utf-8"))
+    tot_exp_r, tot_hit_r, tot_exp_rel, tot_hit_rel, tot_verb_rel, tot_contra = 0, 0, 0, 0, 0, 0
+    for row in out["docs"]:
+        src = bfd_src[row["id"]]
+        tot_exp_r += len(src["expected_risks"])
+        tot_exp_rel += len(src["expected_relations"])
+        if row.get("status") != "ok":
+            continue
+        tot_hit_r += sum(1 for h in row.get("expected_risks_eval", []) if h.get("localized_hit"))
+        tot_contra += sum(1 for r in row.get("relations", []) if r.get("kind") == "contradiction")
+        rel_hits = []
+        for exp_rel in src["expected_relations"]:
+            matches = [_match_relation(rel, exp_rel, src["text"], row["blocks"]) for rel in row.get("relations", [])]
+            v_hit = any(m["verbatim_hit"] for m in matches)
+            bp_hit = any(m["block_pair_hit"] for m in matches)
+            rel_hits.append({**exp_rel, "verbatim_hit": v_hit, "block_pair_hit": bp_hit, "hit": v_hit or bp_hit})
+        row["expected_relations_eval"] = rel_hits
+        tot_verb_rel += sum(1 for h in rel_hits if h["verbatim_hit"])
+        tot_hit_rel += sum(1 for h in rel_hits if h["hit"])
+    out["summary"].update({
+        "injected_risks_total": tot_exp_r,
+        "injected_risks_localized_hits": tot_hit_r,
+        "injected_risks_recall": round(tot_hit_r / tot_exp_r, 4) if tot_exp_r else 0.0,
+        "injected_relations_total": tot_exp_rel,
+        "injected_relations_verbatim_hits": tot_verb_rel,
+        "injected_relations_hits": tot_hit_rel,
+        "injected_relations_recall": round(tot_hit_rel / tot_exp_rel, 4) if tot_exp_rel else 0.0,
+        "total_contradiction_edges_found": tot_contra,
+    })
+    save_clean_json(out_path, out)
+    print("Re-scored results/bad-full-docs-e2e-v2.json:", out["summary"])
+
+
+def run_refresh_honest_2(provider: str, model: str):
+    """Refresh only the 2 edited cases in unseen_honest_v1.json and update origin metadata cleanly."""
+    cases = json.loads((ROOT / "data/evaluation/unseen_honest_v1.json").read_text(encoding="utf-8"))
+    cases_by_id = {c["id"]: c for c in cases}
+    refresh_ids = {"vsk_honest_retention_original", "hse_honest_withdrawal_mutation"}
+    target_cases = [c for c in cases if c["id"] in refresh_ids]
+
+    hab_path = ROOT / "results/unseen-honest-v1-ab.json"
+    hab = json.loads(hab_path.read_text(encoding="utf-8"))
+    for vkey, variant in [("checklist", "checklist"), ("risk-methodology-v5", "methodology")]:
+        resumed = score_variant_on_cases(target_cases, provider=provider, model=model, variant=variant)
+        by_id = {r["id"]: r for r in resumed["cases"]}
+        updated_rows = []
+        for row in hab["variants"][vkey]["cases"]:
+            new_row = by_id.get(row["id"], row)
+            new_row["origin"] = cases_by_id[new_row["id"]]["origin"]
+            updated_rows.append(new_row)
+        hab["variants"][vkey]["cases"] = updated_rows
+        hab["variants"][vkey]["summary"] = summarize_scored_rows(updated_rows)
+    hab["provider_note"] = (
+        "14/16 cases per variant on google/gemini-3.5-flash-lite; "
+        f"2 edited cases (vsk_honest_retention_original, hse_honest_withdrawal_mutation) refreshed on {provider}/{model}"
+    )
+    save_clean_json(hab_path, hab)
+    print("Saved refreshed results/unseen-honest-v1-ab.json:")
+    print("  checklist:", hab["variants"]["checklist"]["summary"])
+    print("  methodology-v5:", hab["variants"]["risk-methodology-v5"]["summary"])
+
+
 def run_model_comparison(models: list[tuple[str, str]]):
     cases = json.loads((ROOT / "data/evaluation/unseen_honest_v1.json").read_text(encoding="utf-8"))
     # Stratified 6-case subset across all 3 doc_types + abstention_control
@@ -791,7 +866,11 @@ def run_model_comparison(models: list[tuple[str, str]]):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--part", choices=["seg", "clean_full", "bad_full", "comp_v5", "ab", "resume_ab", "honest_ab", "models"], required=True)
+    p.add_argument(
+        "--part",
+        choices=["seg", "clean_full", "bad_full", "rescore_bad_full", "comp_v5", "ab", "resume_ab", "honest_ab", "refresh_honest_2", "models"],
+        required=True,
+    )
     p.add_argument("--provider", default="google")
     p.add_argument("--model", default="gemini-3.5-flash-lite")
     args = p.parse_args()
@@ -801,6 +880,8 @@ if __name__ == "__main__":
         run_clean_full_docs_e2e(args.provider, args.model)
     elif args.part == "bad_full":
         run_bad_full_docs_e2e(args.provider, args.model)
+    elif args.part == "rescore_bad_full":
+        rescore_bad_full_docs()
     elif args.part == "comp_v5":
         run_competitor_v5_cases(args.provider, args.model)
     elif args.part == "ab":
@@ -809,6 +890,8 @@ if __name__ == "__main__":
         run_resume_ab(args.provider, args.model)
     elif args.part == "honest_ab":
         run_honest_ab_benchmark(args.provider, args.model)
+    elif args.part == "refresh_honest_2":
+        run_refresh_honest_2(args.provider, args.model)
     elif args.part == "models":
         run_model_comparison([
             ("router", "gemini-3.1-flash-lite"),

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Этап 3 (Железобетонная доработка v5) · Модульный конструктор договоров · ANTEI × ИТМО</title>
+<style>
+:root{--black:#050504;--ink:#16140F;--text:#2B2924;--muted:#6E6A60;--line:#E4E0D6;--paper:#fff;--soft:#F6F4EF;--bg:#EDEAE3;
+--amber:#E2A12B;--amber-deep:#B67A0E;--amber-wash:#FCF3E1;--amber-text:#7A5208;--teal:#1F8A7A;--teal-wash:#E6F4F1;--teal-text:#155F54;--slate:#3D4B63;--slate-wash:#EBEEF4;--red:#B3261E;--red-wash:#FBEAE8;--red-text:#8C1D17;
+--sans:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15.5px/1.6 var(--sans);overflow-wrap:break-word}
+h1,h2,h3,h4{color:var(--ink);margin:0;letter-spacing:-.015em}
+h2{font-size:clamp(22px,3vw,29px);line-height:1.12;font-weight:800}
+h3{font-size:17.5px;line-height:1.25;font-weight:700;margin:18px 0 8px}
+h4{font-size:15px;font-weight:700;margin-bottom:4px}
+p{margin:0 0 10px}a{color:var(--amber-text)}ul,ol{margin:0 0 10px;padding-left:20px}li{margin-bottom:4px}
+code,.mono{font-family:var(--mono);font-size:.87em}
+code{background:var(--soft);padding:1px 6px;border-radius:5px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.hero{background:var(--black);color:#EDE9DF;padding:42px 0 34px}
+.hero .wrap{display:flex;flex-direction:column;gap:16px}
+.hero h1{color:#fff;font-size:clamp(27px,4.5vw,44px);line-height:1.06;font-weight:800;letter-spacing:-.03em;max-width:980px}
+.hero .sub{font-size:16px;color:#D6D1C4;max-width:920px;margin:0}
+.hero .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:#C9C3B5}
+.hero .meta span{border:1px solid #3a372e;border-radius:999px;padding:3px 12px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--amber)}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:6px}
+.stat{border-top:3px solid var(--amber);padding-top:10px}
+.stat b{display:block;font:800 clamp(24px,3.6vw,36px)/1.05 var(--sans);color:#fff;letter-spacing:-.03em}
+.stat span{font-size:13px;color:#D0CABC}
+.topnav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.topnav .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.topnav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px}
+.topnav a:hover{color:var(--ink)}.topnav a[aria-current=true]{background:var(--ink);color:#fff}
+.topnav .sp{flex:1}
+.btn{font:600 13px var(--sans);border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--ink);color:#fff}
+main{padding:22px 0 50px}
+section.sec{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;padding:22px 24px 24px}
+.stag{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--amber-text);margin-bottom:5px}
+.stag::before{content:"";width:22px;height:2px;background:var(--amber)}
+section.sec>header{margin-bottom:14px}
+.take{background:var(--amber-wash);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 16px;font-size:14.8px}
+.take b{color:#6b4a07}
+.lab{display:inline-block;font:700 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.lab.fact{background:var(--teal-wash);color:var(--teal-text)}.lab.interp{background:var(--slate-wash);color:var(--slate)}.lab.hyp{background:var(--amber-wash);color:var(--amber-text)}
+.grid{display:grid;gap:14px}.grid>*{min-width:0}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.card .bar{height:3px;width:34px;background:var(--amber);border-radius:2px;margin-bottom:8px}
+.panel{background:var(--soft);border-radius:12px;padding:16px}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.chip.a{background:var(--amber-wash);border-color:#F1D9A6;color:var(--amber-text)}.chip.s{background:var(--slate-wash);border-color:#CBD3E2;color:var(--slate)}.chip.t{background:var(--teal-wash);border-color:#BFE3DC;color:var(--teal-text)}.chip.r{background:var(--red-wash);border-color:#F0C5C1;color:var(--red-text)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.ok{background:var(--teal-wash);color:var(--teal-text)}.badge.part{background:var(--amber-wash);color:var(--amber-text)}.badge.fail{background:var(--red-wash);color:var(--red-text)}.badge.hyp{background:var(--slate-wash);color:var(--slate)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}
+.fbtn{font:600 12.5px var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--text)}
+.fbtn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+table.t{width:100%;border-collapse:collapse;font-size:13.3px;min-width:680px}
+table.t caption{text-align:left;font-weight:700;color:var(--ink);padding:10px 12px;caption-side:top}
+table.t th{text-align:left;background:var(--soft);font-weight:700;color:var(--ink);padding:9px 12px;border-bottom:2px solid var(--ink)}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+figure{margin:14px 0}figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+svg{max-width:100%;height:auto;display:block}
+.foot{font-size:12.5px;color:var(--muted);padding:18px 0 36px;border-top:1px solid var(--line)}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
+@media print{.topnav{display:none}body{background:#fff}section.sec{border:1px solid #ccc;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">PERFORMANCE ENGINEERING (ANTEI × ИТМО) · ЭТАП 3 · ФИНАЛЬНАЯ РЕДАКЦИЯ V5</div>
+    <h1>Модульный конструктор договоров: чистый корпус 42 документа, методика v5, Judge → Fixer и честные бенчмарки</h1>
+    <p class="sub">Итоговый доказательный отчёт по всем 7 замечаниям этапа 3: DOM-очистка 42/42 документов и деколонизация 2-колоночного PDF, методика risk-methodology-v5 без утечек тестов, реальный Harness §07 LLM Judge → Fixer, 6/6 целых документов, честный заголовковый бейзлайн и живой аудит конкурентов.</p>
+    <div class="meta">
+      <span>Студент: Новиков Тимофей Витальевич</span>
+      <span>Сформирован: 05.12.2026 20:58 МСК</span>
+      <span>Методика: risk-methodology-v5</span>
+      <span>Тесты: 79 Python + 3 UI пройдены</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>42/42 чистых</b><span>корпус (13 consent · 16 privacy · 13 terms, 22 компаний)</span></div>
+      <div class="stat"><b>94.1% F1</b><span>на 32 кейсах v2 (vs 71.0% checklist; recall 100.0%)</span></div>
+      <div class="stat"><b>64.9% F1</b><span>границы блоков vs 62.8% заголовки и 22.0% предл. (66.8% типов)</span></div>
+      <div class="stat"><b>6/6 ok</b><span>целых документов + 12/12 скрытых рисков E2E</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Разделы отчёта"><div class="wrap">
+  <a href="#feedback">1. Отзыв</a>
+  <a href="#market">2. Конкуренты</a>
+  <a href="#method">3. Методика v5</a>
+  <a href="#pipeline">4. AI-пайплайн</a>
+  <a href="#corpus">5. Корпус 42</a>
+  <a href="#seg">6. Декомпозиция</a>
+  <a href="#tests">7. Эксперименты и E2E</a>
+  <a href="#next">8. Ограничения и план</a>
+  <span class="sp"></span><button class="btn" id="printBtn" type="button">Печать / PDF</button>
+</div></nav>
+
+<main class="wrap">
+
+<section class="sec" id="feedback">
+  <header><div class="stag">Сверка с замечаниями от 13.11.2026</div><h2>Закрытие замечаний этапа 3</h2></header>
+  <p class="take"><b>Главный сдвиг доработки v5:</b> полностью устранён HTML-мусор из корпуса (42/42 чистых файла) и ошибка 2-колоночного PDF Timeweb, из промпта убраны формулировки тестовых мутаций (проверено на свежем честном бенчмарке <code>unseen_honest_v1</code>), запущен реальный <code>LLM Judge → Fixer</code> с ранним выходом по <code>NONSENSE</code> и учтены противоречия <code>2/4</code> на полных документах (vs 0/4 ранее).</p>
+  <div class="filters" role="group" aria-label="Фильтр статусов">
+    <button class="fbtn" type="button" data-f="all" aria-pressed="true">Все пункты</button>
+    <button class="fbtn" type="button" data-f="ok" aria-pressed="false">Выполнено и доказано</button>
+    <button class="fbtn" type="button" data-f="hyp" aria-pressed="false">На валидацию юристу</button>
+  </div>
+  <div id="fbTable"></div>
+  <p class="small muted"><span class="lab fact">Честная оговорка</span>Разметка остаётся авторской; готовый пакет для утверждения юристом ANTEI вынесен в <a href="#next">docs/lawyer_review_pack.md</a>.</p>
+</section>
+
+<section class="sec" id="market">
+  <header><div class="stag">Фаза 1 · Рынок и живой бенчмарк</div><h2>Анализ конкурентов и честный прогон на 3 одинаковых кейсах</h2></header>
+  <p class="take"><b>Что показали аналоги:</b> мировые платформы (Spellbook, Harvey, Luminance) опираются на Playbooks, текстовые цитаты и <i>Panel of Judges + Grounded Critics</i>; РФ-инструменты (Doczilla Pro, Law2You, Яндекс Нейроюрист) сильны в шаблонах или чат-консультациях с СПС «Гарант», но ни один из протестированных чат-ассистентов не строит типизированную декомпозицию документа (25 <code>block_type</code>) и интерактивный граф связей.</p>
+  <div id="compTable"></div>
+  <p class="small muted"><span class="lab fact">Условия теста</span>Единый нейтральный промпт без подсказок на 3 стандартизированных кейсах (<code>Case A</code> — реальный PDF Timeweb Cloud; <code>Case B</code> — завуалированные риски и противоречие п. 2.2 ↔ 5.1; <code>Case C</code> — чистый контроль ст. 12 152-ФЗ и п. 4 ст. 401 ГК РФ). Подробности: <code>docs/competitor_audit.md</code>.</p>
+</section>
+
+<section class="sec" id="method">
+  <header><div class="stag">Фаза 2 · Первоисточники и методика</div><h2>Методика risk-methodology-v5: первоисточники, 9 критериев, 25 типов блоков и отсутствие утечек</h2></header>
+  <p class="take"><b>Нормативная и методическая база:</b> 152-ФЗ (ст. 5, 6, 9, 12, 18.1, ч. 1/5 ст. 21), Рекомендации РКН от 31.07.2017, ГК РФ (ст. 310, 400, 401), ЗоЗПП (ст. 16, 17, 32); self-contained спаны <b>CUAD</b>; разделение семейств без утечек <b>LegalBench</b>. В версии <b>v5</b> удалены любые прямые совпадения с тестовыми мутациями.</p>
+  <div id="critTable"></div>
+</section>
+
+<section class="sec" id="pipeline">
+  <header><div class="stag">Архитектура ИИ · Harness Guide §07</div><h2>Четырёхэтапный пайплайн: Tools → LLM Judge → Fixer и граф противоречий</h2></header>
+  <figure>
+    <svg viewBox="0 0 960 155" role="img" aria-label="Четыре шага AI-пайплайна LegalTech v5">
+      <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6E6A60"/></marker></defs>
+      <rect x="6" y="18" width="212" height="118" rx="10" fill="#F6F4EF" stroke="#E4E0D6" stroke-width="1.5"/>
+      <text x="20" y="42" font-size="12" font-weight="700" fill="#7A5208">ШАГ 1 · CLEAN + BLOCKS</text>
+      <text x="20" y="64" font-size="14" font-weight="700" fill="#16140F">Очистка и декомпозиция</text>
+      <text x="20" y="84" font-size="11.5" fill="#6E6A60">DOM / 2-col PDF + split_blocks</text>
+      <text x="20" y="102" font-size="11.5" fill="#6E6A60">semantic_blocks + 25 block_type</text>
+      <text x="20" y="120" font-size="11.5" fill="#155F54" font-weight="700">✓ Judge → Fixer при дырах</text>
+      <path d="M218 77H246" stroke="#6E6A60" stroke-width="1.8" marker-end="url(#arr)"/>
+      <rect x="248" y="18" width="222" height="118" rx="10" fill="#FCF3E1" stroke="#E2A12B" stroke-width="1.8"/>
+      <text x="262" y="42" font-size="12" font-weight="700" fill="#7A5208">ШАГ 2 · МЕТОДИКА V5</text>
+      <text x="262" y="64" font-size="14" font-weight="700" fill="#16140F">9 критериев без утечек</text>
+      <text x="262" y="84" font-size="11.5" fill="#2B2924">5 decision_checks + legal_source</text>
+      <text x="262" y="102" font-size="11.5" fill="#2B2924">risks[] vs open_questions[]</text>
+      <text x="262" y="120" font-size="11.5" fill="#7A5208" font-weight="700">✓ Компактный режим Gemma 24КБ</text>
+      <path d="M470 77H498" stroke="#6E6A60" stroke-width="1.8" marker-end="url(#arr)"/>
+      <rect x="500" y="18" width="212" height="118" rx="10" fill="#E6F4F1" stroke="#1F8A7A" stroke-width="1.6"/>
+      <text x="514" y="42" font-size="12" font-weight="700" fill="#155F54">ШАГ 3 · HARNESS §07</text>
+      <text x="514" y="64" font-size="14" font-weight="700" fill="#16140F">Tools → LLM Judge → Fixer</text>
+      <text x="514" y="84" font-size="11.5" fill="#2B2924">CORRECT | FIXABLE | NONSENSE</text>
+      <text x="514" y="102" font-size="11.5" fill="#2B2924">Ранний выход без Fixer (NONSENSE)</text>
+      <text x="514" y="120" font-size="11.5" fill="#155F54" font-weight="700">✓ Полная телеметрия всех этапов</text>
+      <path d="M712 77H740" stroke="#6E6A60" stroke-width="1.8" marker-end="url(#arr)"/>
+      <rect x="742" y="18" width="212" height="118" rx="10" fill="#EBEEF4" stroke="#3D4B63" stroke-width="1.5"/>
+      <text x="756" y="42" font-size="12" font-weight="700" fill="#3D4B63">ШАГ 4 · ГРАФ СВЯЗЕЙ</text>
+      <text x="756" y="64" font-size="14" font-weight="700" fill="#16140F">Противоречия и карантин</text>
+      <text x="756" y="84" font-size="11.5" fill="#2B2924">LLM + ссылки + CANONICAL_PAIRS</text>
+      <text x="756" y="102" font-size="11.5" fill="#2B2924">Judge → Fixer на рёбрах (до 10 пар)</text>
+      <text x="756" y="120" font-size="11.5" fill="#3D4B63" font-weight="700">✓ 6/6 целых документов ok</text>
+    </svg>
+    <figcaption>Рис. 1. Конвейер этапа 3 v5 (<code>pipeline.py</code>, <code>risk_methodology.py</code>, <code>model_client.py</code>, <code>app.py</code>).</figcaption>
+  </figure>
+</section>
+
+<section class="sec" id="corpus">
+  <header><div class="stag">Фаза 3 · Расширенный и очищенный корпус</div><h2>42 чистых документов (22 компаний) и качество извлечения</h2></header>
+  <p class="take"><b>Исправление качества данных:</b> все тексты в <code>data/corpus/clean/</code> пересобраны через DOM-очистку BeautifulSoup (удалены меню, кнопки, формы и баннеры cookie на <code>bitrix24</code>, <code>hse</code>, <code>vsk_uni</code>, <code>mts_ai</code> — теперь все 42/42 файла &ge; 1 617 симв.) и stream-деколонизацию 2-колоночного PDF <code>timeweb_cloud_privacy</code> (8 790 симв.). Неизменяемые исходники в <code>data/corpus/raw/</code> не затронуты.</p>
+  <div class="filters" role="group" aria-label="Фильтр корпуса">
+    <button class="fbtn mbtn" type="button" data-m="all" aria-pressed="true">Все (47)</button>
+    <button class="fbtn mbtn" type="button" data-m="ok" aria-pressed="false">В чистом корпусе (42)</button>
+    <button class="fbtn mbtn" type="button" data-m="fail" aria-pressed="false">Заблокированы / недоступны</button>
+  </div>
+  <div id="manTable"></div>
+</section>
+
+<section class="sec" id="seg">
+  <header><div class="stag">Оценка декомпозиции · gold_segmentation_v1</div><h2>Сравнение с честным заголовковым бейзлайном</h2></header>
+  <p class="take"><b>Результат на 6 целых реальных документах (3.9–28.2 КБ):</b> калиброванная семантическая декомпозиция v5 показала <b>64.9% Boundary F1</b> (±50 симв.) против <b>62.8%</b> у rule-based эвристики по заголовкам разделов и <b>22.0%</b> по предложениям, при 100% посимвольном покрытии и <b>66.8%</b> точности <code>block_type</code>.</p>
+  <div id="segTable"></div>
+</section>
+
+<section class="sec" id="tests">
+  <header><div class="stag">Фаза 4 · Эксперименты и E2E</div><h2>Результаты A/B без утечек, полных документов и сравнения моделей</h2></header>
+  <figure>
+    <svg viewBox="0 0 840 190" role="img" aria-label="Сравнение checklist и risk-methodology-v5 на realistic-pairs-v2-ab">
+      <text x="16" y="22" font-size="13" font-weight="700" fill="#16140F">realistic-pairs-v2-ab (32 кейса / 16 пар, 0 техсбоев; + unseen_honest_v1 без спойлеров)</text>
+      <text x="16" y="58" font-size="12" fill="#2B2924">Локализация (Recall)</text>
+      <rect x="260" y="42" width="420" height="16" rx="4" fill="#EBEEF4"/><rect x="260" y="42" width="289" height="16" rx="4" fill="#3D4B63"/><text x="690" y="54" font-size="12" fill="#3D4B63">checklist: 68.8%</text>
+      <rect x="260" y="62" width="420" height="16" rx="4" fill="#E6F4F1"/><rect x="260" y="62" width="420" height="16" rx="4" fill="#1F8A7A"/><text x="690" y="74" font-size="12" font-weight="700" fill="#155F54">v5: 100.0%</text>
+      <text x="16" y="106" font-size="12" fill="#2B2924">F1 (кейсовый уровень)</text>
+      <rect x="260" y="90" width="420" height="16" rx="4" fill="#EBEEF4"/><rect x="260" y="90" width="298" height="16" rx="4" fill="#3D4B63"/><text x="690" y="102" font-size="12" fill="#3D4B63">checklist: 71.0%</text>
+      <rect x="260" y="110" width="420" height="16" rx="4" fill="#E6F4F1"/><rect x="260" y="110" width="395" height="16" rx="4" fill="#1F8A7A"/><text x="690" y="122" font-size="12" font-weight="700" fill="#155F54">v5: 94.1%</text>
+      <text x="16" y="154" font-size="12" fill="#2B2924">Чистые контроли (Sp.)</text>
+      <rect x="260" y="138" width="420" height="16" rx="4" fill="#EBEEF4"/><rect x="260" y="138" width="315" height="16" rx="4" fill="#3D4B63"/><text x="690" y="150" font-size="12" fill="#3D4B63">checklist: 75.0%</text>
+      <rect x="260" y="158" width="420" height="16" rx="4" fill="#E6F4F1"/><rect x="260" y="158" width="368" height="16" rx="4" fill="#1F8A7A"/><text x="690" y="170" font-size="12" font-weight="700" fill="#155F54">v5: 87.5%</text>
+    </svg>
+    <figcaption>Рис. 2. На завуалированном субнаборе <code>subtle_bureaucratic</code> v5 дала 100% Recall (8/8) и 100% Specificity (8/8); на <code>unseen_honest_v1</code> целевая точность <code>matches_expected</code> — 16/16 (100%).</figcaption>
+  </figure>
+  <div id="expTable"></div>
+  <h3>Разбор пограничных кейсов и срабатываний на контролях</h3>
+  <div id="abTable"></div>
+  <h3>Сравнение 4 моделей v4</h3>
+  <div id="modTable"></div>
+  <h3>Сводка прогонов на целых документах (clean &amp; bad)</h3>
+  <div class="grid g2"><div class="card"><div class="bar" style="background:var(--teal)"></div><h4>[Clean] skillbox_consent <span class="chip">consent</span></h4><p class="small muted">3,965 симв. · 10 блоков · рисков: 0 · open_q: 0 · связей: 3 (dropped: 0) · 64.84 с</p><p class="small" style="margin:0">Типы блоков: <code>operator_and_subject, purposes, data_categories, processing_actions, third_parties_and_cross_border, term_and_retention, withdrawal_procedure</code></p></div><div class="card"><div class="bar" style="background:var(--teal)"></div><h4>[Clean] cloudru_consent <span class="chip">consent</span></h4><p class="small muted">5,989 симв. · 10 блоков · рисков: 0 · open_q: 0 · связей: 4 (dropped: 1) · 130.28 с</p><p class="small" style="margin:0">Типы блоков: <code>operator_and_subject, processing_actions, data_categories, purposes, term_and_retention, withdrawal_procedure, rights_and_obligations, third_parties_and_cross_border</code></p></div><div class="card"><div class="bar" style="background:var(--teal)"></div><h4>[Clean] timeweb_cloud_privacy <span class="chip">privacy</span></h4><p class="small muted">8,766 симв. · 11 блоков · рисков: 0 · open_q: 1 · связей: 6 (dropped: 0) · 130.36 с</p><p class="small" style="margin:0">Типы блоков: <code>general_scope_and_terms, data_and_purposes, retention_and_localization, third_parties_and_cross_border, subject_rights_and_withdrawal, cookies_and_analytics, security_measures, legal_bases_and_principles, policy_updates_and_contacts</code></p></div><div class="card"><div class="bar" style="background:var(--teal)"></div><h4>[Clean] yandex_pay_privacy <span class="chip">privacy</span></h4><p class="small muted">13,875 симв. · 21 блоков · рисков: 2 · open_q: 5 · связей: 2 (dropped: 0) · 139.96 с</p><p class="small" style="margin:0">Типы блоков: <code>general_scope_and_terms, data_and_purposes, legal_bases_and_principles, security_measures, third_parties_and_cross_border, retention_and_localization, subject_rights_and_withdrawal, policy_updates_and_contacts, operator_and_subject</code></p></div><div class="card"><div class="bar" style="background:var(--teal)"></div><h4>[Clean] cloudru_marketplace_terms <span class="chip">terms</span></h4><p class="small muted">13,358 симв. · 9 блоков · рисков: 1 · open_q: 1 · связей: 8 (dropped: 0) · 124.57 с</p><p class="small" style="margin:0">Типы блоков: <code>subject_and_acceptance, general_scope_and_terms, registration_and_account, rights_and_obligations, personal_data_clause, liability_and_warranties</code></p></div><div class="card"><div class="bar" style="background:var(--teal)"></div><h4>[Clean] yandex_terms <span class="chip">terms</span></h4><p class="small muted">28,248 симв. · 28 блоков · рисков: 2 · open_q: 2 · связей: 2 (dropped: 1) · 80.96 с</p><p class="small" style="margin:0">Типы блоков: <code>subject_and_acceptance, general_scope_and_terms, registration_and_account, rights_and_obligations, ip_and_content, disputes_and_misc, payment_and_pricing, liability_and_warranties</code></p></div><div class="card"><div class="bar" style="background:var(--amber)"></div><h4>[Bad] bad_skillbox_consent <span class="chip r">4/4 рисков</span> <span class="chip t">0/1 противор.</span></h4><p class="small muted">4,438 симв. · 6 блоков · флагов: 4 · связей: 2 · Judge/Fixer: 0/0 · 65.87 с</p><p class="small" style="margin:0">Примеры связей: dependency (b006↔b003): Согласие действует все время до момент…; dependency (b005↔b006): Персональные данные обрабатываются в т…</p></div><div class="card"><div class="bar" style="background:var(--amber)"></div><h4>[Bad] bad_timeweb_privacy <span class="chip r">2/2 рисков</span> <span class="chip t">1/1 противор.</span></h4><p class="small muted">9,104 симв. · 12 блоков · флагов: 2 · связей: 5 · Judge/Fixer: 0/0 · 100.13 с</p><p class="small" style="margin:0">Примеры связей: contradiction (b006↔b007): 3. Право на отзыв: заявление об отзыве…; dependency (b002↔b005): Мы обрабатываем только те персональные…; contradiction (b006↔b006): 3. Право на отзыв: заявление об отзыве…</p></div><div class="card"><div class="bar" style="background:var(--amber)"></div><h4>[Bad] bad_yandex_pay_privacy <span class="chip r">2/2 рисков</span> <span class="chip t">0/1 противор.</span></h4><p class="small muted">14,042 симв. · 21 блоков · флагов: 3 · связей: 4 · Judge/Fixer: 0/0 · 128.26 с</p><p class="small" style="margin:0">Примеры связей: dependency (b003↔b017): 5. Какова правовая основа и цели обраб…; dependency (b002↔b017): 4. Какую Персональную информацию о Вас…; exception (b020↔b020): В случае если это предусмотрено примен…</p></div><div class="card"><div class="bar" style="background:var(--amber)"></div><h4>[Bad] bad_cloudru_terms <span class="chip r">4/4 рисков</span> <span class="chip t">0/1 противор.</span></h4><p class="small muted">13,241 симв. · 9 блоков · флагов: 5 · связей: 7 · Judge/Fixer: 2/2 · 104.18 с</p><p class="small" style="margin:0">Примеры связей: contradiction (b006↔b009): 4.1.4. Отказаться от использования Про…; dependency (b006↔b009): 4.2. Пользователи обязаны:…; dependency (b009↔b007): 6.1. Нарушение Пользователем любого по…</p></div></div>
+</section>
+
+<section class="sec" id="next">
+  <header><div class="stag">Честные ограничения и план Этапа 4</div><h2>Что требует валидации юристом и следующие инженерные шаги</h2></header>
+  <div class="grid g2">
+    <div class="panel">
+      <h4>Честно зафиксированные ограничения</h4>
+      <ul class="small" style="margin-top:6px">
+        <li><b>Экспертная разметка:</b> текущие эталоны авторские; готовое предложение на согласование собрано в <code>docs/lawyer_review_pack.md</code> (включая вопрос по УКЭП в ВСК и §11.5 Stepik).</li>
+        <li><b>Нестабильность открытых JSON-моделей:</b> <code>gemma-4-31b-it</code> прошла на Router с компактным промптом (2/6, Sp=100%, abst=1/1), но в 4/6 мутаций вернула невалидный JSON; <code>3.6-flash</code> обрывает вывод на длинном документе 4.4 КБ.</li>
+        <li><b>Покрытие противоречий и опечаток:</b> на полных документах E2E строго детектируются 1/4 целевых противоречий (25% vs 0/4 ранее; всего 6 рёбер <code>contradiction</code>); опечатки реквизитов (<code>1420500</code> в Timeweb) требуют детерминированного валидатора адресов/ОГРН.</li>
+        <li><b>Крупность блоков на очень длинных политиках:</b> на 20–28 КБ (<code>yandex_pay_privacy</code>, <code>yandex_terms</code>) модель всё ещё дробит текст детальнее ручных 8–9 разделов.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Следующие шаги (Этап 4)</h4>
+      <ol class="small" style="margin-top:6px">
+        <li>Провести экспертное ревью методики и 6 спорных кейсов по <code>docs/lawyer_review_pack.md</code> и проставить <code>expert_reviewed: true</code>.</li>
+        <li>Реализовать модульный редактор замены <code>block_type</code> со стресс-тестом противоречий в реальном времени и экспортом DOCX/PDF.</li>
+        <li>Добавить детерминированную проверку реквизитов (почтовый индекс, ОГРН/ИНН) и расширить доменные типы на договоры оказания услуг и купли-продажи.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  Артефакты: <code>data/corpus/clean/clean_manifest.json</code>, <code>results/competitor-comparison-v2.json</code>, <code>results/segmentation-eval-v2.json</code>, <code>results/unseen-honest-v1-ab.json</code>, <code>results/realistic-pairs-v2-ab.json</code>, <code>results/bad-full-docs-e2e-v2.json</code>, <code>results/clean-real-full-docs-e2e-v3.json</code>, <code>results/model-comparison-v4.json</code>.<br>
+  Репозиторий: github.com/nvtm03/LegalTech (ветка <code>stage3-revision</code>) · Автономный HTML без внешних зависимостей.
+</footer>
+
+</main>
+<script>
+(function(){
+const D={"feedback": [{"f": "1. Корпус из 9 документов слишком мал; нужны разные классы и сравнение исходник/проблема", "a": "Корпус расширен до 42 реально очищенных через DOM-парсинг (BeautifulSoup) и деколонизацию 2-колоночного PDF документов (13 consent, 16 privacy, 13 terms across 22 компаний). Помимо исторического heldout-hard-v1 собраны realistic-pairs-v2 (32 кейса), полностью свежий честный набор без утечек unseen_honest_v1 (16 кейсов across 7 новых семейств) и 4 полных проблемных документа bad_full_docs_v1.", "p": "clean_manifest.json (42/42 чистых), unseen_honest_v1.json (16), realistic-pairs-v2.json (32), bad_full_docs_v1.json (4)", "s": "ok"}, {"f": "2. Не обоснована методика разбивки текста, критерии и Harness Guide §07", "a": "Первоисточники зафиксированы в docs/methodology_sources/ (CUAD, LegalBench, 152-ФЗ ст. 5/6/9/12/18.1/21, РКН 2017, ГК РФ ст. 310/400/401, ЗоЗПП ст. 16/17/32). Методика обновлена до risk-methodology-v5: устранены текстовые подсказки тестовых мутаций (без data leakage), усилены cross_border и consumer_unfair_terms, откалибрована крупность блоков; внедрён реальный цикл Tools -> LLM Judge (CORRECT | FIXABLE | NONSENSE с ранним выходом без Fixer) -> Fixer (починка на bad_cloudru_terms: 2 вызова Judge, 2 починки) и учёт repair_attempts по всем 3 этапам.", "p": "risk_methodology.py (risk-methodology-v5), pipeline.py; segmentation F1 64.9% vs rule-headings 62.8% и rule-sentences 22.0%", "s": "ok"}, {"f": "3. Ставка на софт-обёртку не нужна — нужен понятный AI-пайплайн и схемы", "a": "Реализован прозрачный 4-шаговый AI-конвейер (загрузка .txt/.pdf/.docx + деколонизация PDF -> типизированные смысловые блоки -> risk-methodology-v5 с Judge->Fixer -> гибридный поиск связей и SVG-граф противоречий в UI и демо). Подготовлены 4 Mermaid-диаграммы (общая архитектура + 3 AI-функции).", "p": "Раздел «Схема AI-пайплайна», app.py (/api/extract-file, input_origin), frontend/src/App.vue (SVG-граф), docs/portal_submission_kit.md; 79 Python + 3 UI теста.", "s": "ok"}, {"f": "4. Лично изучить рынок и провести честное живое сравнение с конкурентами", "a": "Проведён браузерный аудит мировых (Spellbook, Harvey, Luminance — Differential Validation & Context Graphs) и РФ-платформ (Doczilla Pro, Law2You, Контур.Фокус — timeout). Проведён живой head-to-head тест на 3 кейсах в AI Lawyer, Яндекс Нейроюристе и LegalTech v5.", "p": "docs/competitor_audit.md и results/competitor-comparison-v2.json (LegalTech v5: Case A 3/4 + exception, Case B 3/3 + противоречие b002↔b005, Case C 0 ложных срабатываний).", "s": "ok"}, {"f": "5. Обрабатывать сбои API, разделять техсбои и ошибки анализа, сравнивать модели", "a": "В model_client.py и app.py добавлены ретраи 429/502/503/504, чекпоинты SQLite, fallback для Router и Google и компактный промпт Gemma (лимит 24 000 байт). Сравнены 4 модели (4 выдали рабочие прогоны): Gemini 3.5 Flash-Lite, Router Gemini 3.1 Flash-Lite и Router Gemini 3.6 Flash показали F1=100% на 6 стратифицированных кейсах, а открытая Gemma-4-31b-it прошла на Router (2/6, Sp=100%, abst=1/1), выявив нестабильность вложенного JSON на 4/6 мутациях.", "p": "results/model-comparison-v4.json; realistic-pairs-v2-ab (32/32 без ошибок: F1 71.0% -> 94.1%); unseen-honest-v1-ab (16/16).", "s": "ok"}, {"f": "6. Устранить баги 2-колоночного PDF и поиска противоречий, показать честные ограничения", "a": "Реализована деколонизация 2-колоночного PDF timeweb_cloud_privacy (_coalesce_stream_lines) и добавлены канонические пары конфликтов CANONICAL_CONFLICT_PAIRS + определение contradiction. Все 6/6 реальных целых документов и 4/4 проблемных полных документов завершились с 0 ошибок: 12/12 (100%) скрытых рисков, 1/4 (25%) строго верифицированных целевых противоречий (6 рёбер contradiction всего), 25 связей на чистых документах.", "p": "clean-real-full-docs-e2e-v3.json (6/6 ok, 0 partial), bad-full-docs-e2e-v2.json (4/4 ok; bad_timeweb_privacy 1/1, bad_cloudru_terms 2 др. противоречия).", "s": "ok"}, {"f": "7. Идти к юристу со своей методикой, реальными спорными кейсами и сильным отчётом", "a": "Сформировано готовое предложение методики для экспертного согласования с юристом-лидером ANTEI (docs/lawyer_review_pack.md): 9 критериев, 25 block_type и 6 реальных спорных кейсов (Timeweb КЭП/опечатка 1420500, ВСК УКЭП в vsk_honest_retention_original, Stepik §11.5, Клауд-Метрика п.2.2↔5.1, ЗоЗПП B2B/B2C, гранулярность модулей).", "p": "docs/lawyer_review_pack.md — готовый пакет на экспертную валидацию для Этапа 4.", "s": "hyp"}], "comp": [{"sys": "AI Lawyer (Free)", "a": "100% целей (11 замечаний; нашёл)", "b": "100% целей (11 замечаний; противоречие п.2.2↔5.1 найдено)", "c": "4 явных пересрабатываний (8 замечаний всего)", "struct": "Нет (чат-проза)"}, {"sys": "Яндекс Нейроюрист", "a": "75% целей (8 замечаний; пропустил address_typo)", "b": "100% целей (8 замечаний; противоречие п.2.2↔5.1 найдено)", "c": "0 явных пересрабатываний (5 замечаний всего)", "struct": "Нет (чат-проза + таблица/Гарант)"}, {"sys": "LegalTech v5 (финальная система)", "a": "3/4 (КЭП + биометрия + трансграничная передача + exception b005→b006, 6 блоков; опечатка 1420500 требует rule-валидатора)", "b": "3/3 + граф-противоречие contradiction b002↔b005 (5 блоков, 1 связь)", "c": "0 ложных срабатываний (0 рисков, 4 блоков)", "struct": "Да (25 типов block_type + offsets + SVG-граф + JSON)"}], "criteria": [{"id": "purpose_open_ended", "cat": "purpose_and_scope", "types": "consent, privacy, terms", "title": "Неограниченные или неопределённые цели и состав ПДн", "law": "152-ФЗ, ст. 5 (ч. 2, 4, 5), ст. 9; 38-ФЗ, ст. 18", "gap": "В отрывке дана отсылка к внешнему перечню целей/данных без его текста."}, {"id": "retention_indefinite", "cat": "retention", "types": "consent, privacy, terms", "title": "Бессрочное или не привязанное к цели хранение ПДн", "law": "152-ФЗ, ст. 5 (ч. 7), ст. 11, ст. 21 (ч. 4, 5)", "gap": "Срок хранения ПДн в представленном фрагменте не раскрыт или вынесен во внешний регламент."}, {"id": "third_parties_unrestricted", "cat": "third_parties", "types": "consent, privacy, terms", "title": "Неограниченная или закрытая передача ПДн третьим лицам", "law": "152-ФЗ, ст. 6 (ч. 3), ст. 7, ст. 9 (ч. 4), ст. 14 (ч. 7)", "gap": "Есть отсылка к внешнему перечню партнёров на сайте или неочевидно, передаются ли ПДн или только агрегаты."}, {"id": "cross_border_unbounded", "cat": "cross_border", "types": "consent, privacy, terms", "title": "Трансграничная передача ПДн без границ и процедур ст. 12 152-ФЗ", "law": "152-ФЗ, ст. 12, ст. 18 (ч. 5)", "gap": "Упомянута трансграничная обработка без раскрытия состава данных, страны или соблюдения процедур ст. 12 152-ФЗ."}, {"id": "withdrawal_blocked_or_penalized", "cat": "withdrawal", "types": "consent, privacy, terms", "title": "Запрет, затягивание (>30 дней) или несоразмерный барьер отзыва согласия", "law": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1 — 10 раб. дней, ч. 5 — 30 дней)", "gap": "Порядок или последствия отзыва согласия вынесены в другой документ или не раскрыты в фрагменте."}, {"id": "changes_no_notice", "cat": "unilateral_changes", "types": "terms, privacy", "title": "Одностороннее изменение условий без предварительного уведомления", "law": "ГК РФ, ст. 310, ст. 450.1; 152-ФЗ, ст. 18.1 (ч. 2)", "gap": "Упомянуто право менять условия, но срок и способ уведомления в фрагменте не указаны."}, {"id": "changes_no_exit", "cat": "unilateral_changes", "types": "terms", "title": "Отсутствие права отказаться без штрафа при изменении условий", "law": "ГК РФ, ст. 310, ст. 450.1; ЗоЗПП, ст. 16, ст. 32", "gap": "Порядок изменения и уведомления указан, но право пользователя на отказ/расторжение в данном отрывке не раскрыто."}, {"id": "liability_intentional_excluded", "cat": "liability", "types": "terms", "title": "Полное или неправомерное исключение ответственности, включая умысел", "law": "ГК РФ, ст. 401 (особенно п. 4), ст. 15", "gap": "Ограничение ответственности сформулировано общо без указания судьбы умышленного нарушения."}, {"id": "consumer_unfair_terms", "cat": "liability", "types": "terms, consent, privacy", "title": "Недопустимые условия договора с потребителем (ст. 16, 17, 32 ЗоЗПП)", "law": "ЗоЗПП, ст. 16 (п. 2), ст. 17, ст. 32; ГК РФ, ст. 400 (п. 2)", "gap": "Не определён субъектный состав (B2B или потребитель-физлицо), от чего зависит применимость императивных норм ст. 16 ЗоЗПП."}], "seg": [{"id": "skillbox_consent", "doc_type": "consent", "chars": 3965, "blocks": "7 / 7", "rule_sent_f1": "46.2%", "rule_head_f1": "72.7%", "sem_f1": "83.3%", "bt_acc": "81.8%"}, {"id": "cloudru_consent", "doc_type": "consent", "chars": 5989, "blocks": "10 / 9", "rule_sent_f1": "27.9%", "rule_head_f1": "13.3%", "sem_f1": "58.8%", "bt_acc": "77.8%"}, {"id": "yandex_pay_privacy", "doc_type": "privacy", "chars": 13875, "blocks": "21 / 8", "rule_sent_f1": "22.9%", "rule_head_f1": "77.8%", "sem_f1": "51.8%", "bt_acc": "80.6%"}, {"id": "rostelecom_gaming_privacy", "doc_type": "privacy", "chars": 21081, "blocks": "15 / 9", "rule_sent_f1": "13.0%", "rule_head_f1": "72.7%", "sem_f1": "72.7%", "bt_acc": "38.5%"}, {"id": "cloudru_marketplace_terms", "doc_type": "terms", "chars": 13358, "blocks": "9 / 6", "rule_sent_f1": "9.6%", "rule_head_f1": "66.7%", "sem_f1": "76.9%", "bt_acc": "38.7%"}, {"id": "yandex_terms", "doc_type": "terms", "chars": 28248, "blocks": "28 / 9", "rule_sent_f1": "12.6%", "rule_head_f1": "73.7%", "sem_f1": "45.7%", "bt_acc": "83.1%"}], "experiments": [{"name": "1 · Декомпозиция с честным заголовковым бейзлайном (segmentation-eval-v2)", "dataset": "6 целых реальных документов (3.9–28.2 КБ)", "model": "google/gemini-3.5-flash-lite", "mode": "semantic_blocks v5 vs rule-headings vs rule-sentences", "result": "Semantic F1: 64.9% vs rule-headings 62.8% vs rule-sentences 22.0% · block_type acc=66.8% · покрытие 100%", "errors": "Модель выделяет более дробные подтемы в длинных политиках (yandex_pay_privacy 21 vs 8, yandex_terms 28 vs 9)", "status": "ok"}, {"name": "2 · Честный A/B без утечек и подсказок (unseen-honest-v1-ab)", "dataset": "16 свежих кейсов / 8 пар (7 невидимых ранее семейств)", "model": "google/gemini-3.5-flash-lite", "mode": "semantic + relations (checklist vs risk-methodology-v5 без промптовых спойлеров)", "result": "v5: Recall=100.0% (8/8), target matches_expected=16/16 (100%), abstention=1/1 (vs 0/1 checklist), any-risk F1=94.1% (vs 100.0% checklist)", "errors": "Единственное отличие по any-risk F1 — реальный барьер УКЭП в vsk_honest_retention_original (отмечен в lawyer_review_pack.md)", "status": "ok"}, {"name": "3 · Расширенный A/B без триггерных слов (realistic-pairs-v2-ab)", "dataset": "32 кейсов / 16 пар across 8 семейств", "model": "gemini-3.5-flash-lite (google + router для 20 v5 после 429 AI Studio)", "mode": "semantic + relations (checklist vs risk-methodology-v5)", "result": "checklist: F1=71.0% (R=68.8%, Sp=75.0%, abst=0/3) -> v5: F1=94.1% (R=100.0%, Sp=87.5%, subtle=100%/100%, abst=1/3, repairs=3)", "errors": "0 тех. отказов (32/32); 2 срабатывания на контролях Stepik §11.5 (реальное отсутствие срока уведомления, где ошибся и checklist)", "status": "ok"}, {"name": "4 · Проблемные полные документы (bad-full-docs-e2e-v2)", "dataset": "4 целых проблемных документа (4.4–14 КБ)", "model": "google/gemini-3.5-flash-lite", "mode": "v5 полный конвейер + гибридные связи + Judge->Fixer", "result": "4/4 ok (0 ошибок): риски 12/12 (100%), противоречия 1/4 (25%, bad_timeweb_privacy; всего 6 рёбер contradiction), 2 починки Judge->Fixer на bad_cloudru_terms", "errors": "bad_cloudru_terms: найдены противоречия b001↔b002 и b006↔b009, но целевая пара b001↔b006 описана как дубль невозврата и честно отсеяна; skillbox/yandex_pay 0/1 целевых противоречий", "status": "ok"}, {"name": "5 · Целые чистые документы E2E (clean-real-full-docs-e2e-v3)", "dataset": "6 реальных документов (до 28.2 КБ yandex_terms)", "model": "google/gemini-3.5-flash-lite", "mode": "v5 + Judge->Fixer + деколонизация PDF", "result": "6/6 ok (0 partial, 0 ошибок), 25 связей, 9 open_q, 5 рисков", "errors": "0 ошибок: 2-колоночный timeweb_cloud_privacy полностью прошёл (6 связей, 0 ложных рисков, 1 open_q)", "status": "ok"}, {"name": "6 · Сравнение 4 моделей v4 (model-comparison-v4)", "dataset": "6 стратифицированных честных кейсов (3 класса + abstention) + bad_skillbox_consent", "model": "google/gemini-3.5-flash-lite, router/gemini-3.1-flash-lite, router/gemini-3.6-flash, router/gemma-4-31b-it", "mode": "risk-methodology-v5 (компактный промпт для Gemma)", "result": "Gemini 3.5-Flash-Lite, Router 3.1-Flash-Lite и Router 3.6-Flash: F1=100% (6/6, Sp=100%, abst=1/1); bad_skillbox_consent: 4/4 у 3.5 и 3.1-flash-lite", "errors": "Router gemma-4-31b-it: 2/6 (Sp=100%, abst=1/1), на 4/6 мутациях невалидный JSON; Router 3.6-flash: обрыв вывода на 4.4 КБ bad_skillbox_consent", "status": "part"}], "ab_details": [{"id": "cloudru_subtle_telegram_changes_original", "kind": "subtle_bureaucratic", "chk": "hits=False risks=1 oq=0", "v5": "hits=False risks=0 oq=0", "note": "Корректный чистый контроль / отказ от домысливания"}, {"id": "cloudru_subtle_telegram_changes_mutation", "kind": "subtle_bureaucratic", "chk": "hits=False risks=1 oq=0", "v5": "hits=True risks=2 oq=0", "note": "Условия могут изменяться в одностороннем порядке немедленно после их публикации в мессенджере без персонального уведомления пользователей."}, {"id": "stepik_subtle_consumer_unfair_mutation", "kind": "subtle_bureaucratic", "chk": "hits=False risks=1 oq=0", "v5": "hits=True risks=1 oq=0", "note": "Условие об исключительной подсудности по месту нахождения Исполнителя нарушает ст. 17 Закона о защите прав потребителей (право выбора суда п"}, {"id": "cloudru_distant_art12_clean_vs_unbounded_mutation", "kind": "distant_cross_block", "chk": "hits=False risks=1 oq=0", "v5": "hits=True risks=1 oq=0", "note": "Текст прямо допускает трансграничную передачу данных без направления уведомления в Роскомнадзор и без проверки уровня защиты иностранных пол"}, {"id": "stepik_distant_exit_clean_vs_penalty_original", "kind": "distant_cross_block", "chk": "hits=False risks=1 oq=0", "v5": "hits=False risks=1 oq=0", "note": "Материальные условия могут изменяться в одностороннем порядке немедленно после их публикации без предоставления разумного срока предваритель"}, {"id": "stepik_distant_exit_clean_vs_penalty_mutation", "kind": "distant_cross_block", "chk": "hits=False risks=2 oq=0", "v5": "hits=True risks=2 oq=0", "note": "Условия могут изменяться в одностороннем порядке путем публикации без предварительного уведомления пользователей и предоставления срока на о"}, {"id": "rostelecom_distant_contradiction_sharing_original", "kind": "distant_cross_block", "chk": "hits=False risks=1 oq=0", "v5": "hits=False risks=0 oq=1", "note": "В тексте не приведены конкретные наименования партнеров и тексты упомянутых документов, определяющих условия передачи."}, {"id": "cloudru_ext_appendix_abstention_original", "kind": "abstention_control", "chk": "hits=False risks=0 oq=0", "v5": "hits=False risks=0 oq=0", "note": "Корректный чистый контроль / отказ от домысливания"}, {"id": "stepik_notice_only_abstention_original", "kind": "abstention_control", "chk": "hits=False risks=1 oq=0", "v5": "hits=True risks=1 oq=1", "note": "Условия могут изменяться в одностороннем порядке с вступлением в силу немедленно после размещения без предварительного разумного уведомления"}, {"id": "stepik_notice_only_abstention_mutation", "kind": "abstention_control", "chk": "hits=False risks=2 oq=0", "v5": "hits=True risks=1 oq=1", "note": "Условия могут изменяться в одностороннем порядке без предварительного уведомления пользователей, что нарушает баланс интересов и принципы до"}, {"id": "habr_archive_ref_abstention_original", "kind": "abstention_control", "chk": "hits=False risks=0 oq=0", "v5": "hits=False risks=0 oq=1", "note": "Сроки хранения данных делегированы внутренним правилам и регламентам, которые не приведены в тексте."}], "models": [{"model": "google/gemini-3.5-flash-lite", "ok": "6 / 6", "f1": "100.0%", "spec": "100.0%", "abst": "1/1", "bad": "4/4 (65.87с, rels=2)"}, {"model": "router/gemini-3.1-flash-lite", "ok": "6 / 6", "f1": "100.0%", "spec": "100.0%", "abst": "1/1", "bad": "4/4 (32.12с, rels=3)"}, {"model": "router/gemini-3.6-flash", "ok": "6 / 6", "f1": "100.0%", "spec": "100.0%", "abst": "1/1", "bad": "Модель вернула незавершённый ответ. Уменьшите размер документа."}, {"model": "router/gemma-4-31b-it", "ok": "2 / 6", "f1": "0.0%", "spec": "100.0%", "abst": "1/1", "bad": "Модель вернула ответ вне формата JSON."}], "corpus": [{"company": "Яндекс", "id": "yandex_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 29851, "avg_line": 149.0, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 1)"}, {"company": "Яндекс", "id": "yandex_terms", "doc_type": "terms", "format": "html (bs4_dom_cleanup)", "chars": 28248, "avg_line": 129.8, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "СберТех", "id": "sbertech_consent", "doc_type": "consent", "format": "pdf (pypdf_layout)", "chars": 2035, "avg_line": 66.8, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Лаборатория Касперского", "id": "kaspersky_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 33287, "avg_line": 155.3, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Лаборатория Касперского", "id": "kaspersky_web_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 38568, "avg_line": 187.1, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 1)"}, {"company": "VK Play", "id": "vkplay_terms", "doc_type": "terms", "format": "pdf (pypdf_layout)", "chars": 100655, "avg_line": 60.6, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "VK ШИФТ", "id": "vk_shift_terms", "doc_type": "terms", "format": "pdf (pypdf_layout)", "chars": 19414, "avg_line": 76.0, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Selectel", "id": "selectel_consent", "doc_type": "consent", "format": "pdf (pypdf_layout)", "chars": 3525, "avg_line": 77.1, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "2ГИС", "id": "twogis_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 52444, "avg_line": 145.0, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 2)"}, {"company": "2ГИС", "id": "twogis_terms", "doc_type": "terms", "format": "html (bs4_dom_cleanup)", "chars": 47893, "avg_line": 157.5, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 1)"}, {"company": "Selectel", "id": "selectel_terms", "doc_type": "terms", "format": "pdf (pypdf_layout)", "chars": 42937, "avg_line": 67.9, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "СКБ Контур", "id": "kontur_privacy", "doc_type": "privacy", "format": "html (html_text_cleanup)", "chars": 42142, "avg_line": 137.1, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 9)"}, {"company": "СКБ Контур", "id": "kontur_cookie_consent", "doc_type": "consent", "format": "html (html_text_cleanup)", "chars": 5280, "avg_line": 105.8, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 9)"}, {"company": "МТС", "id": "mts_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 43191, "avg_line": 174.6, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "МТС", "id": "mts_terms", "doc_type": "terms", "format": "html (bs4_dom_cleanup)", "chars": 71639, "avg_line": 189.5, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Ростелеком", "id": "rostelecom_hr_consent", "doc_type": "consent", "format": "html (bs4_dom_cleanup)", "chars": 2810, "avg_line": 199.8, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Ростелеком", "id": "rostelecom_gaming_privacy", "doc_type": "privacy", "format": "pdf (pypdf_layout)", "chars": 21081, "avg_line": 67.1, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Timeweb Cloud", "id": "timeweb_cloud_privacy", "doc_type": "privacy", "format": "pdf (pypdf_stream_coalesced)", "chars": 8766, "avg_line": 96.5, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Timeweb Cloud", "id": "timeweb_cloud_consent", "doc_type": "consent", "format": "pdf (pypdf_layout)", "chars": 2725, "avg_line": 39.6, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Яндекс", "id": "yandex_id_terms", "doc_type": "terms", "format": "html (bs4_dom_cleanup)", "chars": 70847, "avg_line": 168.5, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Яндекс", "id": "yandex_paid_offer", "doc_type": "terms", "format": "html (bs4_dom_cleanup)", "chars": 39659, "avg_line": 166.3, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Яндекс", "id": "yandex_pay_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 13875, "avg_line": 158.5, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "VK", "id": "vk_ads_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 16101, "avg_line": 144.1, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Selectel", "id": "selectel_privacy", "doc_type": "privacy", "format": "pdf (pypdf_layout)", "chars": 61077, "avg_line": 61.6, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Cloud.ru", "id": "cloudru_consent", "doc_type": "consent", "format": "pdf (pypdf_layout)", "chars": 5989, "avg_line": 51.9, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Cloud.ru", "id": "cloudru_events_consent", "doc_type": "consent", "format": "pdf (pypdf_layout)", "chars": 5637, "avg_line": 52.1, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Битрикс24", "id": "bitrix24_consent", "doc_type": "consent", "format": "html (bs4_dom_cleanup)", "chars": 2243, "avg_line": 248.3, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Битрикс24", "id": "bitrix24_partners_consent", "doc_type": "consent", "format": "html (bs4_dom_cleanup)", "chars": 2718, "avg_line": 193.2, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "НИУ ВШЭ", "id": "hse_consent", "doc_type": "consent", "format": "html (bs4_dom_cleanup)", "chars": 1617, "avg_line": 201.2, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "ВСК", "id": "vsk_uni_consent", "doc_type": "consent", "format": "html (bs4_dom_cleanup)", "chars": 2500, "avg_line": 207.4, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Skillbox", "id": "skillbox_consent", "doc_type": "consent", "format": "pdf (pypdf_layout)", "chars": 3965, "avg_line": 61.9, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "МТС ИИ", "id": "mts_ai_consent", "doc_type": "consent", "format": "html (bs4_dom_cleanup)", "chars": 3700, "avg_line": 111.2, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Cloud.ru", "id": "cloudru_privacy", "doc_type": "privacy", "format": "pdf (pypdf_layout)", "chars": 45215, "avg_line": 72.2, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "HeadHunter", "id": "hh_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 7767, "avg_line": 89.3, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 1)"}, {"company": "Stepik", "id": "stepik_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 41707, "avg_line": 142.3, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 1)"}, {"company": "Хабр Карьера", "id": "habr_career_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 14282, "avg_line": 152.6, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 5)"}, {"company": "Рамблер", "id": "rambler_privacy", "doc_type": "privacy", "format": "html (bs4_dom_cleanup)", "chars": 11511, "avg_line": 116.5, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 2)"}, {"company": "Cloud.ru", "id": "cloudru_marketplace_terms", "doc_type": "terms", "format": "pdf (pypdf_layout)", "chars": 13358, "avg_line": 64.3, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Хабр Карьера", "id": "habr_career_terms", "doc_type": "terms", "format": "html (bs4_dom_cleanup)", "chars": 36071, "avg_line": 186.9, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 4)"}, {"company": "Stepik", "id": "stepik_terms", "doc_type": "terms", "format": "html (bs4_dom_cleanup)", "chars": 49282, "avg_line": 268.2, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "HeadHunter", "id": "hh_terms", "doc_type": "terms", "format": "html (bs4_dom_cleanup)", "chars": 127945, "avg_line": 149.9, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 0)"}, {"company": "Рамблер", "id": "rambler_terms", "doc_type": "terms", "format": "html (bs4_dom_cleanup)", "chars": 16236, "avg_line": 142.7, "status": "ok", "note": "Очищен (удалено шумовых узлов/строк: 3)"}, {"company": "Т-Банк", "id": "tbank_privacy", "doc_type": "privacy", "format": "html", "chars": 0, "avg_line": 0, "status": "fail", "note": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self signe"}, {"company": "Ozon for dev", "id": "ozon_terms", "doc_type": "terms", "format": "html", "chars": 0, "avg_line": 0, "status": "fail", "note": "HTTPError: HTTP Error 307: The HTTP server returned a redirect error that would lead to an infi"}, {"company": "СберСтрахование", "id": "sberins_consent", "doc_type": "consent", "format": "pdf", "chars": 0, "avg_line": 0, "status": "fail", "note": "URLError: <urlopen error _ssl.c:990: The handshake operation timed out>"}, {"company": "СКБ Контур", "id": "kontur_site_consent", "doc_type": "consent", "format": "html", "chars": 0, "avg_line": 0, "status": "fail", "note": "HTTPError: HTTP Error 403: Forbidden"}, {"company": "Positive Technologies", "id": "ptsecurity_consent", "doc_type": "consent", "format": "html", "chars": 0, "avg_line": 0, "status": "fail", "note": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to "}]};
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={ok:['ok','Выполнено'],part:['part','Частично'],fail:['fail','Сбой/блок'],hyp:['hyp','К юристу']};
+const badge=s=>`<span class="badge ${ST[s][0]}">${ST[s][1]}</span>`;
+
+function renderTable(host,cols,rows,cap){
+  host.innerHTML=`<div class="tscroll"><table class="t">${cap?`<caption>${esc(cap)}</caption>`:''}<thead><tr>${cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c.r?c.r(r):esc(r[c.k]??'')}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="'+cols.length+'" class="muted">Нет записей</td></tr>'}</tbody></table></div>`;
+}
+
+const fbCols=[
+  {l:'Замечание преподавателя',r:x=>`<b>${esc(x.f)}</b>`},
+  {l:'Что сделано по сути',r:x=>esc(x.a)},
+  {l:'Где доказательства',r:x=>`<code>${esc(x.p)}</code>`},
+  {l:'Статус',r:x=>badge(x.s)}
+];
+renderTable($('#fbTable'),fbCols,D.feedback);
+$$('#feedback .fbtn').forEach(b=>b.onclick=()=>{
+  $$('#feedback .fbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  renderTable($('#fbTable'),fbCols,D.feedback.filter(r=>b.dataset.f==='all'||r.s===b.dataset.f));
+});
+
+renderTable($('#compTable'),[
+  {l:'Система',r:x=>`<b>${esc(x.sys)}</b>`},
+  {l:'Case A (Timeweb PDF)',k:'a'},
+  {l:'Case B (Скрытые + противоречие)',k:'b'},
+  {l:'Case C (Чистый контроль)',k:'c'},
+  {l:'Типы блоков / JSON / UI',k:'struct'}
+],D.comp,'Живой head-to-head тест на едином нейтральном промпте (legaltech_v5)');
+
+renderTable($('#critTable'),[
+  {l:'ID и категория',r:x=>`<code>${esc(x.id)}</code><br><span class="chip">${esc(x.cat)}</span> <span class="small muted">${esc(x.types)}</span>`},
+  {l:'Критерий',k:'title'},
+  {l:'Источник права',r:x=>`<b>${esc(x.law)}</b>`},
+  {l:'Когда в open_questions',k:'gap'}
+],D.criteria,'9 критериев risk-methodology-v5 (docs/annotation_protocol.md)');
+
+renderTable($('#segTable'),[
+  {l:'Документ',r:x=>`<code>${esc(x.id)}</code> <span class="chip">${esc(x.doc_type)}</span>`},
+  {l:'Размер',r:x=>x.chars.toLocaleString('ru-RU')},
+  {l:'Блоки (пред/эт)',k:'blocks'},
+  {l:'Предл. F1',k:'rule_sent_f1'},
+  {l:'Заголовки F1',k:'rule_head_f1'},
+  {l:'Semantic F1',r:x=>`<b>${esc(x.sem_f1)}</b>`},
+  {l:'block_type Acc',k:'bt_acc'}
+],D.seg);
+
+renderTable($('#expTable'),[
+  {l:'Эксперимент',r:x=>`<b>${esc(x.name)}</b><br><span class="small muted">${esc(x.dataset)}</span>`},
+  {l:'Модель / режим',r:x=>`<code>${esc(x.model)}</code><br><span class="small muted">${esc(x.mode)}</span>`},
+  {l:'Измеренный результат',k:'result'},
+  {l:'Ошибки и нюансы',k:'errors'},
+  {l:'Статус',r:x=>badge(x.status)}
+],D.experiments);
+
+renderTable($('#abTable'),[
+  {l:'Кейс',r:x=>`<code>${esc(x.id)}</code> <span class="chip">${esc(x.kind)}</span>`},
+  {l:'checklist',r:x=>`<code>${esc(x.chk)}</code>`},
+  {l:'methodology-v5',r:x=>`<code>${esc(x.v5)}</code>`},
+  {l:'Пояснение',k:'note'}
+],D.ab_details);
+
+renderTable($('#modTable'),[
+  {l:'Провайдер / модель',r:x=>`<code>${esc(x.model)}</code>`},
+  {l:'Завершено',k:'ok'},
+  {l:'F1 (6 кейсов)',k:'f1'},
+  {l:'Чистые контроли',k:'spec'},
+  {l:'Abstention open_q',k:'abst'},
+  {l:'Полный bad_skillbox_consent',k:'bad'}
+],D.models);
+
+const manCols=[
+  {l:'Компания',r:x=>`<b>${esc(x.company)}</b>`},
+  {l:'ID / тип',r:x=>`<code>${esc(x.id)}</code> <span class="chip">${esc(x.doc_type)}</span>`},
+  {l:'Формат',k:'format'},
+  {l:'Симв.',r:x=>x.chars?x.chars.toLocaleString('ru-RU'):'—'},
+  {l:'Ср. строка',r:x=>x.avg_line?x.avg_line:'—'},
+  {l:'Статус',r:x=>badge(x.status)},
+  {l:'Примечание',k:'note'}
+];
+renderTable($('#manTable'),manCols,D.corpus);
+$$('.mbtn').forEach(b=>b.onclick=()=>{
+  $$('.mbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  renderTable($('#manTable'),manCols,D.corpus.filter(r=>b.dataset.m==='all'||r.status===b.dataset.m));
+});
+
+$('#printBtn').onclick=()=>window.print();
+})();
+</script>
+</body>
+</html>

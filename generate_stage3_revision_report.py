@@ -97,7 +97,7 @@ def build_report() -> str:
                 "Реализован прозрачный 4-шаговый AI-конвейер (загрузка .txt/.pdf/.docx + деколонизация PDF -> типизированные смысловые блоки -> "
                 f"{METHODOLOGY_VERSION} с Judge->Fixer -> гибридный поиск связей и SVG-граф противоречий в UI и демо). Подготовлены 4 Mermaid-диаграммы (общая архитектура + 3 AI-функции)."
             ),
-            "p": "Раздел «Схема AI-пайплайна», app.py (/api/extract-file), frontend/src/App.vue (SVG-граф), docs/portal_submission_kit.md; 78 Python + 3 UI теста.",
+            "p": "Раздел «Схема AI-пайплайна», app.py (/api/extract-file, input_origin), frontend/src/App.vue (SVG-граф), docs/portal_submission_kit.md; 79 Python + 3 UI теста.",
             "s": "ok",
         },
         {
@@ -124,9 +124,9 @@ def build_report() -> str:
             "a": (
                 "Реализована деколонизация 2-колоночного PDF timeweb_cloud_privacy (_coalesce_stream_lines) и добавлены канонические пары конфликтов CANONICAL_CONFLICT_PAIRS + определение contradiction. "
                 f"Все {clean_sum.get('completed_ok',0)}/{clean_sum.get('docs_count',0)} реальных целых документов и {bad_sum.get('completed_ok',0)}/{bad_sum.get('docs_count',0)} проблемных полных документов завершились с 0 ошибок: "
-                f"{bad_sum.get('injected_risks_localized_hits',0)}/{bad_sum.get('injected_risks_total',0)} (100%) скрытых рисков, {bad_sum.get('injected_relations_hits',0)}/{bad_sum.get('injected_relations_total',0)} (50%) противоречий, {clean_sum.get('total_relations_found',0)} связей на чистых документах."
+                f"{bad_sum.get('injected_risks_localized_hits',0)}/{bad_sum.get('injected_risks_total',0)} (100%) скрытых рисков, {bad_sum.get('injected_relations_hits',0)}/{bad_sum.get('injected_relations_total',0)} ({round(100*bad_sum.get('injected_relations_recall',0))}%) строго верифицированных целевых противоречий ({bad_sum.get('total_contradiction_edges_found',0)} рёбер contradiction всего), {clean_sum.get('total_relations_found',0)} связей на чистых документах."
             ),
-            "p": "clean-real-full-docs-e2e-v3.json (6/6 ok, 0 partial), bad-full-docs-e2e-v2.json (4/4 ok, timeweb и cloudru противоречия найдены).",
+            "p": "clean-real-full-docs-e2e-v3.json (6/6 ok, 0 partial), bad-full-docs-e2e-v2.json (4/4 ok; bad_timeweb_privacy 1/1, bad_cloudru_terms 2 др. противоречия).",
             "s": "ok",
         },
         {
@@ -247,10 +247,10 @@ def build_report() -> str:
             "result": (
                 f"{bad_sum.get('completed_ok',0)}/{bad_sum.get('docs_count',0)} ok (0 ошибок): "
                 f"риски {bad_sum.get('injected_risks_localized_hits',0)}/{bad_sum.get('injected_risks_total',0)} (100%), "
-                f"противоречия {bad_sum.get('injected_relations_hits',0)}/{bad_sum.get('injected_relations_total',0)} (50%, timeweb + cloudru), "
+                f"противоречия {bad_sum.get('injected_relations_hits',0)}/{bad_sum.get('injected_relations_total',0)} ({round(100*bad_sum.get('injected_relations_recall',0))}%, bad_timeweb_privacy; всего {bad_sum.get('total_contradiction_edges_found',0)} рёбер contradiction), "
                 "2 починки Judge->Fixer на bad_cloudru_terms"
             ),
-            "errors": "bad_skillbox_consent и bad_yandex_pay_privacy дали dependency/нет противоречия в целевой паре; точный prefix-матч цитат = 0/4 из-за иного захвата границ предложения",
+            "errors": "bad_cloudru_terms: найдены противоречия b001↔b002 и b006↔b009, но целевая пара b001↔b006 описана как дубль невозврата и честно отсеяна; skillbox/yandex_pay 0/1 целевых противоречий",
             "status": "ok",
         },
         {
@@ -462,7 +462,7 @@ svg{{max-width:100%;height:auto;display:block}}
       <span>Студент: Новиков Тимофей Витальевич</span>
       <span>Сформирован: {stamp}</span>
       <span>Методика: {METHODOLOGY_VERSION}</span>
-      <span>Тесты: 78 Python + 3 UI пройдены</span>
+      <span>Тесты: 79 Python + 3 UI пройдены</span>
     </div>
     <div class="stats">
       <div class="stat"><b>{len(clean_records)}/42 чистых</b><span>корпус ({by_type_clean['consent']} consent · {by_type_clean['privacy']} privacy · {by_type_clean['terms']} terms, {len(companies_clean)} компаний)</span></div>
@@ -600,7 +600,7 @@ svg{{max-width:100%;height:auto;display:block}}
       <ul class="small" style="margin-top:6px">
         <li><b>Экспертная разметка:</b> текущие эталоны авторские; готовое предложение на согласование собрано в <code>docs/lawyer_review_pack.md</code> (включая вопрос по УКЭП в ВСК и §11.5 Stepik).</li>
         <li><b>Нестабильность открытых JSON-моделей:</b> <code>gemma-4-31b-it</code> прошла на Router с компактным промптом (2/6, Sp=100%, abst=1/1), но в 4/6 мутаций вернула невалидный JSON; <code>3.6-flash</code> обрывает вывод на длинном документе 4.4 КБ.</li>
-        <li><b>Покрытие противоречий и опечаток:</b> на полных документах E2E детектируются 2/4 целевых противоречий (50% vs 0/4 ранее); опечатки реквизитов (<code>1420500</code> в Timeweb) требуют детерминированного валидатора адресов/ОГРН.</li>
+        <li><b>Покрытие противоречий и опечаток:</b> на полных документах E2E строго детектируются {bad_sum.get('injected_relations_hits',0)}/{bad_sum.get('injected_relations_total',0)} целевых противоречий (25% vs 0/4 ранее; всего 6 рёбер <code>contradiction</code>); опечатки реквизитов (<code>1420500</code> в Timeweb) требуют детерминированного валидатора адресов/ОГРН.</li>
         <li><b>Крупность блоков на очень длинных политиках:</b> на 20–28 КБ (<code>yandex_pay_privacy</code>, <code>yandex_terms</code>) модель всё ещё дробит текст детальнее ручных 8–9 разделов.</li>
       </ul>
     </div>

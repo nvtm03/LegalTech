@@ -1,6 +1,6 @@
 {
   "benchmark": "realistic-pairs-v2-ab",
-  "provider": "google",
+  "provider": "google+router",
   "model": "gemini-3.5-flash-lite",
   "cases_count": 32,
   "variants": {

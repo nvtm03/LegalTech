@@ -14,7 +14,7 @@
 - [x] `results/segmentation-eval-v2.json` (`64.89%` semantic F1 vs `62.82%` rule-headings и `22.04%` rule-sentences; `66.77%` `block_type`)
 - [x] `results/unseen-honest-v1-ab.json` (16 новых кейсов без утечек: `v5` Recall `100%`, `matches_expected` `16/16`, `abstention` `1/1` vs `0/1` `checklist`)
 - [x] `results/realistic-pairs-v2-ab.json` (32/32 без ошибок: `checklist` `F1=70.97%` → **`v5` `F1=94.12%`**, `Recall=100%`)
-- [x] `results/bad-full-docs-e2e-v2.json` (`4/4 ok`, `12/12` рисков, `2/4` противоречий, `2` починки `LLM Judge → Fixer`)
+- [x] `results/bad-full-docs-e2e-v2.json` (`4/4 ok`, `12/12` рисков, `1/4` целевых противоречий + `6` рёбер `contradiction`, `2` починки `LLM Judge → Fixer`)
 - [x] `results/clean-real-full-docs-e2e-v3.json` (`6/6 ok`, `0 partial`, `25` связей, `timeweb_cloud_privacy` пройден)
 - [x] `results/model-comparison-v4.json` (4 модели: `3/3` Gemini дали `F1=100%`, `Gemma-4-31b` отработала `2/6` с JSON-ошибками на мутациях)
 - [x] `results/competitor-comparison-v2.json` (`legaltech_v5`: Case A `3/4` + `exception`, Case B `3/3` + противоречие, Case C `0` FP)

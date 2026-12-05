@@ -1,0 +1,11 @@
+Проведена полная переработка и проверка этапа 3 по всем 7 замечаниям от 13.11 (ветка stage3-revision, методика risk-methodology-v5):
+- Корпус очищен до 42/42 реальных документов (13 согласий, 16 политик, 13 оферт, 22 компании) в data/corpus/clean/: через DOM-парсинг BeautifulSoup убраны меню/cookie-баннеры (все файлы >= 1 617 симв.), для 2-колоночного PDF timeweb_cloud_privacy реализована stream-деколонизация, а неизменяемый слой data/corpus/raw/ не затронут.
+- Сформированы 4 оценочных набора без пересечений family_id с dev: gold_segmentation_v1 (6 целых док.), unseen_honest_v1 (16 свежих кейсов без промптовых утечек), realistic-pairs-v2 (32 кейса) и bad_full_docs_v1 (4 целых документа с ловушками и противоречиями).
+- Из промпта v5 удалены подсказки формулировок тестов; внедрён реальный Harness Guide §07 Tools -> LLM Judge (CORRECT | FIXABLE | NONSENSE с ранним выходом без Fixer) -> Fixer по всем 3 этапам + канонические конфликтные пары связей.
+- Измеренные результаты: на realistic-pairs-v2-ab F1 выросла с 70.97% (checklist) до 94.12% (v5, Recall 100% / 16 из 16, Clean Specificity 87.5%, subtle 100%/100%); на unseen_honest_v1 целевая точность matches_expected 16/16 (100%) и 1/1 abstention в open_questions; на clean-real-full-docs-e2e-v3 завершены 6/6 целых документов с 0 partial и 25 связями (вкл. timeweb_cloud_privacy); на bad-full-docs-e2e-v2 найдены 12/12 (100%) скрытых рисков и 1/4 (25%) строго верифицированных целевых противоречий на bad_timeweb_privacy (всего 6 рёбер contradiction по 4 документам); segmentation Boundary F1 64.89% vs 62.82% rule-headings и 22.04% rule-sentences; сравнены 4 модели (3 Gemini дали F1=100%, Gemma-4-31b честно зафиксирована на 2/6 с ошибкой JSON на мутациях) и проведено сравнение с AI Lawyer и Яндекс Нейроюристом на Case A/B/C.
+- Приложение синхронизировано с v5: добавлена загрузка .txt/.pdf/.docx (/api/extract-file с пробросом input_origin), раздельная фильтрация моделей по провайдерам (Router / Google), бейджи 25 block_type, интерактивный SVG-граф связей, телеметрия Judge/Fixer; 79 Python-тестов и 3 JS-теста + Vite-сборки frontend и demo пройдены.
+
+Код: https://github.com/nvtm03/LegalTech (ветка stage3-revision)
+Демо (обновлено под v5): demo/ (статический бандл с SVG-графом)
+Отчёт: reports/LegalTech-stage3-revision.html
+Комплект для формы /stages/29/data: docs/portal_submission_kit.md

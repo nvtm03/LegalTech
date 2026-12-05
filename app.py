@@ -32,18 +32,25 @@ from pipeline import analyze_document
 from prepare_clean_corpus import clean_pdf
 
 ROOT = Path(__file__).resolve().parent
-MODELS = [
+ROUTER_MODELS = [
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
     "gemini-3.6-flash",
-    "gemini-3.8-flash",
     "gemini-4-hydrogen",
+    "gemma-4-31b-it",
+]
+GOOGLE_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+]
+MODELS = [
+    *ROUTER_MODELS,
+    "gemini-3.8-flash",
     "gemini-decision-1",
     "gemini-flash-lite-latest",
     "gemma-4-26b-a4b-it",
-    "gemma-4-31b-it",
 ]
-FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"]
 GOOGLE_FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"]
 log = logging.getLogger("legaltech")
 
@@ -52,6 +59,7 @@ class AnalysisRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     text: str = Field(min_length=20, max_length=120000)
     doc_type: Literal["consent", "terms", "privacy", "unknown"] = "unknown"
+    input_origin: Literal["text", "pdf_extracted", "docx_extracted"] | None = None
     model: str = "gemini-3.5-flash-lite"
     provider: Literal["router", "google"] = "router"
     variant: Literal["methodology", "checklist", "baseline"] | None = None
@@ -256,6 +264,7 @@ def create_app(db_path=None):
                 model=payload.model,
                 provider=payload.provider,
                 variant=variant,
+                input_origin=payload.input_origin or "text",
                 check_relations=True,
                 enable_llm_judge=(variant == "methodology"),
                 client=partial(
@@ -282,8 +291,13 @@ def create_app(db_path=None):
 
     @app.get("/api/health")
     def health():
-        return {"ok": True, "router_configured": bool(os.getenv("ROUTER_API_KEY")),
-                "google_configured": bool(os.getenv("GEMINI_API_KEY")), "models": MODELS}
+        return {
+            "ok": True,
+            "router_configured": bool(os.getenv("ROUTER_API_KEY")),
+            "google_configured": bool(os.getenv("GEMINI_API_KEY")),
+            "models": MODELS,
+            "models_by_provider": {"router": ROUTER_MODELS, "google": GOOGLE_MODELS},
+        }
 
     @app.post("/api/extract-file")
     def extract_file(payload: ExtractFileRequest):

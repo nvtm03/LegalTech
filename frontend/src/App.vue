@@ -1,12 +1,17 @@
 <script setup>
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { sameInput, decodeText, request } from './analysis-state.js'
-const text = ref(''), docType = ref('consent'), model = ref('gemini-3.5-flash-lite'), provider = ref('router'), variant = ref('methodology'), autoFallback = ref(true)
+const text = ref(''), docType = ref('consent'), inputOrigin = ref('text'), model = ref('gemini-3.5-flash-lite'), provider = ref('router'), variant = ref('methodology'), autoFallback = ref(true)
 const historyItems = ref([])
 const health = ref(null), error = ref(''), job = ref(null), busy = ref(false), selected = ref(null)
 let timer, disposed = false
 const labels = { purpose_and_scope:'Цели и объём данных', retention:'Срок хранения', third_parties:'Третьи лица', cross_border:'Трансграничная передача', withdrawal:'Отзыв согласия', unilateral_changes:'Изменение условий', liability:'Ответственность', other:'Другой риск' }
 const severity = {low:'Низкий', medium:'Средний', high:'Высокий', critical:'Критический'}
+const availableModels = computed(() => health.value?.models_by_provider?.[provider.value] || health.value?.models || [model.value])
+watch(provider, () => {
+  const list = availableModels.value
+  if (list.length && !list.includes(model.value)) model.value = list[0]
+})
 const relationColor = {contradiction:'#b93822', exception:'#1f6e5c', dependency:'#9a6c16'}
 const relationLabel = {exception:'Оговорка или исключение', contradiction:'Возможное противоречие', dependency:'Связанные условия'}
 const graphLayout = computed(() => {
@@ -91,7 +96,7 @@ async function poll(id, restore=false) {
     if (disposed) return
     job.value = next
     if (restore && next.input) {
-      text.value=next.input.text;docType.value=next.input.doc_type;model.value=next.input.model;provider.value=next.input.provider;variant.value=next.input.variant||'methodology';autoFallback.value=next.input.fallback ?? true
+      text.value=next.input.text;docType.value=next.input.doc_type;inputOrigin.value=next.input.input_origin||'text';model.value=next.input.model;provider.value=next.input.provider;variant.value=next.input.variant||'methodology';autoFallback.value=next.input.fallback ?? true
     }
     error.value=''
     if (['queued','running'].includes(next.status)) timer = setTimeout(() => poll(id), 2000)
@@ -111,7 +116,7 @@ async function analyze() {
   if (busy.value) return
   error.value=''; selected.value=null; busy.value=true; job.value=null
   try {
-    const started = await request('/api/analyses', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.value,doc_type:docType.value,model:model.value,provider:provider.value,variant:variant.value,fallback:autoFallback.value})})
+    const started = await request('/api/analyses', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.value,doc_type:docType.value,input_origin:inputOrigin.value,model:model.value,provider:provider.value,variant:variant.value,fallback:autoFallback.value})})
     if (!disposed) {job.value=started; localStorage.setItem('legaltech-last-analysis', started.id); history.replaceState(null,'','?analysis='+encodeURIComponent(started.id)); await poll(started.id)}
   } catch (e) {error.value=e.message; busy.value=false}
 }
@@ -141,7 +146,7 @@ async function loadFile(event) {
     let value
     try {value=decodeText(await file.arrayBuffer())} catch {error.value='Файл не в UTF-8. Сохраните его в UTF-8 и загрузите снова.';return}
     if (value.length>120000) {error.value='Текст должен быть короче 120 000 символов.'; return}
-    text.value=value; error.value=''
+    text.value=value; inputOrigin.value='text'; error.value=''
     return
   }
   if (!['pdf','docx'].includes(ext)) {error.value='Поддерживаются только файлы .txt, .pdf и .docx.'; return}
@@ -149,7 +154,7 @@ async function loadFile(event) {
   try {
     const content_base64=arrayBufferToBase64(await file.arrayBuffer())
     const extracted=await request('/api/extract-file',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file.name,content_base64})})
-    text.value=extracted.text; error.value=''
+    text.value=extracted.text; inputOrigin.value=extracted.origin || 'text'; error.value=''
   } catch (e) {error.value=e.message || 'Не удалось извлечь текст из файла.'}
 }
 function download() {
@@ -173,12 +178,12 @@ async function removeAnalysis() {
     <section class="intro"><p class="eyebrow">МОДУЛЬНЫЙ АНАЛИЗ ДОКУМЕНТОВ</p><h1>От текста договора<br>к понятным рискам.</h1><p>Разберите документ на блоки и проверьте формулировки. Каждый найденный риск привязан к исходной цитате.</p></section>
     <div class="workspace">
       <section class="input-panel">
-        <div class="section-heading"><h2>01 / Документ</h2><button class="text-button" :disabled="busy" @click="text=example">Вставить пример</button></div>
+        <div class="section-heading"><h2>01 / Документ</h2><button class="text-button" :disabled="busy" @click="text=example;inputOrigin='text'">Вставить пример</button></div>
         <label>Тип документа<select v-model="docType" :disabled="busy"><option value="consent">Согласие на обработку ПДн</option><option value="terms">Пользовательское соглашение</option><option value="privacy">Политика конфиденциальности</option><option value="unknown">Другой документ</option></select></label>
         <label class="text-label" for="document">Текст документа <span>{{text.length.toLocaleString('ru-RU')}} / 120 000</span></label>
-        <textarea id="document" v-model="text" :disabled="busy" maxlength="120000" placeholder="Вставьте текст или загрузите файл .txt, .pdf, .docx…"></textarea>
+        <textarea id="document" v-model="text" :disabled="busy" maxlength="120000" placeholder="Вставьте текст или загрузите файл .txt, .pdf, .docx…" @input="inputOrigin='text'"></textarea>
         <label class="file-input">Загрузить .txt / .pdf / .docx<input type="file" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" :disabled="busy" @change="loadFile"></label>
-        <div class="settings"><label>Подключение<select v-model="provider" :disabled="busy"><option value="router">Router ANTEI</option><option value="google">Google напрямую</option></select></label><label>Модель<select v-model="model" :disabled="busy"><option v-for="m in health?.models || [model]" :key="m">{{m}}</option></select></label></div>
+        <div class="settings"><label>Подключение<select v-model="provider" :disabled="busy"><option value="router">Router ANTEI</option><option value="google">Google напрямую</option></select></label><label>Модель<select v-model="model" :disabled="busy"><option v-for="m in availableModels" :key="m">{{m}}</option></select></label></div>
         <div class="settings"><label>Методика<select v-model="variant" :disabled="busy"><option value="methodology">Методика v5 (источники + Judge→Fixer)</option><option value="checklist">Чеклист v1 (базовый)</option></select></label><label>Резервирование API<select v-model="autoFallback" :disabled="busy"><option :value="true">Повторы и резервная модель</option><option :value="false">Строго одна модель</option></select></label></div>
         <p class="privacy">При запуске текст передаётся выбранному сервису моделей. Используйте публичные или синтетические документы. Результат сохраняется локально.</p>
         <p v-if="health && !configured" class="error" role="alert">Ключ выбранного подключения ещё не настроен.</p>

@@ -11,8 +11,9 @@
     "injected_risks_recall": 1.0,
     "injected_relations_total": 4,
     "injected_relations_verbatim_hits": 0,
-    "injected_relations_hits": 2,
-    "injected_relations_recall": 0.5
+    "injected_relations_hits": 1,
+    "injected_relations_recall": 0.25,
+    "total_contradiction_edges_found": 6
   },
   "docs": [
     {
@@ -1526,8 +1527,8 @@
           "left_needle": "4.1.4. Отказаться от использования Программного продукта при несогласии с новой редакцией",
           "right_needle": "остаток аванса удерживается полностью",
           "verbatim_hit": false,
-          "block_pair_hit": true,
-          "hit": true
+          "block_pair_hit": false,
+          "hit": false
         }
       ],
       "risks": [

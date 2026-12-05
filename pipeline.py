@@ -587,6 +587,8 @@ def _evaluate_with_judge(
     """Run Tools Judge + optional LLM Judge (§07); return (verdict, judge_issues_for_fixer)."""
     tools_entry = judge_stage_output(issues, stage)
     if tools_entry["verdict"] != "FIXABLE" or not enable_llm_judge:
+        if tools_entry["verdict"] == "NONSENSE":
+            tools_entry["early_exit_nonsense"] = True
         if judge_log is not None:
             judge_log.append(tools_entry)
         return tools_entry["verdict"], issues
@@ -594,10 +596,13 @@ def _evaluate_with_judge(
         issues, candidate, context_blocks, stage=stage, client=client, provider=provider, model=model
     )
     calls.append({**meta, "stage": f"{stage}_judge"})
+    if llm_entry["verdict"] == "NONSENSE":
+        llm_entry["early_exit_nonsense"] = True
+        if judge_log is not None:
+            judge_log.append(llm_entry)
+        return "NONSENSE", (verdict_obj or {}).get("issues", issues)
     if judge_log is not None:
         judge_log.append(llm_entry)
-    if llm_entry["verdict"] == "NONSENSE":
-        return "NONSENSE", (verdict_obj or {}).get("issues", issues)
     merged_issues = issues
     if verdict_obj and verdict_obj.get("issues"):
         merged_issues = [{"tools_issues": issues, "judge_guidance": verdict_obj["issues"]}]
@@ -1120,9 +1125,10 @@ def analyze_document(
             rep_entry["repaired"] = not issues
             verdict = rep_entry["verdict"]
             judge_issues = issues
+            if verdict == "NONSENSE":
+                rep_entry["early_exit_nonsense"] = True
             judge_log.append(rep_entry)
             if verdict == "NONSENSE":
-                result["verification_summary"]["early_exits_nonsense"] += 1
                 break
 
         if issues:
@@ -1184,6 +1190,9 @@ def analyze_document(
     )
     result["verification_summary"]["llm_judge_calls"] = sum(
         1 for c in result["calls"] if str(c.get("stage", "")).endswith("_judge")
+    )
+    result["verification_summary"]["early_exits_nonsense"] = sum(
+        1 for j in judge_log if j.get("early_exit_nonsense")
     )
     result["verification_summary"]["resolved_by_repair"] = any(j.get("repaired") for j in judge_log)
     return result

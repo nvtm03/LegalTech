@@ -49,7 +49,6 @@
       "target_start": 86,
       "target_end": 241,
       "variant": "checklist",
-      "router_job_id": "job_IqWhdHeYDr4LEb5sJX5eHw",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -85,7 +84,6 @@
       "target_start": 86,
       "target_end": 241,
       "variant": "methodology",
-      "router_job_id": "job_oCDd9uvCzqBiCg8lvuQkKQ",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -111,7 +109,6 @@
       "target_start": 86,
       "target_end": 206,
       "variant": "methodology",
-      "router_job_id": "job_I5lJoVCV6xuu29nRdnCxlw",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -147,7 +144,6 @@
       "target_start": 86,
       "target_end": 206,
       "variant": "checklist",
-      "router_job_id": "job_a4k-Ra_035MBlpTbKkQvIA",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -183,7 +179,6 @@
       "target_start": 247,
       "target_end": 870,
       "variant": "checklist",
-      "router_job_id": "job_YqNJpmhoYvBXlYBcWHEVpQ",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -209,7 +204,6 @@
       "target_start": 247,
       "target_end": 870,
       "variant": "methodology",
-      "router_job_id": "job_0y6_NyvgupEj7Ug_BuMEpQ",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -235,7 +229,6 @@
       "target_start": 247,
       "target_end": 393,
       "variant": "methodology",
-      "router_job_id": "job_lzV8_aeJEpXTjt1RrhJV7g",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -271,7 +264,6 @@
       "target_start": 247,
       "target_end": 393,
       "variant": "checklist",
-      "router_job_id": "job_Y-VyvAJcExmJnC7szLX52w",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -307,7 +299,6 @@
       "target_start": 593,
       "target_end": 813,
       "variant": "checklist",
-      "router_job_id": "job_uWu54TNpuv2BADBMKOe9yw",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -333,7 +324,6 @@
       "target_start": 593,
       "target_end": 813,
       "variant": "methodology",
-      "router_job_id": "job_XgR4si4EwEZPRi_gLUedyA",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -369,7 +359,6 @@
       "target_start": 593,
       "target_end": 715,
       "variant": "methodology",
-      "router_job_id": "job_tu819qPI3UBg8wWpf4YNnA",
       "schema_valid": true,
       "outcome": {
         "ok": true,
@@ -405,7 +394,6 @@
       "target_start": 593,
       "target_end": 715,
       "variant": "checklist",
-      "router_job_id": "job_G_oq7jEv5ja7JciQxxubgw",
       "schema_valid": true,
       "outcome": {
         "ok": true,

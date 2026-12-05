@@ -12,4 +12,7 @@ data/corpus/derived/
 results/private/
 .DS_Store
 /sites/
-/reports/
+/reports/*
+!/reports/LegalTech-stage3-revision.html
+!/reports/submission-comment.txt
+!/reports/submission-fields.json

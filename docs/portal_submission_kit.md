@@ -27,7 +27,7 @@
 - **Почему измеряется:** проверяет устойчивость конвейера на реальных документах целиком (а не на коротких фрагментах), качество деколонизации PDF и способность находить конфликты между удалёнными пунктами.
 - **Динамика:**
   - **Этап 2 / ранняя ревизия:** `2/5` целых документов со связями (падение `yandex_terms` на связях, ошибка `timeweb_cloud_privacy` из-за 2-колоночного PDF), `0/4` противоречий на `bad-full-docs`.
-  - **Stage 3 (`risk-methodology-v5`):** **`6/6 (100%)` чистых целых документов `ok`** (`0 partial`, **`25` найденных связей**, включая 2-колоночный `timeweb_cloud_privacy`), **`4/4 (100%)` проблемных полных документов `ok`**, **`12/12 (100%)` скрытых рисков**, **`2/4 (50%)` межблоковых противоречий** (`bad_timeweb_privacy` и `bad_cloudru_terms`).
+  - **Stage 3 (`risk-methodology-v5`):** **`6/6 (100%)` чистых целых документов `ok`** (`0 partial`, **`25` найденных связей**, включая 2-колоночный `timeweb_cloud_privacy`), **`4/4 (100%)` проблемных полных документов `ok`**, **`12/12 (100%)` скрытых рисков**, **`1/4 (25%)` строго верифицированных целевых противоречий** (`bad_timeweb_privacy` `1/1`, всего найдено `6` рёбер `contradiction` по всем 4 документам, в `bad_cloudru_terms` найдено противоречие `b001↔b002` и `b006↔b009`, но целевая пара `b001↔b006` помечена моделью как дублирование невозврата).
 
 ---
 
@@ -52,60 +52,63 @@
 ### 3.1. Общая архитектура веб-приложения и AI-пайплайна
 ```mermaid
 flowchart TB
-  U[Пользователь / Юрист] --> UI[Vue 3 + Vite UI<br/>.txt / .pdf / .docx, SVG-граф, экспорт JSON]
-  UI -->|POST /api/extract-file| EXT[Извлечение текста:<br/>UTF-8 / clean_pdf 2-col / DOCX XML]
-  UI -->|POST /api/analyses| API[FastAPI Backend + TrustedHost + BodyLimit]
+  U["Пользователь или Юрист"] --> UI["Vue 3 + Vite UI (.txt / .pdf / .docx, SVG-граф, JSON)"]
+  UI -->|"POST /api/extract-file"| EXT["Извлечение текста: UTF-8, clean_pdf 2-col, DOCX XML"]
+  UI -->|"POST /api/analyses"| API["FastAPI Backend + TrustedHost + BodyLimit"]
   EXT --> UI
-  API --> DB[(SQLite: jobs + model_calls<br/>чекпоинты 7 дней, SHA-256 owner)]
-  API --> W[ThreadPoolExecutor Worker]
-  W --> AI1[AI-функция 1:<br/>Семантическая декомпозиция + block_type]
-  AI1 --> AI2[AI-функция 2:<br/>Методика v5 риски и open_questions]
-  AI2 --> AI3[AI-функция 3:<br/>Граф связей и противоречий]
-  AI1 & AI2 & AI3 <--> MC[model_client.py<br/>ретраи 429/503 + fallback Router / Google]
-  MC <--> LLM[(Gemini 3.5 / 3.1 / 3.6 / Gemma)]
+  API --> DB[("SQLite: jobs и model_calls, чекпоинты 7 дней, SHA-256")]
+  API --> W["ThreadPoolExecutor Worker"]
+  W --> AI1["AI-функция 1: Семантическая декомпозиция и block_type"]
+  AI1 --> AI2["AI-функция 2: Методика v5 риски и open_questions"]
+  AI2 --> AI3["AI-функция 3: Граф связей и противоречий"]
+  AI1 --> MC["model_client.py: ретраи 429/503 и fallback Router/Google"]
+  AI2 --> MC
+  AI3 --> MC
+  MC --> LLM[("Gemini 3.5 / 3.1 / 3.6 / Gemma")]
   AI3 --> DB
-  DB -->|GET /api/analyses/id + resume/retry| UI
+  DB -->|"GET /api/analyses/id + resume/retry"| UI
 ```
 
 ### 3.2. AI-функция 1: Семантическая декомпозиция и классификация блоков (`semantic_blocks`)
 ```mermaid
 flowchart LR
-  TXT[Очищенный текст] --> SB[split_blocks + склейка переносов pypdf]
-  SB --> BAT[Батчи ≤11 КБ / 3.5 КБ Gemma]
-  BAT --> LLM1[LLM: METHODOLOGY_GROUP_SCHEMA<br/>first_id..last_id + title + 25 block_type]
-  LLM1 --> T1[Tools Judge:<br/>покрытие без дыр и повторов + схема]
-  T1 -->|CORRECT| OUT1[Массив типизированных блоков]
-  T1 -->|NONSENSE: schema_invalid| STOP1[Ранний останов без Fixer]
-  T1 -->|FIXABLE| J1[LLM Judge §07: диагноз gap/overlap]
-  J1 -->|NONSENSE| STOP1
-  J1 -->|FIXABLE| F1[Fixer GROUP_FIX_SYSTEM ≤1 повтор] --> T1
+  TXT["Очищенный текст"] --> SB["split_blocks и склейка переносов pypdf"]
+  SB --> BAT["Батчи до 11 КБ (3.5 КБ Gemma)"]
+  BAT --> LLM1["LLM: METHODOLOGY_GROUP_SCHEMA, title и 25 block_type"]
+  LLM1 --> T1["Tools Judge: покрытие без дыр и схема"]
+  T1 -->|"CORRECT"| OUT1["Массив типизированных блоков"]
+  T1 -->|"NONSENSE (schema_invalid)"| STOP1["Ранний останов без Fixer"]
+  T1 -->|"FIXABLE"| J1["LLM Judge §07: диагноз gap/overlap"]
+  J1 -->|"NONSENSE"| STOP1
+  J1 -->|"FIXABLE"| F1["Fixer GROUP_FIX_SYSTEM (до 1 повтора)"] --> T1
 ```
 
 ### 3.3. AI-функция 2: Методический анализ рисков, цитат и `open_questions` (`risk-methodology-v5`)
 ```mermaid
 flowchart LR
-  BL[Типизированные блоки] --> PR[Промпт v5 без утечек<br/>полный / компактный 24 КБ для Gemma]
-  PR --> LLM2[LLM: METHODOLOGY_SCHEMA + propertyOrdering<br/>5 decision_checks + legal_source]
-  LLM2 --> T2[Tools Judge:<br/>точные подстроки, числа, отрицания, длина цитаты]
-  T2 -->|CORRECT| OUT2[risks + open_questions с точными спанами]
-  T2 -->|NONSENSE| STOP2[Ранний останов · 0 вызовов Fixer]
-  T2 -->|FIXABLE| J2[LLM Judge §07: релевантность и инструкция правки]
-  J2 -->|NONSENSE| STOP2
-  J2 -->|FIXABLE| F2[Fixer FIX_SYSTEM ≤2 повтора:<br/>чинит цитату или переносит в open_questions] --> T2
+  BL["Типизированные блоки"] --> PR["Промпт v5 без утечек (полный или компактный 24 КБ Gemma)"]
+  PR --> LLM2["LLM: METHODOLOGY_SCHEMA, propertyOrdering, 5 decision_checks"]
+  LLM2 --> T2["Tools Judge: подстроки, числа, отрицания, длина цитаты"]
+  T2 -->|"CORRECT"| OUT2["risks и open_questions с точными спанами"]
+  T2 -->|"NONSENSE"| STOP2["Ранний останов (0 вызовов Fixer)"]
+  T2 -->|"FIXABLE"| J2["LLM Judge §07: проверка и инструкция правки"]
+  J2 -->|"NONSENSE"| STOP2
+  J2 -->|"FIXABLE"| F2["Fixer FIX_SYSTEM (до 2 повторов: цитата или open_questions)"] --> T2
 ```
 
 ### 3.4. AI-функция 3: Поиск межблоковых связей и противоречий (`review_relations`)
 ```mermaid
 flowchart LR
-  BL2[Блоки + флаги has_finding] --> CHK{Размер ≤11 КБ?}
-  CHK -->|Да| ONE[Один проход по всем блокам]
-  CHK -->|Нет| HYB[Гибридный отбор до 10 пар:<br/>LLM PAIR_SCHEMA + regex п.X.Y + CANONICAL_CONFLICT_PAIRS]
-  ONE & HYB --> LLM3[LLM: RELATION_SCHEMA<br/>exception / contradiction / dependency]
-  LLM3 --> T3[Tools Judge:<br/>точные обе цитаты, без перекрытия в одном блоке]
-  T3 -->|CORRECT| OUT3[relations + context_status в risks]
-  T3 -->|FIXABLE| J3[LLM Judge §07] --> F3[Fixer RELATION_FIX_SYSTEM ≤1 повтор]
-  F3 -->|битое ребро не починено| Q[Карантин dropped_invalid_edges<br/>без перевода в partial]
-  F3 -->|починено| OUT3
+  BL2["Блоки и флаги has_finding"] --> CHK{"Размер до 11 КБ?"}
+  CHK -->|"Да"| ONE["Один проход по всем блокам"]
+  CHK -->|"Нет"| HYB["Гибридный отбор до 10 пар: LLM + regex п. X.Y + CANONICAL_CONFLICT_PAIRS"]
+  ONE --> LLM3["LLM: RELATION_SCHEMA (exception / contradiction / dependency)"]
+  HYB --> LLM3
+  LLM3 --> T3["Tools Judge: точные обе цитаты и нет пересечения"]
+  T3 -->|"CORRECT"| OUT3["relations и context_status в risks"]
+  T3 -->|"FIXABLE"| J3["LLM Judge §07"] --> F3["Fixer RELATION_FIX_SYSTEM (до 1 повтора)"]
+  F3 -->|"Не починено"| Q["Карантин dropped_invalid_edges (без partial)"]
+  F3 -->|"Починено"| OUT3
 ```
 
 ---
@@ -133,7 +136,7 @@ flowchart LR
    ```
    Показывает реальные предрассчитанные разборы v5 (согласие PDF Timeweb, 2-колоночная политика с 3 противоречиями и чистый контроль оферты) с интерактивным графом и подсветкой цитат в оригинале.
 5. **Воспроизведение автотестов:**
-   - `.venv/bin/python -m unittest discover -s tests -v` (`78` тестов)
+   - `.venv/bin/python -m unittest discover -s tests -v` (`79` тестов)
    - `cd frontend && npm test` (`3` теста)
 
 ---
@@ -147,12 +150,12 @@ flowchart LR
    - *Вывод:* все **42/42 документа** в `data/corpus/clean/` проверены (`>= 1 617` симв., `0` навигационного шума), а прогон E2E на `timeweb_cloud_privacy` и `bad_timeweb_privacy` вышел в **`status = ok` (6/6 и 4/4)** с `6` и `5` связями соответственно.
 2. **Устранение утечек из промпта и калибровка `risk-methodology-v5` (`risk_methodology.py`):**
    - *Что сделано:* удалены дословные подсказки формулировок тестовых мутаций (нотариальное бумажное письмо, 60/90/180 дней, конкретные обороты закрытого регламента и т.п.), усилены критерии `cross_border_unbounded` и `consumer_unfair_terms`, а `segmentation_instructions` откалиброваны на 5–12 крупных смысловых разделов.
-   - *Почему:* чтобы доказать реальное обобщение методики на незнакомых формулировках (проверено новым набором `unseen_honest_v1.json`) и поднять `Semantic Boundary F1` с `60.2%` до `64.89%` (выше заголовкового бейзлайна `62.82%`).
+   - *Почему:* чтобы доказать реальное обобщение методики на незнакомых формулировках (проверено новым набором `unseen_honest_v1.json`) и поднять `Semantic Boundary F1` до `64.89%` (выше заголовкового бейзлайна `62.82%`).
    - *Вывод:* без спойлеров методика `v5` дала **`F1 = 94.12%` (`Recall = 100%`, `subtle = 100%/100%`)** на `realistic-pairs-v2-ab` (+23.15 п.п. к `checklist`) и **`16/16` целевой точности + `1/1` `abstention`** на `unseen_honest_v1`.
 3. **Настоящий Harness §07 `Tools → LLM Judge → Fixer` и канонические конфликтные пары (`pipeline.py`):**
    - *Что сделано:* добавлен отдельный шаг `run_llm_judge` (`JUDGE_SCHEMA`: `CORRECT | FIXABLE | NONSENSE` + инструкции `issues[]`), реальный ранний выход на `NONSENSE` с 0 вызовов Fixer, исправлен сквозной подсчёт `repair_attempts` и `llm_judge_calls`, а в `review_relations` добавлены `CANONICAL_CONFLICT_PAIRS` и порог 10 гибридных пар.
    - *Почему:* ранее в коде был только детерминированный `judge_stage_output`, `repair_attempts` обнулялся при наличии `relations`, а противоречия между нессылающимися пунктами в длинных документах (`0/4`) не попадали в 6 пар.
-   - *Вывод:* на `bad_cloudru_terms` реально сработали `2` вызова `LLM Judge` и `2` починки `Fixer`, а детектирование вложенных противоречий на `bad_full_docs_v1` выросло с **`0/4` до `2/4` (`50%`)**.
+   - *Вывод:* на `bad_cloudru_terms` реально сработали `2` вызова `LLM Judge` и `2` починки `Fixer`, а детектирование вложенных противоречий на `bad_full_docs_v1` выросло с `0/4` до **`1/4` (`25%` по целевой инъекции)** (плюс `5` иных рёбер `contradiction` в реальных разделах `bad_timeweb_privacy` и `bad_cloudru_terms`).
 
 ### 5.2. Неудавшиеся и диагностические эксперименты (честно)
 1. **Открытая модель `router/gemma-4-31b-it` на сложной вложенной JSON-схеме:**
@@ -166,7 +169,7 @@ flowchart LR
 3. **Поиск противоречий без общих числовых ссылок на 2 из 4 полных документов (`bad_skillbox_consent`, `bad_yandex_pay_privacy`):**
    - *Что сделано:* добавлены `CANONICAL_CONFLICT_PAIRS` для приоритизации конфликтных пар типов блоков.
    - *Почему:* чтобы противоречия в `bad_full_docs_v1` находились даже при разнесении по разным концам документа.
-   - *Вывод:* помогло для `bad_timeweb_privacy` (`1/1`) и `bad_cloudru_terms` (`1/1`), но в `bad_skillbox_consent` (`b003 ↔ b004`) и `bad_yandex_pay_privacy` модель отнесла пары к `dependency` или ограничилась другими связями (**`2/4` итого**).
+   - *Вывод:* помогло для `bad_timeweb_privacy` (`1/1`), тогда как на `bad_cloudru_terms` нашлось противоречие в других парах (`b001↔b002`, `b006↔b009`), но целевую пару `b001↔b006` модель ошибочно описала как дублирование условия; в `bad_skillbox_consent` и `bad_yandex_pay_privacy` отнесла пары к `dependency` (**`1/4` целевых противоречий** при `6` рёбрах `contradiction` всего).
 
 ---
 
@@ -217,7 +220,7 @@ flowchart LR
    - *Что делаем:* расширяем таксономию `block_type` и критериев на `service_contract` (сроки приёмки, односторонний отказ ст. 782 ГК РФ, SLA/неустойка) и `sale_contract` (переход рисков, качество товара).
    - *Как делаем:* собираем 15–20 реальных публичных договоров в `data/corpus/`, описываем спеку в `risk_methodology.py` по тому же шаблону без утечек.
    - *Почему делаем:* карточка проекта предусматривает масштабирование от ПДн/оферт к договорам услуг и купли-продажи на следующем этапе развития продукта.
-6. **Калибровка гранулярности сегментации длинных политик и повышение `injected_relations_recall` (с 50% до ≥75%):**
+6. **Калибровка гранулярности сегментации длинных политик и повышение `injected_relations_recall` (с 25% до ≥75%):**
    - *Что делаем:* снижаем дробление на 20+ КБ документах (`yandex_terms` / `yandex_pay_privacy`) и уточняем парные триггеры для `contradiction` (например, `data_categories ↔ third_parties_and_cross_border`).
    - *Как делаем:* донастраиваем `segmentation_instructions` (ограничение числа групп по числу разделов верхнего уровня) и проверяем по `segmentation-eval-v2` и `bad-full-docs-e2e-v2`.
    - *Почему делаем:* более крупные модули удобнее редактировать в конструкторе, а рост полноты противоречий напрямую уменьшает риск пропущенных конфликтов между разделами.

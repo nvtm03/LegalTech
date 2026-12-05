@@ -435,3 +435,54 @@ class MethodologyV4Tests(unittest.TestCase):
                 # 5. /report-draft serves LegalTech-stage3-revision.html if present
                 r_draft = client.get("/report-draft")
                 self.assertIn(r_draft.status_code, (200, 404))
+
+                # 6. /api/health returns models_by_provider
+                r_health = client.get("/api/health").json()
+                self.assertIn("models_by_provider", r_health)
+                self.assertIn("gemini-flash-lite-latest", r_health["models_by_provider"]["google"])
+                self.assertIn("gemini-3.6-flash", r_health["models_by_provider"]["router"])
+
+    def test_input_origin_and_early_exits_nonsense_across_stages(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        from app import create_app
+
+        seen = {}
+
+        def fake_analyze(text, doc_type, **kwargs):
+            seen.update(kwargs)
+            return {"blocks": [], "risks": [], "open_questions": [], "calls": [], "relation_review": {"status": "completed"}, "limitations": []}
+
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"ROUTER_API_KEY": "synthetic"}), patch("app.analyze_document", side_effect=fake_analyze):
+            with TestClient(create_app(Path(directory) / "origin.db"), base_url="http://localhost") as client:
+                started = client.post(
+                    "/api/analyses",
+                    json={"text": "Тестовый текст из PDF для проверки передачи флага input_origin.", "input_origin": "pdf_extracted"},
+                ).json()
+                for _ in range(100):
+                    st = client.get("/api/analyses/" + started["id"]).json()
+                    if st["status"] == "done":
+                        break
+        self.assertEqual(seen.get("input_origin"), "pdf_extracted")
+
+        # Also check NONSENSE on segmentation sets early_exits_nonsense via _evaluate_with_judge
+        from pipeline import _evaluate_with_judge
+
+        jlog, calls = [], []
+        verdict, _ = _evaluate_with_judge(
+            [{"code": "schema_invalid", "message": "bad"}],
+            {},
+            [],
+            stage="segmentation",
+            client=lambda *a, **k: ({}, {}),
+            provider=None,
+            model=None,
+            enable_llm_judge=True,
+            judge_log=jlog,
+            calls=calls,
+        )
+        self.assertEqual(verdict, "NONSENSE")
+        self.assertTrue(jlog[0].get("early_exit_nonsense"))

@@ -113,7 +113,7 @@ function showFinding(event, risk) {
   showInSource(event, categories[risk.category] ?? categories.other, [{
     start: risk.quote_start,
     end: risk.quote_end,
-    quote: risk.quote_original ?? risk.quote,
+    quote: risk.quote ?? risk.quote_original,
     label: 'Цитата замечания',
   }])
 }
@@ -124,6 +124,15 @@ function showRelation(event, relation) {
     { start: relation.left_start, end: relation.left_end, quote: relation.left_quote, label: isException ? 'Общее правило' : 'Первое условие' },
     { start: relation.right_start, end: relation.right_end, quote: relation.right_quote, label: isException ? 'Исключение' : 'Второе условие' },
   ])
+}
+
+function showOpenQuestion(event, q) {
+  showInSource(event, categories[q.category] ?? categories.other, [{
+    start: q.quote_start,
+    end: q.quote_end,
+    quote: q.quote ?? q.quote_original,
+    label: 'Фрагмент вопроса',
+  }])
 }
 
 function download() {
@@ -189,7 +198,7 @@ function download() {
         <p v-if="!findings.length" class="muted">В выбранном срезе модель не отметила спорных формулировок.</p>
         <article v-for="({ risk, exceptions }, index) in findings" :key="index" class="finding">
           <h4>{{ categories[risk.category] ?? categories.other }}<template v-if="risk.criterion_id"> · {{ risk.criterion_id }}</template></h4>
-          <blockquote>{{ risk.quote_original ?? risk.quote }}</blockquote>
+          <blockquote>{{ risk.quote ?? risk.quote_original }}</blockquote>
           <p>{{ risk.reason }}</p>
           <p v-if="risk.legal_source" class="muted">Источник критерия: {{ risk.legal_source }}</p>
 
@@ -215,6 +224,7 @@ function download() {
             <blockquote>{{ q.quote }}</blockquote>
             <p><strong>Не хватает факта:</strong> {{ q.missing_fact }}</p>
             <p><strong>Вопрос юристу:</strong> {{ q.question_for_lawyer }}</p>
+            <button type="button" @click="showOpenQuestion($event, q)">Подсветить цитату в документе</button>
           </article>
         </section>
 
