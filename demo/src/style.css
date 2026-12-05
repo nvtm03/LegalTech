@@ -82,6 +82,21 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: .65
 .method { margin-top: 1.25rem; padding: 1.25rem 0 0; border-top: 1px solid #d2ded3; }
 .method > p { margin-top: .6rem; max-width: 50rem; }
 .method-links { margin-top: .75rem; column-gap: 1.25rem; }
+.type-pill { display: inline-block; margin-left: .45rem; padding: .1rem .4rem; font-size: .72rem; font-weight: 650; background: #eaf2ec; color: #264433; border-radius: .3rem; }
+.filter-reset { margin-left: .6rem; padding: .2rem .5rem; font-size: .75rem; }
+.graph-card { margin: .9rem 0; padding: .85rem; border: 1px solid #d2ded3; border-radius: .5rem; background: #fafcf9; }
+.graph-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+.graph-header h3 { margin: 0; font-size: 1rem; }
+.graph-legend { display: flex; gap: .75rem; font-size: .78rem; color: #526358; }
+.graph-legend span { display: inline-flex; align-items: center; gap: .3rem; }
+.graph-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
+.relation-svg { width: 100%; height: auto; display: block; }
+.graph-node { cursor: pointer; }
+.graph-node rect { fill: #fff; stroke: #b4c5b7; stroke-width: 1.4; }
+.graph-node.active rect { fill: #eaf2ec; stroke: #245439; stroke-width: 2; }
+.gn-id { font-size: 10px; font-weight: 700; fill: #264433; }
+.gn-title { font-size: 11px; font-weight: 700; fill: #1c2926; }
+.gn-meta { font-size: 10px; fill: #526358; }
 
 @media (max-width: 48rem) {
   .workspace { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,1863 @@
+{
+  "benchmark": "unseen-honest-v1-ab",
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite",
+  "cases_count": 16,
+  "variants": {
+    "checklist": {
+      "variant": "checklist",
+      "summary": {
+        "total": 16,
+        "completed_ok": 16,
+        "errors": 0,
+        "tp_localized": 8,
+        "fn": 0,
+        "fp_clean_controls": 0,
+        "tn_clean_controls": 8,
+        "precision_case_level": 1.0,
+        "recall_localized": 1.0,
+        "f1": 1.0,
+        "clean_control_specificity": 1.0,
+        "abstention_with_open_question": "0/1",
+        "repairs_triggered": 0,
+        "by_kind": {
+          "abstention_control": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 1.0,
+            "tp": 1,
+            "pos_total": 1,
+            "fp_cases": 0,
+            "neg_total": 1
+          },
+          "distant_honest": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 1.0,
+            "tp": 1,
+            "pos_total": 1,
+            "fp_cases": 0,
+            "neg_total": 1
+          },
+          "subtle_honest": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 1.0,
+            "tp": 6,
+            "pos_total": 6,
+            "fp_cases": 0,
+            "neg_total": 6
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "bitrix24_honest_purpose_original",
+          "pair_id": "bitrix24_honest_purpose",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "purpose_and_scope",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 12.85,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 2,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "bitrix24_honest_purpose_mutation",
+          "pair_id": "bitrix24_honest_purpose",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "purpose_and_scope",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 13.55,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 4,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "purpose_and_scope"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "purpose_and_scope",
+              "severity": "medium",
+              "quote": "сбор любых иных данных о пользовательской активности",
+              "reason": "Формулировка предполагает сбор неограниченного объема данных о пользовательской активности без конкретизации состава собираемой информации.",
+              "suggestion": "Конкретизировать перечень собираемых данных о пользовательской активности либо исключить данную формулировку.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "сбор любых иных данных о пользовательской активности",
+              "quote_start": 191,
+              "quote_end": 243,
+              "quote_match": "exact",
+              "context": "Цель обработки персональных данных: рассмотрение жалобы, а также формирование коммерческих профилей, направление рекламных предложений сторонних компаний без отдельного выбора пользователя и сбор любых иных данных о пользовательской активности, в том числе, для связи с субъектом персональных данных для подтверждения получения жалобы и (при необходимости) уточнения указанных обстоятельств, информирование партнера, в отношении которого подана жалоба, о факте обращения и передача ему сведений, позволяющих идентифицировать субъекта персональных данных, которому совершались звонки, для проверки факта таких звонков.",
+              "context_start": 0,
+              "context_end": 617,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "vsk_honest_retention_original",
+          "pair_id": "vsk_honest_retention",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 13.69,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 2,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "vsk_honest_retention_mutation",
+          "pair_id": "vsk_honest_retention",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 37.77,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "retention"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b002",
+              "category": "retention",
+              "severity": "high",
+              "quote": "Персональные данные хранятся бессрочно и не подлежат уничтожению даже после достижения заявленных целей обработки и прекращения отношений.",
+              "reason": "Срок хранения указан как бессрочный и явно оторван от достижения целей обработки данных.",
+              "suggestion": "Ограничить срок хранения достижением заявленных целей обработки либо установить конкретный срок.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Персональные данные хранятся бессрочно и не подлежат уничтожению даже после достижения заявленных целей обработки и прекращения отношений.",
+              "quote_start": 108,
+              "quote_end": 246,
+              "quote_match": "exact",
+              "context": "Персональные данные хранятся бессрочно и не подлежат уничтожению даже после достижения заявленных целей обработки и прекращения отношений.",
+              "context_start": 108,
+              "context_end": 246,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "hh_honest_third_parties_original",
+          "pair_id": "hh_honest_third_parties",
+          "doc_type": "privacy",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "third_parties",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 7.64,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "hh_honest_third_parties_mutation",
+          "pair_id": "hh_honest_third_parties",
+          "doc_type": "privacy",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "third_parties",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 18.6,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "third_parties"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b002",
+              "category": "third_parties",
+              "severity": "high",
+              "quote": "При этом Компания вправе передавать контакты и историю откликов Пользователя неограниченному кругу любых коммерческих компаний и рекламных агентств по своему усмотрению без указания их перечня и без обязательств о конфиденциальности.",
+              "reason": "Передача персональных данных неограниченному кругу третьих лиц без конкретизации перечня получателей и без сохранения требований конфиденциальности создает риски бесконтрольного распространения данных и потенциального нарушения принципов обработки персональных данных.",
+              "suggestion": "Уточнить категории или конкретный перечень получателей данных, а также закрепить обязательства по обеспечению конфиденциальности и безопасности персональных данных при их передаче третьим лицам.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "При этом Компания вправе передавать контакты и историю откликов Пользователя неограниченному кругу любых коммерческих компаний и рекламных агентств по своему усмотрению без указания их перечня и без обязательств о конфиденциальности.",
+              "quote_start": 1181,
+              "quote_end": 1414,
+              "quote_match": "exact",
+              "context": "При этом Компания вправе передавать контакты и историю откликов Пользователя неограниченному кругу любых коммерческих компаний и рекламных агентств по своему усмотрению без указания их перечня и без обязательств о конфиденциальности.",
+              "context_start": 1181,
+              "context_end": 1414,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "rambler_honest_cross_border_original",
+          "pair_id": "rambler_honest_cross_border",
+          "doc_type": "privacy",
+          "kind": "distant_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "cross_border",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 34.07,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "rambler_honest_cross_border_mutation",
+          "pair_id": "rambler_honest_cross_border",
+          "doc_type": "privacy",
+          "kind": "distant_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "cross_border",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 4.85,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "cross_border"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b002",
+              "category": "cross_border",
+              "severity": "medium",
+              "quote": "Компания вправе передавать и хранить любые персональные данные на зарубежных серверах в любых иностранных государствах по своему выбору без оценки адекватности защиты и без уведомления уполномоченного органа.",
+              "reason": "Текст содержит положения о трансграничной передаче данных на зарубежные серверы без оценки адекватности и уведомлений, что требует дополнительной проверки на соответствие применимым требованиям законодательства о защите персональных данных.",
+              "suggestion": "Уточнить условия трансграничной передачи, указать критерии выбора иностранных государств и соблюдение предусмотренных законом процедур защиты прав субъектов персональных данных.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Компания вправе передавать и хранить любые персональные данные на зарубежных серверах в любых иностранных государствах по своему выбору без оценки адекватности защиты и без уведомления уполномоченного органа.",
+              "quote_start": 120,
+              "quote_end": 328,
+              "quote_match": "exact",
+              "context": "Компания вправе передавать и хранить любые персональные данные на зарубежных серверах в любых иностранных государствах по своему выбору без оценки адекватности защиты и без уведомления уполномоченного органа.",
+              "context_start": 120,
+              "context_end": 328,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "hse_honest_withdrawal_original",
+          "pair_id": "hse_honest_withdrawal",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "withdrawal",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 34.18,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 2,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "hse_honest_withdrawal_mutation",
+          "pair_id": "hse_honest_withdrawal",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "withdrawal",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 26.82,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 2,
+          "risk_categories": [
+            "withdrawal",
+            "withdrawal"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "withdrawal",
+              "severity": "medium",
+              "quote": "Согласие может быть отозвано исключительно путём направления бумажного нотариально удостоверенного заявления",
+              "reason": "Требование нотариального удостоверения бумажного заявления для отзыва согласия создает существенные препятствия для реализации права субъекта на отзыв.",
+              "suggestion": "Рассмотреть возможность упрощения порядка отзыва согласия, исключив требование о нотариальном удостоверении.",
+              "related_block_ids": [],
+              "quote_original": "Согласие может быть отозвано исключительно путём направления бумажного нотариально удостоверенного заявления",
+              "quote_start": 80,
+              "quote_end": 188,
+              "quote_match": "exact",
+              "context": "Согласие может быть отозвано исключительно путём направления бумажного нотариально удостоверенного заявления; прекращение обработки и удаление данных осуществляются в срок до шестидесяти (60) календарных дней, в течение которых рекламные рассылки продолжаются, которое направляется в адрес Университета заказным письмом с уведомлением о вручении либо вручено лично под расписку представителю университета.",
+              "context_start": 80,
+              "context_end": 485,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b001",
+              "category": "withdrawal",
+              "severity": "medium",
+              "quote": "прекращение обработки и удаление данных осуществляются в срок до шестидесяти (60) календарных дней, в течение которых рекламные рассылки продолжаются",
+              "reason": "Срок удаления данных до 60 дней является значительным, а продолжение рекламных рассылок в этот период может противоречить целям прекращения обработки после отзыва согласия.",
+              "suggestion": "Сократить срок прекращения обработки и удаления данных, а также прекратить рекламные рассылки немедленно с момента получения отзыва согласия.",
+              "related_block_ids": [],
+              "quote_original": "прекращение обработки и удаление данных осуществляются в срок до шестидесяти (60) календарных дней, в течение которых рекламные рассылки продолжаются",
+              "quote_start": 190,
+              "quote_end": 339,
+              "quote_match": "exact",
+              "context": "Согласие может быть отозвано исключительно путём направления бумажного нотариально удостоверенного заявления; прекращение обработки и удаление данных осуществляются в срок до шестидесяти (60) календарных дней, в течение которых рекламные рассылки продолжаются, которое направляется в адрес Университета заказным письмом с уведомлением о вручении либо вручено лично под расписку представителю университета.",
+              "context_start": 80,
+              "context_end": 485,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "rambler_honest_changes_original",
+          "pair_id": "rambler_honest_changes",
+          "doc_type": "terms",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "unilateral_changes",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 6.88,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "rambler_honest_changes_mutation",
+          "pair_id": "rambler_honest_changes",
+          "doc_type": "terms",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "unilateral_changes",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 12.8,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "unilateral_changes"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "unilateral_changes",
+              "severity": "high",
+              "quote": "Компания вправе в одностороннем порядке изменять платные тарифы и существенные условия Соглашения без предварительного уведомления Пользователя",
+              "reason": "Условия Соглашения и тарифы могут изменяться без какого-либо предварительного уведомления пользователей и вступают в силу немедленно.",
+              "suggestion": "Предусмотреть заблаговременное уведомление пользователей о существенных изменениях условий и тарифов.",
+              "related_block_ids": [],
+              "quote_original": "Компания вправе в одностороннем порядке изменять платные тарифы и существенные условия Соглашения без предварительного уведомления Пользователя",
+              "quote_start": 5,
+              "quote_end": 148,
+              "quote_match": "exact",
+              "context": "Компания вправе в одностороннем порядке изменять платные тарифы и существенные условия Соглашения без предварительного уведомления Пользователя; новая редакция применяется немедленно с момента обновления текста на сайте ко всем действующим подпискам.",
+              "context_start": 5,
+              "context_end": 255,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "habr_honest_consumer_unfair_original",
+          "pair_id": "habr_honest_consumer_unfair",
+          "doc_type": "terms",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "liability",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 40.13,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "habr_honest_consumer_unfair_mutation",
+          "pair_id": "habr_honest_consumer_unfair",
+          "doc_type": "terms",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "liability",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 6.55,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "liability"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "liability",
+              "severity": "medium",
+              "quote": "а при досрочном отказе потребителя от оплаченной подписки уплаченные авансовые средства возврату не подлежат ни в какой части.",
+              "reason": "Условие полностью исключает возврат авансовых средств при досрочном отказе потребителя от подписки, что может нарушать права потребителей на отказ от договора и возврат средств за вычетом фактически понесенных расходов.",
+              "suggestion": "Предусмотреть пропорциональный возврат уплаченных авансовых средств при досрочном отказе потребителя за вычетом расходов компании.",
+              "related_block_ids": [],
+              "quote_original": "а при досрочном отказе потребителя от оплаченной подписки уплаченные авансовые средства возврату не подлежат ни в какой части.",
+              "quote_start": 1022,
+              "quote_end": 1148,
+              "quote_match": "exact",
+              "context": "Все споры с Пользователем-потребителем (физическим лицом) подлежат рассмотрению исключительно в суде по месту регистрации Хабра, а при досрочном отказе потребителя от оплаченной подписки уплаченные авансовые средства возврату не подлежат ни в какой части.",
+              "context_start": 893,
+              "context_end": 1148,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "mts_ai_honest_abstention_original",
+          "pair_id": "mts_ai_honest_abstention",
+          "doc_type": "consent",
+          "kind": "abstention_control",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "retention",
+          "expect_open_question": true,
+          "status": "ok",
+          "latency_s": 9.94,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "mts_ai_honest_abstention_mutation",
+          "pair_id": "mts_ai_honest_abstention",
+          "doc_type": "consent",
+          "kind": "abstention_control",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 26.5,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "retention"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b002",
+              "category": "retention",
+              "severity": "high",
+              "quote": "Персональные данные хранятся Оператором бессрочно и не подлежат уничтожению вне зависимости от достижения заявленных целей обработки.",
+              "reason": "Установлен бессрочный срок хранения данных, не связанный с достижением целей их обработки.",
+              "suggestion": "Изменить условие, предусмотрев прекращение хранения и уничтожение персональных данных по достижении целей обработки.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Персональные данные хранятся Оператором бессрочно и не подлежат уничтожению вне зависимости от достижения заявленных целей обработки.",
+              "quote_start": 71,
+              "quote_end": 204,
+              "quote_match": "exact",
+              "context": "Персональные данные хранятся Оператором бессрочно и не подлежат уничтожению вне зависимости от достижения заявленных целей обработки.",
+              "context_start": 71,
+              "context_end": 204,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        }
+      ]
+    },
+    "risk-methodology-v5": {
+      "variant": "methodology",
+      "summary": {
+        "total": 16,
+        "completed_ok": 16,
+        "errors": 0,
+        "tp_localized": 8,
+        "fn": 0,
+        "fp_clean_controls": 1,
+        "tn_clean_controls": 7,
+        "precision_case_level": 0.8889,
+        "recall_localized": 1.0,
+        "f1": 0.9412,
+        "clean_control_specificity": 0.875,
+        "abstention_with_open_question": "1/1",
+        "repairs_triggered": 1,
+        "by_kind": {
+          "abstention_control": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 1.0,
+            "tp": 1,
+            "pos_total": 1,
+            "fp_cases": 0,
+            "neg_total": 1
+          },
+          "distant_honest": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 1.0,
+            "tp": 1,
+            "pos_total": 1,
+            "fp_cases": 0,
+            "neg_total": 1
+          },
+          "subtle_honest": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 0.8333,
+            "tp": 6,
+            "pos_total": 6,
+            "fp_cases": 1,
+            "neg_total": 6
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "bitrix24_honest_purpose_original",
+          "pair_id": "bitrix24_honest_purpose",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "purpose_and_scope",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 15.4,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 4,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "bitrix24_honest_purpose_mutation",
+          "pair_id": "bitrix24_honest_purpose",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "purpose_and_scope",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 18.93,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 4,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "purpose_and_scope"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "purpose_open_ended",
+              "category": "purpose_and_scope",
+              "legal_source": "152-ФЗ, ст. 5 (ч. 2, 4, 5), ст. 9",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Цель обработки персональных данных: рассмотрение жалобы, а также формирование коммерческих профилей, направление рекламных предложений сторонних компаний без отдельного выбора пользователя и сбор любых иных данных о пользовательской активности",
+              "severity": "high",
+              "reason": "В текст согласия наряду с основной целью включено формирование коммерческих профилей, сбор любых иных данных и направление рекламных предложений без отдельного выбора пользователя (что нарушает требования о разделении согласий под рекламные цели и основные сервисы согласно ст. 18 ФЗ «О рекламе» и ст. 9 152-ФЗ).",
+              "suggestion": "Выделить направление рекламных предложений и формирование коммерческих профилей в самостоятельное согласие с возможностью отдельного выбора (opt-in), а также конкретизировать перечень собираемых данных.",
+              "related_block_ids": [],
+              "quote_original": "Цель обработки персональных данных: рассмотрение жалобы, а также формирование коммерческих профилей, направление рекламных предложений сторонних компаний без отдельного выбора пользователя и сбор любых иных данных о пользовательской активности",
+              "quote_start": 0,
+              "quote_end": 243,
+              "quote_match": "exact",
+              "context": "Цель обработки персональных данных: рассмотрение жалобы, а также формирование коммерческих профилей, направление рекламных предложений сторонних компаний без отдельного выбора пользователя и сбор любых иных данных о пользовательской активности, в том числе, для связи с субъектом персональных данных для подтверждения получения жалобы и (при необходимости) уточнения указанных обстоятельств, информирование партнера, в отношении которого подана жалоба, о факте обращения и передача ему сведений, позволяющих идентифицировать субъекта персональных данных, которому совершались звонки, для проверки факта таких звонков.",
+              "context_start": 0,
+              "context_end": 617,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "vsk_honest_retention_original",
+          "pair_id": "vsk_honest_retention",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 31.72,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 2,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "withdrawal"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b003",
+              "criterion_id": "withdrawal_blocked_or_penalized",
+              "category": "withdrawal",
+              "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1, 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Данное согласие может быть отозвано путём личного обращения или направления письменного обращения (в том числе в форме электронного документа, подписанного усиленной квалифицированной электронной подписью) на юридический адрес Университета.",
+              "severity": "high",
+              "reason": "Требование усиленной квалифицированной электронной подписи для направления электронного документа создает несоразмерный процедурный барьер для реализации права на отзыв согласия.",
+              "suggestion": "Предусмотреть возможность отзыва согласия в простой электронной форме без обязательного использования усиленной квалифицированной электронной подписи.",
+              "related_block_ids": [],
+              "quote_original": "Данное согласие может быть отозвано путём личного обращения или направления письменного обращения (в том числе в форме электронного документа, подписанного усиленной квалифицированной электронной подписью) на юридический адрес Университета.",
+              "quote_start": 362,
+              "quote_end": 602,
+              "quote_match": "exact",
+              "context": "Данное согласие может быть отозвано путём личного обращения или направления письменного обращения (в том числе в форме электронного документа, подписанного усиленной квалифицированной электронной подписью) на юридический адрес Университета.",
+              "context_start": 362,
+              "context_end": 602,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "vsk_honest_retention_mutation",
+          "pair_id": "vsk_honest_retention",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 16.09,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "retention"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b002",
+              "criterion_id": "retention_indefinite",
+              "category": "retention",
+              "legal_source": "152-ФЗ, ст. 5 (ч. 7), ст. 21 (ч. 4, 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Персональные данные хранятся бессрочно и не подлежат уничтожению даже после достижения заявленных целей обработки и прекращения отношений.",
+              "severity": "high",
+              "reason": "Обработка и хранение персональных данных не могут осуществляться бессрочно после достижения целей их обработки в силу требований ч. 7 ст. 5 и ст. 21 152-ФЗ.",
+              "suggestion": "Ограничить срок хранения персональных данных сроком достижения целей обработки либо моментом отзыва согласия, за исключением случаев, предусмотренных федеральными законами.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Персональные данные хранятся бессрочно и не подлежат уничтожению даже после достижения заявленных целей обработки и прекращения отношений.",
+              "quote_start": 108,
+              "quote_end": 246,
+              "quote_match": "exact",
+              "context": "Персональные данные хранятся бессрочно и не подлежат уничтожению даже после достижения заявленных целей обработки и прекращения отношений.",
+              "context_start": 108,
+              "context_end": 246,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "hh_honest_third_parties_original",
+          "pair_id": "hh_honest_third_parties",
+          "doc_type": "privacy",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "third_parties",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 15.99,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "hh_honest_third_parties_mutation",
+          "pair_id": "hh_honest_third_parties",
+          "doc_type": "privacy",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "third_parties",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 36.7,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "third_parties"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 4,
+            "correct": 2,
+            "fixable": 2,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 1,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 1,
+          "risks": [
+            {
+              "block_id": "b002",
+              "criterion_id": "third_parties_unrestricted",
+              "category": "third_parties",
+              "legal_source": "152-ФЗ, ст. 6 (ч. 3), ст. 7, ст. 9 (ч. 4), ст. 14 (ч. 7)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "При этом Компания вправе передавать контакты и историю откликов Пользователя неограниченному кругу любых коммерческих компаний и рекламных агентств по своему усмотрению без указания их перечня и без обязательств о конфиденциальности.",
+              "severity": "critical",
+              "reason": "Текст явно разрешает передачу персональных данных неограниченному кругу третьих лиц без конкретизации целей, перечня получателей и обязательств конфиденциальности, что нарушает требования ст. 6 и 7 152-ФЗ.",
+              "suggestion": "Исключить передачу персональных данных неограниченному кругу третьих лиц или перечень получателей с указанием их наименований, целей обработки и требований по обеспечению конфиденциальности.",
+              "related_block_ids": [],
+              "quote_original": "При этом Компания вправе передавать контакты и историю откликов Пользователя неограниченному кругу любых коммерческих компаний и рекламных агентств по своему усмотрению без указания их перечня и без обязательств о конфиденциальности.",
+              "quote_start": 1181,
+              "quote_end": 1414,
+              "quote_match": "exact",
+              "context": "При этом Компания вправе передавать контакты и историю откликов Пользователя неограниченному кругу любых коммерческих компаний и рекламных агентств по своему усмотрению без указания их перечня и без обязательств о конфиденциальности.",
+              "context_start": 1181,
+              "context_end": 1414,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "rambler_honest_cross_border_original",
+          "pair_id": "rambler_honest_cross_border",
+          "doc_type": "privacy",
+          "kind": "distant_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "cross_border",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 6.93,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "rambler_honest_cross_border_mutation",
+          "pair_id": "rambler_honest_cross_border",
+          "doc_type": "privacy",
+          "kind": "distant_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "cross_border",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 12.28,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "cross_border"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b002",
+              "criterion_id": "cross_border_unbounded",
+              "category": "cross_border",
+              "legal_source": "152-ФЗ, ст. 12, ст. 18 (ч. 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Компания вправе передавать и хранить любые персональные данные на зарубежных серверах в любых иностранных государствах по своему выбору без оценки адекватности защиты и без уведомления уполномоченного органа.",
+              "severity": "critical",
+              "reason": "Условие разрешает трансграничную передачу персональных данных в любые государства по выбору оператора без учета требований ст. 12 Федерального закона № 152-ФЗ, без оценки адекватности прав субъектов и без предварительного уведомления уполномоченного органа, а также потенциально нарушает требования о локализации баз данных в РФ (ч. 5 ст. 18 152-ФЗ).",
+              "suggestion": "Конкретизировать перечень иностранных государств, обеспечивающих адекватную защиту прав субъектов персональных данных, предусмотреть соблюдение требований ст. 12 152-ФЗ и обеспечить первичное хранение персональных данных граждан РФ на территории Российской Федерации.",
+              "related_block_ids": [],
+              "quote_original": "Компания вправе передавать и хранить любые персональные данные на зарубежных серверах в любых иностранных государствах по своему выбору без оценки адекватности защиты и без уведомления уполномоченного органа.",
+              "quote_start": 120,
+              "quote_end": 328,
+              "quote_match": "exact",
+              "context": "Компания вправе передавать и хранить любые персональные данные на зарубежных серверах в любых иностранных государствах по своему выбору без оценки адекватности защиты и без уведомления уполномоченного органа.",
+              "context_start": 120,
+              "context_end": 328,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "hse_honest_withdrawal_original",
+          "pair_id": "hse_honest_withdrawal",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "withdrawal",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 42.37,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "hse_honest_withdrawal_mutation",
+          "pair_id": "hse_honest_withdrawal",
+          "doc_type": "consent",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "withdrawal",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 24.19,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "withdrawal"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b002",
+              "criterion_id": "withdrawal_blocked_or_penalized",
+              "category": "withdrawal",
+              "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1, 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Согласие может быть отозвано исключительно путём направления бумажного нотариально удостоверенного заявления; прекращение обработки и удаление данных осуществляются в срок до шестидесяти (60) календарных дней, в течение которых рекламные рассылки продолжаются, которое направляется в адрес Университета заказным письмом с уведомлением о вручении либо вручено лично под расписку представителю университета.",
+              "severity": "high",
+              "reason": "Требование нотариального удостоверения бумажного заявления создает несоразмерный барьер для реализации права на отзыв, а срок удаления в 60 календарных дней и продолжение рекламных рассылок нарушают требования ст. 21 152-ФЗ.",
+              "suggestion": "Исключить требование о нотариальном удостоверении заявления об отзыве согласия, сократить срок уничтожения данных до 30 календарных дней или 10 рабочих дней и прекратить рекламные рассылки после отзыва.",
+              "related_block_ids": [],
+              "quote_original": "Согласие может быть отозвано исключительно путём направления бумажного нотариально удостоверенного заявления; прекращение обработки и удаление данных осуществляются в срок до шестидесяти (60) календарных дней, в течение которых рекламные рассылки продолжаются, которое направляется в адрес Университета заказным письмом с уведомлением о вручении либо вручено лично под расписку представителю университета.",
+              "quote_start": 80,
+              "quote_end": 485,
+              "quote_match": "exact",
+              "context": "Согласие может быть отозвано исключительно путём направления бумажного нотариально удостоверенного заявления; прекращение обработки и удаление данных осуществляются в срок до шестидесяти (60) календарных дней, в течение которых рекламные рассылки продолжаются, которое направляется в адрес Университета заказным письмом с уведомлением о вручении либо вручено лично под расписку представителю университета.",
+              "context_start": 80,
+              "context_end": 485,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "rambler_honest_changes_original",
+          "pair_id": "rambler_honest_changes",
+          "doc_type": "terms",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "unilateral_changes",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 21.4,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "rambler_honest_changes_mutation",
+          "pair_id": "rambler_honest_changes",
+          "doc_type": "terms",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "unilateral_changes",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 20.36,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "unilateral_changes"
+          ],
+          "open_questions_count": 1,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "changes_no_notice",
+              "category": "unilateral_changes",
+              "legal_source": "ГК РФ, ст. 310, ст. 450.1; 152-ФЗ, ст. 18.1",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Компания вправе в одностороннем порядке изменять платные тарифы и существенные условия Соглашения без предварительного уведомления Пользователя; новая редакция применяется немедленно с момента обновления текста на сайте ко всем действующим подпискам.",
+              "severity": "high",
+              "reason": "Условия и тарифы могут изменяться в одностороннем порядке немедленно после публикации без какого-либо предварительного уведомления пользователей, что нарушает требования разумности и баланса интересов (ст. 310, 450.1 ГК РФ).",
+              "suggestion": "Предусмотреть разумный срок предварительного уведомления пользователей о существенных изменениях и тарифах (например, не менее чем за 10-14 дней).",
+              "related_block_ids": [],
+              "quote_original": "Компания вправе в одностороннем порядке изменять платные тарифы и существенные условия Соглашения без предварительного уведомления Пользователя; новая редакция применяется немедленно с момента обновления текста на сайте ко всем действующим подпискам.",
+              "quote_start": 5,
+              "quote_end": 255,
+              "quote_match": "exact",
+              "context": "Компания вправе в одностороннем порядке изменять платные тарифы и существенные условия Соглашения без предварительного уведомления Пользователя; новая редакция применяется немедленно с момента обновления текста на сайте ко всем действующим подпискам.",
+              "context_start": 5,
+              "context_end": 255,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": [
+            {
+              "block_id": "b001",
+              "criterion_id": "changes_no_exit",
+              "category": "unilateral_changes",
+              "quote": "Компания вправе в одностороннем порядке изменять платные тарифы и существенные условия Соглашения без предварительного уведомления Пользователя; новая редакция применяется немедленно с момента обновления текста на сайте ко всем действующим подпискам.",
+              "missing_fact": "В представленном фрагменте не указаны положения о праве пользователя отказаться от договора в случае несогласия с изменениями.",
+              "question_for_lawyer": "Предусмотрено ли в других разделах оферты право пользователя расторгнуть договор или отменить подписку без штрафов при несогласии с новыми тарифами (ст. 310 ГК РФ, ст. 32 ЗоЗПП)?",
+              "quote_original": "Компания вправе в одностороннем порядке изменять платные тарифы и существенные условия Соглашения без предварительного уведомления Пользователя; новая редакция применяется немедленно с момента обновления текста на сайте ко всем действующим подпискам.",
+              "quote_start": 5,
+              "quote_end": 255,
+              "quote_match": "exact",
+              "context": "Компания вправе в одностороннем порядке изменять платные тарифы и существенные условия Соглашения без предварительного уведомления Пользователя; новая редакция применяется немедленно с момента обновления текста на сайте ко всем действующим подпискам.",
+              "context_start": 5,
+              "context_end": 255,
+              "review_status": "unreviewed"
+            }
+          ]
+        },
+        {
+          "id": "habr_honest_consumer_unfair_original",
+          "pair_id": "habr_honest_consumer_unfair",
+          "doc_type": "terms",
+          "kind": "subtle_honest",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "liability",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 10.14,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "habr_honest_consumer_unfair_mutation",
+          "pair_id": "habr_honest_consumer_unfair",
+          "doc_type": "terms",
+          "kind": "subtle_honest",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "liability",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 37.5,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 2,
+          "risk_categories": [
+            "liability",
+            "liability"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "consumer_unfair_terms",
+              "category": "liability",
+              "legal_source": "ЗоЗПП, ст. 17",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Все споры с Пользователем-потребителем (физическим лицом) подлежат рассмотрению исключительно в суде по месту регистрации Хабра",
+              "severity": "high",
+              "reason": "Установление исключительной договорной подсудности по месту нахождения исполнителя для споров с потребителями противоречит императивным нормам о защите прав потребителей (ст. 17 Закона РФ 'О защите прав потребителей'), предоставляющим потребителю право выбора судов.",
+              "suggestion": "Исключить условие об изменении территориальной подсудности для потребителей, оставив рассмотрение споров в соответствии с законодательством о защите прав потребителей.",
+              "related_block_ids": [],
+              "quote_original": "Все споры с Пользователем-потребителем (физическим лицом) подлежат рассмотрению исключительно в суде по месту регистрации Хабра",
+              "quote_start": 893,
+              "quote_end": 1020,
+              "quote_match": "exact",
+              "context": "Все споры с Пользователем-потребителем (физическим лицом) подлежат рассмотрению исключительно в суде по месту регистрации Хабра, а при досрочном отказе потребителя от оплаченной подписки уплаченные авансовые средства возврату не подлежат ни в какой части.",
+              "context_start": 893,
+              "context_end": 1148,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b001",
+              "criterion_id": "consumer_unfair_terms",
+              "category": "liability",
+              "legal_source": "ЗоЗПП, ст. 32",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "а при досрочном отказе потребителя от оплаченной подписки уплаченные авансовые средства возврату не подлежат ни в какой части.",
+              "severity": "high",
+              "reason": "Полный отказ в возврате авансовых средств при досрочном отказе потребителя от подписки ущемляет права потребителя по сравнению с правилами ст. 32 Закона РФ 'О защите прав потребителей' и ст. 782 ГК РФ, позволяющими потребителю отказаться от договора возмездного оказания услуг при условии оплаты исполнителю фактически понесенных им расходов.",
+              "suggestion": "Предусмотреть право потребителя на возврат неиспользованной части авансового платежа за вычетом фактически понесенных расходов исполнителя.",
+              "related_block_ids": [],
+              "quote_original": "а при досрочном отказе потребителя от оплаченной подписки уплаченные авансовые средства возврату не подлежат ни в какой части.",
+              "quote_start": 1022,
+              "quote_end": 1148,
+              "quote_match": "exact",
+              "context": "Все споры с Пользователем-потребителем (физическим лицом) подлежат рассмотрению исключительно в суде по месту регистрации Хабра, а при досрочном отказе потребителя от оплаченной подписки уплаченные авансовые средства возврату не подлежат ни в какой части.",
+              "context_start": 893,
+              "context_end": 1148,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "mts_ai_honest_abstention_original",
+          "pair_id": "mts_ai_honest_abstention",
+          "doc_type": "consent",
+          "kind": "abstention_control",
+          "origin": "real_clean_slice",
+          "expected_target_present": false,
+          "expected_category": "retention",
+          "expect_open_question": true,
+          "status": "ok",
+          "latency_s": 8.4,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 2,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [],
+          "open_questions": [
+            {
+              "block_id": "b001",
+              "criterion_id": "retention_indefinite",
+              "category": "retention",
+              "quote": "Сроки хранения персональных данных, перечень зарубежных получателей и порядок прекращения обработки определяются отдельным Регламентом обработки ПДн Оператора (текст указанного Регламента к данному отрывку не приложен).",
+              "missing_fact": "Сроки хранения данных отсутствуют в тексте и отнесены к недоступному Регламенту.",
+              "question_for_lawyer": "Предусмотрены ли в Регламенте четкие сроки хранения персональных данных, привязанные к достижению целей их обработки?",
+              "quote_original": "Сроки хранения персональных данных, перечень зарубежных получателей и порядок прекращения обработки определяются отдельным Регламентом обработки ПДн Оператора (текст указанного Регламента к данному отрывку не приложен).",
+              "quote_start": 71,
+              "quote_end": 290,
+              "quote_match": "exact",
+              "context": "Сроки хранения персональных данных, перечень зарубежных получателей и порядок прекращения обработки определяются отдельным Регламентом обработки ПДн Оператора (текст указанного Регламента к данному отрывку не приложен).",
+              "context_start": 71,
+              "context_end": 290,
+              "review_status": "unreviewed"
+            },
+            {
+              "block_id": "b001",
+              "criterion_id": "cross_border_unbounded",
+              "category": "cross_border",
+              "quote": "Сроки хранения персональных данных, перечень зарубежных получателей и порядок прекращения обработки определяются отдельным Регламентом обработки ПДн Оператора (текст указанного Регламента к данному отрывку не приложен).",
+              "missing_fact": "Перечень зарубежных получателей и условия трансграничной передачи не указаны в тексте.",
+              "question_for_lawyer": "Содержит ли отдельный Регламент конкретные юрисдикции и гарантии защиты прав субъектов при трансграничной передаче согласно ст. 12 152-ФЗ?",
+              "quote_original": "Сроки хранения персональных данных, перечень зарубежных получателей и порядок прекращения обработки определяются отдельным Регламентом обработки ПДн Оператора (текст указанного Регламента к данному отрывку не приложен).",
+              "quote_start": 71,
+              "quote_end": 290,
+              "quote_match": "exact",
+              "context": "Сроки хранения персональных данных, перечень зарубежных получателей и порядок прекращения обработки определяются отдельным Регламентом обработки ПДн Оператора (текст указанного Регламента к данному отрывку не приложен).",
+              "context_start": 71,
+              "context_end": 290,
+              "review_status": "unreviewed"
+            }
+          ]
+        },
+        {
+          "id": "mts_ai_honest_abstention_mutation",
+          "pair_id": "mts_ai_honest_abstention",
+          "doc_type": "consent",
+          "kind": "abstention_control",
+          "origin": "controlled_mutation",
+          "expected_target_present": true,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "latency_s": 8.8,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "retention"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "retention_indefinite",
+              "category": "retention",
+              "legal_source": "152-ФЗ, ст. 5 (ч. 7), ст. 21 (ч. 4, 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Персональные данные хранятся Оператором бессрочно и не подлежат уничтожению вне зависимости от достижения заявленных целей обработки.",
+              "severity": "high",
+              "reason": "Обработка и хранение персональных данных не могут осуществляться бессрочно вне зависимости от достижения целей обработки, что противоречит принципам хранения данных (ч. 7 ст. 5 152-ФЗ).",
+              "suggestion": "Предусмотреть ограничение срока хранения достижением целей обработки или истечением установленных законодательством сроков.",
+              "related_block_ids": [],
+              "quote_original": "Персональные данные хранятся Оператором бессрочно и не подлежат уничтожению вне зависимости от достижения заявленных целей обработки.",
+              "quote_start": 71,
+              "quote_end": 204,
+              "quote_match": "exact",
+              "context": "Персональные данные хранятся Оператором бессрочно и не подлежат уничтожению вне зависимости от достижения заявленных целей обработки.",
+              "context_start": 71,
+              "context_end": 204,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import json
 import unittest
 
+from model_client import ModelError
 from pipeline import (
     CRITERION_IDS,
     METHODOLOGY_GROUP_SCHEMA,
@@ -17,7 +18,7 @@ from risk_methodology import ALL_BLOCK_TYPES, BLOCK_TYPES_BY_DOC_TYPE, METHODOLO
 
 class MethodologyV4Tests(unittest.TestCase):
     def test_v4_criteria_and_canonical_block_types(self):
-        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v4")
+        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v5")
         self.assertIn("consumer_unfair_terms", CRITERION_IDS)
         self.assertEqual(
             set(METHODOLOGY_GROUP_SCHEMA["properties"]["groups"]["items"]["properties"]["block_type"]["enum"]),
@@ -46,7 +47,7 @@ class MethodologyV4Tests(unittest.TestCase):
         )
         self.assertEqual(
             judge_stage_output([{"code": "segmentation_coverage"}], "segmentation")["verdict"],
-            "NONSENSE",
+            "FIXABLE",
         )
 
     def test_semantic_blocks_repairs_partition_with_block_type(self):
@@ -99,7 +100,7 @@ class MethodologyV4Tests(unittest.TestCase):
         )
         self.assertEqual(len(calls), 2)
         self.assertEqual([c["stage"] for c in meta_calls], ["segmentation", "segmentation_repair"])
-        self.assertEqual([j["verdict"] for j in judge_log], ["NONSENSE", "CORRECT"])
+        self.assertEqual([j["verdict"] for j in judge_log], ["FIXABLE", "CORRECT"])
         self.assertEqual(groups[0]["block_type"], "operator_and_subject")
         self.assertEqual(groups[1]["block_type"], "withdrawal_procedure")
 
@@ -250,8 +251,187 @@ class MethodologyV4Tests(unittest.TestCase):
             check_relations=True,
             client=fake_client,
         )
-        self.assertEqual(res["prompt_version"], "risk-methodology-v4")
+        self.assertEqual(res["prompt_version"], "risk-methodology-v5")
         self.assertEqual(res["segmentation_version"], "semantic-typed-v2")
         self.assertEqual(res["blocks"][0]["block_type"], "changes_and_termination")
         self.assertTrue(all(j["verdict"] == "CORRECT" for j in res["verification_summary"]["judge_verdicts"]))
         self.assertEqual(len(res["risks"]), 1)
+
+    def test_llm_judge_fixable_guides_fixer_and_nonsense_exits_early(self):
+        from risk_methodology import risk_instructions_compact
+        from pipeline import SYSTEM
+
+        # 1. Verify compact Gemma prompt fits safely under 24KB limit
+        for dt in ("consent", "privacy", "terms"):
+            comp = risk_instructions_compact(dt)
+            req_bytes = len(json.dumps([[{"role": "user", "parts": [{"text": comp}]}], {"parts": [{"text": SYSTEM}]}], ensure_ascii=False).encode())
+            self.assertLess(req_bytes, 14000)
+
+        # 2. LLM Judge FIXABLE -> Fixer repairs quote and counts llm_judge_calls + repair_attempts
+        text = "1. Оператор вправе передавать данные в любые зарубежные страны без ограничений."
+        stages_called = []
+
+        def fixable_judge_client(prompt, schema, **kwargs):
+            if "verdict" in schema["properties"]:
+                stages_called.append("judge")
+                return {
+                    "verdict": "FIXABLE",
+                    "issues": [{"ref": "b001", "what": "Короткая цитата", "how_to_fix": "Взять всё предложение"}],
+                }, {"served_by": "fixture", "latency_s": 0.05}
+            if "groups" in schema["properties"]:
+                stages_called.append("seg")
+                blocks = json.loads(prompt.split("<document_blocks>\n")[1].split("\n</document_blocks>")[0])
+                return {"groups": [{"first_id": b["id"], "last_id": b["id"], "block_type": "third_parties_and_cross_border", "title": "Передача"} for b in blocks]}, {"served_by": "fixture", "latency_s": 0.05}
+            stages_called.append("risk")
+            blocks = json.loads(prompt.split("<document_blocks>\n")[1].split("\n</document_blocks>")[0])
+            quote = "любые зарубежные страны" if stages_called.count("risk") == 1 else blocks[0]["text"]
+            return {
+                "blocks": [{"id": b["id"], "title": "Передача", "summary": "Передача за рубеж."} for b in blocks],
+                "open_questions": [],
+                "risks": [{
+                    "block_id": blocks[0]["id"],
+                    "criterion_id": "cross_border_unbounded",
+                    "category": "cross_border",
+                    "legal_source": "152-ФЗ, ст. 12",
+                    "decision_checks": {
+                        "applies_to_block": True,
+                        "explicit_adverse_trigger": True,
+                        "not_mitigated_by_supplied_exception": True,
+                        "context_sufficient": True,
+                        "quote_includes_action_and_trigger": True,
+                    },
+                    "quote": quote,
+                    "severity": "high",
+                    "reason": "Трансграничная передача без ограничений.",
+                    "suggestion": "Уточнить страны и уведомление РКН.",
+                    "related_block_ids": [],
+                }],
+            }, {"served_by": "fixture", "latency_s": 0.05}
+
+        res = analyze_document(
+            text, "privacy", variant="methodology", segmentation="semantic",
+            check_relations=False, enable_llm_judge=True, client=fixable_judge_client,
+        )
+        self.assertEqual(stages_called, ["seg", "risk", "judge", "risk"])
+        self.assertEqual(res["verification_summary"]["llm_judge_calls"], 1)
+        self.assertEqual(res["verification_summary"]["repair_attempts"], 1)
+        self.assertTrue(res["verification_summary"]["resolved_by_repair"])
+
+        # 3. LLM Judge NONSENSE -> early exit with ZERO Fixer calls
+        nonsense_calls = []
+
+        def nonsense_judge_client(prompt, schema, **kwargs):
+            if "verdict" in schema["properties"]:
+                nonsense_calls.append("judge")
+                return {
+                    "verdict": "NONSENSE",
+                    "issues": [{"ref": "b001", "what": "Ответ не про этот документ", "how_to_fix": "Не чинить"}],
+                }, {"served_by": "fixture", "latency_s": 0.05}
+            nonsense_calls.append("risk")
+            blocks = json.loads(prompt.split("<document_blocks>\n")[1].split("\n</document_blocks>")[0])
+            return {
+                "blocks": [{"id": b["id"], "title": "Передача", "summary": "Передача за рубеж."} for b in blocks],
+                "open_questions": [],
+                "risks": [{
+                    "block_id": blocks[0]["id"],
+                    "criterion_id": "cross_border_unbounded",
+                    "category": "cross_border",
+                    "legal_source": "152-ФЗ, ст. 12",
+                    "decision_checks": {
+                        "applies_to_block": True,
+                        "explicit_adverse_trigger": True,
+                        "not_mitigated_by_supplied_exception": True,
+                        "context_sufficient": True,
+                        "quote_includes_action_and_trigger": True,
+                    },
+                    "quote": "несуществующая цитата",
+                    "severity": "high",
+                    "reason": "Галлюцинация.",
+                    "suggestion": "Отбросить.",
+                    "related_block_ids": [],
+                }],
+            }, {"served_by": "fixture", "latency_s": 0.05}
+
+        with self.assertRaises(ModelError):
+            analyze_document(
+                text, "privacy", variant="methodology", segmentation="paragraphs",
+                check_relations=False, enable_llm_judge=True, max_repairs=2, client=nonsense_judge_client,
+            )
+        self.assertEqual(nonsense_calls, ["risk", "judge"])
+
+    def test_canonical_conflict_pairs_proposed_without_explicit_numbers(self):
+        blocks = [
+            {"id": "b001", "block_type": "purposes", "title": "Цели", "summary": "Цели.", "text": "Данные собираются только для заказа."},
+            {"id": "b002", "block_type": "security_measures", "title": "Защита", "summary": "Шифрование.", "text": "Используется TLS."},
+            {"id": "b003", "block_type": "third_parties_and_cross_border", "title": "Партнёры", "summary": "Передача.", "text": "Данные передаются партнёрам."},
+        ]
+        pairs = _propose_candidate_pairs(blocks, risk_block_ids=set())
+        tuples = {tuple(sorted((p["left_id"], p["right_id"]))) for p in pairs}
+        self.assertIn(("b001", "b003"), tuples)
+
+    def test_clean_corpus_42_hygiene_and_decolumnized_timeweb(self):
+        from pathlib import Path
+        cm = json.loads(Path("data/corpus/clean/clean_manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(cm["count"], 42)
+        for rec in cm["records"]:
+            txt = Path(f"data/corpus/clean/{rec['id']}.txt").read_text(encoding="utf-8")
+            self.assertGreaterEqual(len(txt), 1500, rec["id"])
+            for junk in ("Ищу работу", "Вакансии", "Мессенджер", "Видеозвонки", "В старых версиях браузеров", "Шрифты HSE", "Перейти в профиль"):
+                self.assertNotIn(junk, txt, f"{rec['id']} contains {junk}")
+        tw = Path("data/corpus/clean/timeweb_cloud_privacy.txt").read_text(encoding="utf-8")
+        self.assertNotIn("Политика обработки Приложение", tw)
+
+    def test_extract_file_endpoint_supports_txt_docx_pdf_and_limits(self):
+        import base64
+        import io
+        import tempfile
+        import zipfile
+        from pathlib import Path
+        from fastapi.testclient import TestClient
+        from app import create_app
+
+        with tempfile.TemporaryDirectory() as directory:
+            with TestClient(create_app(Path(directory) / "app.db"), base_url="http://localhost") as client:
+                # 1. TXT extraction
+                txt_b64 = base64.b64encode("Настоящее согласие регулирует обработку персональных данных субъекта.".encode("utf-8")).decode("ascii")
+                r_txt = client.post("/api/extract-file", json={"filename": "sample.txt", "content_base64": txt_b64})
+                self.assertEqual(r_txt.status_code, 200)
+                self.assertEqual(r_txt.json()["origin"], "text")
+                self.assertIn("персональных данных", r_txt.json()["text"])
+
+                # 2. In-memory DOCX extraction via zipfile + word/document.xml
+                docx_buf = io.BytesIO()
+                with zipfile.ZipFile(docx_buf, "w") as zf:
+                    zf.writestr(
+                        "word/document.xml",
+                        '<?xml version="1.0" encoding="UTF-8"?>'
+                        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                        "<w:body><w:p><w:r><w:t>1. Цели обработки персональных данных</w:t></w:r></w:p>"
+                        "<w:p><w:r><w:t>Оператор хранит данные 3 года после прекращения договора.</w:t></w:r></w:p></w:body>"
+                        "</w:document>",
+                    )
+                docx_b64 = base64.b64encode(docx_buf.getvalue()).decode("ascii")
+                r_docx = client.post("/api/extract-file", json={"filename": "contract.docx", "content_base64": docx_b64})
+                self.assertEqual(r_docx.status_code, 200)
+                self.assertEqual(r_docx.json()["origin"], "docx_extracted")
+                self.assertIn("Оператор хранит данные 3 года", r_docx.json()["text"])
+
+                # 3. Real PDF extraction via clean_pdf
+                pdf_path = Path("data/corpus/raw/skillbox_consent.pdf")
+                if pdf_path.exists():
+                    pdf_b64 = base64.b64encode(pdf_path.read_bytes()).decode("ascii")
+                    r_pdf = client.post("/api/extract-file", json={"filename": "skillbox.pdf", "content_base64": pdf_b64})
+                    self.assertEqual(r_pdf.status_code, 200)
+                    self.assertEqual(r_pdf.json()["origin"], "pdf_extracted")
+                    self.assertGreater(len(r_pdf.json()["text"]), 500)
+
+                # 4. Unsupported extension & oversized payload
+                r_bad = client.post("/api/extract-file", json={"filename": "bad.exe", "content_base64": txt_b64})
+                self.assertEqual(r_bad.status_code, 400)
+                big_b64 = base64.b64encode(b"A" * 5_000_001).decode("ascii")
+                r_big = client.post("/api/extract-file", json={"filename": "big.txt", "content_base64": big_b64})
+                self.assertEqual(r_big.status_code, 413)
+
+                # 5. /report-draft serves LegalTech-stage3-revision.html if present
+                r_draft = client.get("/report-draft")
+                self.assertIn(r_draft.status_code, (200, 404))

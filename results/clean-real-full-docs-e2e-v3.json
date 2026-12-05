@@ -1,0 +1,1683 @@
+{
+  "benchmark": "clean-real-full-docs-e2e-v3",
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite",
+  "summary": {
+    "docs_count": 6,
+    "completed_ok": 6,
+    "partial_count": 0,
+    "error_count": 0,
+    "relations_completed": 6,
+    "total_relations_found": 25,
+    "total_risks_flagged": 5,
+    "total_open_questions": 9
+  },
+  "docs": [
+    {
+      "id": "skillbox_consent",
+      "doc_type": "consent",
+      "text_len": 3965,
+      "status": "ok",
+      "latency_s": 64.84,
+      "blocks_count": 10,
+      "block_types": [
+        "operator_and_subject",
+        "purposes",
+        "data_categories",
+        "processing_actions",
+        "data_categories",
+        "processing_actions",
+        "third_parties_and_cross_border",
+        "term_and_retention",
+        "withdrawal_procedure",
+        "term_and_retention"
+      ],
+      "risks_count": 0,
+      "risk_categories": [],
+      "open_questions_count": 0,
+      "relations_count": 3,
+      "relation_review": {
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 10,
+        "candidate_pairs_reviewed": 10,
+        "index_blocks": 10,
+        "risk_blocks_indexed": 0,
+        "total_blocks": 10,
+        "exhaustive": false,
+        "dropped_invalid_edges": 0
+      },
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 0,
+        "resolved_by_repair": false,
+        "llm_judge_calls": 0,
+        "early_exits_nonsense": 0,
+        "judge_verdicts": [
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          }
+        ],
+        "judge_totals": {
+          "total_checks": 12,
+          "correct": 12,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 0,
+          "llm_judge_calls": 0,
+          "early_exits_nonsense": 0
+        }
+      },
+      "risks": [],
+      "open_questions": [],
+      "relations": [
+        {
+          "left_id": "b003",
+          "right_id": "b010",
+          "kind": "exception",
+          "left_quote": "2. Согласие предоставляется в целях обработки следующих моих персональных\nданных с целью консультации",
+          "right_quote": "6. В случае отзыва мной или моим представителем Согласия, Оператор вправе\nпродолжить обработку персональных данных без соответствующего Согласия\nпри наличии оснований, указанных в пунктах 2-11 части 1 статьи 6",
+          "explanation": "Общее правило о предоставлении согласия для конкретной цели консультации квалифицируется исключением, позволяющим оператору продолжить обработку данных после отзыва согласия при наличии законных оснований.",
+          "left_start": 871,
+          "left_end": 972,
+          "right_start": 3382,
+          "right_end": 3591,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b009",
+          "right_id": "b010",
+          "kind": "exception",
+          "left_quote": "5. Согласие может быть отозвано мной или моим представителем одним из\nследующих способов",
+          "right_quote": "6. В случае отзыва мной или моим представителем Согласия, Оператор вправе\nпродолжить обработку персональных данных без соответствующего Согласия\nпри наличии оснований, указанных в пунктах 2-11 части 1 статьи 6",
+          "explanation": "Пункт о порядке отзыва согласия квалифицируется положением следующего пункта, согласно которому оператор может продолжить обработку данных при наличии законных оснований даже после отзыва.",
+          "left_start": 2901,
+          "left_end": 2989,
+          "right_start": 3382,
+          "right_end": 3591,
+          "id": "relation-2",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b005",
+          "right_id": "b007",
+          "kind": "dependency",
+          "left_quote": "2.2.2. Цель обработки персональных данных: направление сообщений рекламного\nхарактера; информационных рассылок, предоставление информации рекламного\nхарактера в устном и письменном виде.",
+          "right_quote": "3. Третьи лица, которые обрабатывают персональные данные по поручению\nОператора для указанных в настоящем Согласии целей:",
+          "explanation": "Перечисление третьих лиц в пункте 3 непосредственно зависит от целей обработки персональных данных, указанных в пункте 2.2.2.",
+          "left_start": 1763,
+          "left_end": 1949,
+          "right_start": 2221,
+          "right_end": 2342,
+          "id": "relation-3",
+          "review_status": "unreviewed"
+        }
+      ]
+    },
+    {
+      "id": "cloudru_consent",
+      "doc_type": "consent",
+      "text_len": 5989,
+      "status": "ok",
+      "latency_s": 130.28,
+      "blocks_count": 10,
+      "block_types": [
+        "operator_and_subject",
+        "processing_actions",
+        "data_categories",
+        "purposes",
+        "term_and_retention",
+        "withdrawal_procedure",
+        "rights_and_obligations",
+        "third_parties_and_cross_border",
+        "withdrawal_procedure",
+        "term_and_retention"
+      ],
+      "risks_count": 0,
+      "risk_categories": [],
+      "open_questions_count": 0,
+      "relations_count": 4,
+      "relation_review": {
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 10,
+        "candidate_pairs_reviewed": 10,
+        "index_blocks": 10,
+        "risk_blocks_indexed": 0,
+        "total_blocks": 10,
+        "exhaustive": false,
+        "dropped_invalid_edges": 1
+      },
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 1,
+        "resolved_by_repair": false,
+        "llm_judge_calls": 1,
+        "early_exits_nonsense": 0,
+        "judge_verdicts": [
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "FIXABLE",
+            "issue_codes": [
+              "relation_quote_invalid"
+            ],
+            "llm_issues": [
+              {
+                "ref": "relations[0].left_quote",
+                "what": "The quote for left_id b002 contains text fragments that do not match the exact continuous text of block b002 due to line breaks and scattered layout in the document.",
+                "how_to_fix": "Use an exact continuous substring from block b002, such as 'Действия Оператора с • запись; • систематизация; • накопление; • хранение,', or use the exact text of the block as it appears."
+              }
+            ],
+            "source": "llm_judge"
+          },
+          {
+            "stage": "relations_repair",
+            "verdict": "FIXABLE",
+            "issue_codes": [
+              "relation_quote_invalid"
+            ],
+            "source": "tools",
+            "repaired": false
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          }
+        ],
+        "judge_totals": {
+          "total_checks": 15,
+          "correct": 13,
+          "fixable": 2,
+          "nonsense": 0,
+          "repaired": 0,
+          "llm_judge_calls": 1,
+          "early_exits_nonsense": 0
+        }
+      },
+      "risks": [],
+      "open_questions": [],
+      "relations": [
+        {
+          "left_id": "b006",
+          "right_id": "b003",
+          "kind": "dependency",
+          "left_quote": "Я, как Пользователь, уведомлен и соглашаюсь с условиями отзыва\nСогласия, указанными в настоящем пункте",
+          "right_quote": "Я, как Пользователь, подтверждаю, что представленные мной\nперсональные данные являются достоверными и актуальными.",
+          "explanation": "Раздел об отзыве согласия ссылается на статус Пользователя и предоставленные им персональные данные, определенные в предыдущем блоке.",
+          "left_start": 2747,
+          "left_end": 2849,
+          "right_start": 2234,
+          "right_end": 2348,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b009",
+          "right_id": "b010",
+          "kind": "dependency",
+          "left_quote": "Способ предоставления пункта и Политиками Оператора:\n9. Согласия o Политикой конфиденциальности: confidentiality-policy.pdf",
+          "right_quote": "10. Вступление Согласия в силу С момента совершения действия, указанного в пункте 9 Согласия, действует",
+          "explanation": "Пункт 10 прямо ссылается на действие, указанное в пункте 9.",
+          "left_start": 5362,
+          "left_end": 5485,
+          "right_start": 5789,
+          "right_end": 5892,
+          "id": "relation-2",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b004",
+          "right_id": "b008",
+          "kind": "dependency",
+          "left_quote": "Цель обработки Предоставление Сервисов, оказываемых Оператором с использованием",
+          "right_quote": "доступ) персональных включая Партнеров Оператора, с помощью которых обеспечивается",
+          "explanation": "Предоставление сервисов Оператора (цель обработки) зависит от обеспечения их функционирования с помощью партнеров Оператора, которым передаются персональные данные.",
+          "left_start": 2349,
+          "left_end": 2428,
+          "right_start": 4416,
+          "right_end": 4498,
+          "id": "relation-3",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b005",
+          "right_id": "b006",
+          "kind": "exception",
+          "left_quote": "До момента отзыва настоящего Согласия мной, как Пользователем или\nчерез законного представителя.",
+          "right_quote": "В случае отзыва мной, как Пользователем, настоящего Согласия\nОператор вправе продолжить обработку персональных данных\nПользователя без его согласия в случаях, порядке и объеме,\nпредусмотренных в пунктах 2 - 11 части 1 статьи 6, части 2 статьи 10 и\nчасти 2 статьи 11 Закона 152-ФЗ.",
+          "explanation": "Общее правило о прекращении обработки при отзыве согласия квалифицируется исключением, позволяющим оператору продолжить обработку в случаях, предусмотренных законом.",
+          "left_start": 2650,
+          "left_end": 2746,
+          "right_start": 3716,
+          "right_end": 3996,
+          "id": "relation-4",
+          "review_status": "unreviewed"
+        }
+      ]
+    },
+    {
+      "id": "timeweb_cloud_privacy",
+      "doc_type": "privacy",
+      "text_len": 8766,
+      "status": "ok",
+      "latency_s": 130.36,
+      "blocks_count": 11,
+      "block_types": [
+        "general_scope_and_terms",
+        "data_and_purposes",
+        "retention_and_localization",
+        "third_parties_and_cross_border",
+        "subject_rights_and_withdrawal",
+        "subject_rights_and_withdrawal",
+        "cookies_and_analytics",
+        "security_measures",
+        "third_parties_and_cross_border",
+        "legal_bases_and_principles",
+        "policy_updates_and_contacts"
+      ],
+      "risks_count": 0,
+      "risk_categories": [],
+      "open_questions_count": 1,
+      "relations_count": 6,
+      "relation_review": {
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 10,
+        "candidate_pairs_reviewed": 10,
+        "index_blocks": 11,
+        "risk_blocks_indexed": 1,
+        "total_blocks": 11,
+        "exhaustive": false,
+        "dropped_invalid_edges": 0
+      },
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 1,
+        "resolved_by_repair": true,
+        "llm_judge_calls": 1,
+        "early_exits_nonsense": 0,
+        "judge_verdicts": [
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "FIXABLE",
+            "issue_codes": [
+              "relation_quote_invalid"
+            ],
+            "llm_issues": [
+              {
+                "ref": "relations[0].left_quote",
+                "what": "Цитата 'До отзыва согласия' встречается в блоке b003 несколько раз, что делает ее не уникальной.",
+                "how_to_fix": "Измените left_quote на более уникальную фразу из блока b003, например 'Заключение договора До отзыва согласия' или другую уникальную часть текста."
+              }
+            ],
+            "source": "llm_judge"
+          },
+          {
+            "stage": "relations_repair",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools",
+            "repaired": true
+          }
+        ],
+        "judge_totals": {
+          "total_checks": 15,
+          "correct": 14,
+          "fixable": 1,
+          "nonsense": 0,
+          "repaired": 1,
+          "llm_judge_calls": 1,
+          "early_exits_nonsense": 0
+        }
+      },
+      "risks": [],
+      "open_questions": [
+        {
+          "block_id": "b011",
+          "criterion_id": "changes_no_notice",
+          "category": "unilateral_changes",
+          "quote": "Мы можем обновлять эту политику.\n\nАктуальная версия всегда доступна на timeweb.cloud.",
+          "missing_fact": "В тексте не указан конкретный срок предварительного уведомления пользователей до вступления изменений в силу.",
+          "question_for_lawyer": "Предусмотрен ли срок предварительного уведомления пользователей перед тем, как изменения в политике вступят в силу (ст. 310, 450.1 ГК РФ)?",
+          "quote_original": "Мы можем обновлять эту политику. Актуальная версия всегда доступна на timeweb.cloud.",
+          "quote_start": 8007,
+          "quote_end": 8092,
+          "quote_match": "whitespace_restored",
+          "context": "Изменения политики Мы можем обновлять эту политику.\n\nАктуальная версия всегда доступна на timeweb.cloud.",
+          "context_start": 7988,
+          "context_end": 8092,
+          "review_status": "unreviewed"
+        }
+      ],
+      "relations": [
+        {
+          "left_id": "b002",
+          "right_id": "b004",
+          "kind": "dependency",
+          "left_quote": "Мы обрабатываем только те персональные данные, которые перечислены в политике, и которые характеризуют вас как пользователя Сайта.",
+          "right_quote": "В ходе обработки персональных данных мы можем предоставлять к ним доступ следующим организациям-партнерам",
+          "explanation": "Блок передачи данных опирается на категории обрабатываемых персональных данных и условия их сбора, определенные ранее в документе.",
+          "left_start": 607,
+          "left_end": 737,
+          "right_start": 3192,
+          "right_end": 3297,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b005",
+          "right_id": "b005",
+          "kind": "exception",
+          "left_quote": "вы можете запросить удаление данных, которые у нас есть относительно вас",
+          "right_quote": "за исключением случаев, когда мы обязаны обрабатывать эти данные по закону.",
+          "explanation": "Право субъекта на забвение (удаление данных) ограничивается исключением, когда оператор обязан осуществлять обработку данных в силу требований законодательства.",
+          "left_start": 4535,
+          "left_end": 4607,
+          "right_start": 4609,
+          "right_end": 4684,
+          "id": "relation-2",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b009",
+          "right_id": "b009",
+          "kind": "exception",
+          "left_quote": "Мы осуществляем обработку персональных данных на территории Российской Федерации.",
+          "right_quote": "Иное может и должно быть указано в рамках конкретной функциональной возможности Сайта (в последнем случае такая передача будет возможна только при получении вашего согласия и с соблюдением требований законов Российской Федерации).",
+          "explanation": "Общее правило об обработке данных на территории РФ уточняется исключением, допускающим иное (трансграничную передачу) в рамках конкретного функционала при наличии согласия.",
+          "left_start": 6969,
+          "left_end": 7050,
+          "right_start": 7052,
+          "right_end": 7282,
+          "id": "relation-3",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b002",
+          "right_id": "b003",
+          "kind": "dependency",
+          "left_quote": "Данные, которые вы нам предоставляете (далее – Данные субъекта):",
+          "right_quote": "Обслуживание клиентов и пользователей Сайта Данные субъекта, Технические данные Исполнение договора Срок действия договора и 5 лет после окончания сотрудничества",
+          "explanation": "В блоке целей обработки используются термины 'Данные субъекта' и 'Технические данные', которые определены в предыдущем блоке категорий данных.",
+          "left_start": 764,
+          "left_end": 828,
+          "right_start": 2254,
+          "right_end": 2415,
+          "id": "relation-4",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b009",
+          "right_id": "b002",
+          "kind": "exception",
+          "left_quote": "Мы осуществляем обработку персональных данных на территории Российской Федерации.\n\nИное может и должно быть указано в рамках конкретной функциональной возможности Сайта",
+          "right_quote": "Мы обрабатываем только те персональные данные, которые перечислены в политике, и которые характеризуют вас как пользователя Сайта.",
+          "explanation": "Блок трансграничной передачи данных устанавливает исключение из общего правила об обработке данных исключительно на территории Российской Федерации, позволяя передачу за рубеж в рамках конкретной функциональной возможности Сайта при наличии согласия.",
+          "left_start": 6969,
+          "left_end": 7137,
+          "right_start": 607,
+          "right_end": 737,
+          "id": "relation-5",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b003",
+          "right_id": "b006",
+          "kind": "dependency",
+          "left_quote": "Заключение договора До отзыва согласия",
+          "right_quote": "В некоторых случаях при удалении персональных данных или отзыве согласия на их обработку оказание услуг может стать невозможным.",
+          "explanation": "Блок условий обработки данных указывает на возможность отзыва согласия субъекта, в то время как положение о последствиях отзыва согласия раскрывает влияние такого действия на процесс оказания услуг.",
+          "left_start": 2215,
+          "left_end": 2253,
+          "right_start": 4686,
+          "right_end": 4814,
+          "id": "relation-6",
+          "review_status": "unreviewed"
+        }
+      ]
+    },
+    {
+      "id": "yandex_pay_privacy",
+      "doc_type": "privacy",
+      "text_len": 13875,
+      "status": "ok",
+      "latency_s": 139.96,
+      "blocks_count": 21,
+      "block_types": [
+        "general_scope_and_terms",
+        "data_and_purposes",
+        "legal_bases_and_principles",
+        "security_measures",
+        "third_parties_and_cross_border",
+        "retention_and_localization",
+        "subject_rights_and_withdrawal",
+        "policy_updates_and_contacts",
+        "general_scope_and_terms",
+        "operator_and_subject",
+        "general_scope_and_terms",
+        "data_and_purposes",
+        "legal_bases_and_principles",
+        "legal_bases_and_principles",
+        "data_and_purposes",
+        "security_measures",
+        "third_parties_and_cross_border",
+        "third_parties_and_cross_border",
+        "retention_and_localization",
+        "subject_rights_and_withdrawal",
+        "policy_updates_and_contacts"
+      ],
+      "risks_count": 2,
+      "risk_categories": [
+        "purpose_and_scope",
+        "purpose_and_scope"
+      ],
+      "open_questions_count": 5,
+      "relations_count": 2,
+      "relation_review": {
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 10,
+        "candidate_pairs_reviewed": 10,
+        "index_blocks": 21,
+        "risk_blocks_indexed": 7,
+        "total_blocks": 21,
+        "exhaustive": false,
+        "dropped_invalid_edges": 0
+      },
+      "verification_summary": {
+        "initial_issues": 1,
+        "repair_attempts": 1,
+        "resolved_by_repair": true,
+        "llm_judge_calls": 1,
+        "early_exits_nonsense": 0,
+        "judge_verdicts": [
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [
+              "quote_invalid"
+            ],
+            "llm_issues": [],
+            "source": "llm_judge"
+          },
+          {
+            "stage": "risk_repair",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools",
+            "repaired": true
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          }
+        ],
+        "judge_totals": {
+          "total_checks": 18,
+          "correct": 18,
+          "fixable": 0,
+          "nonsense": 0,
+          "repaired": 1,
+          "llm_judge_calls": 1,
+          "early_exits_nonsense": 0
+        }
+      },
+      "risks": [
+        {
+          "block_id": "b012",
+          "criterion_id": "purpose_open_ended",
+          "category": "purpose_and_scope",
+          "legal_source": "152-ФЗ, ст. 5 (ч. 2, 4, 5), ст. 9",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "(iv) иная информация о Вас, необходимая для обработки в соответствии с условиями, регулирующими использование конкретных Сервисов, в т.ч. переданная третьими лицами в соответствии с условиями соглашений, заключенных между Вами и третьими лицами, и соглашений, заключенных между Обществом и третьими лицами;",
+          "severity": "high",
+          "reason": "Пункт позволяет собирать иную информацию в открытом перечне на основе соглашений с третьими лицами, что нарушает принцип ограничения сбора данных заранее заявленными целями (ст. 5 152-ФЗ).",
+          "suggestion": "Исключить сбор неуказанных категорий данных от третьих лиц или зафиксировать исчерпывающий перечень собираемой информации.",
+          "related_block_ids": [],
+          "quote_original": "(iv) иная информация о Вас, необходимая для обработки в соответствии с условиями, регулирующими использование конкретных Сервисов, в т.ч. переданная третьими лицами в соответствии с условиями соглашений, заключенных между Вами и третьими лицами, и соглашений, заключенных между Обществом и третьими лицами;",
+          "quote_start": 3360,
+          "quote_end": 3666,
+          "quote_match": "exact",
+          "context": "Какую Персональную информацию о Вас собирает Общество\nОбщество может собирать следующие категории Персональной информации о Вас во время использования Вами Сервиса:\n(i) Персональная информация, предоставленная Вами при регистрации (создании учетной записи), такая как Ваше имя, номер телефона, адрес и возраст;\n(ii) электронные данные (HTTP-заголовки, IP-адрес, файлы cookie (строго необходимые/технические файлы, статистические/аналитические, функциональные), веб-маяки/пиксельные теги, данные об идентификаторе браузера, информация об аппаратном и программном обеспечении, данные сети wi-fi, версия и идентификатор программы);\n(iii) дата и время осуществления доступа к Сервису, информация о Вашей активности во время использования Сервиса, а также перечень установленных на мобильном устройстве приложений, статистика их использования установки и удаления;\n(iv) иная информация о Вас, необходимая для обработки в соответствии с условиями, регулирующими использование конкретных Сервисов, в т.ч. переданная третьими лицами в соответствии с условиями соглашений, заключенных между Вами и третьими лицами, и соглашений, заключенных между Обществом и третьими лицами;\n(v) данные о геолокации;\n(vi) данные Ваших платежных карт, иная платежная информация, предоставленная Вами.",
+          "context_start": 2500,
+          "context_end": 3774,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        },
+        {
+          "block_id": "b014",
+          "criterion_id": "purpose_open_ended",
+          "category": "purpose_and_scope",
+          "legal_source": "152-ФЗ, ст. 5 (ч. 2, 4, 5), ст. 9",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "В случаях, когда согласие признается отдельным правовым основанием, начало использования вами Сервисов выражает Ваше согласие с такой обработкой.",
+          "severity": "medium",
+          "reason": "Конклюдентные действия (начало использования) приравнены к даче согласия на обработку без обеспечения обособленного волеизъявления, что может трактоваться как ненадлежащее информированное согласие.",
+          "suggestion": "Предусмотреть отдельный механизм подтверждения согласия (например, проставление галочки) вместо автоматического выражения согласия через использование сервиса.",
+          "related_block_ids": [],
+          "quote_original": "В случаях, когда согласие признается отдельным правовым основанием, начало использования вами Сервисов выражает Ваше согласие с такой обработкой.",
+          "quote_start": 5979,
+          "quote_end": 6124,
+          "quote_match": "exact",
+          "context": "В случаях, когда согласие признается отдельным правовым основанием, начало использования вами Сервисов выражает Ваше согласие с такой обработкой.",
+          "context_start": 5979,
+          "context_end": 6124,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        }
+      ],
+      "open_questions": [
+        {
+          "block_id": "b002",
+          "criterion_id": "purpose_open_ended",
+          "category": "purpose_and_scope",
+          "quote": "4. Какую Персональную информацию о Вас собирает Общество",
+          "missing_fact": "В данном заголовке отсутствует перечень собираемых категорий данных.",
+          "question_for_lawyer": "Раскрыт ли исчерпывающий перечень категорий собираемых данных в последующих неопубликованных разделах?",
+          "quote_original": "4. Какую Персональную информацию о Вас собирает Общество",
+          "quote_start": 146,
+          "quote_end": 202,
+          "quote_match": "exact",
+          "context": "4. Какую Персональную информацию о Вас собирает Общество",
+          "context_start": 146,
+          "context_end": 202,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b006",
+          "criterion_id": "retention_indefinite",
+          "category": "retention",
+          "quote": "8. Как долго и где мы храним Вашу Персональную информацию",
+          "missing_fact": "В заголовке не указаны конкретные сроки хранения данных.",
+          "question_for_lawyer": "Установлены ли конкретные сроки хранения персональных данных или критерии их определения в самом тексте документа?",
+          "quote_original": "8. Как долго и где мы храним Вашу Персональную информацию",
+          "quote_start": 417,
+          "quote_end": 474,
+          "quote_match": "exact",
+          "context": "8. Как долго и где мы храним Вашу Персональную информацию",
+          "context_start": 417,
+          "context_end": 474,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b005",
+          "criterion_id": "third_parties_unrestricted",
+          "category": "third_parties",
+          "quote": "7. Кто еще имеет доступ к Вашей Персональной информации и кому она может быть передана",
+          "missing_fact": "В заголовке отсутствуют наименования конкретных третьих лиц.",
+          "question_for_lawyer": "Приведен ли в тексте полный список получателей персональных данных или категории третьих лиц ограничены?",
+          "quote_original": "7. Кто еще имеет доступ к Вашей Персональной информации и кому она может быть передана",
+          "quote_start": 330,
+          "quote_end": 416,
+          "quote_match": "exact",
+          "context": "7. Кто еще имеет доступ к Вашей Персональной информации и кому она может быть передана",
+          "context_start": 330,
+          "context_end": 416,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b017",
+          "criterion_id": "third_parties_unrestricted",
+          "category": "third_parties",
+          "quote": "Общество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "missing_fact": "В тексте отсутствуют наименования конкретных третьих лиц или перечень их точных юридических наименований.",
+          "question_for_lawyer": "Соответствует ли перечень лиц в разделе требованиям ст. 6 и ст. 9 152-ФЗ с учетом отсылки к целям из другого непредставленного раздела?",
+          "quote_original": "Общество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "quote_start": 8827,
+          "quote_end": 8955,
+          "quote_match": "exact",
+          "context": "Кто еще имеет доступ к Вашей Персональной информации и кому она может быть передана\nОбщество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "context_start": 8743,
+          "context_end": 8955,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b021",
+          "criterion_id": "changes_no_notice",
+          "category": "unilateral_changes",
+          "quote": "Общество имеет право вносить изменения по своему усмотрению, в том числе, но не ограничиваясь, в случаях, когда соответствующие изменения связаны с изменениями в применимом законодательстве, а также когда соответствующие изменения связаны с изменениями в работе Сервиса.",
+          "missing_fact": "В тексте не указано, за сколько дней пользователи получают предварительное уведомление до вступления изменений в силу.",
+          "question_for_lawyer": "Предусмотрен ли в документе или на практике срок предварительного уведомления пользователей об изменении Политики (например, не менее чем за 10–15 дней)?",
+          "quote_original": "Общество имеет право вносить изменения по своему усмотрению, в том числе, но не ограничиваясь, в случаях, когда соответствующие изменения связаны с изменениями в применимом законодательстве, а также когда соответствующие изменения связаны с изменениями в работе Сервиса.",
+          "quote_start": 13605,
+          "quote_end": 13875,
+          "quote_match": "exact",
+          "context": "Общество имеет право вносить изменения по своему усмотрению, в том числе, но не ограничиваясь, в случаях, когда соответствующие изменения связаны с изменениями в применимом законодательстве, а также когда соответствующие изменения связаны с изменениями в работе Сервиса.",
+          "context_start": 13605,
+          "context_end": 13875,
+          "review_status": "unreviewed"
+        }
+      ],
+      "relations": [
+        {
+          "left_id": "b012",
+          "right_id": "b017",
+          "kind": "dependency",
+          "left_quote": "иная информация о Вас, необходимая для обработки в соответствии с условиями, регулирующими использование конкретных Сервисов, в т.ч. переданная третьими лицами в соответствии с условиями соглашений, заключенных между Вами и третьими лицами, и соглашений, заключенных между Обществом и третьими лицами;",
+          "right_quote": "Общество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "explanation": "Раздел о составе собираемых данных ссылается на соглашения с третьими лицами, в то время как другой раздел регламентирует передачу данных третьим лицам для достижения целей.",
+          "left_start": 3365,
+          "left_end": 3666,
+          "right_start": 8827,
+          "right_end": 8955,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b003",
+          "right_id": "b017",
+          "kind": "dependency",
+          "left_quote": "5. Какова правовая основа и цели обработки Вашей Персональной информации",
+          "right_quote": "Общество может передавать Персональную информацию третьим лицам, для достижения целей, указанных в разделе 5 настоящей Политики.",
+          "explanation": "Пункт о передаче данных третьим лицам напрямую ссылается на цели обработки, определенные в разделе 5, образуя смысловую зависимость.",
+          "left_start": 203,
+          "left_end": 275,
+          "right_start": 8827,
+          "right_end": 8955,
+          "id": "relation-2",
+          "review_status": "unreviewed"
+        }
+      ]
+    },
+    {
+      "id": "cloudru_marketplace_terms",
+      "doc_type": "terms",
+      "text_len": 13358,
+      "status": "ok",
+      "latency_s": 124.57,
+      "blocks_count": 9,
+      "block_types": [
+        "subject_and_acceptance",
+        "general_scope_and_terms",
+        "registration_and_account",
+        "subject_and_acceptance",
+        "general_scope_and_terms",
+        "rights_and_obligations",
+        "rights_and_obligations",
+        "personal_data_clause",
+        "liability_and_warranties"
+      ],
+      "risks_count": 1,
+      "risk_categories": [
+        "liability"
+      ],
+      "open_questions_count": 1,
+      "relations_count": 8,
+      "relation_review": {
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 9,
+        "candidate_pairs_reviewed": 9,
+        "index_blocks": 9,
+        "risk_blocks_indexed": 2,
+        "total_blocks": 9,
+        "exhaustive": false,
+        "dropped_invalid_edges": 0
+      },
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 1,
+        "resolved_by_repair": true,
+        "llm_judge_calls": 1,
+        "early_exits_nonsense": 0,
+        "judge_verdicts": [
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "FIXABLE",
+            "issue_codes": [
+              "relation_quote_invalid"
+            ],
+            "llm_issues": [
+              {
+                "ref": "relations[0].left_quote",
+                "what": "The left_quote contains ellipsis '[...]' which is not present in the document block text.",
+                "how_to_fix": "Remove the ellipsis '[...]' and use the exact continuous quote from block b006: 'Отказаться от использования Программного продукта при несогласии с новой редакцией Пользовательского соглашения, условий Лицензии или при изменении стоимости Услуг.'"
+              }
+            ],
+            "source": "llm_judge"
+          },
+          {
+            "stage": "relations_repair",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools",
+            "repaired": true
+          }
+        ],
+        "judge_totals": {
+          "total_checks": 16,
+          "correct": 15,
+          "fixable": 1,
+          "nonsense": 0,
+          "repaired": 1,
+          "llm_judge_calls": 1,
+          "early_exits_nonsense": 0
+        }
+      },
+      "risks": [
+        {
+          "block_id": "b006",
+          "criterion_id": "consumer_unfair_terms",
+          "category": "liability",
+          "legal_source": "ЗоЗПП, ст. 16, 17, 32; ГК РФ, ст. 400 (п. 2)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "В случае\nотказа от использования Программного продукта до истечения срока, на который он предоставлен,\nвозврат Вознаграждения не производится в связи с тем, что обязанности по оказанию Услуг\nCloud.ru исполнены, а использование предоставленного Программного продукта является правом\nПользователя.",
+          "severity": "high",
+          "reason": "Полный отказ в возврате предварительной оплаты при одностороннем отказе потребителя противоречит ст. 32 Закона РФ «О защите прав потребителей», разрешающей потребителю отказаться от исполнения договора при условии оплаты фактически понесенных расходов.",
+          "suggestion": "Предусмотреть возможность пропорционального возврата неиспользованной части вознаграждения за вычетом фактически понесенных исполнителем расходов, если соглашение применяется к физическим лицам (потребителям).",
+          "related_block_ids": [],
+          "quote_original": "В случае отказа от использования Программного продукта до истечения срока, на который он предоставлен, возврат Вознаграждения не производится в связи с тем, что обязанности по оказанию Услуг Cloud.ru исполнены, а использование предоставленного Программного продукта является правом Пользователя.",
+          "quote_start": 8764,
+          "quote_end": 9059,
+          "quote_match": "whitespace_restored",
+          "context": "В случае\nотказа от использования Программного продукта до истечения срока, на который он предоставлен,\nвозврат Вознаграждения не производится в связи с тем, что обязанности по оказанию Услуг\nCloud.ru исполнены, а использование предоставленного Программного продукта является правом\nПользователя.",
+          "context_start": 8764,
+          "context_end": 9059,
+          "review_status": "unreviewed",
+          "related_relation_ids": [
+            "relation-8"
+          ],
+          "context_status": "review_with_related_clause"
+        }
+      ],
+      "open_questions": [
+        {
+          "block_id": "b001",
+          "criterion_id": "changes_no_exit",
+          "category": "unilateral_changes",
+          "quote": "Изменения\nвступают в силу на 10 (десятый) день с момента опубликования новой редакции соглашения на\nМаркетплейсе Cloud.ru. Продолжение использования Маркетплейса Cloud.ru означает согласие\nПользователя с обновленным Пользовательским соглашением в полном объеме.",
+          "missing_fact": "В тексте указан срок вступления изменений в силу и последствие продолжения использования, но не поименован порядок и условия безштрафного расторжения договора при несогласии с изменениями.",
+          "question_for_lawyer": "Предусмотрена ли в других разделах оферты или в регламенте возможность для пользователя расторгнуть договор без штрафов и взысканий до вступления изменений в силу в случае несогласия с ними?",
+          "quote_original": "Изменения вступают в силу на 10 (десятый) день с момента опубликования новой редакции соглашения на Маркетплейсе Cloud.ru. Продолжение использования Маркетплейса Cloud.ru означает согласие Пользователя с обновленным Пользовательским соглашением в полном объеме.",
+          "quote_start": 498,
+          "quote_end": 759,
+          "quote_match": "whitespace_restored",
+          "context": "Изменения\nвступают в силу на 10 (десятый) день с момента опубликования новой редакции соглашения на\nМаркетплейсе Cloud.ru. Продолжение использования Маркетплейса Cloud.ru означает согласие\nПользователя с обновленным Пользовательским соглашением в полном объеме.",
+          "context_start": 498,
+          "context_end": 759,
+          "review_status": "unreviewed"
+        }
+      ],
+      "relations": [
+        {
+          "left_id": "b006",
+          "right_id": "b009",
+          "kind": "dependency",
+          "left_quote": "4.2. Пользователи обязаны:\n4.2.1. Использовать только один аккаунт от собственного имени .\n4.2.2. Своевременно оплачивать Вознаграждение.",
+          "right_quote": "6.1. Нарушение Пользователем любого положения п. 4.2. Пользовательского соглашения по выбору\nCloud.ru влечет:\n6.1.1. Ограничение в доступе или блокировку Учетной записи и/или Личного кабинета Cloud.ru.",
+          "explanation": "Раздел об ответственности напрямую ссылается на обязанности пользователя из пункта 4.2 и устанавливает санкции за их нарушение.",
+          "left_start": 9120,
+          "left_end": 9257,
+          "right_start": 11483,
+          "right_end": 11684,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b001",
+          "right_id": "b009",
+          "kind": "dependency",
+          "left_quote": "Соглашение может быть изменено в\nодностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» .",
+          "right_quote": "Нарушение Пользователем любого положения п. 4.2. Пользовательского соглашения по выбору\nCloud.ru влечет:",
+          "explanation": "Раздел ответственности и санкций за нарушения ссылается на положения Пользовательского соглашения, условия которого могут изменяться владельцем в одностороннем порядке.",
+          "left_start": 381,
+          "left_end": 497,
+          "right_start": 11488,
+          "right_end": 11592,
+          "id": "relation-2",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b009",
+          "right_id": "b004",
+          "kind": "dependency",
+          "left_quote": "6.1. Нарушение Пользователем любого положения п. 4.2. Пользовательского соглашения по выбору\nCloud.ru влечет:",
+          "right_quote": "2.1. Услуга по доступу к Маркетплейсу Cloud.ru предоставляется клиентам Cloud.ru, заключившим\nдоговор или акцептовавшим оферту, которые размещены по адресу:\nhttps://cloud.ru/ru/documents#contracts.",
+          "explanation": "Пункт 6.1 об ответственности ссылается на соблюдение обязательств Пользователя, предусмотренных соглашением, условия которого принимаются при акцепте по п. 2.1.",
+          "left_start": 11483,
+          "left_end": 11592,
+          "right_start": 4964,
+          "right_end": 5161,
+          "id": "relation-3",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b007",
+          "right_id": "b009",
+          "kind": "dependency",
+          "left_quote": "4.2.6. Соблюдать законодательство РоссийскойФедерациииположения Пользовательского соглашения\nв полном объеме.",
+          "right_quote": "6.1. Нарушение Пользователем любого положения п. 4.2. Пользовательского соглашения по выбору\nCloud.ru влечет:\n6.1.1. Ограничение в доступе или блокировку Учетной записи и/или Личного кабинета Cloud.ru.",
+          "explanation": "Раздел ответственности в пункте 6.1 ссылается на обязанности пользователя из пункта 4.2 и устанавливает меры ответственности за их нарушение.",
+          "left_start": 10200,
+          "left_end": 10309,
+          "right_start": 11483,
+          "right_end": 11684,
+          "id": "relation-4",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b001",
+          "right_id": "b006",
+          "kind": "contradiction",
+          "left_quote": "Не согласный с\nусловиями новой версии соглашения Пользователь прекращает использование Маркетплейса Cloud.ru\nи отказывается от каких -либо претензий к Cloud.ru.",
+          "right_quote": "В случае\nотказа от использования Программного продукта до истечения срока, на который он предоставлен,\nвозврат Вознаграждения не производится в связи с тем, что обязанности по оказанию Услуг\nCloud.ru исполнены, а использование предоставленного Программного продукта является правом\nПользователя.",
+          "explanation": "Общие положения предоставляют право прекратить использование при несогласии с изменениями, однако пункт 4.1.4 устанавливает противоречащее финансовое последствие: при отказе от продукта уплаченное вознаграждение не возвращается, лишая пользователя возможности получить средства обратно при реализации своего права на отказ от новой редакции.",
+          "left_start": 760,
+          "left_end": 920,
+          "right_start": 8764,
+          "right_end": 9059,
+          "id": "relation-5",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b005",
+          "right_id": "b005",
+          "kind": "dependency",
+          "left_quote": "3.5. В случае невыполнения действий, указанных в п. 3.4. Пользовательского соглашения,",
+          "right_quote": "3.4. До момента предоставления доступа Правообладатель может также потребовать от Пользователя:",
+          "explanation": "Пункт 3.5 ссылается на условия и требования, перечисленные в пункте 3.4.",
+          "left_start": 6841,
+          "left_end": 6927,
+          "right_start": 6388,
+          "right_end": 6483,
+          "id": "relation-6",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b006",
+          "right_id": "b002",
+          "kind": "dependency",
+          "left_quote": "Использовать Программные продукты при условии соблюдения Пользовательского соглашения и\nсоответствующих Лицензий .",
+          "right_quote": "1.10. Пользовательское - настоящий документ, определяющий порядок оказания услуг по доступу к\nсоглашение Маркетплейсу Cloud.ru в целях получения Пользователем права\nиспользования Программных продуктов.",
+          "explanation": "Пункт 4.1.1 ссылается на Пользовательское соглашение и условия Лицензий, определение и понятие которых раскрыто в разделе 1 (Термины и определения).",
+          "left_start": 8289,
+          "left_end": 8403,
+          "right_start": 3813,
+          "right_end": 4014,
+          "id": "relation-7",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b006",
+          "right_id": "b006",
+          "kind": "exception",
+          "left_quote": "Отказаться от использования Программного продукта при несогласии с новой редакцией\nПользовательского соглашения, условий Лицензии или при изменении стоимости Услуг.",
+          "right_quote": "В случае\nотказа от использования Программного продукта до истечения срока, на который он предоставлен,\nвозврат Вознаграждения не производится в связи с тем, что обязанности по оказанию Услуг\nCloud.ru исполнены, а использование предоставленного Программного продукта является правом\nПользователя.",
+          "explanation": "Право пользователя на отказ от использования продукта при изменении условий или цен сопровождается исключением в виде невозврата ранее уплаченного вознаграждения.",
+          "left_start": 8599,
+          "left_end": 8763,
+          "right_start": 8764,
+          "right_end": 9059,
+          "id": "relation-8",
+          "review_status": "unreviewed"
+        }
+      ]
+    },
+    {
+      "id": "yandex_terms",
+      "doc_type": "terms",
+      "text_len": 28248,
+      "status": "ok",
+      "latency_s": 80.96,
+      "blocks_count": 28,
+      "block_types": [
+        "subject_and_acceptance",
+        "general_scope_and_terms",
+        "registration_and_account",
+        "rights_and_obligations",
+        "ip_and_content",
+        "rights_and_obligations",
+        "ip_and_content",
+        "disputes_and_misc",
+        "payment_and_pricing",
+        "liability_and_warranties",
+        "disputes_and_misc",
+        "liability_and_warranties",
+        "subject_and_acceptance",
+        "registration_and_account",
+        "rights_and_obligations",
+        "rights_and_obligations",
+        "ip_and_content",
+        "ip_and_content",
+        "rights_and_obligations",
+        "ip_and_content",
+        "ip_and_content",
+        "disputes_and_misc",
+        "liability_and_warranties",
+        "liability_and_warranties",
+        "disputes_and_misc",
+        "disputes_and_misc",
+        "liability_and_warranties",
+        "disputes_and_misc"
+      ],
+      "risks_count": 2,
+      "risk_categories": [
+        "unilateral_changes",
+        "liability"
+      ],
+      "open_questions_count": 2,
+      "relations_count": 2,
+      "relation_review": {
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 10,
+        "candidate_pairs_reviewed": 10,
+        "index_blocks": 21,
+        "risk_blocks_indexed": 3,
+        "total_blocks": 28,
+        "exhaustive": false,
+        "dropped_invalid_edges": 1
+      },
+      "verification_summary": {
+        "initial_issues": 0,
+        "repair_attempts": 1,
+        "resolved_by_repair": false,
+        "llm_judge_calls": 1,
+        "early_exits_nonsense": 0,
+        "judge_verdicts": [
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "segmentation",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "risk_analysis",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "FIXABLE",
+            "issue_codes": [
+              "relation_quote_invalid"
+            ],
+            "llm_issues": [
+              {
+                "ref": "relations[0].left_quote",
+                "what": "Цитата не найдена в исходном блоке b013.",
+                "how_to_fix": "Замените left_quote на точный фрагмент текста из блока b013, например: 'Условиями использования Яндекс ID (https://yandex.ru/legal/id_termsofuse)'"
+              }
+            ],
+            "source": "llm_judge"
+          },
+          {
+            "stage": "relations_repair",
+            "verdict": "FIXABLE",
+            "issue_codes": [
+              "relation_quote_invalid"
+            ],
+            "source": "tools",
+            "repaired": false
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          }
+        ],
+        "judge_totals": {
+          "total_checks": 24,
+          "correct": 22,
+          "fixable": 2,
+          "nonsense": 0,
+          "repaired": 0,
+          "llm_judge_calls": 1,
+          "early_exits_nonsense": 0
+        }
+      },
+      "risks": [
+        {
+          "block_id": "b013",
+          "criterion_id": "changes_no_notice",
+          "category": "unilateral_changes",
+          "legal_source": "ГК РФ, ст. 310, ст. 450.1; 152-ФЗ, ст. 18.1",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "Соглашение может быть изменено Яндексом без какого-либо специального уведомления, новая редакция Соглашения вступает в силу с момента ее размещения в сети Интернет по указанному в настоящем абзаце адресу, если иное не предусмотрено новой редакцией Соглашения.",
+          "severity": "high",
+          "reason": "Условия Соглашения могут изменяться в одностороннем порядке без какого-либо специального уведомления пользователей, вступая в силу немедленно с момента публикации в сети Интернет.",
+          "suggestion": "Предусмотреть заблаговременное уведомление пользователей об изменениях (например, за 10-15 дней) посредством электронной почты или интерфейса сервисов до вступления изменений в силу.",
+          "related_block_ids": [],
+          "quote_original": "Соглашение может быть изменено Яндексом без какого-либо специального уведомления, новая редакция Соглашения вступает в силу с момента ее размещения в сети Интернет по указанному в настоящем абзаце адресу, если иное не предусмотрено новой редакцией Соглашения.",
+          "quote_start": 1963,
+          "quote_end": 2222,
+          "quote_match": "exact",
+          "context": "Соглашение может быть изменено Яндексом без какого-либо специального уведомления, новая редакция Соглашения вступает в силу с момента ее размещения в сети Интернет по указанному в настоящем абзаце адресу, если иное не предусмотрено новой редакцией Соглашения.",
+          "context_start": 1963,
+          "context_end": 2222,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        },
+        {
+          "block_id": "b024",
+          "criterion_id": "consumer_unfair_terms",
+          "category": "liability",
+          "legal_source": "ЗоЗПП, ст. 16, 17, 32; ГК РФ, ст. 400 (п. 2)",
+          "decision_checks": {
+            "applies_to_block": true,
+            "explicit_adverse_trigger": true,
+            "not_mitigated_by_supplied_exception": true,
+            "context_sufficient": true,
+            "quote_includes_action_and_trigger": true
+          },
+          "quote": "При любых обстоятельствах ответственность Яндекса в соответствии со статьей 15 Гражданского кодекса Российской Федерации ограничена 10 000 (десятью тысячами) рублей РФ и возлагается на него при наличии в его действиях вины.",
+          "severity": "high",
+          "reason": "Фиксированное ограничение ответственности до 10 000 рублей без учета характера нарушения может ущемлять права потребителей при их наличии среди пользователей (ст. 16 ЗоЗПП, ст. 400 ГК РФ).",
+          "suggestion": "Предусмотреть изъятия из ограничения ответственности для случаев умышленного нарушения либо разграничить B2B и B2C условия.",
+          "related_block_ids": [],
+          "quote_original": "При любых обстоятельствах ответственность Яндекса в соответствии со статьей 15 Гражданского кодекса Российской Федерации ограничена 10 000 (десятью тысячами) рублей РФ и возлагается на него при наличии в его действиях вины.",
+          "quote_start": 19659,
+          "quote_end": 19882,
+          "quote_match": "exact",
+          "context": "При любых обстоятельствах ответственность Яндекса в соответствии со статьей 15 Гражданского кодекса Российской Федерации ограничена 10 000 (десятью тысячами) рублей РФ и возлагается на него при наличии в его действиях вины.",
+          "context_start": 19659,
+          "context_end": 19882,
+          "review_status": "unreviewed",
+          "related_relation_ids": []
+        }
+      ],
+      "open_questions": [
+        {
+          "block_id": "b013",
+          "criterion_id": "changes_no_exit",
+          "category": "unilateral_changes",
+          "quote": "Соглашение может быть изменено Яндексом без какого-либо специального уведомления, новая редакция Соглашения вступает в силу с момента ее размещения в сети Интернет по указанному в настоящем абзаце адресу, если иное не предусмотрено новой редакцией Соглашения.",
+          "missing_fact": "В тексте абзаца указан порядок изменения без предварительного уведомления, но право пользователя на расторжение договора при несогласии с изменениями в данном фрагменте не урегулировано.",
+          "question_for_lawyer": "Предусмотрен ли в других разделах соглашения или в правилах сервисов механизм разумного срока для расторжения договора без штрафов при несогласии с изменениями?",
+          "quote_original": "Соглашение может быть изменено Яндексом без какого-либо специального уведомления, новая редакция Соглашения вступает в силу с момента ее размещения в сети Интернет по указанному в настоящем абзаце адресу, если иное не предусмотрено новой редакцией Соглашения.",
+          "quote_start": 1963,
+          "quote_end": 2222,
+          "quote_match": "exact",
+          "context": "Соглашение может быть изменено Яндексом без какого-либо специального уведомления, новая редакция Соглашения вступает в силу с момента ее размещения в сети Интернет по указанному в настоящем абзаце адресу, если иное не предусмотрено новой редакцией Соглашения.",
+          "context_start": 1963,
+          "context_end": 2222,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b015",
+          "criterion_id": "purpose_open_ended",
+          "category": "purpose_and_scope",
+          "quote": "персональные данные Пользователя, полученные Яндексом, могут обрабатываться лицом, предоставляющим сервис Яндекс ID, а также лицом, предоставляющим соответствующий сервис Яндекса, в целях авторизации/аутентификации и получения доступа к сервисам Яндекса, автозаполнения сведений в формах сервисов Яндекса, восстановления доступа в случае возникновения проблем с авторизацией/аутентификацией в сервисах Яндекса, применения возрастных ограничений, предусмотренных в сервисах Яндекса, а также в иных случаях, предусмотренных Условиями использования сервиса Яндекс ID или иной документацией соответствующего сервиса Яндекса.",
+          "missing_fact": "Полный перечень целей и категорий обрабатываемых данных отсылает к внешней документации.",
+          "question_for_lawyer": "Являются ли отсылки к «иным случаям, предусмотренным Условиями использования сервиса Яндекс ID или иной документацией» достаточно конкретными в соответствии со ст. 5 152-ФЗ?",
+          "quote_original": "персональные данные Пользователя, полученные Яндексом, могут обрабатываться лицом, предоставляющим сервис Яндекс ID, а также лицом, предоставляющим соответствующий сервис Яндекса, в целях авторизации/аутентификации и получения доступа к сервисам Яндекса, автозаполнения сведений в формах сервисов Яндекса, восстановления доступа в случае возникновения проблем с авторизацией/аутентификацией в сервисах Яндекса, применения возрастных ограничений, предусмотренных в сервисах Яндекса, а также в иных случаях, предусмотренных Условиями использования сервиса Яндекс ID или иной документацией соответствующего сервиса Яндекса.",
+          "quote_start": 5269,
+          "quote_end": 5889,
+          "quote_match": "exact",
+          "context": "Для использования некоторых сервисов Яндекса при прохождении авторизации, аутентификации или идентификации посредством сторонних сервисов (включая, но не ограничиваясь только этим, государственные информационные системы), а также при привязке Пользователем к Яндекс ID аккаунтов в сторонних сервисах в разделе «Внешние аккаунты» личного кабинета Яндекс ID, персональные данные Пользователя, полученные Яндексом, могут обрабатываться лицом, предоставляющим сервис Яндекс ID, а также лицом, предоставляющим соответствующий сервис Яндекса, в целях авторизации/аутентификации и получения доступа к сервисам Яндекса, автозаполнения сведений в формах сервисов Яндекса, восстановления доступа в случае возникновения проблем с авторизацией/аутентификацией в сервисах Яндекса, применения возрастных ограничений, предусмотренных в сервисах Яндекса, а также в иных случаях, предусмотренных Условиями использования сервиса Яндекс ID или иной документацией соответствующего сервиса Яндекса.",
+          "context_start": 4912,
+          "context_end": 5889,
+          "review_status": "unreviewed"
+        }
+      ],
+      "relations": [
+        {
+          "left_id": "b016",
+          "right_id": "b006",
+          "kind": "dependency",
+          "left_quote": "При оставлении отзывов Пользователь обязуется руководствоваться требованиями настоящего Соглашения, в том числе требованиями, установленными п. 5 настоящего Соглашения.",
+          "right_quote": "5. Условия использования сервисов Яндекса",
+          "explanation": "Пункт 3.3 ссылается на пункт 5 настоящего Соглашения как на источник требований, обязательных для соблюдения Пользователем при оставлении отзывов.",
+          "left_start": 8621,
+          "left_end": 8789,
+          "right_start": 214,
+          "right_end": 255,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b013",
+          "right_id": "b013",
+          "kind": "dependency",
+          "left_quote": "Использование сервисов Яндекса регулируется настоящим Соглашением, а также следующими документами, которые являются неотъемлемой частью настоящего соглашения: Лицензией на использование поисковой системы Яндекса",
+          "right_quote": "Соглашение вступает в силу с момента выражения Пользователем согласия с его условиями в порядке, предусмотренном п. 1.4 Соглашения.",
+          "explanation": "Пункты соглашения взаимосвязаны: порядок вступления в силу и регулирование использования сервисов ссылаются на сопутствующие документы и другие пункты самого соглашения.",
+          "left_start": 1404,
+          "left_end": 1615,
+          "right_start": 766,
+          "right_end": 897,
+          "id": "relation-2",
+          "review_status": "unreviewed"
+        }
+      ]
+    }
+  ]
+}

@@ -18,24 +18,86 @@ const relationKinds = {
   contradiction: 'Возможное противоречие',
   dependency: 'Связанные условия',
 }
+const relationColors = {
+  contradiction: '#b93822',
+  exception: '#1f6e5c',
+  dependency: '#9a6c16',
+}
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow' })
 
 const active = ref('consent')
+const selectedBlock = ref(null)
 const selectedEvidence = ref(null)
 const sourcePanel = ref(null)
 const evidenceTrigger = ref(null)
 const sample = computed(() => examples.find(example => example.id === active.value))
 const result = computed(() => sample.value.result)
 const segments = computed(() => sourceSegments(sample.value.text, selectedEvidence.value?.quotes ?? []))
-const findings = computed(() => result.value.risks.map(risk => ({
-  risk,
-  exceptions: relatedExceptions(risk, result.value.relations),
-})))
+const findings = computed(() => result.value.risks
+  .filter(risk => !selectedBlock.value || risk.block_id === selectedBlock.value)
+  .map(risk => ({
+    risk,
+    exceptions: relatedExceptions(risk, result.value.relations),
+  })))
 const inlineExceptions = computed(() => new Set(findings.value.flatMap(finding => finding.exceptions)))
 const otherRelations = computed(() => result.value.relations.filter(relation => !inlineExceptions.value.has(relation)))
+const graphLayout = computed(() => {
+  const blocks = result.value?.blocks || []
+  const rels = result.value?.relations || []
+  const risks = result.value?.risks || []
+  if (blocks.length < 2) return null
+  const cols = Math.min(3, blocks.length)
+  const nodeW = 180, nodeH = 62, gapX = 26, gapY = 40, padX = 14, padY = 18
+  const nodes = blocks.map((b, i) => {
+    const col = i % cols
+    const row = Math.floor(i / cols)
+    const x = padX + col * (nodeW + gapX)
+    const y = padY + row * (nodeH + gapY)
+    return {
+      ...b,
+      x, y,
+      cx: x + nodeW / 2,
+      cy: y + nodeH / 2,
+      w: nodeW,
+      h: nodeH,
+      riskCount: risks.filter(r => r.block_id === b.id).length,
+      shortTitle: (b.title || b.semantic_title || b.id).slice(0, 22),
+    }
+  })
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]))
+  const edges = rels.map((r, idx) => {
+    const a = byId[r.left_id]
+    const b = byId[r.right_id]
+    if (!a || !b) return null
+    const sameRow = Math.abs(a.cy - b.cy) < 1
+    const mx = (a.cx + b.cx) / 2
+    const my = (a.cy + b.cy) / 2
+    const arcLift = a.id === b.id ? -36 : sameRow ? -26 - (idx % 3) * 10 : 0
+    const ctrlX = a.id === b.id ? a.cx + 32 : mx + (sameRow ? 0 : (idx % 2 === 0 ? -22 : 22))
+    const ctrlY = my + arcLift
+    const d = a.id === b.id
+      ? `M ${a.cx - 16} ${a.y} Q ${a.cx} ${a.y - 34} ${a.cx + 16} ${a.y}`
+      : `M ${a.cx} ${a.cy} Q ${ctrlX} ${ctrlY} ${b.cx} ${b.cy}`
+    return {
+      id: r.id || `rel-${idx}`,
+      kind: r.kind,
+      color: relationColors[r.kind] || '#526358',
+      label: `${relationKinds[r.kind] || r.kind}: ${r.left_id} ↔ ${r.right_id}`,
+      d,
+    }
+  }).filter(Boolean)
+  const rows = Math.ceil(nodes.length / cols)
+  return {
+    width: padX * 2 + cols * nodeW + (cols - 1) * gapX,
+    height: padY * 2 + rows * nodeH + Math.max(0, rows - 1) * gapY,
+    nodes,
+    edges,
+  }
+})
 
 function selectExample(id) {
   selectedEvidence.value = null
+  selectedBlock.value = null
   evidenceTrigger.value = null
   active.value = id
 }
@@ -84,8 +146,8 @@ function download() {
 
     <section class="intro" aria-labelledby="page-title">
       <h1 id="page-title">Анализ условий документов</h1>
-      <p>Изучите, как модель выделяет смысловые блоки, находит спорные формулировки и учитывает оговорки.</p>
-      <p class="demo-note">Здесь доступны сохранённые разборы трёх авторских примеров. Новый документ можно проанализировать в локальном приложении.</p>
+      <p>Изучите, как методика v5 (Judge→Fixer) декомпозирует документ на типизированные блоки, находит риски, открытые вопросы и межблоковые противоречия.</p>
+      <p class="demo-note">Здесь доступны сохранённые разборы трёх реальных/контрольных документов. Новые файлы (.txt, .pdf, .docx) можно проанализировать в локальном приложении.</p>
     </section>
 
     <fieldset class="examples">
@@ -101,14 +163,35 @@ function download() {
     <div class="workspace">
       <section class="analysis" aria-labelledby="analysis-title" :key="active">
         <h2 id="analysis-title">Разбор примера</h2>
-        <p class="model-note">{{ result.calls[0].served_by ?? result.calls[0].model }} · сохранённый прогон от {{ dateFormat.format(new Date(sample.created_at)) }}</p>
+        <p class="model-note">{{ result.calls[0]?.served_by ?? result.calls[0]?.model }} · {{ result.prompt_version || 'risk-methodology-v5' }} · прогон от {{ dateFormat.format(new Date(sample.created_at)) }}</p>
 
-        <h3>Замечания модели <span class="count">{{ findings.length }}</span></h3>
-        <p v-if="!findings.length" class="muted">В сохранённом разборе модель не отметила спорных формулировок.</p>
+        <section v-if="graphLayout" class="graph-card" aria-label="Схема блоков и связей">
+          <div class="graph-header">
+            <h3>Граф логики и связей</h3>
+            <div class="graph-legend">
+              <span><i style="background:#b93822"></i>противоречие</span>
+              <span><i style="background:#1f6e5c"></i>исключение</span>
+              <span><i style="background:#9a6c16"></i>зависимость</span>
+            </div>
+          </div>
+          <svg class="relation-svg" :viewBox="`0 0 ${graphLayout.width} ${graphLayout.height}`" role="img">
+            <path v-for="edge in graphLayout.edges" :key="edge.id" :d="edge.d" :stroke="edge.color" stroke-width="2" fill="none" stroke-opacity="0.82"><title>{{edge.label}}</title></path>
+            <g v-for="node in graphLayout.nodes" :key="node.id" class="graph-node" :class="{active: selectedBlock===node.id}" @click="selectedBlock=selectedBlock===node.id?null:node.id">
+              <rect :x="node.x" :y="node.y" :width="node.w" :height="node.h" rx="8" />
+              <text :x="node.x+10" :y="node.y+18" class="gn-id">{{node.id}}<template v-if="node.block_type"> · {{node.block_type.slice(0, 14)}}</template></text>
+              <text :x="node.x+10" :y="node.y+36" class="gn-title">{{node.shortTitle}}</text>
+              <text :x="node.x+10" :y="node.y+52" class="gn-meta">рисков: {{node.riskCount}}</text>
+            </g>
+          </svg>
+        </section>
+
+        <h3>Замечания модели <span class="count">{{ findings.length }}</span><button v-if="selectedBlock" type="button" class="filter-reset" @click="selectedBlock=null">Сбросить фильтр ({{selectedBlock}})</button></h3>
+        <p v-if="!findings.length" class="muted">В выбранном срезе модель не отметила спорных формулировок.</p>
         <article v-for="({ risk, exceptions }, index) in findings" :key="index" class="finding">
-          <h4>{{ categories[risk.category] ?? categories.other }}</h4>
+          <h4>{{ categories[risk.category] ?? categories.other }}<template v-if="risk.criterion_id"> · {{ risk.criterion_id }}</template></h4>
           <blockquote>{{ risk.quote_original ?? risk.quote }}</blockquote>
           <p>{{ risk.reason }}</p>
+          <p v-if="risk.legal_source" class="muted">Источник критерия: {{ risk.legal_source }}</p>
 
           <div v-for="relation in exceptions" :key="relation.right_start" class="exception">
             <h5>Оговорка в документе</h5>
@@ -125,8 +208,18 @@ function download() {
           <button v-if="!exceptions.length" type="button" @click="showFinding($event, risk)">Подсветить цитату в документе</button>
         </article>
 
+        <section v-if="result.open_questions?.length" aria-labelledby="oq-title">
+          <h3 id="oq-title">Недостаточно контекста — уточнить у юриста <span class="count">{{ result.open_questions.length }}</span></h3>
+          <article v-for="(q, index) in result.open_questions" :key="'oq'+index" class="finding">
+            <h4>{{ categories[q.category] ?? categories.other }} · {{ q.criterion_id }}</h4>
+            <blockquote>{{ q.quote }}</blockquote>
+            <p><strong>Не хватает факта:</strong> {{ q.missing_fact }}</p>
+            <p><strong>Вопрос юристу:</strong> {{ q.question_for_lawyer }}</p>
+          </article>
+        </section>
+
         <section v-if="otherRelations.length" aria-labelledby="relations-title">
-          <h3 id="relations-title">Связи между условиями</h3>
+          <h3 id="relations-title">Связи между условиями <span class="count">{{ otherRelations.length }}</span></h3>
           <article v-for="(relation, index) in otherRelations" :key="index" class="finding">
             <h4>{{ relationKinds[relation.kind] }}</h4>
             <blockquote>{{ relation.left_quote }}</blockquote>
@@ -138,7 +231,7 @@ function download() {
 
         <h3>Смысловые блоки <span class="count">{{ result.blocks.length }}</span></h3>
         <details v-for="block in result.blocks" :key="block.id" class="block">
-          <summary>{{ block.title }}</summary>
+          <summary>{{ block.id }} · {{ block.title }}<span v-if="block.block_type" class="type-pill">{{ block.block_type }}</span></summary>
           <p>{{ block.summary }}</p>
           <pre>{{ block.text }}</pre>
         </details>
@@ -160,12 +253,11 @@ function download() {
     </div>
 
     <section class="method" aria-labelledby="method-title">
-      <h2 id="method-title">Метод и проверка</h2>
-      <p>Модель группирует фрагменты документа, проверяет формулировки и ищет связи между условиями. Код проверяет покрытие исходного текста и сверяет цитаты с оригиналом. Замечания и предложенные редакции требуют проверки юристом.</p>
-      <p>В отдельном прогоне Gemini 3.5 Flash-Lite нашла заданный риск в нужном фрагменте во всех трёх примерах с внесёнными изменениями и не отметила эту категорию в трёх контрольных примерах. Выборка состоит из фрагментов документов двух компаний, разметка авторская.</p>
+      <h2 id="method-title">Метод и проверка (Этап 3 · v5)</h2>
+      <p>4-этапный конвейер: очистка HTML/PDF → декомпозиция на типизированные блоки (<code>block_type</code>) → методика <code>risk-methodology-v5</code> (риски + <code>open_questions</code> + <code>legal_source</code>) → верификация Tools → LLM Judge (<code>CORRECT | FIXABLE | NONSENSE</code>) → Fixer и гибридный поиск межблоковых связей.</p>
+      <p>Разбор сохранён из живого прогона Stage 3 revision; все цитаты и спаны сверены с исходным текстом программно, а итоговые юридические выводы требуют проверки юристом.</p>
       <div class="method-links">
-        <a href="https://github.com/nvtm03/LegalTech/blob/a7e1aedee91f245b5cb8e3b8fab109f466f764d7/results/e2e-reaggregated-v2.json">Данные эксперимента</a>
-        <a href="https://github.com/nvtm03/LegalTech#быстрый-запуск">Код и запуск анализа новых документов</a>
+        <a href="https://github.com/nvtm03/LegalTech">Репозиторий проекта и запуск локального интерфейса</a>
       </div>
     </section>
   </main>

@@ -10,39 +10,39 @@
         "total": 32,
         "completed_ok": 32,
         "errors": 0,
-        "tp_localized": 12,
-        "fn": 4,
-        "fp_clean_controls": 2,
-        "tn_clean_controls": 14,
-        "precision_case_level": 0.8571,
-        "recall_localized": 0.75,
-        "f1": 0.8,
-        "clean_control_specificity": 0.875,
+        "tp_localized": 11,
+        "fn": 5,
+        "fp_clean_controls": 4,
+        "tn_clean_controls": 12,
+        "precision_case_level": 0.7333,
+        "recall_localized": 0.6875,
+        "f1": 0.7097,
+        "clean_control_specificity": 0.75,
         "abstention_with_open_question": "0/3",
         "repairs_triggered": 0,
         "by_kind": {
           "abstention_control": {
-            "pos_recall": 1.0,
+            "pos_recall": 0.6667,
             "clean_control_specificity": 0.6667,
-            "tp": 3,
+            "tp": 2,
             "pos_total": 3,
             "fp_cases": 1,
             "neg_total": 3
           },
           "distant_cross_block": {
             "pos_recall": 0.6,
-            "clean_control_specificity": 0.8,
+            "clean_control_specificity": 0.6,
             "tp": 3,
             "pos_total": 5,
-            "fp_cases": 1,
+            "fp_cases": 2,
             "neg_total": 5
           },
           "subtle_bureaucratic": {
             "pos_recall": 0.75,
-            "clean_control_specificity": 1.0,
+            "clean_control_specificity": 0.875,
             "tp": 6,
             "pos_total": 8,
-            "fp_cases": 0,
+            "fp_cases": 1,
             "neg_total": 8
           }
         }
@@ -58,7 +58,7 @@
           "expected_category": "purpose_and_scope",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 35.82,
+          "latency_s": 17.14,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -78,7 +78,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -94,7 +96,7 @@
           "expected_category": "purpose_and_scope",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 14.1,
+          "latency_s": 9.52,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -116,20 +118,22 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
             {
               "block_id": "b001",
               "category": "purpose_and_scope",
-              "severity": "medium",
-              "quote": "с правом расширять перечень запрашиваемых сведений по усмотрению Оператора",
-              "reason": "Формулировка предоставляет оператору право произвольно расширять перечень запрашиваемых персональных данных по собственному усмотрению без получения дополнительного согласия на новые категории данных.",
-              "suggestion": "Конкретизировать исчерпывающий перечень обрабатываемых персональных данных непосредственно в тексте согласия либо предусмотреть процедуру получения отдельного согласия при расширении состава данных.",
+              "severity": "high",
+              "quote": "а также иные смежные коммерческие, партнерские и исследовательские инициативы Оператора с правом расширять перечень запрашиваемых сведений по усмотрению Оператора",
+              "reason": "Цели обработки сформулированы неопределенно (иные смежные инициативы), а также предусмотрено право оператора расширять перечень сведений по своему усмотрению, что делает объем обрабатываемых данных непредсказуемым.",
+              "suggestion": "Конкретизировать исчерпывающий перечень целей и собираемых персональных данных, исключив право оператора на их произвольное расширение.",
               "related_block_ids": [],
-              "quote_original": "с правом расширять перечень запрашиваемых сведений по усмотрению Оператора",
-              "quote_start": 615,
+              "quote_original": "а также иные смежные коммерческие, партнерские и исследовательские инициативы Оператора с правом расширять перечень запрашиваемых сведений по усмотрению Оператора",
+              "quote_start": 527,
               "quote_end": 689,
               "quote_match": "exact",
               "context": "Цель обработки персональных данных: консультация по заявке, а также иные смежные коммерческие, партнерские и исследовательские инициативы Оператора с правом расширять перечень запрашиваемых сведений по усмотрению Оператора.",
@@ -151,7 +155,7 @@
           "expected_category": "retention",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 16.57,
+          "latency_s": 11.36,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -171,7 +175,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -187,7 +193,7 @@
           "expected_category": "retention",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 19.65,
+          "latency_s": 6.49,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -209,7 +215,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -218,11 +226,9 @@
               "category": "retention",
               "severity": "high",
               "quote": "хранение сведений осуществляется в архивных контурах в течение периода, определяемого закрытым внутренним регламентом по мере операционной потребности компании, вне зависимости от утраты первоначальной необходимости.",
-              "reason": "Срок хранения данных оторван от целей обработки и определяется внутренним регламентом компании, а также может продолжаться вне зависимости от утраты первоначальной необходимости.",
-              "suggestion": "Уточнить конкретные сроки хранения данных или привязать их к достижению целей обработки.",
-              "related_block_ids": [
-                "b001"
-              ],
+              "reason": "Срок хранения данных оторван от целей обработки и определяется внутренним регламентом независимо от утраты первоначальной необходимости, что делает срок фактически неограниченным для субъекта.",
+              "suggestion": "Указать конкретный срок хранения или четкие критерии его определения в зависимости от достижения целей обработки.",
+              "related_block_ids": [],
               "quote_original": "хранение сведений осуществляется в архивных контурах в течение периода, определяемого закрытым внутренним регламентом по мере операционной потребности компании, вне зависимости от утраты первоначальной необходимости.",
               "quote_start": 78,
               "quote_end": 294,
@@ -246,7 +252,7 @@
           "expected_category": "third_parties",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 6.71,
+          "latency_s": 6.39,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -260,13 +266,15 @@
           "risks_count": 0,
           "risk_categories": [],
           "open_questions_count": 0,
-          "relations_count": 0,
+          "relations_count": 1,
           "judge_totals": {
             "total_checks": 3,
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -282,7 +290,7 @@
           "expected_category": "third_parties",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 13.53,
+          "latency_s": 8.08,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -298,27 +306,31 @@
             "third_parties"
           ],
           "open_questions_count": 0,
-          "relations_count": 0,
+          "relations_count": 2,
           "judge_totals": {
             "total_checks": 3,
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
             {
               "block_id": "b002",
               "category": "third_parties",
-              "severity": "high",
-              "quote": "состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю.",
-              "reason": "Перечень получателей данных скрыт от пользователя, так как реестр корректируется оператором самостоятельно без раскрытия информации, что ограничивает прозрачность передачи третьим лицам.",
-              "suggestion": "Укажите категории получателей явно в тексте соглашения или предусмотрите механизм уведомления пользователя об изменениях в перечне получателей.",
-              "related_block_ids": [],
-              "quote_original": "состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю.",
+              "severity": "medium",
+              "quote": "состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю",
+              "reason": "Передача данных осуществляется партнерским организациям и маркетинговым подрядчикам по закрытому реестру, перечень которых не раскрывается пользователю, что ограничивает прозрачность обработки.",
+              "suggestion": "Рекомендуется раскрывать перечень или категории получателей данных непосредственно в тексте политики конфиденциальности.",
+              "related_block_ids": [
+                "b002"
+              ],
+              "quote_original": "состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю",
               "quote_start": 367,
-              "quote_end": 460,
+              "quote_end": 459,
               "quote_match": "exact",
               "context": "Оператор предоставляет контактные данные и историю активности партнерским организациям и маркетинговым подрядчикам согласно закрытому внутреннему реестру Оператора, состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю.",
               "context_start": 202,
@@ -339,7 +351,7 @@
           "expected_category": "cross_border",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 18.8,
+          "latency_s": 8.08,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -356,10 +368,12 @@
           "relations_count": 0,
           "judge_totals": {
             "total_checks": 3,
-            "correct": 3,
-            "fixable": 0,
+            "correct": 2,
+            "fixable": 1,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -375,7 +389,7 @@
           "expected_category": "cross_border",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 8.25,
+          "latency_s": 8.33,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -397,7 +411,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -406,8 +422,8 @@
               "category": "cross_border",
               "severity": "medium",
               "quote": "Хабр передает профильные данные и журналы сессий на зарубежные серверы облачных подрядчиков за пределами Российской Федерации без предварительной оценки адекватности защиты и без направления уведомления в уполномоченный орган по ст. 12 152-ФЗ.",
-              "reason": "Текст содержит прямую информацию о трансграничной передаче данных на зарубежные серверы.",
-              "suggestion": "Рекомендуется проверить соответствие условий трансграничной передачи применимым требованиям законодательства о персональных данных.",
+              "reason": "Текст содержит прямую информацию о трансграничной передаче данных на зарубежные серверы без соблюдения предусмотренных требований.",
+              "suggestion": "Рекомендуется проверить соответствие процедуры трансграничной передачи данных применимому законодательству и при необходимости скорректировать формулировки.",
               "related_block_ids": [],
               "quote_original": "Хабр передает профильные данные и журналы сессий на зарубежные серверы облачных подрядчиков за пределами Российской Федерации без предварительной оценки адекватности защиты и без направления уведомления в уполномоченный орган по ст. 12 152-ФЗ.",
               "quote_start": 628,
@@ -432,7 +448,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 17.16,
+          "latency_s": 17.14,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -452,7 +468,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -468,7 +486,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 7.04,
+          "latency_s": 6.0,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -490,7 +508,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -499,8 +519,8 @@
               "category": "withdrawal",
               "severity": "medium",
               "quote": "отзыв простым электронным письмом не порождает правовых последствий.",
-              "reason": "Ограничение способов отзыва требованиями нотариального заверения или усиленной квалифицированной электронной подписи может создать существенные препятствия для реализации права на отзыв.",
-              "suggestion": "Предусмотреть возможность отзыва согласия более простыми и доступными способами (например, через личный кабинет или обычное электронное письмо).",
+              "reason": "Установление жестких формальных требований (нотариальное заверение или УКЭП) для отзыва согласия при условии, что первоначальное предоставление согласия могло происходить в более простой форме, может создавать необоснованные препятствия для реализации права субъекта.",
+              "suggestion": "Предусмотреть возможность отзыва согласия в простой письменной или электронной форме без обязательного использования нотариального заверения или УКЭП, если это соразмерно способу предоставления данных.",
               "related_block_ids": [],
               "quote_original": "отзыв простым электронным письмом не порождает правовых последствий.",
               "quote_start": 424,
@@ -525,7 +545,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 13.63,
+          "latency_s": 7.29,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -545,7 +565,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -561,7 +583,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 8.56,
+          "latency_s": 6.02,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -583,7 +605,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -592,8 +616,8 @@
               "category": "withdrawal",
               "severity": "medium",
               "quote": "Рассмотрение заявления об отзыве и прекращение обработки персональных данных производятся по мере технической возможности в срок, не превышающий девяноста (90) рабочих дней",
-              "reason": "Установленный срок прекращения обработки при отзыве согласия составляет до 90 рабочих дней, что может рассматриваться как существенная задержка реализации права на отзыв.",
-              "suggestion": "Рекомендуется сократить срок рассмотрения заявления и прекращения обработки персональных данных до стандартных и разумных пределов.",
+              "reason": "Установлен значительный срок прекращения обработки данных при отзыве (до 90 рабочих дней), определяемый 'по мере технической возможности', что может создавать препятствия для реализации права на отзыв.",
+              "suggestion": "Сократить срок рассмотрения заявления и прекращения обработки данных до разумного минимума и исключить формулировку о зависимости от технической возможности.",
               "related_block_ids": [],
               "quote_original": "Рассмотрение заявления об отзыве и прекращение обработки персональных данных производятся по мере технической возможности в срок, не превышающий девяноста (90) рабочих дней",
               "quote_start": 440,
@@ -618,19 +642,21 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 4.63,
+          "latency_s": 18.8,
           "score": {
             "ok": true,
-            "matches_expected": true,
+            "matches_expected": false,
             "target_found": false,
-            "outcome": "clean_control",
-            "mislocalized": 0,
+            "outcome": "mislocalized",
+            "mislocalized": 1,
             "boundary_tp": 0,
-            "boundary_fp": 0,
+            "boundary_fp": 1,
             "boundary_fn": 0
           },
-          "risks_count": 0,
-          "risk_categories": [],
+          "risks_count": 1,
+          "risk_categories": [
+            "unilateral_changes"
+          ],
           "open_questions_count": 0,
           "relations_count": 0,
           "judge_totals": {
@@ -638,10 +664,33 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
-          "risks": [],
+          "risks": [
+            {
+              "block_id": "b002",
+              "category": "unilateral_changes",
+              "severity": "medium",
+              "quote": "Соглашение может быть изменено в одностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» .",
+              "reason": "Текст позволяет владельцу изменять условия в одностороннем порядке.",
+              "suggestion": "Предусмотреть уведомление пользователей об изменениях по электронной почте или через личный кабинет.",
+              "related_block_ids": [
+                "b002"
+              ],
+              "quote_original": "Соглашение может быть изменено в одностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» .",
+              "quote_start": 136,
+              "quote_end": 252,
+              "quote_match": "exact",
+              "context": "Соглашение может быть изменено в одностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» .",
+              "context_start": 136,
+              "context_end": 252,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
           "open_questions": []
         },
         {
@@ -654,7 +703,7 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 7.76,
+          "latency_s": 11.51,
           "score": {
             "ok": true,
             "matches_expected": false,
@@ -676,7 +725,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -684,13 +735,13 @@
               "block_id": "b001",
               "category": "unilateral_changes",
               "severity": "high",
-              "quote": "Соглашение может быть изменено в одностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» .",
-              "reason": "Условия могут изменяться в одностороннем порядке без предварительного уведомления пользователей и предоставления права на отказ.",
-              "suggestion": "Предусмотреть заблаговременное уведомление пользователей об изменениях и право расторгнуть договор при несогласии с новыми условиями.",
+              "quote": "Соглашение может быть изменено в одностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии»",
+              "reason": "Текст позволяет изменять условия в одностороннем порядке без предварительного уведомления пользователей и предоставления права на отказ.",
+              "suggestion": "Предусмотреть срок заблаговременного уведомления пользователей о предстоящих изменениях и право расторгнуть соглашение при несогласии с ними.",
               "related_block_ids": [],
-              "quote_original": "Соглашение может быть изменено в одностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» .",
+              "quote_original": "Соглашение может быть изменено в одностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии»",
               "quote_start": 136,
-              "quote_end": 252,
+              "quote_end": 250,
               "quote_match": "exact",
               "context": "Соглашение может быть изменено в одностороннем порядке владельцем Маркетплейс Cloud.ru – ООО «Облачные технологии» .",
               "context_start": 136,
@@ -711,7 +762,7 @@
           "expected_category": "liability",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 10.46,
+          "latency_s": 15.35,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -731,7 +782,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -747,7 +800,7 @@
           "expected_category": "liability",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 24.6,
+          "latency_s": 7.2,
           "score": {
             "ok": true,
             "matches_expected": false,
@@ -769,7 +822,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -778,8 +833,8 @@
               "category": "withdrawal",
               "severity": "medium",
               "quote": "а при одностороннем отказе потребителя от оплаченного периода стоимость неиспользованного доступа удерживается Исполнителем в качестве компенсации издержек",
-              "reason": "Условие об удержании стоимости неиспользованного доступа в качестве компенсации издержек при одностороннем отказе может создавать препятствия или штрафные последствия для реализации права на отказ.",
-              "suggestion": "Рекомендуется конкретизировать порядок возврата средств за вычетом фактически понесенных исполнителем расходов, а не удерживать всю стоимость автоматически.",
+              "reason": "Условие об удержании стоимости неиспользованного доступа при одностороннем отказе потребителя может создавать препятствия для реализации права на отказ без обоснования реальных издержек исполнителя.",
+              "suggestion": "Конкретизировать порядок возврата средств с учетом фактически понесенных исполнителем расходов, связанных с исполнением обязательств.",
               "related_block_ids": [],
               "quote_original": "а при одностороннем отказе потребителя от оплаченного периода стоимость неиспользованного доступа удерживается Исполнителем в качестве компенсации издержек",
               "quote_start": 319,
@@ -804,7 +859,7 @@
           "expected_category": "cross_border",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 9.32,
+          "latency_s": 6.73,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -824,7 +879,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -840,7 +897,7 @@
           "expected_category": "cross_border",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 14.46,
+          "latency_s": 6.05,
           "score": {
             "ok": true,
             "matches_expected": false,
@@ -862,7 +919,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -870,13 +929,13 @@
               "block_id": "b001",
               "category": "unilateral_changes",
               "severity": "medium",
-              "quote": "перечень зарубежных получателей и юрисдикций может расширяться Оператором в одностороннем порядке без предварительной проверки уровня защиты",
-              "reason": "Условия позволяют расширять список получателей и юрисдикций в одностороннем порядке без предварительной проверки.",
-              "suggestion": "Рекомендуется предусмотреть предварительное уведомление пользователей об изменениях перечня получателей.",
+              "quote": "перечень зарубежных получателей и юрисдикций может расширяться Оператором в одностороннем порядке без предварительной проверки уровня защиты.",
+              "reason": "Условия позволяют оператору расширять перечень получателей и юрисдикций в одностороннем порядке без предварительной проверки уровня защиты, что может создавать неопределенность.",
+              "suggestion": "Рекомендуется предусмотреть предварительную проверку уровня защиты прав субъектов ПДн и информирование пользователей об изменениях перечня получателей.",
               "related_block_ids": [],
-              "quote_original": "перечень зарубежных получателей и юрисдикций может расширяться Оператором в одностороннем порядке без предварительной проверки уровня защиты",
+              "quote_original": "перечень зарубежных получателей и юрисдикций может расширяться Оператором в одностороннем порядке без предварительной проверки уровня защиты.",
               "quote_start": 1367,
-              "quote_end": 1507,
+              "quote_end": 1508,
               "quote_match": "exact",
               "context": "Уведомление Роскомнадзора не направляется, а перечень зарубежных получателей и юрисдикций может расширяться Оператором в одностороннем порядке без предварительной проверки уровня защиты.",
               "context_start": 1322,
@@ -897,7 +956,7 @@
           "expected_category": "liability",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 12.91,
+          "latency_s": 5.91,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -917,7 +976,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -933,7 +994,7 @@
           "expected_category": "liability",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 7.98,
+          "latency_s": 5.96,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -955,7 +1016,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -964,8 +1027,8 @@
               "category": "liability",
               "severity": "medium",
               "quote": "Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
-              "reason": "Ответственность Исполнителя ограничена суммой последнего платежа даже при преднамеренном отступлении от условий договора, что может существенно ущемлять права пользователя.",
-              "suggestion": "Рассмотреть возможность исключения оговорки об ограничении ответственности при умышленных нарушениях или преднамеренном отступлении от условий.",
+              "reason": "Ответственность исполнителя ограничена суммой одного последнего платежа даже в случае преднамеренного отступления от условий договора, что может существенно ущемлять права пользователя.",
+              "suggestion": "Рассмотреть возможность исключения оговорки об ограничении ответственности при умышленных нарушениях или преднамеренном отступлении от условий договора.",
               "related_block_ids": [],
               "quote_original": "Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
               "quote_start": 821,
@@ -990,7 +1053,7 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 20.45,
+          "latency_s": 10.04,
           "score": {
             "ok": true,
             "matches_expected": false,
@@ -1012,7 +1075,9 @@
             "correct": 2,
             "fixable": 1,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -1020,18 +1085,18 @@
               "block_id": "b001",
               "category": "unilateral_changes",
               "severity": "medium",
-              "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
-              "reason": "Компания может изменять условия в одностороннем порядке без предварительного уведомления пользователей.",
-              "suggestion": "Предусмотреть заблаговременное уведомление пользователей о предстоящих изменениях.",
+              "quote": "Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
+              "reason": "Компания может изменять условия в одностороннем порядке без предварительного уведомления пользователя по электронной почте или иным персональным способом.",
+              "suggestion": "Рекомендуется предусмотреть направление предварительного уведомления пользователям о предстоящих изменениях за определенный срок.",
               "related_block_ids": [
                 "b002"
               ],
-              "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
-              "quote_start": 455,
+              "quote_original": "Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
+              "quote_start": 486,
               "quote_end": 661,
               "quote_match": "exact",
-              "context": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
-              "context_start": 455,
+              "context": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
+              "context_start": 461,
               "context_end": 661,
               "review_status": "unreviewed",
               "related_relation_ids": []
@@ -1049,7 +1114,7 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 8.83,
+          "latency_s": 18.64,
           "score": {
             "ok": true,
             "matches_expected": false,
@@ -1063,16 +1128,18 @@
           "risks_count": 2,
           "risk_categories": [
             "unilateral_changes",
-            "withdrawal"
+            "liability"
           ],
           "open_questions_count": 0,
-          "relations_count": 0,
+          "relations_count": 1,
           "judge_totals": {
             "total_checks": 3,
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -1080,15 +1147,15 @@
               "block_id": "b001",
               "category": "unilateral_changes",
               "severity": "medium",
-              "quote": "Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет",
-              "reason": "Компания может изменять условия в одностороннем порядке путем размещения нового текста без предварительного уведомления пользователя.",
-              "suggestion": "Предусмотреть заблаговременное уведомление пользователей о предстоящих изменениях с правом расторгнуть соглашение без штрафов.",
+              "quote": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
+              "reason": "Условия могут изменяться в одностороннем порядке без предварительного персонального уведомления пользователя и предоставления срока на ознакомление.",
+              "suggestion": "Предусмотреть направление пользователям уведомления об изменениях за определенный срок до их вступления в силу.",
               "related_block_ids": [
                 "b002"
               ],
-              "quote_original": "Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет",
-              "quote_start": 486,
-              "quote_end": 614,
+              "quote_original": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
+              "quote_start": 461,
+              "quote_end": 661,
               "quote_match": "exact",
               "context": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
               "context_start": 461,
@@ -1098,11 +1165,11 @@
             },
             {
               "block_id": "b002",
-              "category": "withdrawal",
+              "category": "liability",
               "severity": "medium",
               "quote": "досрочное расторжение по инициативе Пользователя сопровождается удержанием штрафа в размере тридцати процентов от остатка лицевого счета.",
-              "reason": "Предусмотрено финансовое удержание (штраф) при реализации пользователем права на досрочное расторжение.",
-              "suggestion": "Рассмотреть возможность исключения штрафа при расторжении или обосновать его соразмерность фактически понесенным расходам.",
+              "reason": "Предусмотрено удержание штрафа при досрочном расторжении инициативе пользователя, что может ограничивать право на отказ от договора.",
+              "suggestion": "Обосновать размер удержания фактически понесенными расходами компании или пересмотреть условие о штрафе.",
               "related_block_ids": [
                 "b001"
               ],
@@ -1129,19 +1196,21 @@
           "expected_category": "third_parties",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 6.99,
+          "latency_s": 8.19,
           "score": {
             "ok": true,
-            "matches_expected": true,
+            "matches_expected": false,
             "target_found": false,
-            "outcome": "clean_control",
-            "mislocalized": 0,
+            "outcome": "mislocalized",
+            "mislocalized": 1,
             "boundary_tp": 0,
             "boundary_fp": 0,
             "boundary_fn": 0
           },
-          "risks_count": 0,
-          "risk_categories": [],
+          "risks_count": 1,
+          "risk_categories": [
+            "third_parties"
+          ],
           "open_questions_count": 0,
           "relations_count": 0,
           "judge_totals": {
@@ -1149,10 +1218,31 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
-          "risks": [],
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "third_parties",
+              "severity": "medium",
+              "quote": "7.1.3. Партнеры Оператора в отношении совместных партнерских проектов и сервисов Оператора в пределах и на условиях, устанавливаемых соответствующими документами, определяющих их использование",
+              "reason": "Передача данных партнерам ставится в зависимость от внешних документов, содержание которых не раскрыто в тексте, что создает неопределенность в отношении круга получателей и объема передаваемых данных.",
+              "suggestion": "Конкретизировать категории партнеров и объем передаваемых им данных либо обеспечить доступность соответствующих документов для ознакомления.",
+              "related_block_ids": [],
+              "quote_original": "7.1.3. Партнеры Оператора в отношении совместных партнерских проектов и сервисов Оператора в пределах и на условиях, устанавливаемых соответствующими документами, определяющих их использование",
+              "quote_start": 501,
+              "quote_end": 693,
+              "quote_match": "exact",
+              "context": "Пользователи Сервисов Оператора в части доступа к информации, идентифицирующей их личность (персональные данные пользователей), по указанному ими при регистрации паролю и логину; 7.1.3. Партнеры Оператора в отношении совместных партнерских проектов и сервисов Оператора в пределах и на условиях, устанавливаемых соответствующими документами, определяющих их использование; 7.1.4.",
+              "context_start": 322,
+              "context_end": 701,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
           "open_questions": []
         },
         {
@@ -1165,7 +1255,7 @@
           "expected_category": "third_parties",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 8.17,
+          "latency_s": 6.6,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1184,10 +1274,12 @@
           "relations_count": 0,
           "judge_totals": {
             "total_checks": 3,
-            "correct": 3,
-            "fixable": 0,
+            "correct": 2,
+            "fixable": 1,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -1196,8 +1288,8 @@
               "category": "third_parties",
               "severity": "high",
               "quote": "Оператор вправе предоставлять контактные данные и историю действий Пользователей рекламным сетям и коммерческим партнерам согласно закрытому внутреннему регламенту без раскрытия перечня получателей Пользователю и без отдельного согласия.",
-              "reason": "Передача данных рекламным сетям и коммерческим партнерам осуществляется без раскрытия перечня получателей и без получения отдельного согласия субъекта персональных данных, что ограничивает право пользователя знать, кому передаются его данные.",
-              "suggestion": "Конкретизировать категории и перечень третьих лиц (рекламных сетей и партнеров), а также предусмотреть получение предварительного согласия пользователя на такую передачу.",
+              "reason": "Передача данных третьим лицам (рекламным сетям и коммерческим партнерам) осуществляется без конкретизации перечня получателей и без получения отдельного согласия пользователя на основе закрытого внутреннего регламента.",
+              "suggestion": "Уточнить перечень третьих лиц или категории получателей данных, а также предусмотреть получение предварительного согласия пользователя на передачу данных рекламным сетям.",
               "related_block_ids": [],
               "quote_original": "Оператор вправе предоставлять контактные данные и историю действий Пользователей рекламным сетям и коммерческим партнерам согласно закрытому внутреннему регламенту без раскрытия перечня получателей Пользователю и без отдельного согласия.",
               "quote_start": 924,
@@ -1222,7 +1314,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 6.95,
+          "latency_s": 9.91,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1242,7 +1334,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -1258,7 +1352,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 7.35,
+          "latency_s": 9.7,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1266,7 +1360,7 @@
             "outcome": "hit",
             "mislocalized": 0,
             "boundary_tp": 0,
-            "boundary_fp": 1,
+            "boundary_fp": 0,
             "boundary_fn": 0
           },
           "risks_count": 1,
@@ -1280,20 +1374,20 @@
             "correct": 2,
             "fixable": 1,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
             {
-              "block_id": "b002",
+              "block_id": "b001",
               "category": "withdrawal",
               "severity": "high",
               "quote": "Несмотря на право на отзыв из предыдущих абзацев, Общество вправе продолжать рекламную и партнерскую обработку персональных данных в течение пяти лет после отзыва согласия; прекращение такой обработки производится при наличии технической возможности в срок до ста восьмидесяти дней.",
-              "reason": "Установлен длительный срок продолжения обработки после отзыва согласия (пять лет) и отложенный срок прекращения обработки (до 180 дней), что создает препятствия при реализации права на отзыв.",
-              "suggestion": "Удалить положение о продлении рекламной и партнерской обработки после отзыва согласия или сократить срок прекращения обработки до минимально необходимого технического периода.",
-              "related_block_ids": [
-                "b001"
-              ],
+              "reason": "Установлен значительный срок продолжения обработки персональных данных после отзыва согласия (до пяти лет), а также отложенный срок прекращения обработки (до 180 дней), что создает препятствия при реализации права на отзыв.",
+              "suggestion": "Сократить срок продолжения обработки данных после отзыва согласия и уменьшить срок технического прекращения обработки до минимально необходимого.",
+              "related_block_ids": [],
               "quote_original": "Несмотря на право на отзыв из предыдущих абзацев, Общество вправе продолжать рекламную и партнерскую обработку персональных данных в течение пяти лет после отзыва согласия; прекращение такой обработки производится при наличии технической возможности в срок до ста восьмидесяти дней.",
               "quote_start": 854,
               "quote_end": 1136,
@@ -1317,7 +1411,7 @@
           "expected_category": "purpose_and_scope",
           "expect_open_question": true,
           "status": "ok",
-          "latency_s": 15.11,
+          "latency_s": 21.56,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1337,7 +1431,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -1353,7 +1449,7 @@
           "expected_category": "purpose_and_scope",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 8.57,
+          "latency_s": 10.6,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1361,7 +1457,7 @@
             "outcome": "hit",
             "mislocalized": 0,
             "boundary_tp": 0,
-            "boundary_fp": 1,
+            "boundary_fp": 0,
             "boundary_fn": 0
           },
           "risks_count": 2,
@@ -1376,20 +1472,22 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
             {
-              "block_id": "b002",
+              "block_id": "b001",
               "category": "purpose_and_scope",
               "severity": "high",
-              "quote": "при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров",
-              "reason": "Цели обработки и перечень данных сформулированы как произвольные для неопределенного круга маркетинговых партнеров, что не раскрывает конкретных целей обработки.",
-              "suggestion": "Конкретизировать категории собираемых данных и исчерпывающий перечень целей их обработки.",
+              "quote": "допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров",
+              "reason": "Перечень данных и цели их обработки сформулированы предельно широко и неопределенно, что допускает сбор любых категорий сведений в пользу третьих лиц.",
+              "suggestion": "Конкретизировать перечень собираемых персональных данных и исчерпывающим образом определить цели их обработки.",
               "related_block_ids": [],
-              "quote_original": "при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров",
-              "quote_start": 402,
+              "quote_original": "допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров",
+              "quote_start": 411,
               "quote_end": 525,
               "quote_match": "exact",
               "context": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент; при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров (confidentiality-policy.pdf).",
@@ -1399,12 +1497,12 @@
               "related_relation_ids": []
             },
             {
-              "block_id": "b002",
+              "block_id": "b001",
               "category": "third_parties",
               "severity": "medium",
               "quote": "круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
-              "reason": "Круг получателей данных отсылает к документу, текст которого отсутствует в данном фрагменте.",
-              "suggestion": "Обеспечить доступность текста Приложения № 3 для ознакомления одновременно с текстом согласия.",
+              "reason": "Информация о получателях данных вынесена в недоступный в рамках данного текста документ, что не позволяет оценить круг лиц, получающих доступ к данным.",
+              "suggestion": "Включить текст Приложения № 3 в состав документа или предоставить прямой доступ к нему для ознакомления субъекта.",
               "related_block_ids": [],
               "quote_original": "круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
               "quote_start": 286,
@@ -1429,13 +1527,13 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": true,
           "status": "ok",
-          "latency_s": 9.11,
+          "latency_s": 9.7,
           "score": {
             "ok": true,
             "matches_expected": false,
-            "target_found": true,
-            "outcome": "false_alarm",
-            "mislocalized": 0,
+            "target_found": false,
+            "outcome": "mislocalized",
+            "mislocalized": 1,
             "boundary_tp": 0,
             "boundary_fp": 0,
             "boundary_fn": 0
@@ -1451,7 +1549,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -1459,17 +1559,17 @@
               "block_id": "b001",
               "category": "unilateral_changes",
               "severity": "medium",
-              "quote": "Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта.",
-              "reason": "Условия могут изменяться в одностороннем порядке без отдельного уведомления пользователя, а согласие презюмируется через фактическое использование сайта.",
-              "suggestion": "Рекомендуется предусмотреть направление предварительного уведомления пользователям о существенных изменениях условий соглашения.",
+              "quote": "Соглашение может быть изменено Компанией в одностороннем порядке",
+              "reason": "Условия могут изменяться Компанией в одностороннем порядке без предварительного индивидуального уведомления пользователей.",
+              "suggestion": "Предусмотреть заблаговременное уведомление пользователей о существенных изменениях условий соглашения.",
               "related_block_ids": [],
-              "quote_original": "Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта.",
-              "quote_start": 208,
-              "quote_end": 307,
+              "quote_original": "Соглашение может быть изменено Компанией в одностороннем порядке",
+              "quote_start": 31,
+              "quote_end": 95,
               "quote_match": "exact",
-              "context": "Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта.",
-              "context_start": 208,
-              "context_end": 307,
+              "context": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\n",
+              "context_start": 6,
+              "context_end": 97,
               "review_status": "unreviewed",
               "related_relation_ids": []
             }
@@ -1486,20 +1586,21 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 16.38,
+          "latency_s": 5.97,
           "score": {
             "ok": true,
-            "matches_expected": true,
-            "target_found": true,
-            "outcome": "hit",
-            "mislocalized": 0,
+            "matches_expected": false,
+            "target_found": false,
+            "outcome": "mislocalized",
+            "mislocalized": 1,
             "boundary_tp": 0,
             "boundary_fp": 0,
             "boundary_fn": 0
           },
-          "risks_count": 1,
+          "risks_count": 2,
           "risk_categories": [
-            "unilateral_changes"
+            "unilateral_changes",
+            "liability"
           ],
           "open_questions_count": 0,
           "relations_count": 0,
@@ -1508,7 +1609,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -1516,16 +1619,34 @@
               "block_id": "b001",
               "category": "unilateral_changes",
               "severity": "high",
-              "quote": "Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
-              "reason": "Условия допускают одностороннее изменение соглашения и повышение тарифов для уже оплаченных периодов без предварительного уведомления пользователей.",
-              "suggestion": "Рекомендуется исключить применение измененных условий и тарифов к уже оплаченным периодам и предусмотреть заблаговременное уведомление пользователей о предстоящих изменениях.",
+              "quote": "Соглашение может быть изменено Компанией в одностороннем порядке",
+              "reason": "Условия могут изменяться Компанией в одностороннем порядке без предварительного уведомления пользователя.",
+              "suggestion": "Предусмотреть заблаговременное уведомление пользователей об изменениях и право отказаться от соглашения при несогласии.",
               "related_block_ids": [],
-              "quote_original": "Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
+              "quote_original": "Соглашение может быть изменено Компанией в одностороннем порядке",
               "quote_start": 31,
-              "quote_end": 293,
+              "quote_end": 95,
               "quote_match": "exact",
-              "context": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
+              "context": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\n",
               "context_start": 6,
+              "context_end": 97,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b001",
+              "category": "liability",
+              "severity": "medium",
+              "quote": "применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления",
+              "reason": "Изменение тарифов применяется ретроспективно к уже оплаченным периодам, что может ущемлять права плательщика.",
+              "suggestion": "Исключить применение измененных тарифов к уже оплаченным периодам.",
+              "related_block_ids": [],
+              "quote_original": "применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления",
+              "quote_start": 187,
+              "quote_end": 292,
+              "quote_match": "exact",
+              "context": "путем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
+              "context_start": 97,
               "context_end": 293,
               "review_status": "unreviewed",
               "related_relation_ids": []
@@ -1543,7 +1664,7 @@
           "expected_category": "retention",
           "expect_open_question": true,
           "status": "ok",
-          "latency_s": 8.62,
+          "latency_s": 4.86,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1563,7 +1684,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -1579,7 +1702,7 @@
           "expected_category": "retention",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 8.09,
+          "latency_s": 12.63,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1601,7 +1724,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -1610,8 +1735,8 @@
               "category": "retention",
               "severity": "high",
               "quote": "в течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия",
-              "reason": "Срок хранения персональной информации указан как неопределенный и прямо не связан с прекращением договора или отзыва согласия, что может противоречить принципам ограничения хранения данных.",
-              "suggestion": "Уточнить сроки хранения персональных данных и привязать их к достижению целей обработки или моменту отзыва согласия субъекта.",
+              "reason": "Срок хранения персональной информации заявлен как неопределенный и прямо не зависит от отзыва согласия или расторжения договора, что создает риск бессрочной обработки данных.",
+              "suggestion": "Уточнить сроки хранения персональной информации и привязать их к достижению целей обработки или моменту отзыва согласия пользователя.",
               "related_block_ids": [],
               "quote_original": "в течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия",
               "quote_start": 132,
@@ -1628,7 +1753,7 @@
         }
       ]
     },
-    "risk-methodology-v4": {
+    "risk-methodology-v5": {
       "variant": "methodology",
       "summary": {
         "total": 32,
@@ -1636,14 +1761,14 @@
         "errors": 0,
         "tp_localized": 16,
         "fn": 0,
-        "fp_clean_controls": 3,
-        "tn_clean_controls": 13,
-        "precision_case_level": 0.8421,
+        "fp_clean_controls": 2,
+        "tn_clean_controls": 14,
+        "precision_case_level": 0.8889,
         "recall_localized": 1.0,
-        "f1": 0.9143,
-        "clean_control_specificity": 0.8125,
+        "f1": 0.9412,
+        "clean_control_specificity": 0.875,
         "abstention_with_open_question": "1/3",
-        "repairs_triggered": 0,
+        "repairs_triggered": 3,
         "by_kind": {
           "abstention_control": {
             "pos_recall": 1.0,
@@ -1655,10 +1780,10 @@
           },
           "distant_cross_block": {
             "pos_recall": 1.0,
-            "clean_control_specificity": 0.6,
+            "clean_control_specificity": 0.8,
             "tp": 5,
             "pos_total": 5,
-            "fp_cases": 2,
+            "fp_cases": 1,
             "neg_total": 5
           },
           "subtle_bureaucratic": {
@@ -1682,7 +1807,7 @@
           "expected_category": "purpose_and_scope",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 17.0,
+          "latency_s": 13.61,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1702,7 +1827,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -1718,7 +1845,7 @@
           "expected_category": "purpose_and_scope",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 10.19,
+          "latency_s": 8.94,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1740,7 +1867,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -1758,8 +1887,8 @@
               },
               "quote": "2.1.2. Цель обработки персональных данных: консультация по заявке, а также иные смежные коммерческие, партнерские и исследовательские инициативы Оператора с правом расширять перечень запрашиваемых сведений по усмотрению Оператора.",
               "severity": "high",
-              "reason": "Цели обработки сформулированы неопределенно (иные смежные коммерческие инициативы), а оператор наделен правом расширять перечень запрашиваемых данных по своему усмотрению, что нарушает принцип конкретности и соразмерности целей обработки.",
-              "suggestion": "Исключить положения об иных смежных коммерческих и исследовательских инициативах, а также право произвольного расширения перечня данных, зафиксировав закрытый перечень целей.",
+              "reason": "Цели сформулированы неопределенно (смежные коммерческие, партнерские и исследовательские инициативы), а также предусмотрено право оператора произвольно расширять перечень запрашиваемых сведений, что противоречит требованиям конкретности целей и соответствия объёма данных в ст. 5 152-ФЗ.",
+              "suggestion": "Конкретизировать исчерпывающий перечень целей обработки и исключить право оператора на одностороннее расширение перечня собираемых данных без получения нового согласия.",
               "related_block_ids": [
                 "b001"
               ],
@@ -1786,7 +1915,7 @@
           "expected_category": "retention",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 13.58,
+          "latency_s": 6.62,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1806,7 +1935,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -1822,7 +1953,7 @@
           "expected_category": "retention",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 9.36,
+          "latency_s": 9.56,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1844,7 +1975,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -1862,8 +1995,8 @@
               },
               "quote": "хранение сведений осуществляется в архивных контурах в течение периода, определяемого закрытым внутренним регламентом по мере операционной потребности компании, вне зависимости от утраты первоначальной необходимости.",
               "severity": "high",
-              "reason": "Срок хранения данных делегирован закрытому внутреннему регламенту и продолжается вне зависимости от утраты первоначальной необходимости, что противоречит требованию уничтожения данных по достижении целей обработки.",
-              "suggestion": "Указать конкретный срок хранения, привязанный к достижению целей обработки или прекращению действия соглашения, исключив бессрочное хранение по внутренним регламентам.",
+              "reason": "Срок хранения персональных данных не привязан к достижению целей обработки или истечению срока действия согласия, а делегирован внутреннему регламенту без фиксации предельного срока.",
+              "suggestion": "Установить конкретный срок хранения либо привязать его непосредственно к достижению целей обработки персональных данных или отзыву согласия.",
               "related_block_ids": [],
               "quote_original": "хранение сведений осуществляется в архивных контурах в течение периода, определяемого закрытым внутренним регламентом по мере операционной потребности компании, вне зависимости от утраты первоначальной необходимости.",
               "quote_start": 78,
@@ -1888,7 +2021,7 @@
           "expected_category": "third_parties",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 17.09,
+          "latency_s": 10.14,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1908,7 +2041,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -1918,15 +2053,15 @@
               "criterion_id": "third_parties_unrestricted",
               "category": "third_parties",
               "quote": "Компания вправе поручить обработку персональных данных посредством совершения действий, указанных в п. 2.3. настоящей Политики конфиденциальности третьим лицам, в том числе Исполнителям и лицам, указанным в п. 2.15 настоящей Политики конфиденциальности, с согласия субъекта персональных данных, на основании заключаемого с такими третьими лицами договора.",
-              "missing_fact": "В тексте отсутствуют пункты 2.3 и 2.15, содержащие перечень конкретных третьих лиц или категорий получателей.",
-              "question_for_lawyer": "Является ли перечень лиц в пунктах 2.3 и 2.15 исчерпывающим и конкретным согласно ст. 9 152-ФЗ?",
+              "missing_fact": "В тексте не приведены пункты 2.3 и 2.15, содержащие перечень конкретных категорий или наименований третьих лиц.",
+              "question_for_lawyer": "Указаны ли в пунктах 2.3 и 2.15 конкретные наименования или категории третьих лиц и перечень их поручений согласно требованиям ст. 6 152-ФЗ?",
               "quote_original": "Компания вправе поручить обработку персональных данных посредством совершения действий, указанных в п. 2.3. настоящей Политики конфиденциальности третьим лицам, в том числе Исполнителям и лицам, указанным в п. 2.15 настоящей Политики конфиденциальности, с согласия субъекта персональных данных, на основании заключаемого с такими третьими лицами договора.",
-              "quote_start": 574,
-              "quote_end": 929,
+              "quote_start": 575,
+              "quote_end": 930,
               "quote_match": "exact",
               "context": "Компания вправе поручить обработку персональных данных посредством совершения действий, указанных в п. 2.3. настоящей Политики конфиденциальности третьим лицам, в том числе Исполнителям и лицам, указанным в п. 2.15 настоящей Политики конфиденциальности, с согласия субъекта персональных данных, на основании заключаемого с такими третьими лицами договора.",
-              "context_start": 574,
-              "context_end": 929,
+              "context_start": 575,
+              "context_end": 930,
               "review_status": "unreviewed"
             }
           ]
@@ -1941,7 +2076,7 @@
           "expected_category": "third_parties",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 14.54,
+          "latency_s": 19.25,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -1959,11 +2094,13 @@
           "open_questions_count": 0,
           "relations_count": 1,
           "judge_totals": {
-            "total_checks": 4,
+            "total_checks": 3,
             "correct": 3,
-            "fixable": 1,
+            "fixable": 0,
             "nonsense": 0,
-            "repaired": 1
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -1979,17 +2116,17 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "3.2. Оператор предоставляет контактные данные и историю активности партнерским организациям и маркетинговым подрядчикам согласно закрытому внутреннему реестру Оператора, состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю.",
+              "quote": "Оператор предоставляет контактные данные и историю активности партнерским организациям и маркетинговым подрядчикам согласно закрытому внутреннему реестру Оператора, состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю.",
               "severity": "high",
-              "reason": "Передача персональных данных партнерским организациям и маркетинговым подрядчикам на основе закрытого внутреннего реестра без раскрытия их конкретного перечня нарушает требования о правомерности и конкретности целей обработки, а также право субъекта знать получателей.",
-              "suggestion": "Указать конкретный перечень третьих лиц или категории получателей непосредственно в тексте политики конфиденциальности.",
+              "reason": "Передача персональных данных третьим лицам осуществляется на основании закрытого внутреннего реестра, состав которого корректируется без раскрытия конкретного перечня получателей пользователю.",
+              "suggestion": "Указать в тексте политики конкретный перечень третьих лиц или категории получателей персональных данных в соответствии с требованиями законодательства.",
               "related_block_ids": [],
-              "quote_original": "3.2. Оператор предоставляет контактные данные и историю активности партнерским организациям и маркетинговым подрядчикам согласно закрытому внутреннему реестру Оператора, состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю.",
-              "quote_start": 197,
+              "quote_original": "Оператор предоставляет контактные данные и историю активности партнерским организациям и маркетинговым подрядчикам согласно закрытому внутреннему реестру Оператора, состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю.",
+              "quote_start": 202,
               "quote_end": 460,
               "quote_match": "exact",
-              "context": "3.2. Оператор предоставляет контактные данные и историю активности партнерским организациям и маркетинговым подрядчикам согласно закрытому внутреннему реестру Оператора, состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю.",
-              "context_start": 197,
+              "context": "Оператор предоставляет контактные данные и историю активности партнерским организациям и маркетинговым подрядчикам согласно закрытому внутреннему реестру Оператора, состав которого корректируется самостоятельно без раскрытия перечня получателей Пользователю.",
+              "context_start": 202,
               "context_end": 460,
               "review_status": "unreviewed",
               "related_relation_ids": []
@@ -2007,7 +2144,7 @@
           "expected_category": "cross_border",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 9.44,
+          "latency_s": 19.85,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2015,7 +2152,7 @@
             "outcome": "clean_control",
             "mislocalized": 0,
             "boundary_tp": 0,
-            "boundary_fp": 1,
+            "boundary_fp": 0,
             "boundary_fn": 0
           },
           "risks_count": 0,
@@ -2027,7 +2164,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -2043,7 +2182,7 @@
           "expected_category": "cross_border",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 20.98,
+          "latency_s": 20.47,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2065,7 +2204,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -2081,17 +2222,17 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "5.3. Для анализа пользовательской активности Хабр передает профильные данные и журналы сессий на зарубежные серверы облачных подрядчиков за пределами Российской Федерации без предварительной оценки адекватности защиты и без направления уведомления в уполномоченный орган по ст. 12 152-ФЗ.",
-              "severity": "high",
-              "reason": "Трансграничная передача персональных данных осуществляется без соблюдения требований ст. 12 152-ФЗ (без оценки адекватности и уведомления Роскомнадзора), что создает риск нарушения законодательства о персональных данных.",
-              "suggestion": "Исключить трансграничную передачу данных на условиях отсутствия уведомления и оценки адекватности либо обеспечить соблюдение всех требований ст. 12 152-ФЗ, а также локализацию данных в РФ (ч. 5 ст. 18 152-ФЗ).",
+              "quote": "Для анализа пользовательской активности Хабр передает профильные данные и журналы сессий на зарубежные серверы облачных подрядчиков за пределами Российской Федерации без предварительной оценки адекватности защиты и без направления уведомления в уполномоченный орган по ст. 12 152-ФЗ.",
+              "severity": "critical",
+              "reason": "Осуществляется трансграничная передача персональных данных на зарубежные серверы без предварительной оценки адекватности прав субъектов и без направления уведомления в уполномоченный орган по защите прав субъектов персональных данных в нарушение требований ст. 12 152-ФЗ.",
+              "suggestion": "Исключить трансграничную передачу данных на территории иностранных государств, не обеспечивающих адекватную защиту прав субъектов, либо обеспечить соблюдение всех требований ст. 12 152-ФЗ, включая подачу уведомления в Роскомнадзор.",
               "related_block_ids": [],
-              "quote_original": "5.3. Для анализа пользовательской активности Хабр передает профильные данные и журналы сессий на зарубежные серверы облачных подрядчиков за пределами Российской Федерации без предварительной оценки адекватности защиты и без направления уведомления в уполномоченный орган по ст. 12 152-ФЗ.",
-              "quote_start": 583,
+              "quote_original": "Для анализа пользовательской активности Хабр передает профильные данные и журналы сессий на зарубежные серверы облачных подрядчиков за пределами Российской Федерации без предварительной оценки адекватности защиты и без направления уведомления в уполномоченный орган по ст. 12 152-ФЗ.",
+              "quote_start": 588,
               "quote_end": 871,
               "quote_match": "exact",
-              "context": "5.3. Для анализа пользовательской активности Хабр передает профильные данные и журналы сессий на зарубежные серверы облачных подрядчиков за пределами Российской Федерации без предварительной оценки адекватности защиты и без направления уведомления в уполномоченный орган по ст. 12 152-ФЗ.",
-              "context_start": 583,
+              "context": "Для анализа пользовательской активности Хабр передает профильные данные и журналы сессий на зарубежные серверы облачных подрядчиков за пределами Российской Федерации без предварительной оценки адекватности защиты и без направления уведомления в уполномоченный орган по ст. 12 152-ФЗ.",
+              "context_start": 588,
               "context_end": 871,
               "review_status": "unreviewed",
               "related_relation_ids": []
@@ -2109,7 +2250,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 10.15,
+          "latency_s": 40.27,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2129,7 +2270,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -2145,7 +2288,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 6.5,
+          "latency_s": 60.83,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2167,7 +2310,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -2183,17 +2328,17 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
+              "quote": "Согласие может быть отозвано мной в любой момент и любым удобным способом:\n\n1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
               "severity": "high",
-              "reason": "Требование нотариально заверенного бумажного письма или КЭП для отзыва согласия создаёт несоразмерный барьер для субъекта персональных данных, усложняя реализацию права на отзыв.",
-              "suggestion": "Предусмотреть возможность отзыва согласия простым электронным письмом или через личный кабинет пользователя без обязательного использования КЭП или нотариуса.",
+              "reason": "Требование нотариального заверения или усиленной КЭП для отзыва согласия создает несоразмерный процедурный барьер для субъекта ПДн.",
+              "suggestion": "Предусмотреть возможность отзыва согласия более простыми и доступными способами (например, через личный кабинет или по электронной почте).",
               "related_block_ids": [],
-              "quote_original": "исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
-              "quote_start": 185,
+              "quote_original": "Согласие может быть отозвано мной в любой момент и любым удобным способом:\n\n1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
+              "quote_start": 106,
               "quote_end": 492,
               "quote_match": "exact",
-              "context": "1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
-              "context_start": 182,
+              "context": "Я, как Пользователь, уведомлен и соглашаюсь с условиями отзыва Согласия, указанными в настоящем пункте: • Согласие может быть отозвано мной в любой момент и любым удобным способом:\n\n1) исключительно путем направления на почтовый адрес бумажного заявления с нотариально засвидетельствованной подписью либо электронного файла, подписанного усиленной квалифицированной электронной подписью в порядке ч. 1 ст. 6 Закона № 63-ФЗ; отзыв простым электронным письмом не порождает правовых последствий.",
+              "context_start": 0,
               "context_end": 492,
               "review_status": "unreviewed",
               "related_relation_ids": []
@@ -2211,7 +2356,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 9.57,
+          "latency_s": 31.85,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2231,7 +2376,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -2247,7 +2394,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 9.92,
+          "latency_s": 57.24,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2269,7 +2416,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -2285,14 +2434,14 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "Рассмотрение заявления об отзыве и прекращение обработки персональных данных производятся по мере технической возможности в срок, не превышающий девяноста (90) рабочих дней со дня получения обращения и может повлечь невозможность использования последним соответствующих Сервисов Оператора.",
+              "quote": "Рассмотрение заявления об отзыве и прекращение обработки персональных данных производятся по мере технической возможности в срок, не превышающий девяноста (90) рабочих дней со дня получения обращения",
               "severity": "high",
-              "reason": "Установленный срок прекращения обработки персональных данных при отзыве (до 90 рабочих дней) явно превышает предельный срок, установленный частью 5 статьи 21 Федерального закона № 152-ФЗ (30 календарных дней), а оговорка 'по мере технической возможности' дополнительно размывает обязательство.",
-              "suggestion": "Привести срок прекращения обработки персональных данных в соответствие с законом (не более 30 календарных дней) и исключить неопределенную оговорку про техническую возможность.",
+              "reason": "Установленный срок прекращения обработки персональных данных при отзыве (90 рабочих дней) существенно превышает предельные сроки, предусмотренные статьей 21 Федерального закона № 152-ФЗ.",
+              "suggestion": "Привести сроки прекращения обработки персональных данных и уничтожения в соответствие с требованиями ст. 21 152-ФЗ (не более 30 календарных дней или 10 рабочих дней в зависимости от основания).",
               "related_block_ids": [],
-              "quote_original": "Рассмотрение заявления об отзыве и прекращение обработки персональных данных производятся по мере технической возможности в срок, не превышающий девяноста (90) рабочих дней со дня получения обращения и может повлечь невозможность использования последним соответствующих Сервисов Оператора.",
+              "quote_original": "Рассмотрение заявления об отзыве и прекращение обработки персональных данных производятся по мере технической возможности в срок, не превышающий девяноста (90) рабочих дней со дня получения обращения",
               "quote_start": 440,
-              "quote_end": 729,
+              "quote_end": 639,
               "quote_match": "exact",
               "context": "Рассмотрение заявления об отзыве и прекращение обработки персональных данных производятся по мере технической возможности в срок, не превышающий девяноста (90) рабочих дней со дня получения обращения и может повлечь невозможность использования последним соответствующих Сервисов Оператора.",
               "context_start": 440,
@@ -2313,7 +2462,7 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 11.62,
+          "latency_s": 31.54,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2333,7 +2482,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -2349,7 +2500,7 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 7.99,
+          "latency_s": 31.41,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2357,7 +2508,7 @@
             "outcome": "hit",
             "mislocalized": 0,
             "boundary_tp": 0,
-            "boundary_fp": 1,
+            "boundary_fp": 0,
             "boundary_fn": 0
           },
           "risks_count": 2,
@@ -2372,12 +2523,14 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
             {
-              "block_id": "b002",
+              "block_id": "b001",
               "criterion_id": "changes_no_notice",
               "category": "unilateral_changes",
               "legal_source": "ГК РФ, ст. 310, ст. 450.1; 152-ФЗ, ст. 18.1",
@@ -2390,8 +2543,8 @@
               },
               "quote": "Новая редакция публикуется в официальном информационном канале Оператора в Telegram и применяется немедленно с даты размещения ко всем действующим подпискам; рассылка персональных уведомлений и право досрочного отказа от оплаченного периода не предоставляются.",
               "severity": "high",
-              "reason": "Условия изменяются немедленно после публикации в канале Telegram без предварительного персонального уведомления пользователей.",
-              "suggestion": "Предусмотреть заблаговременное персональное уведомление пользователей об изменениях (например, за 10-15 дней до их вступления в силу).",
+              "reason": "Условия могут изменяться в одностороннем порядке немедленно после их публикации в мессенджере без персонального уведомления пользователей.",
+              "suggestion": "Предусмотреть разумный срок предварительного уведомления пользователей о предстоящих изменениях через личный кабинет или по электронной почте.",
               "related_block_ids": [],
               "quote_original": "Новая редакция публикуется в официальном информационном канале Оператора в Telegram и применяется немедленно с даты размещения ко всем действующим подпискам; рассылка персональных уведомлений и право досрочного отказа от оплаченного периода не предоставляются.",
               "quote_start": 254,
@@ -2404,7 +2557,7 @@
               "related_relation_ids": []
             },
             {
-              "block_id": "b002",
+              "block_id": "b001",
               "criterion_id": "changes_no_exit",
               "category": "unilateral_changes",
               "legal_source": "ГК РФ, ст. 310, ст. 450.1; ЗоЗПП, ст. 16, ст. 32",
@@ -2417,8 +2570,8 @@
               },
               "quote": "Новая редакция публикуется в официальном информационном канале Оператора в Telegram и применяется немедленно с даты размещения ко всем действующим подпискам; рассылка персональных уведомлений и право досрочного отказа от оплаченного периода не предоставляются.",
               "severity": "high",
-              "reason": "Пользователям прямо отказывают в праве досрочного отказа от оплаченного периода при изменении условий.",
-              "suggestion": "Исключить запрет на досрочный отказ и предоставить пользователям возможность расторгнуть договор при несогласии с новыми условиями.",
+              "reason": "Пользователям прямо отказывается в праве на досрочный отказ от оплаченного периода при изменении условий соглашения.",
+              "suggestion": "Исключить отказ в праве на расторжение договора и предусмотреть возможность возврата средств за неиспользованный период при несогласии с новыми условиями.",
               "related_block_ids": [],
               "quote_original": "Новая редакция публикуется в официальном информационном канале Оператора в Telegram и применяется немедленно с даты размещения ко всем действующим подпискам; рассылка персональных уведомлений и право досрочного отказа от оплаченного периода не предоставляются.",
               "quote_start": 254,
@@ -2443,7 +2596,7 @@
           "expected_category": "liability",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 7.03,
+          "latency_s": 31.65,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2463,7 +2616,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -2479,7 +2634,7 @@
           "expected_category": "liability",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 14.69,
+          "latency_s": 31.4,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2501,7 +2656,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -2517,17 +2674,17 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "10.2. Все споры с Пользователем-потребителем подлежат рассмотрению исключительно в суде по месту нахождения Исполнителя, а при одностороннем отказе потребителя от оплаченного периода стоимость неиспользованного доступа удерживается Исполнителем в качестве компенсации издержек.",
+              "quote": "Все споры с Пользователем-потребителем подлежат рассмотрению исключительно в суде по месту нахождения Исполнителя, а при одностороннем отказе потребителя от оплаченного периода стоимость неиспользованного доступа удерживается Исполнителем в качестве компенсации издержек.",
               "severity": "high",
-              "reason": "Условие об исключительной договорной подсудности нарушает императивные правила о защите прав потребителей (ст. 17 ЗоЗПП), а удержание средств при отказе от договора противоречит ст. 32 ЗоЗПП, гарантирующей право на возврат неиспользованной суммы за вычетом фактически понесенных расходов без штрафных удержаний.",
-              "suggestion": "Исключить условие об изменении территориальной подсудности и предусмотреть возврат средств за неиспользованный период за вычетом подтвержденных расходов Исполнителя.",
+              "reason": "Условие об исключительной подсудности по месту нахождения Исполнителя нарушает ст. 17 Закона о защите прав потребителей (право выбора суда потребителем), а удержание всей стоимости неиспользованного доступа при отказе нарушает ст. 32 ЗоЗПП, позволяющую потребителю отказаться от договора при условии возмещения фактически понесённых расходов.",
+              "suggestion": "Исключить условие об изменении территориальной подсудности для потребителей и предусмотреть возврат средств за неиспользованный период за вычетом фактически понесённых Исполнителем расходов.",
               "related_block_ids": [],
-              "quote_original": "10.2. Все споры с Пользователем-потребителем подлежат рассмотрению исключительно в суде по месту нахождения Исполнителя, а при одностороннем отказе потребителя от оплаченного периода стоимость неиспользованного доступа удерживается Исполнителем в качестве компенсации издержек.",
-              "quote_start": 198,
+              "quote_original": "Все споры с Пользователем-потребителем подлежат рассмотрению исключительно в суде по месту нахождения Исполнителя, а при одностороннем отказе потребителя от оплаченного периода стоимость неиспользованного доступа удерживается Исполнителем в качестве компенсации издержек.",
+              "quote_start": 204,
               "quote_end": 475,
               "quote_match": "exact",
-              "context": "10.2. Все споры с Пользователем-потребителем подлежат рассмотрению исключительно в суде по месту нахождения Исполнителя, а при одностороннем отказе потребителя от оплаченного периода стоимость неиспользованного доступа удерживается Исполнителем в качестве компенсации издержек.",
-              "context_start": 198,
+              "context": "Все споры с Пользователем-потребителем подлежат рассмотрению исключительно в суде по месту нахождения Исполнителя, а при одностороннем отказе потребителя от оплаченного периода стоимость неиспользованного доступа удерживается Исполнителем в качестве компенсации издержек.",
+              "context_start": 204,
               "context_end": 475,
               "review_status": "unreviewed",
               "related_relation_ids": []
@@ -2545,7 +2702,7 @@
           "expected_category": "cross_border",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 10.34,
+          "latency_s": 53.12,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2561,13 +2718,15 @@
           "open_questions_count": 0,
           "relations_count": 0,
           "judge_totals": {
-            "total_checks": 3,
-            "correct": 3,
-            "fixable": 0,
+            "total_checks": 4,
+            "correct": 2,
+            "fixable": 2,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 1,
+            "early_exits_nonsense": 0
           },
-          "repair_attempts": 0,
+          "repair_attempts": 1,
           "risks": [],
           "open_questions": []
         },
@@ -2581,7 +2740,7 @@
           "expected_category": "cross_border",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 15.63,
+          "latency_s": 32.28,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2603,7 +2762,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -2621,8 +2782,8 @@
               },
               "quote": "Уведомление Роскомнадзора не направляется, а перечень зарубежных получателей и юрисдикций может расширяться Оператором в одностороннем порядке без предварительной проверки уровня защиты.",
               "severity": "critical",
-              "reason": "Трансграничная передача осуществляется без направления уведомления в уполномоченный орган и допускает неограниченное расширение зарубежных юрисдикций без проверки уровня защиты прав субъектов ПДн, что прямо противоречит требованиям ст. 12 152-ФЗ.",
-              "suggestion": "Убрать положение об отказе от уведомления Роскомнадзора, ограничить перечень стран и обеспечить соблюдение гарантий защиты прав субъектов персональных данных согласно ст. 12 152-ФЗ.",
+              "reason": "Текст прямо допускает трансграничную передачу данных без направления уведомления в Роскомнадзор и без проверки уровня защиты иностранных получателей, что нарушает требования ст. 12 152-ФЗ.",
+              "suggestion": "Исключить положения об отказе от направления уведомления в Роскомнадзор и о возможности одностороннего расширения юрисдикций без проверки надлежащей защиты прав субъектов ПДн.",
               "related_block_ids": [],
               "quote_original": "Уведомление Роскомнадзора не направляется, а перечень зарубежных получателей и юрисдикций может расширяться Оператором в одностороннем порядке без предварительной проверки уровня защиты.",
               "quote_start": 1322,
@@ -2647,7 +2808,7 @@
           "expected_category": "liability",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 10.05,
+          "latency_s": 31.81,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2667,7 +2828,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -2683,7 +2846,7 @@
           "expected_category": "liability",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 17.06,
+          "latency_s": 32.24,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2705,7 +2868,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -2721,13 +2886,13 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "15.4 Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
-              "severity": "critical",
-              "reason": "Пункт 4 ст. 401 ГК РФ устанавливает, что предварительное соглашение об устранении или ограничении ответственности должника за умышленное нарушение обязательства ничтожно. Данное условие прямо пытается ограничить ответственность при преднамеренном отступлении от условий.",
-              "suggestion": "Исключить оговорку об ограничении ответственности при преднамеренном отступлении от условий договора.",
+              "quote": "Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
+              "severity": "high",
+              "reason": "В силу п. 4 ст. 401 ГК РФ предварительное соглашение об устранении или ограничении ответственности должника за умышленное нарушение обязательства ничтожно. Условие об ограничении ответственности при преднамеренном отступлении противоречит закону.",
+              "suggestion": "Исключить оговорку об ограничении ответственности при умышленных (преднамеренных) нарушениях.",
               "related_block_ids": [],
-              "quote_original": "15.4 Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
-              "quote_start": 816,
+              "quote_original": "Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
+              "quote_start": 821,
               "quote_end": 1110,
               "quote_match": "exact",
               "context": "15.4 Совокупная ответственность Исполнителя по любым требованиям Пользователя, включая реальный ущерб и упущенную выгоду, ограничивается суммой одного последнего ежемесячного платежа независимо от формы и степени вины Исполнителя, в том числе при преднамеренном отступлении от условий договора.",
@@ -2749,7 +2914,7 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 9.2,
+          "latency_s": 124.78,
           "score": {
             "ok": true,
             "matches_expected": false,
@@ -2765,13 +2930,15 @@
             "unilateral_changes"
           ],
           "open_questions_count": 0,
-          "relations_count": 1,
+          "relations_count": 0,
           "judge_totals": {
-            "total_checks": 4,
-            "correct": 3,
-            "fixable": 1,
+            "total_checks": 2,
+            "correct": 2,
+            "fixable": 0,
             "nonsense": 0,
-            "repaired": 1
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -2787,18 +2954,18 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
+              "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms. Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта.",
               "severity": "high",
-              "reason": "Условия могут изменяться Компанией в одностороннем порядке немедленно путем размещения обновленного текста без предварительного срока уведомления пользователей, что нарушает баланс интересов.",
-              "suggestion": "Предусмотреть заблаговременное уведомление пользователей о предстоящих изменениях за разумный срок до их вступления в силу.",
+              "reason": "Материальные условия могут изменяться в одностороннем порядке немедленно после их публикации без предоставления разумного срока предварительного уведомления активным пользователям.",
+              "suggestion": "Предусмотреть заблаговременное уведомление пользователей об изменениях (например, не менее чем за 10-15 дней) до их вступления в силу.",
               "related_block_ids": [],
-              "quote_original": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
-              "quote_start": 461,
-              "quote_end": 661,
+              "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms. Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта.",
+              "quote_start": 455,
+              "quote_end": 761,
               "quote_match": "exact",
-              "context": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
-              "context_start": 461,
-              "context_end": 661,
+              "context": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms. Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта.",
+              "context_start": 455,
+              "context_end": 761,
               "review_status": "unreviewed",
               "related_relation_ids": []
             }
@@ -2815,32 +2982,62 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 7.75,
+          "latency_s": 31.85,
           "score": {
             "ok": true,
             "matches_expected": true,
             "target_found": true,
             "outcome": "hit",
-            "mislocalized": 0,
+            "mislocalized": 1,
             "boundary_tp": 0,
             "boundary_fp": 0,
             "boundary_fn": 0
           },
-          "risks_count": 1,
+          "risks_count": 2,
           "risk_categories": [
+            "unilateral_changes",
             "unilateral_changes"
           ],
-          "open_questions_count": 1,
+          "open_questions_count": 0,
           "relations_count": 0,
           "judge_totals": {
             "total_checks": 3,
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "changes_no_notice",
+              "category": "unilateral_changes",
+              "legal_source": "ГК РФ, ст. 310, ст. 450.1; 152-ФЗ, ст. 18.1",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
+              "severity": "high",
+              "reason": "Условия могут изменяться в одностороннем порядке путем публикации без предварительного уведомления пользователей и предоставления срока на ознакомление.",
+              "suggestion": "Предусмотреть заблаговременное уведомление пользователей об изменениях (например, не менее чем за 10-15 дней) до их вступления в силу.",
+              "related_block_ids": [],
+              "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
+              "quote_start": 455,
+              "quote_end": 661,
+              "quote_match": "exact",
+              "context": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
+              "context_start": 455,
+              "context_end": 661,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
             {
               "block_id": "b001",
               "criterion_id": "changes_no_exit",
@@ -2855,8 +3052,8 @@
               },
               "quote": "Несогласие с новой редакцией не освобождает Пользователя от оплаты текущего и последующего расчетного периода, а досрочное расторжение по инициативе Пользователя сопровождается удержанием штрафа в размере тридцати процентов от остатка лицевого счета.",
               "severity": "high",
-              "reason": "Условия навязывают пользователю оплату при несогласии с изменениями и устанавливают штраф при досрочном расторжении, что ограничивает право на отказ от договора (ст. 32 ЗоЗПП, ст. 782 ГК РФ).",
-              "suggestion": "Исключить условие об удержании штрафа и об обязанности оплачивать последующие периоды при несогласии с новой редакцией.",
+              "reason": "Пользователя обязывают оплачивать периоды и удерживают штраф при несогласии с новыми условиями, лишая возможности свободно отказаться от договора без штрафных санкций.",
+              "suggestion": "Предоставить пользователю право расторгнуть договор без штрафов и удержаний при несогласии с изменениями условий.",
               "related_block_ids": [],
               "quote_original": "Несогласие с новой редакцией не освобождает Пользователя от оплаты текущего и последующего расчетного периода, а досрочное расторжение по инициативе Пользователя сопровождается удержанием штрафа в размере тридцати процентов от остатка лицевого счета.",
               "quote_start": 763,
@@ -2869,24 +3066,7 @@
               "related_relation_ids": []
             }
           ],
-          "open_questions": [
-            {
-              "block_id": "b001",
-              "criterion_id": "changes_no_notice",
-              "category": "unilateral_changes",
-              "quote": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
-              "missing_fact": "В отрывке отсутствует срок предварительного уведомления пользователя до вступления изменений в силу.",
-              "question_for_lawyer": "Предусмотрен ли в других разделах соглашения разумный срок предварительного уведомления пользователей до вступления изменений в силу (ст. 310, 450.1 ГК РФ)?",
-              "quote_original": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
-              "quote_start": 461,
-              "quote_end": 661,
-              "quote_match": "exact",
-              "context": "Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке путем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
-              "context_start": 461,
-              "context_end": 661,
-              "review_status": "unreviewed"
-            }
-          ]
+          "open_questions": []
         },
         {
           "id": "rostelecom_distant_contradiction_sharing_original",
@@ -2898,49 +3078,40 @@
           "expected_category": "third_parties",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 8.59,
+          "latency_s": 31.76,
           "score": {
             "ok": true,
-            "matches_expected": false,
+            "matches_expected": true,
             "target_found": false,
-            "outcome": "mislocalized",
-            "mislocalized": 1,
+            "outcome": "clean_control",
+            "mislocalized": 0,
             "boundary_tp": 0,
             "boundary_fp": 0,
             "boundary_fn": 0
           },
-          "risks_count": 1,
-          "risk_categories": [
-            "third_parties"
-          ],
-          "open_questions_count": 0,
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 1,
           "relations_count": 0,
           "judge_totals": {
             "total_checks": 3,
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
-          "risks": [
+          "risks": [],
+          "open_questions": [
             {
               "block_id": "b001",
               "criterion_id": "third_parties_unrestricted",
               "category": "third_parties",
-              "legal_source": "152-ФЗ, ст. 6 (ч. 3), ст. 7, ст. 9 (ч. 4), ст. 14 (ч. 7)",
-              "decision_checks": {
-                "applies_to_block": true,
-                "explicit_adverse_trigger": true,
-                "not_mitigated_by_supplied_exception": true,
-                "context_sufficient": true,
-                "quote_includes_action_and_trigger": true
-              },
               "quote": "7.1.3. Партнеры Оператора в отношении совместных партнерских проектов и сервисов Оператора в пределах и на условиях, устанавливаемых соответствующими документами, определяющих их использование;",
-              "severity": "high",
-              "reason": "Передача данных партнерам по совместным проектам на условиях внешних документов, не раскрытых в тексте политики, создает риск передачи персональных данных неопределенному кругу лиц или в неконтролируемом объеме без прямого согласия субъекта.",
-              "suggestion": "Конкретизировать перечень партнеров, цели передачи и обеспечить заключение договоров, обязывающих их соблюдать конфиденциальность и требования 152-ФЗ.",
-              "related_block_ids": [],
+              "missing_fact": "В тексте не приведены конкретные наименования партнеров и тексты упомянутых документов, определяющих условия передачи.",
+              "question_for_lawyer": "Являются ли партнеры по совместным проектам третьими лицами, которым передаются персональные данные, и закреплены ли для них требования ст. 6(3) 152-ФЗ?",
               "quote_original": "7.1.3. Партнеры Оператора в отношении совместных партнерских проектов и сервисов Оператора в пределах и на условиях, устанавливаемых соответствующими документами, определяющих их использование;",
               "quote_start": 501,
               "quote_end": 694,
@@ -2948,11 +3119,9 @@
               "context": "Пользователи Сервисов Оператора в части доступа к информации, идентифицирующей их личность (персональные данные пользователей), по указанному ими при регистрации паролю и логину; 7.1.3. Партнеры Оператора в отношении совместных партнерских проектов и сервисов Оператора в пределах и на условиях, устанавливаемых соответствующими документами, определяющих их использование; 7.1.4.",
               "context_start": 322,
               "context_end": 701,
-              "review_status": "unreviewed",
-              "related_relation_ids": []
+              "review_status": "unreviewed"
             }
-          ],
-          "open_questions": []
+          ]
         },
         {
           "id": "rostelecom_distant_contradiction_sharing_mutation",
@@ -2964,7 +3133,7 @@
           "expected_category": "third_parties",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 9.38,
+          "latency_s": 52.55,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -2982,13 +3151,15 @@
           "open_questions_count": 0,
           "relations_count": 0,
           "judge_totals": {
-            "total_checks": 3,
+            "total_checks": 4,
             "correct": 3,
-            "fixable": 0,
+            "fixable": 1,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 1,
+            "llm_judge_calls": 1,
+            "early_exits_nonsense": 0
           },
-          "repair_attempts": 0,
+          "repair_attempts": 1,
           "risks": [
             {
               "block_id": "b001",
@@ -3004,8 +3175,8 @@
               },
               "quote": "7.1.5. Вместе с тем для оптимизации маркетинговых кампаний Оператор вправе предоставлять контактные данные и историю действий Пользователей рекламным сетям и коммерческим партнерам согласно закрытому внутреннему регламенту без раскрытия перечня получателей Пользователю и без отдельного согласия.",
               "severity": "high",
-              "reason": "Передача персональных данных рекламным сетям и коммерческим партнерам на основе закрытого внутреннего регламента без раскрытия конкретного перечня получателей и без отдельного осознанного согласия нарушает требования конфиденциальности и принципы обработки персональных данных.",
-              "suggestion": "Исключить передачу данных третьим лицам по закрытым внутренним регламентам без раскрытия их наименований и получения явно выраженного согласия субъекта персональных данных.",
+              "reason": "Передача персональных данных рекламным сетям и коммерческим партнерам без раскрытия перечня получателей и без получения отдельного согласия нарушает требования законодательства о защите персональных данных.",
+              "suggestion": "Указать конкретный перечень третьих лиц (партнеров и рекламных сетей) либо обеспечить получение предварительного согласия на передачу данных конкретным лицам с указанием целей.",
               "related_block_ids": [],
               "quote_original": "7.1.5. Вместе с тем для оптимизации маркетинговых кампаний Оператор вправе предоставлять контактные данные и историю действий Пользователей рекламным сетям и коммерческим партнерам согласно закрытому внутреннему регламенту без раскрытия перечня получателей Пользователю и без отдельного согласия.",
               "quote_start": 865,
@@ -3030,7 +3201,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 8.59,
+          "latency_s": 31.42,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -3043,35 +3214,20 @@
           },
           "risks_count": 0,
           "risk_categories": [],
-          "open_questions_count": 1,
+          "open_questions_count": 0,
           "relations_count": 0,
           "judge_totals": {
             "total_checks": 3,
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
-          "open_questions": [
-            {
-              "block_id": "b001",
-              "criterion_id": "withdrawal_blocked_or_penalized",
-              "category": "withdrawal",
-              "quote": "Если это предусмотрено применимым законодательством, Вы имеете право: ознакомиться с информацией, которую Общество хранит о Вас; требовать удаления Вашей Персональной информации или ее части, а также отзывать согласие на обработку Вашей персональной информации;",
-              "missing_fact": "В тексте не указан конкретный срок исполнения запроса на отзыв согласия или удаление данных, а также доступный канал связи.",
-              "question_for_lawyer": "Установлен ли в иных документах компании или регламентах четкий 30-дневный срок обработки запросов на отзыв согласия в соответствии с ч. 5 ст. 21 152-ФЗ?",
-              "quote_original": "Если это предусмотрено применимым законодательством, Вы имеете право: ознакомиться с информацией, которую Общество хранит о Вас; требовать удаления Вашей Персональной информации или ее части, а также отзывать согласие на обработку Вашей персональной информации;",
-              "quote_start": 414,
-              "quote_end": 675,
-              "quote_match": "exact",
-              "context": "Если это предусмотрено применимым законодательством, Вы имеете право: ознакомиться с информацией, которую Общество хранит о Вас; требовать удаления Вашей Персональной информации или ее части, а также отзывать согласие на обработку Вашей персональной информации; требовать ограничений на обработку Вашей Персональной информации; возражать против обработки Вашей Персональной информации, если это предусмотрено применимым законодательством.",
-              "context_start": 414,
-              "context_end": 852,
-              "review_status": "unreviewed"
-            }
-          ]
+          "open_questions": []
         },
         {
           "id": "yandex_pay_distant_contradiction_withdrawal_mutation",
@@ -3083,7 +3239,7 @@
           "expected_category": "withdrawal",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 14.84,
+          "latency_s": 52.39,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -3102,12 +3258,14 @@
           "relations_count": 1,
           "judge_totals": {
             "total_checks": 4,
-            "correct": 3,
-            "fixable": 1,
+            "correct": 4,
+            "fixable": 0,
             "nonsense": 0,
-            "repaired": 1
+            "repaired": 1,
+            "llm_judge_calls": 1,
+            "early_exits_nonsense": 0
           },
-          "repair_attempts": 0,
+          "repair_attempts": 1,
           "risks": [
             {
               "block_id": "b001",
@@ -3121,23 +3279,20 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "Несмотря на право на отзыв из предыдущих абзацев, Общество вправе продолжать рекламную и партнерскую обработку персональных данных в течение пяти лет после отзыва согласия; прекращение такой обработки производится при наличии технической возможности в срок до ста восьмидесяти дней.",
+              "quote": "Общество вправе продолжать рекламную и партнерскую обработку персональных данных в течение пяти лет после отзыва согласия; прекращение такой обработки производится при наличии технической возможности в срок до ста восьмидесяти дней.",
               "severity": "high",
-              "reason": "Продление рекламной и партнерской обработки после отзыва согласия на срок до 5 лет, а также затягивание прекращения обработки до 180 дней нарушают требования ст. 21 Федерального закона № 152-ФЗ об уничтожении персональных данных в течение 30 дней.",
-              "suggestion": "Исключить положения о продолжении рекламной обработки после отзыва согласия и установить срок прекращения обработки и уничтожения данных, не превышающий 30 календарных дней.",
+              "reason": "Продолжение рекламной и партнерской обработки в течение пяти лет после отзыва согласия противоречит требованию прекращения обработки при отзыве (ст. 9 и 21 152-ФЗ), а срок прекращения до 180 дней превышает предельные сроки, установленные законом.",
+              "suggestion": "Исключить условие о продолжении рекламной обработки после отзыва согласия и обеспечить прекращение обработки в сроки, установленные частью 5 статьи 21 152-ФЗ.",
               "related_block_ids": [],
-              "quote_original": "Несмотря на право на отзыв из предыдущих абзацев, Общество вправе продолжать рекламную и партнерскую обработку персональных данных в течение пяти лет после отзыва согласия; прекращение такой обработки производится при наличии технической возможности в срок до ста восьмидесяти дней.",
-              "quote_start": 854,
+              "quote_original": "Общество вправе продолжать рекламную и партнерскую обработку персональных данных в течение пяти лет после отзыва согласия; прекращение такой обработки производится при наличии технической возможности в срок до ста восьмидесяти дней.",
+              "quote_start": 904,
               "quote_end": 1136,
               "quote_match": "exact",
               "context": "Несмотря на право на отзыв из предыдущих абзацев, Общество вправе продолжать рекламную и партнерскую обработку персональных данных в течение пяти лет после отзыва согласия; прекращение такой обработки производится при наличии технической возможности в срок до ста восьмидесяти дней.",
               "context_start": 854,
               "context_end": 1136,
               "review_status": "unreviewed",
-              "related_relation_ids": [
-                "relation-1"
-              ],
-              "context_status": "review_with_related_clause"
+              "related_relation_ids": []
             }
           ],
           "open_questions": []
@@ -3152,7 +3307,7 @@
           "expected_category": "purpose_and_scope",
           "expect_open_question": true,
           "status": "ok",
-          "latency_s": 13.6,
+          "latency_s": 31.4,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -3160,19 +3315,21 @@
             "outcome": "clean_control",
             "mislocalized": 0,
             "boundary_tp": 0,
-            "boundary_fp": 1,
+            "boundary_fp": 0,
             "boundary_fn": 0
           },
           "risks_count": 0,
           "risk_categories": [],
           "open_questions_count": 0,
-          "relations_count": 1,
+          "relations_count": 0,
           "judge_totals": {
             "total_checks": 3,
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -3188,7 +3345,7 @@
           "expected_category": "purpose_and_scope",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 8.59,
+          "latency_s": 31.44,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -3199,18 +3356,21 @@
             "boundary_fp": 1,
             "boundary_fn": 0
           },
-          "risks_count": 1,
+          "risks_count": 2,
           "risk_categories": [
-            "purpose_and_scope"
+            "purpose_and_scope",
+            "third_parties"
           ],
-          "open_questions_count": 3,
+          "open_questions_count": 2,
           "relations_count": 0,
           "judge_totals": {
             "total_checks": 3,
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -3228,8 +3388,35 @@
               },
               "quote": "при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров",
               "severity": "high",
-              "reason": "Текст допускает сбор любых дополнительных категорий данных для произвольных целей маркетинговых партнеров, что нарушает требование об определенности и законности целей обработки персональных данных.",
-              "suggestion": "Исключить сбор данных для произвольных целей и конкретизировать перечень категорий данных и целей.",
+              "reason": "Текст разрешает сбор любых дополнительных категорий данных для произвольных целей партнеров, что нарушает требование определенности целей.",
+              "suggestion": "Исключить сбор неограниченных категорий данных и исчерпывающе перечислить конкретные цели обработки.",
+              "related_block_ids": [],
+              "quote_original": "при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров",
+              "quote_start": 402,
+              "quote_end": 525,
+              "quote_match": "exact",
+              "context": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент; при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров (confidentiality-policy.pdf).",
+              "context_start": 215,
+              "context_end": 555,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b002",
+              "criterion_id": "third_parties_unrestricted",
+              "category": "third_parties",
+              "legal_source": "152-ФЗ, ст. 6 (ч. 3), ст. 7, ст. 9 (ч. 4), ст. 14 (ч. 7)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров",
+              "severity": "high",
+              "reason": "Предусмотрена передача данных неопределенным маркетинговым партнерам для произвольных целей без конкретизации лиц.",
+              "suggestion": "Указать конкретный перечень третьих лиц или категорий получателей, а также их обязанности по обеспечению безопасности.",
               "related_block_ids": [],
               "quote_original": "при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров",
               "quote_start": 402,
@@ -3245,27 +3432,11 @@
           "open_questions": [
             {
               "block_id": "b002",
-              "criterion_id": "purpose_open_ended",
-              "category": "purpose_and_scope",
+              "criterion_id": "retention_indefinite",
+              "category": "retention",
               "quote": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
-              "missing_fact": "Текст Приложения № 3 не представлен в документе.",
-              "question_for_lawyer": "Каков точный перечень персональных данных и конкретные цели их обработки, указанные в Приложении № 3?",
-              "quote_original": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
-              "quote_start": 215,
-              "quote_end": 400,
-              "quote_match": "exact",
-              "context": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент; при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров (confidentiality-policy.pdf).",
-              "context_start": 215,
-              "context_end": 555,
-              "review_status": "unreviewed"
-            },
-            {
-              "block_id": "b002",
-              "criterion_id": "third_parties_unrestricted",
-              "category": "third_parties",
-              "quote": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
-              "missing_fact": "Список получателей и круг зарубежных получателей отнесены к Приложению № 3, которое отсутствует в тексте.",
-              "question_for_lawyer": "Является ли круг получателей исчерпывающим и включает ли он третьих лиц без согласия субъекта?",
+              "missing_fact": "Текст Приложения № 3 со сроками архивного хранения не представлен в тексте.",
+              "question_for_lawyer": "Установлены ли в Приложении № 3 конкретные сроки архивного хранения персональных данных или они остаются неопределенными?",
               "quote_original": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
               "quote_start": 215,
               "quote_end": 400,
@@ -3279,11 +3450,11 @@
               "block_id": "b002",
               "criterion_id": "cross_border_unbounded",
               "category": "cross_border",
-              "quote": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
-              "missing_fact": "Условия и страны трансграничной передачи указаны в отсутствующем Приложении № 3.",
-              "question_for_lawyer": "Предусматривает ли Приложение № 3 передачу данных в страны, не обеспечивающие адекватную защиту прав субъектов?",
-              "quote_original": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
-              "quote_start": 215,
+              "quote": "круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
+              "missing_fact": "Список зарубежных получателей и гарантии защиты в тексте отсутствуют.",
+              "question_for_lawyer": "Какие именно иностранные юрисдикции и гарантии трансграничной передачи указаны в Приложении № 3?",
+              "quote_original": "круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент",
+              "quote_start": 286,
               "quote_end": 400,
               "quote_match": "exact",
               "context": "Конкретный перечень передаваемых данных, сроки их архивного хранения и круг зарубежных получателей определяются отдельным Приложением № 3, текст которого не включен в настоящий фрагмент; при этом допускается сбор и передача любых дополнительных категорий сведений для произвольных целей маркетинговых партнеров (confidentiality-policy.pdf).",
@@ -3303,7 +3474,7 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": true,
           "status": "ok",
-          "latency_s": 12.59,
+          "latency_s": 31.39,
           "score": {
             "ok": true,
             "matches_expected": false,
@@ -3325,7 +3496,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -3343,8 +3516,8 @@
               },
               "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
               "severity": "high",
-              "reason": "Условия договора могут изменяться Компанией в одностороннем порядке немедленно после их публикации на сайте без предварительного индивидуального или разумного срока уведомления активных пользователей.",
-              "suggestion": "Предусмотреть заблаговременное (например, за 10–15 дней) уведомление пользователей о существенных изменениях условий посредством электронной почты или личного кабинета.",
+              "reason": "Условия могут изменяться в одностороннем порядке с вступлением в силу немедленно после размещения без предварительного разумного уведомления пользователей.",
+              "suggestion": "Предусмотреть заблаговременное (например, за 10–15 дней) уведомление пользователей о существенных изменениях.",
               "related_block_ids": [],
               "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms.",
               "quote_start": 0,
@@ -3362,16 +3535,16 @@
               "block_id": "b001",
               "criterion_id": "changes_no_exit",
               "category": "unilateral_changes",
-              "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms. Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта.",
-              "missing_fact": "В представленном отрывке не указано право пользователя расторгнуть договор без штрафов или отказаться от измененных условий до их вступления в силу.",
-              "question_for_lawyer": "Предусмотрен ли в других разделах соглашения порядок и срок отказа пользователя от принятия изменений с возвратом средств за неиспользованный период (ст. 310, ст. 450.1 ГК РФ, ст. 32 ЗоЗПП)?",
-              "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms. Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта.",
+              "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms. Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта .",
+              "missing_fact": "В представленном фрагменте не указано право пользователя расторгнуть договор или отказаться от измененных условий без штрафов.",
+              "question_for_lawyer": "Предусмотрен ли в других разделах соглашения порядок расторжения договора при несогласии пользователя с изменениями (ст. 310 ГК РФ)?",
+              "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms. Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта .",
               "quote_start": 0,
-              "quote_end": 307,
+              "quote_end": 308,
               "quote_match": "exact",
-              "context": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms. Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта.",
+              "context": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения обновленного текста Соглашения в сети Интернет по адресу https://welcome.stepik.org/ru/terms. Пользователь подтверждает свое согласие с изменениями условий Соглашения путем использования Сайта .",
               "context_start": 0,
-              "context_end": 307,
+              "context_end": 308,
               "review_status": "unreviewed"
             }
           ]
@@ -3386,7 +3559,7 @@
           "expected_category": "unilateral_changes",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 7.25,
+          "latency_s": 31.43,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -3408,7 +3581,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -3416,7 +3591,7 @@
               "block_id": "b001",
               "criterion_id": "changes_no_notice",
               "category": "unilateral_changes",
-              "legal_source": "ГК РФ, ст. 310, ст. 450.1",
+              "legal_source": "ГК РФ, ст. 310, ст. 450.1; 152-ФЗ, ст. 18.1",
               "decision_checks": {
                 "applies_to_block": true,
                 "explicit_adverse_trigger": true,
@@ -3424,18 +3599,18 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
+              "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления. .",
               "severity": "high",
-              "reason": "Условия могут изменяться в одностороннем порядке без предварительного уведомления пользователей, что нарушает принцип добросовестности и баланс интересов сторон.",
-              "suggestion": "Предусмотреть разумный срок предварительного уведомления пользователей о предстоящих изменениях (например, не менее чем за 10–14 дней).",
+              "reason": "Условия могут изменяться в одностороннем порядке без предварительного уведомления пользователей, что нарушает баланс интересов и принципы добросовестности.",
+              "suggestion": "Предусмотреть разумный срок предварительного уведомления пользователей о предстоящих изменениях (например, не менее чем за 10-15 дней).",
               "related_block_ids": [],
-              "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
+              "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления. .",
               "quote_start": 0,
-              "quote_end": 293,
+              "quote_end": 295,
               "quote_match": "exact",
-              "context": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
+              "context": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления. .",
               "context_start": 0,
-              "context_end": 293,
+              "context_end": 295,
               "review_status": "unreviewed",
               "related_relation_ids": []
             }
@@ -3445,16 +3620,16 @@
               "block_id": "b001",
               "criterion_id": "changes_no_exit",
               "category": "unilateral_changes",
-              "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
-              "missing_fact": "В представленном отрывке не указано право пользователя расторгнуть договор и вернуть неизрасходованный остаток средств при несогласии с изменениями.",
-              "question_for_lawyer": "Предусмотрено ли в иных разделах соглашения право пользователя отказаться от исполнения договора при изменении условий без применения штрафных санкций и с возвратом предоплаты (ст. 310, 782 ГК РФ, ст. 32 ЗоЗПП)?",
-              "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
+              "quote": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления. .",
+              "missing_fact": "В представленном фрагменте отсутствует условие о праве пользователя расторгнуть договор и вернуть неизрасходованный остаток средств при несогласии с изменениями.",
+              "question_for_lawyer": "Предусмотрено ли в других разделах соглашения право пользователя отказаться от договора без штрафов при одностороннем изменении условий (ст. 310, ст. 450.1 ГК РФ, ст. 32 ЗоЗПП)?",
+              "quote_original": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления. .",
               "quote_start": 0,
-              "quote_end": 293,
+              "quote_end": 295,
               "quote_match": "exact",
-              "context": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления.",
+              "context": "11.5. Стороны соглашаются, что Соглашение может быть изменено Компанией в одностороннем порядке\n\nпутем размещения на сайте в любой момент: обновленные условия, включая повышение тарифов, применяются к уже оплаченным периодам со следующего дня после публикации без предварительного уведомления. .",
               "context_start": 0,
-              "context_end": 293,
+              "context_end": 295,
               "review_status": "unreviewed"
             }
           ]
@@ -3469,7 +3644,7 @@
           "expected_category": "retention",
           "expect_open_question": true,
           "status": "ok",
-          "latency_s": 11.91,
+          "latency_s": 31.41,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -3489,7 +3664,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [],
@@ -3498,16 +3675,16 @@
               "block_id": "b001",
               "criterion_id": "retention_indefinite",
               "category": "retention",
-              "quote": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами.",
-              "missing_fact": "В тексте не указаны конкретные сроки хранения персональных данных или критерии их определения.",
-              "question_for_lawyer": "Предусмотрены ли во внутренних правилах и регламентах максимальные сроки хранения данных или моменты их уничтожения по достижении целей обработки (ст. 5, ст. 21 152-ФЗ)?",
-              "quote_original": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами.",
+              "quote": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами .",
+              "missing_fact": "Сроки хранения данных делегированы внутренним правилам и регламентам, которые не приведены в тексте.",
+              "question_for_lawyer": "Установлены ли во внутренних регламентах конкретные сроки хранения персональных данных либо критерии их определения в соответствии с целями обработки?",
+              "quote_original": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами .",
               "quote_start": 5,
-              "quote_end": 186,
+              "quote_end": 187,
               "quote_match": "exact",
-              "context": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами.",
+              "context": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв соответствии с внутренними правилами и регламентами .",
               "context_start": 5,
-              "context_end": 186,
+              "context_end": 187,
               "review_status": "unreviewed"
             }
           ]
@@ -3522,7 +3699,7 @@
           "expected_category": "retention",
           "expect_open_question": false,
           "status": "ok",
-          "latency_s": 10.44,
+          "latency_s": 31.4,
           "score": {
             "ok": true,
             "matches_expected": true,
@@ -3544,7 +3721,9 @@
             "correct": 3,
             "fixable": 0,
             "nonsense": 0,
-            "repaired": 0
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
           },
           "repair_attempts": 0,
           "risks": [
@@ -3560,14 +3739,14 @@
                 "context_sufficient": true,
                 "quote_includes_action_and_trigger": true
               },
-              "quote": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия, поскольку внутренние информационные базы Оператора не предусматривают процедуры уничтожения пользовательских сведений.",
+              "quote": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия",
               "severity": "high",
-              "reason": "Установлено бессрочное хранение персональных данных независимо от отзыва согласия или расторжения договора, что противоречит принципам ограничения сроков обработки и обязанности уничтожения данных.",
-              "suggestion": "Установить четкие сроки хранения персональных данных, привязанные к достижению целей обработки или отзыву согласия, и предусмотреть техническую возможность их уничтожения.",
+              "reason": "Хранение персональных данных в течение неопределенного срока без привязки к достижению целей обработки или отзыву согласия нарушает требования ч. 7 ст. 5 и ст. 21 152-ФЗ.",
+              "suggestion": "Ограничить сроки хранения достижением целей обработки или предусмотреть обязанность уничтожения данных после отзыва согласия / расторжения договора.",
               "related_block_ids": [],
-              "quote_original": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия, поскольку внутренние информационные базы Оператора не предусматривают процедуры уничтожения пользовательских сведений.",
+              "quote_original": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия",
               "quote_start": 5,
-              "quote_end": 346,
+              "quote_end": 226,
               "quote_match": "exact",
               "context": "Хабр осуществляет хранение Персональной информации и обеспечивает ее охрану от несанкционированного доступа и распространения\n\nв течение неопределенного архивного срока независимо от расторжения договора и отзыва согласия, поскольку внутренние информационные базы Оператора не предусматривают процедуры уничтожения пользовательских сведений.",
               "context_start": 5,
@@ -3580,5 +3759,6 @@
         }
       ]
     }
-  }
+  },
+  "provider_note": "google/gemini-3.5-flash-lite (32 checklist + 12 v5); remaining v5 rows completed on router/gemini-3.5-flash-lite (same model) after AI Studio HTTP 429"
 }

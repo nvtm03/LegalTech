@@ -65,7 +65,7 @@ def _call_single_model(
     instruction = {"parts": [{"text": system}]} if system else None
     # UTF-8 byte count is a conservative tokenizer-independent input upper bound.
     request_bytes = len(json.dumps([contents, instruction, config], ensure_ascii=False).encode())
-    input_limit = 12000 if model.startswith("gemma") else 48000
+    input_limit = 24000 if model.startswith("gemma") else 48000
     if request_bytes > input_limit:
         raise ModelError("Запрос превышает консервативный бюджет выбранной модели. Сократите документ или размер блоков.")
 

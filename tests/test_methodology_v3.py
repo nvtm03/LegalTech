@@ -23,7 +23,7 @@ def _methodology_answer(blocks, *, risks=None, open_questions=None):
 
 class MethodologyV3Tests(unittest.TestCase):
     def test_prompt_and_schema_have_harness_guide_properties(self):
-        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v4")
+        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v5")
         self.assertIn("propertyOrdering", METHODOLOGY_SCHEMA)
         self.assertEqual(METHODOLOGY_SCHEMA["propertyOrdering"], ["blocks", "open_questions", "risks"])
         risk_props = METHODOLOGY_SCHEMA["properties"]["risks"]["items"]["propertyOrdering"]

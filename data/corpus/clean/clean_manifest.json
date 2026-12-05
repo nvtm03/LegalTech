@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T17:40:13.699652+00:00",
+  "generated_at": "2026-12-05T16:05:27.858160+00:00",
   "count": 42,
   "records": [
     {
@@ -7,13 +7,13 @@
       "doc_type": "privacy",
       "company": "Яндекс",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 29969,
-      "lines": 201,
-      "avg_line_len": 148.1,
-      "text_sha256": "31240210fd8c0c90a81da85462645906531c08b171ae159a42ea279e6d84742b",
+      "method": "bs4_dom_cleanup",
+      "characters": 29851,
+      "lines": 199,
+      "avg_line_len": 149.0,
+      "text_sha256": "656ddf408916bfb4804f7542386e19c28c4b02e2d8d85bb9e803ff0bc4859b2c",
       "removed_noise": [
-        "dup:Политика конфиденциальности"
+        "Сервисы"
       ]
     },
     {
@@ -21,14 +21,12 @@
       "doc_type": "terms",
       "company": "Яндекс",
       "format": "html",
-      "method": "html_text_cleanup",
+      "method": "bs4_dom_cleanup",
       "characters": 28248,
       "lines": 216,
       "avg_line_len": 129.8,
       "text_sha256": "787dfb74382d8b8ec91d3bd07428096330d1acd20bf7bab31b3cddfe3bf531ed",
-      "removed_noise": [
-        "dup:Пользовательское соглашение сервисов Яндекса"
-      ]
+      "removed_noise": []
     },
     {
       "id": "sbertech_consent",
@@ -48,7 +46,7 @@
       "doc_type": "privacy",
       "company": "Лаборатория Касперского",
       "format": "html",
-      "method": "html_text_cleanup",
+      "method": "bs4_dom_cleanup",
       "characters": 33287,
       "lines": 213,
       "avg_line_len": 155.3,
@@ -60,7 +58,7 @@
       "doc_type": "privacy",
       "company": "Лаборатория Касперского",
       "format": "html",
-      "method": "html_text_cleanup",
+      "method": "bs4_dom_cleanup",
       "characters": 38568,
       "lines": 205,
       "avg_line_len": 187.1,
@@ -113,24 +111,29 @@
       "doc_type": "privacy",
       "company": "2ГИС",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 52526,
-      "lines": 362,
-      "avg_line_len": 144.1,
-      "text_sha256": "0385be82810ec949cb5de849cea8520e5f8194e12758d5e1d0cca0057b25a640",
-      "removed_noise": []
+      "method": "bs4_dom_cleanup",
+      "characters": 52444,
+      "lines": 359,
+      "avg_line_len": 145.0,
+      "text_sha256": "81ebf0ca1291eea99bab9f80fab54ae81802a7ed7182679a4ad6efe9fbb0a7da",
+      "removed_noise": [
+        "Политика использования файлов cookie 2ГИС",
+        "(утратила силу 30.06.2022 г.)"
+      ]
     },
     {
       "id": "twogis_terms",
       "doc_type": "terms",
       "company": "2ГИС",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 47951,
-      "lines": 304,
-      "avg_line_len": 156.7,
-      "text_sha256": "7a4519388062e4110542e69915996b2e4b1ec83ef5c082a24982fa7778b898c0",
-      "removed_noise": []
+      "method": "bs4_dom_cleanup",
+      "characters": 47893,
+      "lines": 302,
+      "avg_line_len": 157.5,
+      "text_sha256": "3847e42b5673fa736892228ae8be39318c2024c96de28459bceca3efb62aebec",
+      "removed_noise": [
+        "(утратила силу 14.08.2020 г.)"
+      ]
     },
     {
       "id": "selectel_terms",
@@ -151,13 +154,20 @@
       "company": "СКБ Контур",
       "format": "html",
       "method": "html_text_cleanup",
-      "characters": 42530,
-      "lines": 312,
-      "avg_line_len": 134.3,
-      "text_sha256": "66c54df12f89cd2955115e35f1babc1a43948594ce959219642aacc6606a6c71",
+      "characters": 42142,
+      "lines": 303,
+      "avg_line_len": 137.1,
+      "text_sha256": "07e93c4934a6d13c6c7025caeea831e6411d6275dc3126dc20a8327687dcb75b",
       "removed_noise": [
-        "dup:",
-        "dup:"
+        "[EN] Personal Data processing Policy",
+        "Скачать в PDF",
+        "Компания",
+        "Используем cookies для корректной работы сайта, персонализации пользователей и других целей, предусмотренных",
+        "политикой обработки персональных данных.",
+        "На сайте применяются рекомендательные технологии.",
+        "In English",
+        "Используя сайт, вы соглашаетесь на обработку данных в Cookies для корректной работы сайта. Подробнее.",
+        "Понятно"
       ]
     },
     {
@@ -166,13 +176,20 @@
       "company": "СКБ Контур",
       "format": "html",
       "method": "html_text_cleanup",
-      "characters": 5615,
-      "lines": 56,
-      "avg_line_len": 98.3,
-      "text_sha256": "67de23a24bd67922b649b5d4e44f738d059dfb2d2fe74a002167d0b8bdc12249",
+      "characters": 5280,
+      "lines": 49,
+      "avg_line_len": 105.8,
+      "text_sha256": "e616d889c4c33ad0722f37e83b9309a798770f8204ba1faf25d380b1c58a5467",
       "removed_noise": [
         "Компания",
-        "Политика обработки перс.данных"
+        "Политика обработки перс.данных",
+        "Компания",
+        "Используем cookies для корректной работы сайта, персонализации пользователей и других целей, предусмотренных",
+        "политикой обработки персональных данных.",
+        "На сайте применяются рекомендательные технологии.",
+        "In English",
+        "Используя сайт, вы соглашаетесь на обработку данных в Cookies для корректной работы сайта. Подробнее.",
+        "Понятно"
       ]
     },
     {
@@ -180,7 +197,7 @@
       "doc_type": "privacy",
       "company": "МТС",
       "format": "html",
-      "method": "html_text_cleanup",
+      "method": "bs4_dom_cleanup",
       "characters": 43191,
       "lines": 246,
       "avg_line_len": 174.6,
@@ -192,7 +209,7 @@
       "doc_type": "terms",
       "company": "МТС",
       "format": "html",
-      "method": "html_text_cleanup",
+      "method": "bs4_dom_cleanup",
       "characters": 71639,
       "lines": 376,
       "avg_line_len": 189.5,
@@ -204,11 +221,11 @@
       "doc_type": "consent",
       "company": "Ростелеком",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 2852,
-      "lines": 16,
-      "avg_line_len": 177.3,
-      "text_sha256": "4fab3658790391efbf3182f3747b17b460992a7d84023e66a8d3e2f53177f48b",
+      "method": "bs4_dom_cleanup",
+      "characters": 2810,
+      "lines": 14,
+      "avg_line_len": 199.8,
+      "text_sha256": "6b86d44a3d7fdb569cf4c04108930176a00b0b67bc003347d7018aa45d6805e5",
       "removed_noise": []
     },
     {
@@ -229,11 +246,11 @@
       "doc_type": "privacy",
       "company": "Timeweb Cloud",
       "format": "pdf",
-      "method": "pypdf_layout",
-      "characters": 8714,
-      "lines": 176,
-      "avg_line_len": 48.3,
-      "text_sha256": "65e45f69f80eea36c5262109d7cefb7e2adf5af256f617e8d5b559a8b61ac0c7",
+      "method": "pypdf_stream_coalesced",
+      "characters": 8766,
+      "lines": 89,
+      "avg_line_len": 96.5,
+      "text_sha256": "e2bcfa35c9b10fb4185a40a5c22d56ae490b158fb4c8cca0240b67bbb45ec96d",
       "removed_noise": [],
       "pages": 5
     },
@@ -255,61 +272,48 @@
       "doc_type": "terms",
       "company": "Яндекс",
       "format": "html",
-      "method": "html_text_cleanup",
+      "method": "bs4_dom_cleanup",
       "characters": 70847,
       "lines": 418,
       "avg_line_len": 168.5,
       "text_sha256": "6de9e1dc773cfb29a9ea71ac9c6e118efc772781ef4db214ef265c97cf15fd6a",
-      "removed_noise": [
-        "dup:Условия использования сервиса Яндекс ID"
-      ]
+      "removed_noise": []
     },
     {
       "id": "yandex_paid_offer",
       "doc_type": "terms",
       "company": "Яндекс",
       "format": "html",
-      "method": "html_text_cleanup",
+      "method": "bs4_dom_cleanup",
       "characters": 39659,
       "lines": 237,
       "avg_line_len": 166.3,
       "text_sha256": "c7486b67a336e2583c2e4239132f8898e7524ec1d483a3a2d5a8ae7d1c658fda",
-      "removed_noise": [
-        "dup:Оферта на оказание платных услуг Яндекса"
-      ]
+      "removed_noise": []
     },
     {
       "id": "yandex_pay_privacy",
       "doc_type": "privacy",
       "company": "Яндекс",
       "format": "html",
-      "method": "html_text_cleanup",
+      "method": "bs4_dom_cleanup",
       "characters": 13875,
       "lines": 87,
       "avg_line_len": 158.5,
       "text_sha256": "ae7b152818fbb51c80589a917fa9cdd86861c788096fc2518ff1c11dc479203a",
-      "removed_noise": [
-        "dup:Политика конфиденциальности"
-      ]
+      "removed_noise": []
     },
     {
       "id": "vk_ads_privacy",
       "doc_type": "privacy",
       "company": "VK",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 16335,
-      "lines": 119,
-      "avg_line_len": 136.3,
-      "text_sha256": "6f884f95b5841c6f6372cc69d3519c72f93b322e08c70877b8a20eb2436ae2f1",
-      "removed_noise": [
-        "Подписка Mail Space — попробуйте, с ней возможностей больше",
-        "Почта и Облако без рекламы, много памяти для фото и видео и другие крутые опции",
-        "Подписка Mail Space — попробуйте",
-        "Подписка Mail Space — попробуйте, с ней возможностей больше",
-        "Почта и Облако без рекламы, много памяти для фото и видео и другие крутые опции",
-        "Подписка Mail Space — попробуйте"
-      ]
+      "method": "bs4_dom_cleanup",
+      "characters": 16101,
+      "lines": 111,
+      "avg_line_len": 144.1,
+      "text_sha256": "e2a03c71ec694a5783bdec6c1ed8c9ad7f8511c7f88e187f905bcfa558f38a60",
+      "removed_noise": []
     },
     {
       "id": "selectel_privacy",
@@ -355,39 +359,35 @@
       "doc_type": "consent",
       "company": "Битрикс24",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 13816,
-      "lines": 387,
-      "avg_line_len": 34.7,
-      "text_sha256": "b3b7808d3935de162370259551d52252332f59a1f7c82e25d84408219f2e70c2",
-      "removed_noise": [
-        "войти"
-      ]
+      "method": "bs4_dom_cleanup",
+      "characters": 2243,
+      "lines": 9,
+      "avg_line_len": 248.3,
+      "text_sha256": "93ce5100d9141dd67c6d517f4b9579b8d7f34a7bd792e10aec834454ac823b08",
+      "removed_noise": []
     },
     {
       "id": "bitrix24_partners_consent",
       "doc_type": "consent",
       "company": "Битрикс24",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 14514,
-      "lines": 408,
-      "avg_line_len": 34.6,
-      "text_sha256": "158cad3cc9288cd943436054b993950274001310b9ab5a7cc4babd6948156ef4",
-      "removed_noise": [
-        "войти"
-      ]
+      "method": "bs4_dom_cleanup",
+      "characters": 2718,
+      "lines": 14,
+      "avg_line_len": 193.2,
+      "text_sha256": "cc2b83c5936952466d5f7f42380d21e9612b00c5fca9344e0dffbcdfa0eb9146",
+      "removed_noise": []
     },
     {
       "id": "hse_consent",
       "doc_type": "consent",
       "company": "НИУ ВШЭ",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 4277,
-      "lines": 108,
-      "avg_line_len": 38.6,
-      "text_sha256": "9749a382dc05a7279bfd1286f7f83dcb380240d8176e5c8685a1e6d88883477d",
+      "method": "bs4_dom_cleanup",
+      "characters": 1617,
+      "lines": 8,
+      "avg_line_len": 201.2,
+      "text_sha256": "0abebd87718d50a5a4e186be9b4373e2d265f62d08ddfb6b6915cdc0b7c6c3f7",
       "removed_noise": []
     },
     {
@@ -395,11 +395,11 @@
       "doc_type": "consent",
       "company": "ВСК",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 5575,
-      "lines": 69,
-      "avg_line_len": 79.8,
-      "text_sha256": "c82f0736d2383d0169a320438ad78b0561eb8524d4ac56cf6222848582e7d42f",
+      "method": "bs4_dom_cleanup",
+      "characters": 2500,
+      "lines": 12,
+      "avg_line_len": 207.4,
+      "text_sha256": "73f4689c321ed9ab74e9f29af1de6f9e4dbf354e1c90d843ebf4deb7cf2d0ac1",
       "removed_noise": []
     },
     {
@@ -420,14 +420,12 @@
       "doc_type": "consent",
       "company": "МТС ИИ",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 8192,
-      "lines": 155,
-      "avg_line_len": 51.9,
-      "text_sha256": "6c97a26265bdb5eecfffeb36e04c698506ef1a955cb6c9807dc82c069cc7a444",
-      "removed_noise": [
-        "Компания"
-      ]
+      "method": "bs4_dom_cleanup",
+      "characters": 3700,
+      "lines": 33,
+      "avg_line_len": 111.2,
+      "text_sha256": "b7478f00b741145594cf40833ef316b97baf5d3ce64c00b3df0ca1acf3a5dfee",
+      "removed_noise": []
     },
     {
       "id": "cloudru_privacy",
@@ -447,14 +445,13 @@
       "doc_type": "privacy",
       "company": "HeadHunter",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 9025,
-      "lines": 144,
-      "avg_line_len": 61.7,
-      "text_sha256": "dedd5a64a71a64fe8e8ace977bea7e43310b38b023678a0f9f583dfb3f8ba826",
+      "method": "bs4_dom_cleanup",
+      "characters": 7767,
+      "lines": 86,
+      "avg_line_len": 89.3,
+      "text_sha256": "21606f44602f9887a8bf67e9718acc185babf8b9ec91b895cfff9ac9795f7ae3",
       "removed_noise": [
-        "dup:Ищу работу",
-        "dup:Ищу работу"
+        "Полная версия"
       ]
     },
     {
@@ -462,11 +459,11 @@
       "doc_type": "privacy",
       "company": "Stepik",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 41952,
-      "lines": 314,
-      "avg_line_len": 132.6,
-      "text_sha256": "829833482011f0a8f93cd348e6f7841bdde52481c77780b948baae0c4eae366d",
+      "method": "bs4_dom_cleanup",
+      "characters": 41707,
+      "lines": 291,
+      "avg_line_len": 142.3,
+      "text_sha256": "8a2a1351f74bf7fa77199e044d049f835036ac2e7c1961149a671c63b3ad7172",
       "removed_noise": [
         "Компания"
       ]
@@ -476,14 +473,17 @@
       "doc_type": "privacy",
       "company": "Хабр Карьера",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 15693,
-      "lines": 159,
-      "avg_line_len": 97.7,
-      "text_sha256": "1bac70a7a69a09fee1e593511125d9e5f59434c1bdbbec22a467c9b456664162",
+      "method": "bs4_dom_cleanup",
+      "characters": 14282,
+      "lines": 93,
+      "avg_line_len": 152.6,
+      "text_sha256": "91dd5fc90206ef7c650a274c57101e2cb4b8b75017e38a8f3c8a734b772e8ea5",
       "removed_noise": [
-        "Войти",
-        "Войти"
+        "Язык",
+        "Русский",
+        "Английский",
+        "8. Предыдущие версии",
+        "Политика конфиденциальности - 12 июля 2023 г."
       ]
     },
     {
@@ -491,12 +491,15 @@
       "doc_type": "privacy",
       "company": "Рамблер",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 13067,
-      "lines": 147,
-      "avg_line_len": 87.9,
-      "text_sha256": "ea94260e47033eee99253443049dd6ea22f37b2fdaa7f43c02ae44b55e0ff0b9",
-      "removed_noise": []
+      "method": "bs4_dom_cleanup",
+      "characters": 11511,
+      "lines": 98,
+      "avg_line_len": 116.5,
+      "text_sha256": "7cd6411ce7097c3e646f588f44159442cf9e68554f76e97f9dbd2d4ade3e8e8c",
+      "removed_noise": [
+        "Компания",
+        "Предыдущая версия от 10.07.2026"
+      ]
     },
     {
       "id": "cloudru_marketplace_terms",
@@ -516,14 +519,16 @@
       "doc_type": "terms",
       "company": "Хабр Карьера",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 37424,
-      "lines": 257,
-      "avg_line_len": 144.6,
-      "text_sha256": "e237dfbae6746a3cb998a69677913eb36ea81a2d0c5f51901156cbf36bdf33ff",
+      "method": "bs4_dom_cleanup",
+      "characters": 36071,
+      "lines": 192,
+      "avg_line_len": 186.9,
+      "text_sha256": "db2293a163f2fa063911dc9fee95d947ce4d9067a4629a43943e7ac427e51055",
       "removed_noise": [
-        "Войти",
-        "Войти"
+        "Язык",
+        "Русский",
+        "Английский",
+        "Компания"
       ]
     },
     {
@@ -531,11 +536,11 @@
       "doc_type": "terms",
       "company": "Stepik",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 49565,
-      "lines": 207,
-      "avg_line_len": 238.4,
-      "text_sha256": "1d8ef1bdd1b3695825a94e7ebffa3072561b9e53d85936fc5ae88cc70da3f2a5",
+      "method": "bs4_dom_cleanup",
+      "characters": 49282,
+      "lines": 183,
+      "avg_line_len": 268.2,
+      "text_sha256": "ad876994e6894fddf9f6956cafbe017d875e05db81eaf446e1912d1a63fcc150",
       "removed_noise": []
     },
     {
@@ -543,28 +548,27 @@
       "doc_type": "terms",
       "company": "HeadHunter",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 129198,
-      "lines": 907,
-      "avg_line_len": 141.4,
-      "text_sha256": "73814ddddca37889e7edf130174720b98134f3a512726e2887807de2309458fc",
-      "removed_noise": [
-        "dup:Ищу работу",
-        "dup:Ищу работу"
-      ]
+      "method": "bs4_dom_cleanup",
+      "characters": 127945,
+      "lines": 848,
+      "avg_line_len": 149.9,
+      "text_sha256": "eca24a3628a01b242c3b33498e766edae37c9567955f91132d7857dbdb57bfa8",
+      "removed_noise": []
     },
     {
       "id": "rambler_terms",
       "doc_type": "terms",
       "company": "Рамблер",
       "format": "html",
-      "method": "html_text_cleanup",
-      "characters": 16670,
-      "lines": 130,
-      "avg_line_len": 127.2,
-      "text_sha256": "993623a18ced3df1369f73d7ee3427bbacff37ced19534353c4283918e6cd7eb",
+      "method": "bs4_dom_cleanup",
+      "characters": 16236,
+      "lines": 113,
+      "avg_line_len": 142.7,
+      "text_sha256": "2bd6cce54ac5ca5dd7cda6ce5967386227abd156e460d8b896d33018e2ed2a30",
       "removed_noise": [
-        "Компания"
+        "Компания",
+        "Регистрация",
+        "Предыдущая версия от 29.07.2026"
       ]
     }
   ]

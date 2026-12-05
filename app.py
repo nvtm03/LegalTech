@@ -2,6 +2,9 @@
 from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import base64
+import binascii
+import io
 import json
 import logging
 import os
@@ -14,6 +17,8 @@ from threading import Lock
 from typing import Literal
 from uuid import uuid4
 from functools import partial
+import xml.etree.ElementTree as ET
+import zipfile
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -24,6 +29,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from llm_layer import load_env
 from model_client import ModelError, generate_json
 from pipeline import analyze_document
+from prepare_clean_corpus import clean_pdf
 
 ROOT = Path(__file__).resolve().parent
 MODELS = [
@@ -33,10 +39,12 @@ MODELS = [
     "gemini-3.8-flash",
     "gemini-4-hydrogen",
     "gemini-decision-1",
+    "gemini-flash-lite-latest",
     "gemma-4-26b-a4b-it",
     "gemma-4-31b-it",
 ]
 FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+GOOGLE_FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"]
 log = logging.getLogger("legaltech")
 
 
@@ -64,6 +72,66 @@ class AnalysisRequest(BaseModel):
         return value
 
 
+class ExtractFileRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    filename: str = Field(min_length=1, max_length=255)
+    content_base64: str = Field(min_length=1)
+
+
+def _extract_docx_bytes(raw_bytes: bytes) -> str:
+    """Extract paragraph text cleanly from a DOCX container using stdlib zipfile + XML."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw_bytes)) as archive:
+            xml_bytes = archive.read("word/document.xml")
+    except (zipfile.BadZipFile, KeyError) as exc:
+        raise HTTPException(400, "Не удалось прочитать DOCX-файл: проверьте целостность документа.") from exc
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError as exc:
+        raise HTTPException(400, "Некорректная XML-структура DOCX-файла.") from exc
+    paragraphs = []
+    for p_node in root.iter():
+        if p_node.tag.endswith("}p") or p_node.tag == "p":
+            chunks = [
+                t_node.text
+                for t_node in p_node.iter()
+                if (t_node.tag.endswith("}t") or t_node.tag == "t") and t_node.text
+            ]
+            line = "".join(chunks).strip()
+            if line:
+                paragraphs.append(line)
+    return "\n\n".join(paragraphs)
+
+
+def _extract_file_text(filename: str, raw_bytes: bytes) -> tuple[str, str]:
+    if len(raw_bytes) > 5_000_000:
+        raise HTTPException(413, "Файл слишком большой (максимум 5 МБ).")
+    ext = Path(filename).suffix.lower()
+    if ext == ".txt":
+        try:
+            text = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise HTTPException(400, "Файл не в UTF-8. Сохраните его в UTF-8 и загрузите снова.") from exc
+        origin = "text"
+    elif ext == ".pdf":
+        try:
+            text, _ = clean_pdf(io.BytesIO(raw_bytes))
+        except Exception as exc:
+            raise HTTPException(400, "Не удалось извлечь текст из PDF-файла.") from exc
+        origin = "pdf_extracted"
+    elif ext == ".docx":
+        text = _extract_docx_bytes(raw_bytes)
+        origin = "docx_extracted"
+    else:
+        raise HTTPException(400, "Поддерживаются только файлы .txt, .pdf и .docx.")
+    text = text.strip()
+    if len(text) < 20:
+        raise HTTPException(400, "Из файла не удалось извлечь достаточный текст (минимум 20 символов).")
+    if len(text) > 120_000:
+        raise HTTPException(413, "Извлечённый текст длиннее 120 000 символов.")
+    return text, origin
+
+
 class BodyLimitMiddleware:
     def __init__(self, app, limit=1000000):
         self.app, self.limit = app, limit
@@ -71,12 +139,13 @@ class BodyLimitMiddleware:
     async def __call__(self, scope, receive, send):
         if scope['type'] != 'http' or scope['method'] not in ('POST','PUT','PATCH'):
             return await self.app(scope,receive,send)
+        path_limit = 7_000_000 if scope.get('path') == '/api/extract-file' else self.limit
         chunks, size = [], 0
         while True:
             event=await receive()
             if event['type']=='http.disconnect':return
             size+=len(event.get('body',b''))
-            if size>self.limit:
+            if size>path_limit:
                 return await JSONResponse({'detail':'Документ слишком большой.'},status_code=413)(scope,receive,send)
             chunks.append(event.get('body',b''))
             if not event.get('more_body',False):break
@@ -143,7 +212,8 @@ def create_app(db_path=None):
             content_length = int(request.headers.get("content-length", "0") or 0)
         except ValueError:
             return JSONResponse({"detail": "Некорректный размер запроса."}, status_code=400)
-        if content_length > 1000000:
+        route_limit = 7_000_000 if request.url.path == "/api/extract-file" else 1_000_000
+        if content_length > route_limit:
             return JSONResponse({"detail": "Документ слишком большой."}, status_code=413)
         response = await call_next(request)
         if request.cookies.get('legaltech-session') != session:
@@ -174,11 +244,12 @@ def create_app(db_path=None):
         try:
             variant = payload.variant or "methodology"
             use_fallback = True if payload.fallback is None else payload.fallback
-            fallback_chain = (
-                [m for m in FALLBACK_CHAIN if m != payload.model]
-                if use_fallback and payload.provider == "router"
-                else None
-            )
+            if use_fallback and payload.provider == "router":
+                fallback_chain = [m for m in FALLBACK_CHAIN if m != payload.model]
+            elif use_fallback and payload.provider == "google":
+                fallback_chain = [m for m in GOOGLE_FALLBACK_CHAIN if m != payload.model]
+            else:
+                fallback_chain = None
             result = analyze_document(
                 payload.text,
                 payload.doc_type,
@@ -186,6 +257,7 @@ def create_app(db_path=None):
                 provider=payload.provider,
                 variant=variant,
                 check_relations=True,
+                enable_llm_judge=(variant == "methodology"),
                 client=partial(
                     generate_json,
                     checkpoint=checkpoint,
@@ -212,6 +284,21 @@ def create_app(db_path=None):
     def health():
         return {"ok": True, "router_configured": bool(os.getenv("ROUTER_API_KEY")),
                 "google_configured": bool(os.getenv("GEMINI_API_KEY")), "models": MODELS}
+
+    @app.post("/api/extract-file")
+    def extract_file(payload: ExtractFileRequest):
+        try:
+            raw_bytes = base64.b64decode(payload.content_base64, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise HTTPException(400, "Некорректные данные загружаемого файла.") from exc
+        extracted_text, origin = _extract_file_text(payload.filename, raw_bytes)
+        safe_name = Path(payload.filename).name
+        return {
+            "text": extracted_text,
+            "filename": safe_name,
+            "origin": origin,
+            "chars": len(extracted_text),
+        }
 
     @app.post("/api/analyses", status_code=202)
     def create_analysis(payload: AnalysisRequest, request: Request):
@@ -295,6 +382,9 @@ def create_app(db_path=None):
 
     @app.get("/report-draft")
     def draft_report():
+        rev_path = ROOT / "reports/LegalTech-stage3-revision.html"
+        if rev_path.exists():
+            return FileResponse(rev_path)
         path = ROOT / "reports/stage2-draft.html"
         if not path.exists():
             raise HTTPException(404, "Черновик отчёта ещё не сформирован.")

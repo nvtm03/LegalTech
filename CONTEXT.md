@@ -1,30 +1,26 @@
 # Контекст проекта (LegalTech · ANTEI × ИТМО)
 
-**Проект:** «Модульный конструктор договоров» (блочное редактирование контрактов с ИИ и стресс-тестированием рисков).  
+**Проект:** «Модульный конструктор договоров» (блочная декомпозиция, анализ рисков, `open_questions` и граф противоречий).  
 **Ветка разработки:** `stage3-revision` (ответвлена от `main` на коммите `a7e1aed`).  
-**Начальный скоуп (по `/project`):** строго 3 русскоязычных типа документов — `consent` (согласия на обработку ПДн), `privacy` (политики конфиденциальности), `terms` (пользовательские соглашения / оферты). Генерация, блочный редактор и экспорт DOCX/PDF относятся к Этапу 4.
+**Скоуп Этапа 3 (подтверждён на `/project`):** строго 3 русскоязычных типа документов — `consent` (согласия ПДн), `privacy` (политики конфиденциальности), `terms` (пользовательские соглашения / оферты). Договоры услуг и купли-продажи отнесены к последующим этапам.
 
 ---
 
-## Текущий статус (Обновлено после Фаз 1–5)
+## Текущий статус (Обновлено после доработки v5)
 
-- **Текущая фаза:** **Этап 3 доработка (Фазы 0–5) полностью выполнена и верифицирована.**
+- **Текущая фаза:** **Этап 3 (`risk-methodology-v5`) полностью доработан, пересчитан на чистых данных без утечек и верифицирован.**
 - **Код и тесты:**
-  - `risk_methodology.py`: **`risk-methodology-v4`** — 9 критериев (добавлен `consumer_unfair_terms` по ст. 16/17/32 ЗоЗПП и правило 30 дней по ч. 5 ст. 21 152-ФЗ), 25 канонических `block_type` для `consent`, `privacy`, `terms`.
-  - `pipeline.py`: `METHODOLOGY_GROUP_SCHEMA` (с `block_type` + Fixer), явный Harness Guide §07 `judge_stage_output` (`CORRECT | FIXABLE | NONSENSE`) + цикл `Fixer`, гибридный поиск связей (`_propose_candidate_pairs` для ссылок `п. X.Y` и риск↔исключение) + карантин битых рёбер вместо падения `partial`.
-  - Автотесты: **74 Python (`unittest`)** + **3 UI (`npm test`)** пройдены, синтаксис JS в `reports/LegalTech-stage3-revision.html` проверен Node.
-- **Корпус (`data/corpus/clean/clean_manifest.json`):**
-  - Скачано и очищено **42 реальных документа** (`consent`: **13**, `privacy`: **16**, `terms`: **13** across **22 компаний**; `pypdf layout` + HTML cleanup).
-  - Неизученные семейства в v2/v4 бенчмарках (`0` пересечений с dev-сплитом `kaspersky`, `sbertech`, `selectel`, `twogis`, `vk`): `cloudru`, `habr`, `kontur`, `mts`, `rostelecom`, `skillbox`, `stepik`, `timeweb_cloud`, `yandex`.
-- **Ключевые результаты Фазы 4:**
-  - `results/segmentation-eval-v1.json`: `macro_semantic_boundary_f1 = 0.6018` vs `rule = 0.2204`, `all_lossless = True`, `macro_block_type_char_accuracy = 0.6573` (`google/gemini-3.5-flash-lite`).
-  - `results/realistic-pairs-v2-ab.json` (32 нетривиальных кейса, 0 техсбоев): `checklist` (`F1=0.8000`, `R=0.7500`, `Sp=0.8750`, `abst=0/3`) → **`risk-methodology-v4`** (`F1=0.9143`, `R=1.0000`, `Sp=0.8125`, `subtle=1.00/1.00`, `abst=1/3`).
-  - `results/clean-real-full-docs-e2e-v2.json`: **5/6 ok (`0 partial`, `13` связей)** — `yandex_terms` и `yandex_pay_privacy` успешно пройдены с карантином 1 невалидного ребра на `yandex_terms`; `timeweb_cloud_privacy` дал ошибку дублирующейся цитаты на 2-колоночном PDF.
-  - `results/bad-full-docs-e2e-v1.json`: **10/12 (83.3%)** локализованных скрытых рисков (`4/4` `bad_skillbox_consent`, `2/2` `bad_yandex_pay_privacy`, `4/4` `bad_cloudru_terms` + 5 связей; ошибка 2-колоночного PDF на `bad_timeweb_privacy`).
-  - `results/model-comparison-v3.json`: `google/gemini-3.5-flash-lite` (`F1=1.0`, `abst=1/1`) > `google/gemini-flash-lite-latest` (`F1=0.8571`, `abst=0/1`); `router/gemini-3.6-flash` (0/6 — сбой очереди Router 03.12.2026); `google/gemma-4-31b-it` (0/6 — отклонён гейтом бюджета 3500 симв.).
-- **Конкуренты (`docs/competitor_audit.md`, `results/competitor-comparison-v2.json`):**
-  - Живой сравнительный тест на 3 единых кейсах (`Case A/B/C`) проведён в `AI Lawyer`, `Яндекс Нейроюрист` (после авторизации; осталось 2 бесплатных запроса на `/expert`) и `LegalTech v4`.
-- **Открытые ограничения:**
-  - Разметка остаётся авторской до экспертного ревью (`docs/lawyer_review_pack.md`).
-  - Двухколоночные PDF (`timeweb_cloud_privacy`) требуют дополнительной деколонизации для исключения повторов коротких фраз.
-  - Декомпозиция дробит разделы детальнее ручного эталона (11–21 блок vs 6–9), и `open_questions` срабатывает в `1/3` случаев нехватки контекста.
+  - `risk_methodology.py`: **`risk-methodology-v5`** (устранены подсказки тестовых мутаций, усилены `cross_border_unbounded` и `consumer_unfair_terms`, добавлен компактный промпт `risk_instructions_compact` под Gemma, откалибрована группировка разделов).
+  - `pipeline.py`: реальный цикл **Harness Guide §07 `Tools → LLM Judge (CORRECT | FIXABLE | NONSENSE) → Fixer`** (с ранним выходом по `NONSENSE` и 0 вызовов Fixer), исправлен сквозной учёт `repair_attempts`/`llm_judge_calls` по всем 3 этапам, добавлены `CANONICAL_CONFLICT_PAIRS` и лимит до 10 гибридных пар в `review_relations`.
+  - `app.py`, `frontend/`, `demo/`: добавлен `POST /api/extract-file` (`.txt`, `.pdf` через `clean_pdf`, `.docx` через `zipfile + XML`), fallback для Google, бейджи `block_type`, интерактивный SVG-граф связей в основном UI и статическом демо (`demo/src/data.json` обновлён на v5).
+  - Автотесты: **78 Python (`unittest`)** + **3 UI (`npm test`)** + `frontend build` + `demo build` + `node --check` на `LegalTech-stage3-revision.html` пройдены; `0` `job_id` в `results/*.json` и `demo/src/data.json`; `0` пересечений `family_id` с `dev`.
+- **Корпус и сплиты:**
+  - `data/corpus/clean/clean_manifest.json`: **42/42 чистых документа** (`13 consent`, `16 privacy`, `13 terms`, 22 компании; DOM-очистка BeautifulSoup + stream-деколонизация `timeweb_cloud_privacy`, `data/corpus/raw/` не тронут).
+  - `dev`: `kaspersky`, `sbertech`, `selectel`, `twogis`, `vk` (`0` пересечений с eval: `unseen_honest_v1`, `realistic-pairs-v2`, `gold_segmentation_v1`, `bad_full_docs_v1`).
+- **Финальные измеренные результаты v5:**
+  - `results/segmentation-eval-v2.json`: Semantic F1 `0.6489` vs rule-headings `0.6282` vs rule-sentences `0.2204`, `block_type` char acc `0.6677`, `all_lossless = True`.
+  - `results/unseen-honest-v1-ab.json`: `v5` `Recall = 1.0 (8/8)`, `matches_expected = 16/16`, `abstention = 1/1` (vs `0/1` `checklist`), strict any-risk `F1 = 0.9412` (1 ортогональный риск УКЭП в ВСК).
+  - `results/realistic-pairs-v2-ab.json` (32/32 без ошибок; последние 20 `v5` догнаны на `router/gemini-3.5-flash-lite` после исчерпания квоты AI Studio 429): `checklist` (`F1 = 0.7097`, `R = 0.6875`, `Sp = 0.7500`) → **`v5` (`F1 = 0.9412`, `R = 1.0000`, `Sp = 0.8750`, `subtle = 1.00/1.00`)**.
+  - `results/bad-full-docs-e2e-v2.json`: **`4/4 ok`**, `12/12 (100%)` рисков, **`2/4 (50%)`** противоречий (`bad_timeweb_privacy`, `bad_cloudru_terms`), 2 починки `LLM Judge → Fixer`.
+  - `results/clean-real-full-docs-e2e-v3.json`: **`6/6 ok (0 partial)`**, `25` связей, `9` `open_questions`, `5` рисков (`timeweb_cloud_privacy` полностью пройден).
+  - `results/model-comparison-v4.json`: `google/gemini-3.5-flash-lite`, `router/gemini-3.1-flash-lite`, `router/gemini-3.6-flash` (`6/6`, `F1 = 100%`, `abst = 1/1`); `router/gemma-4-31b-it` (`2/6`, `Sp = 100%`, `abst = 1/1`, `4/6` JSON-ошибки).
