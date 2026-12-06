@@ -1,16 +1,9 @@
-Проведена максимальная доработка и проверка этапа 3 по всем замечаниям от 13.11 и требованиям /stages/29/data (ветка stage3-revision, методика risk-methodology-v6):
-- Чистый корпус 42/42 реальных документов (13 consent, 16 privacy, 13 terms across 22 компаний) в data/corpus/clean/: DOM-очистка BeautifulSoup и деколонизация 2-колоночного PDF timeweb_cloud_privacy (неизменяемый data/corpus/raw/ не затронут).
-- Построен свежий честный набор без спойлеров и триггерных клише unseen_honest_v2.json (18 кейсов / 9 пар по 8 не-dev компаниям; 9/9 дословных контролей из чистых документов; 2 реальных abstention_control в rambler_privacy и mts_terms).
-- Методика обновлена до risk-methodology-v6: убраны спойлеры из промпта и примеров, добавлены описания всех 25 block_type, запрет разрезания оглавлений и сшивка батчей, настроен adaptive thinkingLevel, внедрён обязательный tools_veto для LLM-судьи, расширен гибридный поиск связей до 12 пар с фильтром ложных противоречий-дублей и добавлен адаптер Router gemini-decision-1.
-- Измеренные результаты:
-  - segmentation-eval-v3 (google/gemini-3.1-flash-lite): Semantic Boundary F1 вырос до 71.93% (vs 62.82% rule-headings и 27.06% rule-sentences), точность block_type — 83.51%, покрытие — 100% (6/6).
-  - unseen-honest-v2-ab (18 кейсов): risk-methodology-v6 18/18 ok -> F1 = 94.74% (+22.01 п.п. к checklist 72.73%), Recall = 100% (9/9), Clean Control Specificity = 88.89% (8/9 vs 33.33% у checklist), abstention = 2/2 (vs 0/2), repairs = 7.
-  - bad-full-docs-e2e-v3 (4 полных проблемных документа): 4/4 ok, 12/12 (100%) скрытых рисков, целевые противоречия выросли до 3/4 (75%, всего 23 ребра contradiction), 9 автопочинок LLM Judge -> Fixer.
-  - clean-real-full-docs-e2e-v3 (v5, 6 целых док. до 28.2 КБ): 6/6 ok (0 partial), 25 связей; competitor-comparison-v2 (legaltech_v6): Case A 4 риска + 2 связи, Case B 3/3 + open_q + противоречие b002<->b005, Case C 0 FP.
-  - model-comparison-v5 (7 моделей, срез unseen_honest_v2 + bad_skillbox_consent): все 7/7 (включая gemini-4-hydrogen и открытую gemma-4-31b-it после очистки JSON и thinkingLevel="minimal") показали 8/8 ok (F1=100%, abst=1/1) и 4/4 рисков на bad_skillbox_consent (188.8s на 3.1-flash-lite vs 1686.4s на gemma-4-31b-it); gemini-4-argon (HTTP 404) и gemini-4-carbon/neon (HTTP 429) зафиксированы в модели-матрице; пилот decision-model-pilot-v1 (gemini-decision-1) дал F1=100% за 5.47с/кейс.
-- Приложение и демо (risk-methodology-v6): загрузка .txt/.pdf/.docx с сохранением табов/переносов, валидация provider/model, inline-подсветка цитат <mark>, фильтрация рисков/вопросов/связей по клику на SVG-узел; пройдены 86 Python-тестов + 3 JS-теста + Vite-сборки frontend и demo + node --check на отчёте.
+Редакция v6 по итогам доработки этапа 3:
 
-Код: https://github.com/nvtm03/LegalTech (ветка stage3-revision)
-Демо (v6 + SVG-граф): demo/
-Отчёт: reports/LegalTech-stage3-revision.html
-Комплект для /stages/29/data (вкл. 4 Mermaid-диаграммы и сценарий видео 30-60с): docs/portal_submission_kit.md
+1. Корпус и парсинг: очищены все 42 документа (22 компании, без HTML-мусора и склейки слов в 2-колоночном PDF Timeweb), инвариант lossless 100%.
+2. Честные бенчмарки без спойлеров: удалены спойлеры из RELATION_SYSTEM, уравнен бюджет ремонтов (max_repairs=2), исправлен порядок полей в JUDGE_SCHEMA (issues -> verdict), сокращён префильтр связей (10 пар, max_pairs=8) и добавлено правило исключения ст. 6 / ч. 2 ст. 9 152-ФЗ в exception.
+   - На новом наборе unseen-honest-v2 (18 кейсов, 8 не-dev компаний, google/gemini-3.1-flash-lite): v6 показал F1 = 94.74% (Spec 88.89%, 2/2 abstention) против 78.26% (Spec 44.44%, 0/2 abstention) у checklist.
+   - На 4 полных документах с инъекциями (bad-full-docs-e2e-v3): 12/12 (100%) локализованных рисков, 3/4 (75%) целевых противоречий, 7 противоречий суммарно (0 ложных срабатываний на ст. 9(2)).
+   - На 6 чистых реальных документах (clean-real-full-docs-e2e-v4): 4/6 ok, 1/6 partial, 1/6 строгий отказ локализации цитаты (cloudru_marketplace_terms).
+   - Пилот decision-1 честно пересчитан (25% exact-category precision при 1.0 binary F1) и исключён из пользовательских моделей (по умолчанию — gemini-3.1-flash-lite).
+3. Демо и отчёт: обновлены frontend (уровневая подсветка .mark-*) и статическая витрина sites/legaltech-demo/; полный отчёт загружен в раздел /reports (reports/LegalTech-stage3-revision.html).

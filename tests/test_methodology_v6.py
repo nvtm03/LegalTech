@@ -1,12 +1,23 @@
 import io
+from pathlib import Path
+import re
+import tempfile
 import unittest
 import zipfile
 
 from fastapi.testclient import TestClient
 
-from app import AnalysisRequest, _extract_docx_bytes
+from app import GOOGLE_MODELS, MODELS, ROUTER_MODELS, AnalysisRequest, _extract_docx_bytes, create_app
 from model_client import ModelError, _parse_json_response
-from pipeline import _evaluate_with_judge, _merge_adjacent_same_type_groups, _validate_relation_edges, review_relations
+from pipeline import (
+    CANONICAL_CONFLICT_PAIRS,
+    JUDGE_SCHEMA,
+    RELATION_SYSTEM,
+    _evaluate_with_judge,
+    _merge_adjacent_same_type_groups,
+    _validate_relation_edges,
+    review_relations,
+)
 
 
 class MethodologyV6Tests(unittest.TestCase):
@@ -108,6 +119,43 @@ class MethodologyV6Tests(unittest.TestCase):
         self.assertEqual(rels, [])
         self.assertEqual(meta["status"], "completed")
         self.assertEqual(meta["candidate_pairs_reviewed"], 1)
+
+    def test_judge_schema_property_ordering_has_issues_before_verdict(self):
+        self.assertEqual(JUDGE_SCHEMA.get("propertyOrdering"), ["issues", "verdict"])
+
+    def test_relation_system_has_no_benchmark_spoilers_and_has_statutory_rule(self):
+        self.assertEqual(len(CANONICAL_CONFLICT_PAIRS), 10)
+        self.assertIn("Art. 6(1)(2-11) or Art. 9(2) 152-FZ", RELATION_SYSTEM)
+        self.assertIn("GROUNDING RULE", RELATION_SYSTEM)
+        for spoiler in ("на момент оказания", "90 дней", "до момента блокировки", "платн"):
+            self.assertNotIn(spoiler, RELATION_SYSTEM.lower())
+
+    def test_app_models_match_provider_lists_and_exclude_decision_1(self):
+        self.assertNotIn("gemini-decision-1", MODELS)
+        self.assertNotIn("gemini-decision-1", GOOGLE_MODELS)
+        self.assertNotIn("gemini-decision-1", ROUTER_MODELS)
+        self.assertEqual(set(MODELS), set(GOOGLE_MODELS) | set(ROUTER_MODELS))
+        req = AnalysisRequest(text="Достаточно длинный тестовый текст договора.")
+        self.assertEqual(req.model, "gemini-3.1-flash-lite")
+        with tempfile.TemporaryDirectory() as directory:
+            with TestClient(create_app(Path(directory) / "health.db"), base_url="http://localhost") as client:
+                health = client.get("/api/health").json()
+                self.assertEqual(health["models"], MODELS)
+                self.assertEqual(health["models_by_provider"]["google"], GOOGLE_MODELS)
+                self.assertEqual(health["models_by_provider"]["router"], ROUTER_MODELS)
+
+    def test_build_report_outputs_clean_html_with_valid_json_refs(self):
+        from generate_stage3_revision_report import build_report
+
+        html = build_report()
+        self.assertIn("risk-methodology-v6", html)
+        self.assertEqual(re.findall(r"https?://", html), [])
+        for forbidden in (r"\b429\b", r"\b404\b", "KeyError", "BROWSER_HOST_FACTS", "browser_subagent_id", "На валидацию юристу"):
+            self.assertEqual(re.findall(forbidden, html), [], f"Unexpected token in HTML: {forbidden}")
+        repo_root = Path(__file__).resolve().parent.parent
+        known_jsons = {p.name for p in repo_root.rglob("*.json") if "node_modules" not in p.parts and ".git" not in p.parts}
+        for ref in set(re.findall(r"[a-zA-Z0-9_.-]+\.json", html)):
+            self.assertIn(ref, known_jsons, f"Missing referenced JSON file: {ref}")
 
 
 if __name__ == "__main__":

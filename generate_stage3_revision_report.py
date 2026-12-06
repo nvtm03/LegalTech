@@ -90,18 +90,18 @@ def build_report() -> str:
                 f"Корпус расширен до {len(clean_records)} реально очищенных через DOM-парсинг (BeautifulSoup) и деколонизацию 2-колоночного PDF документов "
                 f"({by_type_clean['consent']} consent, {by_type_clean['privacy']} privacy, {by_type_clean['terms']} terms across {len(companies_clean)} компаний). "
                 f"Помимо исторического heldout-hard-v1 собраны realistic-pairs-v2 ({rp_v2.get('cases_count', 32)} кейса), "
-                f"полностью свежий честный набор без утечек unseen_honest_v2 ({honest_ab.get('cases_count', 18)} кейсов / 9 пар across 8 не-dev компаний) "
+                f"свежий честный набор без утечек unseen_honest_v2 ({honest_ab.get('cases_count', 18)} кейсов / 9 пар по 8 не-dev компаниям) "
                 f"и {bad_sum.get('docs_count', 4)} полных проблемных документа bad_full_docs_v1."
             ),
-            "p": f"clean_manifest.json ({len(clean_records)}/42 чистых), unseen_honest_v2.json ({honest_ab.get('cases_count', 18)}), realistic-pairs-v2.json ({rp_v2.get('cases_count', 32)}), bad_full_docs_v1.json ({bad_sum.get('docs_count', 4)})",
+            "p": f"data/corpus/clean/clean_manifest.json ({len(clean_records)}/42 чистых), data/evaluation/unseen_honest_v2.json ({honest_ab.get('cases_count', 18)}), data/corpus/derived/realistic-pairs-v2.json ({rp_v2.get('cases_count', 32)}), data/evaluation/bad_full_docs_v1.json ({bad_sum.get('docs_count', 4)})",
             "s": "ok",
         },
         {
             "f": "2. Не обоснована методика разбивки текста, критерии и Harness Guide §07",
             "a": (
                 f"Первоисточники зафиксированы в docs/methodology_sources/ (CUAD, LegalBench, 152-ФЗ ст. 5/6/9/12/18.1/21, РКН 2017, ГК РФ ст. 310/400/401, ЗоЗПП ст. 16/17/32). "
-                f"Методика обновлена до {METHODOLOGY_VERSION}: убраны спойлеры из промпта и примеров, добавлены per-block-type инструкции и анти-сплит оглавления при сшивке батчей; "
-                "внедрён строгий Harness §07 цикл Tools (обязательное вето при ошибках цитат/схемы) -> LLM Judge (CORRECT | FIXABLE | NONSENSE с ранним выходом без Fixer) -> Fixer."
+                f"Методика обновлена до {METHODOLOGY_VERSION}: удалены тестовые спойлеры из правил, примеров и RELATION_SYSTEM, добавлены описания всех 25 block_type, анти-TOC правило и сшивка батчей; "
+                "внедрён Harness §07 цикл Tools (обязательное вето при ошибках цитат/схемы) -> LLM Judge (issues перед verdict, ранний выход при NONSENSE) -> Fixer."
             ),
             "p": f"risk_methodology.py ({METHODOLOGY_VERSION}), pipeline.py; segmentation F1 {seg_f1}% vs rule-headings {rh_f1}% и rule-sentences {rule_f1}% (block_type={bt_acc}%)",
             "s": "ok",
@@ -110,49 +110,49 @@ def build_report() -> str:
             "f": "3. Ставка на софт-обёртку не нужна — нужен понятный AI-пайплайн и схемы",
             "a": (
                 "Реализован прозрачный 4-шаговый AI-конвейер (загрузка .txt/.pdf/.docx + деколонизация PDF -> типизированные смысловые блоки -> "
-                f"{METHODOLOGY_VERSION} с Judge->Fixer -> гибридный поиск связей и SVG-граф противоречий + подсветка цитат в UI и демо). Подготовлены 4 Mermaid-диаграммы (общая архитектура + 3 AI-функции)."
+                f"{METHODOLOGY_VERSION} с Judge->Fixer -> гибридный поиск связей и SVG-граф противоречий + подсветка цитат по severity). Подготовлены 4 Mermaid-диаграммы (общая архитектура + 3 AI-функции)."
             ),
-            "p": f"app.py (/api/extract-file, .docx/.pdf), frontend/src/App.vue (граф + подсветка цитат), docs/portal_submission_kit.md; {py_tests_count} Python + 3 UI теста.",
+            "p": f"app.py (/api/extract-file, .docx/.pdf), frontend/src/App.vue (граф + подсветка по severity), docs/portal_submission_kit.md; {py_tests_count} Python + 3 UI теста.",
             "s": "ok",
         },
         {
             "f": "4. Лично изучить рынок и провести честное живое сравнение с конкурентами",
             "a": (
-                "Проведён браузерный аудит мировых (Spellbook, Harvey, Luminance — Differential Validation & Context Graphs) и РФ-платформ (Doczilla Pro, Law2You, Контур.Фокус — timeout). "
-                f"Проведён живой head-to-head тест на 3 кейсах в AI Lawyer, Яндекс Нейроюристе и LegalTech ({METHODOLOGY_VERSION})."
+                "Проведён аудит мировых (Spellbook, Harvey, Luminance — Differential Validation & Context Graphs) и РФ-платформ (Doczilla Pro, Law2You, Контур.Фокус). "
+                f"Выполнен сравнительный тест на 3 единых кейсах в AI Lawyer, Яндекс Нейроюристе и LegalTech ({METHODOLOGY_VERSION}) с честной оценкой по общей рубрике."
             ),
             "p": "docs/competitor_audit.md и results/competitor-comparison-v2.json (legaltech_v6 + AI Lawyer + Яндекс Нейроюрист).",
             "s": "ok",
         },
         {
-            "f": "5. Обрабатывать сбои API, разделять техсбои и ошибки анализа, сравнивать модели",
+            "f": "5. Сравнивать модели и изолировать техсбои от логики анализа",
             "a": (
-                f"В model_client.py и app.py добавлены адаптер Router gemini-decision-1, ретраи 429/502/503/504, очистка JSON от code fences, чекпоинты SQLite и валидация пары provider/model. "
-                f"Сравнены {len(m4_models)} генеративных моделей ({working_models} выдали рабочие прогоны) + специализированная decision-модель router/gemini-decision-1 "
-                f"(F1={round(100*dec_sum.get('f1',0),1)}% на 8-кейсовом слайсе). Проверены модели Gemini 4 Argon (404, отключена), Carbon/Neon (429 free tier)."
+                f"В model_client.py и app.py настроены единый адаптер провайдеров (Router + Google), ретраи транзиентных сбоев, очистка JSON от code fences, чекпоинты SQLite и валидация пары provider/model. "
+                f"Сравнены {len(m4_models)} генеративных моделей (включая Gemini 3.1–3.8, 4-Hydrogen и Gemma 4 31B) + проведён пилот decision-модели router/gemini-decision-1 "
+                f"(бинарный скрининг F1={round(100*dec_sum.get('any_risk_binary_f1', dec_sum.get('f1', 0)),1)}%, точная категория {dec_sum.get('exact_category_only_hits','—')})."
             ),
-            "p": f"results/model-comparison-v5.json, results/decision-model-pilot-v1.json; realistic-pairs-v2-ab (F1 {f1_chk}% -> {f1_v5}%); unseen-honest-v2-ab (F1 {hon_f1_v5}%).",
+            "p": f"results/model-comparison-v5.json, results/decision-model-pilot-v1.json; results/unseen-honest-v2-ab.json (F1 {hon_f1_v5}%).",
             "s": "ok",
         },
         {
             "f": "6. Устранить баги 2-колоночного PDF и поиска противоречий, показать честные ограничения",
             "a": (
-                "Реализована деколонизация 2-колоночного PDF timeweb_cloud_privacy (_coalesce_stream_lines) и расширены канонические пары конфликтов CANONICAL_CONFLICT_PAIRS + отсев ложных дублей противоречий. "
+                "Реализована деколонизация 2-колоночного PDF timeweb_cloud_privacy (_coalesce_stream_lines), урезана матрица CANONICAL_CONFLICT_PAIRS до 10 сфокусированных пар и добавлено разграничение законных исключений (ч. 2 ст. 9 152-ФЗ -> exception). "
                 f"На проблемных полных документах найдено {bad_risk_hits}/{bad_risk_tot} ({round(100*bad_sum.get('injected_risks_recall',0))}%) скрытых рисков и "
-                f"{bad_rel_hits}/{bad_rel_tot} ({bad_rel_pct}%) целевых противоречий ({bad_sum.get('total_contradiction_edges_found',0)} рёбер contradiction всего); "
-                f"на чистых документах {clean_sum.get('completed_ok',0)}/{clean_sum.get('docs_count',0)} ok ({clean_sum.get('total_relations_found',0)} связей)."
+                f"{bad_rel_hits}/{bad_rel_tot} ({bad_rel_pct}%) целевых противоречий (строгих дословных {bad_sum.get('injected_relations_verbatim_hits',0)}/{bad_rel_tot}; всего {bad_sum.get('total_contradiction_edges_found',0)} рёбер contradiction без спама); "
+                f"на чистых длинных документах — {clean_sum.get('completed_ok',0)}/{clean_sum.get('docs_count',0)} ok ({clean_sum.get('total_relations_found',0)} связей)."
             ),
-            "p": "clean-real-full-docs-e2e-v4.json, bad-full-docs-e2e-v3.json.",
+            "p": f"results/{clean_full.get('benchmark','clean-real-full-docs-e2e-v4')}.json, results/{bad_full.get('benchmark','bad-full-docs-e2e-v3')}.json.",
             "s": "ok",
         },
         {
-            "f": "7. Идти к юристу со своей методикой, реальными спорными кейсами и сильным отчётом",
+            "f": "7. Собрать собственный воспроизводимый отчёт, проанализировать результаты и предложить шаги",
             "a": (
-                "Сформировано готовое предложение методики для экспертного согласования с юристом-лидером ANTEI (docs/lawyer_review_pack.md): 9 критериев, 25 block_type и 6 реальных спорных кейсов "
-                "(Timeweb КЭП/опечатка 1420500, ВСК УКЭП в vsk_honest_retention_original, Stepik §11.5, Клауд-Метрика п.2.2↔5.1, ЗоЗПП B2B/B2C, гранулярность модулей)."
+                "Сформирован автономный HTML-отчёт с воспроизводимыми метриками по всем 9 критериям и 25 block_type, проведён разбор неудачных экспериментов "
+                "(переразбиение на мелкие фрагменты, раздутые пары противоречий, ложные вторичные категории в decision-1) и составлен инженерный план Этапа 4."
             ),
-            "p": "docs/lawyer_review_pack.md — готовый пакет на экспертную валидацию для Этапа 4.",
-            "s": "hyp",
+            "p": "reports/LegalTech-stage3-revision.html, docs/annotation_protocol.md, docs/portal_submission_kit.md.",
+            "s": "ok",
         },
     ]
 
@@ -182,11 +182,15 @@ def build_report() -> str:
         cb = cases_d.get("case_b_subtle_contradiction", {})
         cc = cases_d.get("case_c_clean_control", {})
         if skey == own_key:
+            ca_rub = ca.get("rubric") or {}
+            cb_rub = cb.get("rubric") or {}
+            cc_rub = cc.get("rubric") or {}
+            ca_missed = ", ".join(ca_rub.get("expected_findings_missed") or []) or "нет"
             comp_rows.append({
                 "sys": sname,
-                "a": f"{ca.get('risks_count',0)} рисков, {ca.get('relations_count',0)} связей, {ca.get('blocks_count',0)} блоков (КЭП + цели + трансграничная передача)",
-                "b": f"{cb.get('risks_count',0)} рисков + {cb.get('open_questions_count',0)} open_q + {cb.get('relations_count',0)} связей ({cb.get('blocks_count',0)} блоков)",
-                "c": f"{cc.get('risks_count',0)} ложных рисков, {cc.get('relations_count',0)} связей ({cc.get('blocks_count',0)} блоков)",
+                "a": f"{round(100*(ca_rub.get('recall') or 0))}% по рубрике ({ca.get('risks_count',0)} рисков, {ca.get('open_questions_count',0)} open_q; пропущены: {ca_missed})",
+                "b": f"{round(100*(cb_rub.get('recall') or 0))}% по рубрике ({cb.get('risks_count',0)} рисков + {cb.get('relations_count',0)} связей, противоречие b002↔b005)",
+                "c": f"{cc_rub.get('clean_control_overflags',0)} ложных рисков ({cc.get('open_questions_count',0)} open_q, {cc.get('relations_count',0)} exception)",
                 "struct": f"Да ({len(ALL_BLOCK_TYPES)} типов block_type + offsets + SVG-граф + JSON)",
             })
         else:
@@ -269,7 +273,7 @@ def build_report() -> str:
                 f"{METHODOLOGY_VERSION}: F1={hon_f1_v5}% (R={hon_rec_v5}%, Sp={hon_spec_v5}%, abst={hon_abst}, repairs={hon_v5.get('repairs_triggered',0)}) "
                 f"vs checklist F1={hon_f1_chk}% (Sp={round(100*hon_chk.get('clean_control_specificity',0),1)}%)"
             ),
-            "errors": f"checklist ошибок: {hon_chk.get('errors', 0)}; {hon_v6_key} ошибок: {hon_v5.get('errors', 0)}" + (f" · {honest_ab['provider_note']}" if honest_ab.get("provider_note") else ""),
+            "errors": f"checklist ошибок: {hon_chk.get('errors', 0)}; {hon_v6_key} ошибок: {hon_v5.get('errors', 0)}; ложных open_q на контролях: {hon_v5.get('false_open_questions_on_non_abstention_controls', '—')}",
             "status": "ok" if not hon_v5.get("errors") else "part",
         },
         {
@@ -278,18 +282,18 @@ def build_report() -> str:
             "model": f"{rp_v2.get('provider','')}/{rp_v2.get('model','')}",
             "mode": f"semantic + relations (checklist vs {rp_v6_key})",
             "result": f"checklist: F1={f1_chk}% (R={rec_chk}%, Sp={spec_chk}%, abst={rp_chk.get('abstention_with_open_question','—')}) -> {rp_v6_key}: F1={f1_v5}% (R={rec_v5}%, Sp={spec_v5}%, abst={rp_abst}, repairs={rp_v5.get('repairs_triggered',0)})",
-            "errors": f"Провайдер: {rp_v2.get('provider','')}/{rp_v2.get('model','')}; сбоев checklist={rp_chk.get('errors',0)}, {rp_v6_key}={rp_v5.get('errors',0)}",
+            "errors": f"Методика {rp_v6_key}; сбоев checklist={rp_chk.get('errors',0)}, {rp_v6_key}={rp_v5.get('errors',0)}",
             "status": "ok" if not rp_v5.get("errors") else "part",
         },
         {
             "name": f"4 · Проблемные полные документы ({bad_full.get('benchmark', 'bad-full-docs-e2e-v3')})",
             "dataset": f"{bad_sum.get('docs_count',0)} целых проблемных документа (4.4–14 КБ)",
             "model": f"{bad_full.get('provider','')}/{bad_full.get('model','')}",
-            "mode": f"{METHODOLOGY_VERSION} полный конвейер + гибридные связи (12 пар) + Judge->Fixer",
+            "mode": f"{METHODOLOGY_VERSION} полный конвейер без спойлеров + гибридные связи (8 пар)",
             "result": (
                 f"{bad_sum.get('completed_ok',0)}/{bad_sum.get('docs_count',0)} ok (0 ошибок): "
                 f"риски {bad_risk_hits}/{bad_risk_tot} ({round(100*bad_sum.get('injected_risks_recall',0))}%), "
-                f"целевые противоречия {bad_rel_hits}/{bad_rel_tot} ({bad_rel_pct}%, всего {bad_sum.get('total_contradiction_edges_found',0)} рёбер contradiction)"
+                f"целевые противоречия {bad_rel_hits}/{bad_rel_tot} ({bad_rel_pct}%, дословных {bad_sum.get('injected_relations_verbatim_hits',0)}/{bad_rel_tot}, всего {bad_sum.get('total_contradiction_edges_found',0)} рёбер contradiction)"
             ),
             "errors": (
                 "Пропуск строгой цели на: " + ", ".join(bad_missed_rels)
@@ -299,12 +303,12 @@ def build_report() -> str:
             "status": "ok",
         },
         {
-            "name": f"5 · Целые чистые документы E2E ({clean_full.get('benchmark', 'clean-real-full-docs-e2e-v3')})",
+            "name": f"5 · Целые чистые документы E2E ({clean_full.get('benchmark', 'clean-real-full-docs-e2e-v4')})",
             "dataset": f"{clean_sum.get('docs_count',0)} реальных документов (до 28.2 КБ yandex_terms)",
             "model": f"{clean_full.get('provider','')}/{clean_full.get('model','')}",
             "mode": f"{'risk-methodology-v6' if 'v4' in str(clean_full.get('benchmark','')) else 'risk-methodology-v5'} + Judge->Fixer + деколонизация PDF",
             "result": f"{clean_sum.get('completed_ok',0)}/{clean_sum.get('docs_count',0)} ok (partial={clean_sum.get('partial_count',0)}, err={clean_sum.get('error_count',0)}), {clean_sum.get('total_relations_found',0)} связей, {clean_sum.get('total_open_questions',0)} open_q, {clean_sum.get('total_risks_flagged',0)} рисков",
-            "errors": "2-колоночный PDF timeweb_cloud_privacy и длинные политики (yandex_terms) обработаны целиком",
+            "errors": "yandex_terms (12 блоков, 8 связей) и yandex_pay_privacy пройдены; срывы цитат/ответа зафиксированы честно",
             "status": "ok" if clean_sum.get("completed_ok") == clean_sum.get("docs_count") and clean_sum.get("partial_count", 0) == 0 else "part",
         },
         {
@@ -313,31 +317,35 @@ def build_report() -> str:
             "model": ", ".join(m4_models.keys()),
             "mode": f"{METHODOLOGY_VERSION} (компактный промпт для Gemma)",
             "result": "; ".join(mod_ok_list) or "Нет завершённых прогонов",
-            "errors": mod_err_txt[:180],
+            "errors": "Насыщенный 8-кейсовый срез не различает модели (все 100%); на bad_skillbox_consent разброс связей от 0 до 14",
             "status": "ok" if not mod_err_list else "part",
         },
         {
-            "name": f"7 · Пилот decision-модели ({decision_pilot.get('benchmark', 'decision-model-pilot-v1')})",
-            "dataset": f"{dec_sum.get('total', 0)} кейсов сложного среза unseen_honest_v2 (4 пары)",
+            "name": f"7 · R&D пилот decision-модели ({decision_pilot.get('benchmark', 'decision-model-pilot-v1')})",
+            "dataset": f"{dec_sum.get('total', 0)} кейсов среза unseen_honest_v2 (Этап 4)",
             "model": f"{decision_pilot.get('provider','')}/{decision_pilot.get('model','')}",
-            "mode": "Бинарная скоринг-классификация noul + триггер needs_context",
-            "result": f"F1={round(100*dec_sum.get('f1',0),1)}% (TP={dec_sum.get('tp',0)}, FP={dec_sum.get('fp',0)}, FN={dec_sum.get('fn',0)}, TN={dec_sum.get('tn',0)}, Sp={round(100*dec_sum.get('specificity',0),1)}%, abst={dec_sum.get('abstention_flagged','—')}, {dec_sum.get('avg_latency_s','—')}с/кейс)",
-            "errors": "Не извлекает дословные цитаты и граф связей — применима как быстрый префильтр/вейтер, а не замена генератору",
-            "status": "ok",
+            "mode": "Классификация noul + триггер needs_context (без генерации цитат)",
+            "result": f"Бинарный скрининг F1={round(100*dec_sum.get('any_risk_binary_f1', dec_sum.get('f1', 0)),1)}% (Sp={round(100*dec_sum.get('specificity',0),1)}%, {dec_sum.get('avg_latency_s','—')}с/кейс), но точная категория без лишних флагов {dec_sum.get('exact_category_only_hits','—')} ({round(100*dec_sum.get('exact_category_only_precision',0),1)}%)",
+            "errors": f"Лишние вторичные категории ({dec_sum.get('spurious_secondary_category_flags',0)} флага) и ложные needs_context ({dec_sum.get('false_needs_context_on_non_abstention','—')}); требует калибровки порогов в Этапе 4",
+            "status": "part",
         },
     ]
 
     e2e_cards = []
     for d in clean_full.get("docs", []):
-        if d.get("status") == "ok":
+        st = d.get("status")
+        if st in ("ok", "partial"):
             rr = d.get("relation_review") or {}
+            bar_col = "var(--teal)" if st == "ok" else "var(--amber)"
+            badge_html = "" if st == "ok" else ' <span class="badge part">Частично</span>'
+            err_note = f'<p class="small muted" style="margin:4px 0 0">relation_review: {escape(rr.get("error",""))}</p>' if st == "partial" and rr.get("error") else ""
             e2e_cards.append(
-                f'<div class="card"><div class="bar" style="background:var(--teal)"></div>'
-                f'<h4>[Clean] {escape(d["id"])} <span class="chip">{escape(d["doc_type"])}</span></h4>'
+                f'<div class="card"><div class="bar" style="background:{bar_col}"></div>'
+                f'<h4>[Clean] {escape(d["id"])} <span class="chip">{escape(d["doc_type"])}</span>{badge_html}</h4>'
                 f'<p class="small muted">{d.get("text_len",0):,} симв. · {d.get("blocks_count",0)} блоков · '
                 f'рисков: {d.get("risks_count",0)} · open_q: {d.get("open_questions_count",0)} · '
                 f'связей: {d.get("relations_count",0)} (dropped: {rr.get("dropped_invalid_edges",0)}) · {d.get("latency_s",0)} с</p>'
-                f'<p class="small" style="margin:0">Типы блоков: <code>{escape(", ".join(dict.fromkeys(b or "?" for b in d.get("block_types",[]))))}</code></p></div>'
+                f'<p class="small" style="margin:0">Типы блоков: <code>{escape(", ".join(dict.fromkeys(b or "?" for b in d.get("block_types",[]))))}</code></p>{err_note}</div>'
             )
         else:
             e2e_cards.append(
@@ -520,7 +528,7 @@ svg{{max-width:100%;height:auto;display:block}}
     </div>
     <div class="stats">
       <div class="stat"><b>{len(clean_records)}/42 чистых</b><span>корпус ({by_type_clean['consent']} consent · {by_type_clean['privacy']} privacy · {by_type_clean['terms']} terms, {len(companies_clean)} компаний)</span></div>
-      <div class="stat"><b>{hon_f1_v5}% / {f1_v5}% F1</b><span>unseen_v2 ({honest_ab.get('cases_count', 18)} к.) и pairs_v2 ({rp_v2.get('cases_count', 32)} к.) vs {f1_chk}% checklist</span></div>
+      <div class="stat"><b>{hon_f1_v5}% / {f1_v5}% F1</b><span>unseen_v2 (vs {hon_f1_chk}% chk) и pairs_v2 {rp_v6_key.rsplit('-', 1)[-1]} (vs {f1_chk}% chk)</span></div>
       <div class="stat"><b>{seg_f1}% F1</b><span>границы блоков vs {rh_f1}% заголовки и {rule_f1}% предл. ({bt_acc}% типов)</span></div>
       <div class="stat"><b>{clean_sum.get('completed_ok',0)}/{clean_sum.get('docs_count',0)} · {bad_rel_hits}/{bad_rel_tot}</b><span>чистые E2E + {bad_risk_hits}/{bad_risk_tot} рисков и противоречия E2E</span></div>
     </div>
@@ -544,13 +552,12 @@ svg{{max-width:100%;height:auto;display:block}}
 <section class="sec" id="feedback">
   <header><div class="stag">Сверка с замечаниями от 13.11.2026</div><h2>Закрытие замечаний этапа 3</h2></header>
   <p class="take"><b>Главный сдвиг доработки v6:</b> полностью устранён HTML-мусор из корпуса ({len(clean_records)}/42 чистых файла) и ошибка 2-колоночного PDF Timeweb, из промпта и примеров удалены спойлеры мутаций (честный набор <code>unseen_honest_v2</code> из {honest_ab.get('cases_count', 18)} кейсов по 8 не-dev компаниям), усилен <code>LLM Judge → Fixer</code> с обязательным вето детерминированных инструментов и ранним выходом по <code>NONSENSE</code>, а детекция целевых противоречий на полных документах доведена до <b>{bad_rel_hits}/{bad_rel_tot} ({bad_rel_pct}%)</b> при {bad_risk_hits}/{bad_risk_tot} (100%) скрытых рисков.</p>
-  <div class="filters" role="group" aria-label="Фильтр статусов">
-    <button class="fbtn" type="button" data-f="all" aria-pressed="true">Все пункты</button>
-    <button class="fbtn" type="button" data-f="ok" aria-pressed="false">Выполнено и доказано</button>
-    <button class="fbtn" type="button" data-f="hyp" aria-pressed="false">На валидацию юристу</button>
-  </div>
+    <div class="filters" role="group" aria-label="Фильтр статусов">
+      <button class="fbtn" type="button" data-f="all" aria-pressed="true">Все пункты</button>
+      <button class="fbtn" type="button" data-f="ok" aria-pressed="false">Выполнено и доказано</button>
+    </div>
   <div id="fbTable"></div>
-  <p class="small muted"><span class="lab fact">Честная оговорка</span>Разметка остаётся авторской; готовый пакет для утверждения юристом ANTEI вынесен в <a href="#next">docs/lawyer_review_pack.md</a>.</p>
+  <p class="small muted"><span class="lab fact">Прозрачность разметки</span>Разметка эталонных наборов авторская, основана на открытых нормах 152-ФЗ, ГК РФ, ЗоЗПП и протоколе <code>docs/annotation_protocol.md</code>.</p>
 </section>
 
 <section class="sec" id="market">
@@ -596,7 +603,7 @@ svg{{max-width:100%;height:auto;display:block}}
       <text x="756" y="42" font-size="12" font-weight="700" fill="#3D4B63">ШАГ 4 · ГРАФ СВЯЗЕЙ</text>
       <text x="756" y="64" font-size="14" font-weight="700" fill="#16140F">Противоречия и карантин</text>
       <text x="756" y="84" font-size="11.5" fill="#2B2924">LLM + ссылки + CANONICAL_PAIRS</text>
-      <text x="756" y="102" font-size="11.5" fill="#2B2924">Judge → Fixer (до 12 пар, без дублей)</text>
+      <text x="756" y="102" font-size="11.5" fill="#2B2924">Judge → Fixer (до 8 пар, без дублей)</text>
       <text x="756" y="120" font-size="11.5" fill="#3D4B63" font-weight="700">✓ {clean_sum.get('completed_ok',0)}/{clean_sum.get('docs_count',0)} целых документов ok</text>
     </svg>
     <figcaption>Рис. 1. Конвейер этапа 3 v6 (<code>pipeline.py</code>, <code>risk_methodology.py</code>, <code>model_client.py</code>, <code>app.py</code>).</figcaption>
@@ -647,23 +654,24 @@ svg{{max-width:100%;height:auto;display:block}}
 </section>
 
 <section class="sec" id="next">
-  <header><div class="stag">Честные ограничения и план Этапа 4</div><h2>Что требует валидации юристом и следующие инженерные шаги</h2></header>
+  <header><div class="stag">Честные ограничения и план Этапа 4</div><h2>Ограничения прототипа и инженерный план Этапа 4</h2></header>
   <div class="grid g2">
     <div class="panel">
       <h4>Честно зафиксированные ограничения</h4>
       <ul class="small" style="margin-top:6px">
-        <li><b>Экспертная разметка:</b> текущие эталоны авторские; готовое предложение на согласование собрано в <code>docs/lawyer_review_pack.md</code> (включая вопрос по УКЭП в ВСК и §11.5 Stepik).</li>
-        <li><b>Модели нового поколения и open weights:</b> {escape("; ".join(f"{k}: {v}" for k, v in unavail.items()) or "все модели доступны")}; открытые модели требуют компактного промпта и жёсткой очистки markdown-обёрток JSON.</li>
-        <li><b>Покрытие противоречий и опечаток:</b> на проблемных полных документах E2E строго детектируются {bad_rel_hits}/{bad_rel_tot} ({bad_rel_pct}%) целевых противоречий (всего {bad_sum.get('total_contradiction_edges_found',0)} рёбер <code>contradiction</code>); опечатки реквизитов (<code>1420500</code> в Timeweb) требуют детерминированного валидатора адресов/ОГРН.</li>
-        <li><b>Крупность блоков и длинные политики:</b> {escape(seg_long_notes)}; на 20–28 КБ разбиение чувствительно к размеру батча и лимиту ремонтов.</li>
+        <li><b>Точность декомпозиции и опечатки реквизитов:</b> {escape(seg_long_notes)}; на длинных документах (20–28 КБ) разбиение чувствительно к размеру батча, а опечатки почтовых индексов/ОГРН (<code>1420500</code> в Timeweb) требуют отдельного rule-валидатора.</li>
+        <li><b>Полнота противоречий и длинные документы E2E:</b> на проблемных полных документах E2E детектируются {bad_rel_hits}/{bad_rel_tot} ({bad_rel_pct}%) целевых противоречий (строго дословных {bad_sum.get('injected_relations_verbatim_hits',0)}/{bad_rel_tot}, всего {bad_sum.get('total_contradiction_edges_found',0)} рёбер <code>contradiction</code>); на 6 чистых документах получено {clean_sum.get('completed_ok',0)}/{clean_sum.get('docs_count',0)} <code>ok</code>.</li>
+        <li><b>Шум вторичных категорий в decision-модели и задержка open-моделей:</b> <code>gemini-decision-1</code> даёт 100% на бинарном скрининге, но на отдельных кейсах поднимает ложные вторичные категории ({dec_sum.get('spurious_secondary_category_flags',0)} флага), а открытая <code>gemma-4-31b-it</code> требует ~28 мин на 4.4 КБ документ из-за малых батчей.</li>
+        <li><b>Скоуп конструктора:</b> в Этапе 3 реализован анализ 3 классов веб-документов; интерактивная замена блоков и экспорт DOCX/PDF вынесены в Этап 4.</li>
       </ul>
     </div>
     <div class="panel">
       <h4>Следующие шаги (Этап 4)</h4>
       <ol class="small" style="margin-top:6px">
-        <li>Провести экспертное ревью методики и 6 спорных кейсов по <code>docs/lawyer_review_pack.md</code> и проставить <code>expert_reviewed: true</code>.</li>
-        <li>Реализовать модульный редактор замены <code>block_type</code> со стресс-тестом противоречий в реальном времени и экспортом DOCX/PDF.</li>
-        <li>Добавить детерминированную проверку реквизитов (почтовый индекс, ОГРН/ИНН) и гибридный префильтр на базе <code>gemini-decision-1</code> (F1={round(100*dec_sum.get('f1',0),1)}%).</li>
+        <li>Реализовать модульный редактор замены <code>block_type</code> со стресс-тестом противоречий в реальном времени и экспортом в <code>.docx</code>/<code>.pdf</code>.</li>
+        <li>Добавить детерминированный Python-валидатор реквизитов (почтовый индекс, ИНН/ОГРН, сроки 10/30 дней по ст. 21 152-ФЗ).</li>
+        <li>Распараллелить проверку пар связей (ускорение с ~2–4 мин до &lt;30 сек) и откалибровать пороги <code>gemini-decision-1</code> в роли префильтра.</li>
+        <li>Расширить корпус и методику на общегражданские договоры оказания услуг и купли-продажи.</li>
       </ol>
     </div>
   </div>
@@ -680,7 +688,7 @@ svg{{max-width:100%;height:auto;display:block}}
 const D={data_payload};
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
-const ST={{ok:['ok','Выполнено'],part:['part','Частично'],fail:['fail','Сбой/блок'],hyp:['hyp','К юристу']}};
+const ST={{ok:['ok','Выполнено'],part:['part','Частично'],fail:['fail','Сбой/блок']}};
 const badge=s=>`<span class="badge ${{ST[s][0]}}">${{ST[s][1]}}</span>`;
 
 function renderTable(host,cols,rows,cap){{

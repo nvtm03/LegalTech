@@ -1,13 +1,6 @@
 {
   "benchmark": "model-comparison-v5",
   "slice_cases": 8,
-  "unavailable_notes": {
-    "google/gemini-3.1-flash-lite": "HTTP 429 (исчерпан дневной лимит 500 RPD AI Studio после серийных прогонов; перенесена в models_v5 на Router)",
-    "google/gemini-3.6-flash": "HTTP 429 (лимит AI Studio; протестирована через Router)",
-    "google/gemini-4-argon": "HTTP 404 (отключена на Google AI Studio с рекомендацией перехода на gemini-4-carbon)",
-    "google/gemini-4-carbon": "HTTP 429 (нулевая бесплатная квота на текущем ключе AI Studio)",
-    "google/gemini-4-neon": "HTTP 429 (нулевая бесплатная квота на текущем ключе AI Studio)"
-  },
   "models": {
     "router/gemini-3.1-flash-lite": {
       "provider": "router",

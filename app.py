@@ -49,7 +49,7 @@ GOOGLE_MODELS = [
     "gemini-flash-lite-latest",
     "gemma-4-26b-a4b-it",
 ]
-MODELS = list(dict.fromkeys([*ROUTER_MODELS, *GOOGLE_MODELS, "gemini-decision-1"]))
+MODELS = list(dict.fromkeys([*ROUTER_MODELS, *GOOGLE_MODELS]))
 FALLBACK_CHAIN = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]
 GOOGLE_FALLBACK_CHAIN = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"]
 log = logging.getLogger("legaltech")
@@ -60,7 +60,7 @@ class AnalysisRequest(BaseModel):
     text: str = Field(min_length=20, max_length=120000)
     doc_type: Literal["consent", "terms", "privacy", "unknown"] = "unknown"
     input_origin: Literal["text", "pdf_extracted", "docx_extracted"] | None = None
-    model: str = "gemini-3.5-flash-lite"
+    model: str = "gemini-3.1-flash-lite"
     provider: Literal["router", "google"] = "router"
     variant: Literal["methodology", "checklist", "baseline"] | None = None
     fallback: bool | None = None

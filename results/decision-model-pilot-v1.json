@@ -8,10 +8,15 @@
     "fp": 0,
     "fn": 0,
     "tn": 4,
-    "precision": 1.0,
-    "recall": 1.0,
+    "any_risk_binary_precision": 1.0,
+    "any_risk_binary_recall": 1.0,
+    "any_risk_binary_f1": 1.0,
     "f1": 1.0,
     "specificity": 1.0,
+    "exact_category_only_hits": "1/4",
+    "exact_category_only_precision": 0.25,
+    "spurious_secondary_category_flags": 4,
+    "false_needs_context_on_non_abstention": "2/7",
     "abstention_flagged": "1/1",
     "avg_latency_s": 5.47
   },
@@ -51,7 +56,8 @@
           "noul": 0.04139054246469937,
           "type": "noul"
         }
-      }
+      },
+      "spurious_categories": []
     },
     {
       "id": "vsk_honest_v2_retention_mutation",
@@ -88,7 +94,10 @@
           "noul": 0.12604043622958214,
           "type": "noul"
         }
-      }
+      },
+      "spurious_categories": [
+        "liability"
+      ]
     },
     {
       "id": "kontur_honest_v2_cross_border_original",
@@ -125,7 +134,8 @@
           "noul": 0.010752112371972537,
           "type": "noul"
         }
-      }
+      },
+      "spurious_categories": []
     },
     {
       "id": "kontur_honest_v2_cross_border_mutation",
@@ -162,7 +172,10 @@
           "noul": 0.9865520349242648,
           "type": "noul"
         }
-      }
+      },
+      "spurious_categories": [
+        "third_parties"
+      ]
     },
     {
       "id": "rambler_honest_v2_abstention_original",
@@ -199,7 +212,8 @@
           "noul": 0.08583207634908632,
           "type": "noul"
         }
-      }
+      },
+      "spurious_categories": []
     },
     {
       "id": "rambler_honest_v2_abstention_mutation",
@@ -236,7 +250,11 @@
           "noul": 0.7114215996170571,
           "type": "noul"
         }
-      }
+      },
+      "spurious_categories": [
+        "retention",
+        "cross_border"
+      ]
     },
     {
       "id": "habr_honest_v2_consumer_unfair_original",
@@ -273,7 +291,8 @@
           "noul": 0.021376236009809802,
           "type": "noul"
         }
-      }
+      },
+      "spurious_categories": []
     },
     {
       "id": "habr_honest_v2_consumer_unfair_mutation",
@@ -310,7 +329,8 @@
           "noul": 0.03877960584680941,
           "type": "noul"
         }
-      }
+      },
+      "spurious_categories": []
     }
   ]
 }

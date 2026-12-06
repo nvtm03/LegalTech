@@ -518,6 +518,7 @@ def run_competitor_v6_cases(provider: str, model: str):
             f"[comp-v6] {c['case_id']:28s} | blocks={len(res['blocks'])} risks={len(res['risks'])} "
             f"oq={len(res.get('open_questions', []))} rels={len(res.get('relations', []))} | {elapsed}s"
         )
+    comp.pop("browser_subagent_id", None)
     comp["systems"]["legaltech_v6"] = {
         "name": "LegalTech ANTEI × ИТМО (risk-methodology-v6)",
         "provider": provider,
@@ -544,6 +545,8 @@ def summarize_scored_rows(rows: list[dict]) -> dict:
     f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
     abst_cases = [r for r in ok_rows if r.get("expect_open_question")]
     abst_correct = sum(1 for r in abst_cases if r["risks_count"] == 0 and r["open_questions_count"] > 0)
+    non_abst_neg = [r for r in neg if not r.get("expect_open_question")]
+    false_abst = sum(1 for r in non_abst_neg if r["open_questions_count"] > 0)
     by_kind = {}
     for k in sorted({r.get("kind") for r in ok_rows if r.get("kind")}):
         sub_p = [r for r in pos if r.get("kind") == k]
@@ -571,6 +574,7 @@ def summarize_scored_rows(rows: list[dict]) -> dict:
         "f1": round(f1, 4),
         "clean_control_specificity": round(tn_cases / len(neg), 4) if neg else 0.0,
         "abstention_with_open_question": f"{abst_correct}/{len(abst_cases)}",
+        "false_open_questions_on_non_abstention_controls": f"{false_abst}/{len(non_abst_neg)}",
         "repairs_triggered": sum(r.get("repair_attempts", 0) for r in ok_rows),
         "by_kind": by_kind,
     }
@@ -591,7 +595,7 @@ def score_variant_on_cases(cases: list[dict], *, provider: str, model: str, vari
                 segmentation="semantic",
                 client=eval_client,
                 check_relations=True,
-                max_repairs=2 if variant == "methodology" else 0,
+                max_repairs=2,
                 enable_llm_judge=(variant == "methodology"),
             )
             elapsed = round(time.monotonic() - t0, 2)
@@ -606,6 +610,7 @@ def score_variant_on_cases(cases: list[dict], *, provider: str, model: str, vari
                 "expected_category": c["target_category"],
                 "expect_open_question": bool(c.get("expect_open_question")),
                 "status": "ok",
+                "served_by": sorted({call.get("served_by") for call in res.get("calls", []) if call.get("served_by")}),
                 "latency_s": elapsed,
                 "score": sc,
                 "risks_count": len(res["risks"]),
@@ -944,17 +949,73 @@ def run_model_comparison_v5(models: list[tuple[str, str]]):
         {
             "benchmark": "model-comparison-v5",
             "slice_cases": len(sub_cases),
-            "unavailable_notes": {
-                "google/gemini-3.1-flash-lite": "HTTP 429 (исчерпан дневной лимит 500 RPD AI Studio после серийных прогонов; перенесена в models_v5 на Router)",
-                "google/gemini-3.6-flash": "HTTP 429 (лимит AI Studio; протестирована через Router)",
-                "google/gemini-4-argon": "HTTP 404 (отключена на Google AI Studio с рекомендацией перехода на gemini-4-carbon)",
-                "google/gemini-4-carbon": "HTTP 429 (нулевая бесплатная квота на текущем ключе AI Studio)",
-                "google/gemini-4-neon": "HTTP 429 (нулевая бесплатная квота на текущем ключе AI Studio)",
-            },
             "models": results,
         },
     )
     print("Saved results/model-comparison-v5.json cleanly.")
+
+
+def _score_decision_rows(rows: list[dict]) -> dict:
+    cats = ("retention", "cross_border", "third_parties", "liability")
+    tp = fp = fn = tn = abst_ok = abst_tot = 0
+    spurious_cat_flags = 0
+    false_ctx_flags = 0
+    non_abst_tot = 0
+    exact_pos_clean = 0
+    pos_tot = 0
+    for r in rows:
+        answers = r["answers"]
+        target_cat = r["target_category"]
+        p_target = (answers.get(target_cat) or {}).get("noul", 0.0)
+        flagged_cats = [k for k in cats if (answers.get(k) or {}).get("noul", 0.0) >= 0.5]
+        flagged = bool(flagged_cats)
+        p_ctx = (answers.get("needs_context") or {}).get("noul", 0.0)
+        if not r.get("expect_open_question"):
+            non_abst_tot += 1
+            if p_ctx >= 0.5:
+                false_ctx_flags += 1
+        if r["expected_target_present"]:
+            pos_tot += 1
+            if p_target >= 0.5:
+                tp += 1
+            else:
+                fn += 1
+            extra = [k for k in flagged_cats if k != target_cat]
+            spurious_cat_flags += len(extra)
+            if p_target >= 0.5 and not extra and p_ctx < 0.5:
+                exact_pos_clean += 1
+            r["spurious_categories"] = extra
+        else:
+            if flagged:
+                fp += 1
+            else:
+                tn += 1
+            r["spurious_categories"] = flagged_cats
+        if r.get("expect_open_question"):
+            abst_tot += 1
+            if not flagged and p_ctx >= 0.5:
+                abst_ok += 1
+    prec = tp / (tp + fp) if (tp + fp) else 0.0
+    rec = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
+    return {
+        "total": len(rows),
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "any_risk_binary_precision": round(prec, 4),
+        "any_risk_binary_recall": round(rec, 4),
+        "any_risk_binary_f1": round(f1, 4),
+        "f1": round(f1, 4),
+        "specificity": round(tn / (tn + fp), 4) if (tn + fp) else 0.0,
+        "exact_category_only_hits": f"{exact_pos_clean}/{pos_tot}",
+        "exact_category_only_precision": round(exact_pos_clean / pos_tot, 4) if pos_tot else 0.0,
+        "spurious_secondary_category_flags": spurious_cat_flags,
+        "false_needs_context_on_non_abstention": f"{false_ctx_flags}/{non_abst_tot}",
+        "abstention_flagged": f"{abst_ok}/{abst_tot}",
+        "avg_latency_s": round(sum(r["latency_s"] for r in rows) / len(rows), 2) if rows else 0.0,
+    }
 
 
 def run_decision_pilot():
@@ -990,27 +1051,12 @@ def run_decision_pilot():
         },
     }
     rows = []
-    tp = fp = fn = tn = abst_ok = abst_tot = 0
     for c in sub_cases:
         answers, meta = call_decision_model(c["text"], questions, provider="router", model="gemini-decision-1")
         target_cat = c["target_category"]
         p_target = (answers.get(target_cat) or {}).get("noul", 0.0)
         p_ctx = (answers.get("needs_context") or {}).get("noul", 0.0)
         flagged = any((answers.get(k) or {}).get("noul", 0.0) >= 0.5 for k in ("retention", "cross_border", "third_parties", "liability"))
-        if c["expected_target_present"]:
-            if p_target >= 0.5:
-                tp += 1
-            else:
-                fn += 1
-        else:
-            if flagged:
-                fp += 1
-            else:
-                tn += 1
-        if c.get("expect_open_question"):
-            abst_tot += 1
-            if not flagged and p_ctx >= 0.5:
-                abst_ok += 1
         rows.append({
             "id": c["id"],
             "expected_target_present": c["expected_target_present"],
@@ -1023,22 +1069,7 @@ def run_decision_pilot():
             "answers": answers,
         })
         print(f"[decision-1] {c['id']:38s} | exp={str(c['expected_target_present']):5s} p_target={p_target:.2f} p_ctx={p_ctx:.2f} | {meta['latency_s']}s")
-    prec = tp / (tp + fp) if (tp + fp) else 0.0
-    rec = tp / (tp + fn) if (tp + fn) else 0.0
-    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
-    summary = {
-        "total": len(rows),
-        "tp": tp,
-        "fp": fp,
-        "fn": fn,
-        "tn": tn,
-        "precision": round(prec, 4),
-        "recall": round(rec, 4),
-        "f1": round(f1, 4),
-        "specificity": round(tn / (tn + fp), 4) if (tn + fp) else 0.0,
-        "abstention_flagged": f"{abst_ok}/{abst_tot}",
-        "avg_latency_s": round(sum(r["latency_s"] for r in rows) / len(rows), 2),
-    }
+    summary = _score_decision_rows(rows)
     save_clean_json(
         ROOT / "results/decision-model-pilot-v1.json",
         {"benchmark": "decision-model-pilot-v1", "provider": "router", "model": "gemini-decision-1", "summary": summary, "cases": rows},

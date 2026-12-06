@@ -1,28 +1,14 @@
-# Контекст проекта (LegalTech · ANTEI × ИТМО)
+# Project Context (Stage 3 Revision)
 
-**Проект:** «Модульный конструктор договоров» (блочная декомпозиция, анализ рисков, `open_questions` и граф противоречий).  
-**Ветка разработки:** `stage3-revision` (ответвлена от `main`).  
-**Скоуп Этапа 3 (подтверждён на `/project`):** строго 3 русскоязычных типа документов — `consent` (согласия ПДн), `privacy` (политики конфиденциальности), `terms` (пользовательские соглашения / оферты). Договоры услуг и купли-продажи отнесены к Этапу 4.
-
----
-
-## Текущий статус (Финализация `risk-methodology-v6`)
-
-- **Текущая фаза:** **Этап 3 (`risk-methodology-v6`) полностью доработан, пересчитан на честных данных без спойлеров и верифицирован.**
-- **Код и тесты:**
-  - `risk_methodology.py`: **`risk-methodology-v6`** (убраны спойлеры из правил/примеров, описания 25 `block_type`, анти-TOC правило, усилено делегирование в `open_questions`, компактный режим для Gemma).
-  - `pipeline.py`: сшивка смежных однотипных блоков через границы батчей (`_merge_adjacent_same_type_groups`), **Harness Guide §07 `Tools (tools_veto) → LLM Judge → Fixer`** с ранним выходом по `NONSENSE`, 12 гибридных пар связей с `CANONICAL_CONFLICT_PAIRS` и фильтром ложных противоречий-дублей (`relation_false_contradiction`).
-  - `model_client.py`, `app.py`, `frontend/`, `demo/`: `thinkingLevel` (`LOW`/`MINIMAL`), очистка markdown JSON (`_parse_json_response`), адаптер `call_decision_model` для `router/gemini-decision-1`, фикс `<w:tab/>`/`<w:br/>` в DOCX, валидация `provider/model`, inline-подсветка `<mark>`, граф-фильтрация и свежее демо `demo/src/data.json` (`risk-methodology-v6`).
-  - Автотесты: **86 Python (`unittest`)** + **3 UI (`npm test`)** + `frontend build` + `demo build` + `node --check` на `LegalTech-stage3-revision.html`; `0` `job_id` в `results/*.json` и `demo/src/data.json`; `0` пересечений `family_id` с `dev`.
-- **Корпус и сплиты:**
-  - `data/corpus/clean/clean_manifest.json`: **42/42 чистых документа** (`13 consent`, `16 privacy`, `13 terms`, 22 компании; DOM-очистка + stream-деколонизация `timeweb_cloud_privacy`, `data/corpus/raw/` не тронут).
-  - `dev`: `kaspersky`, `sbertech`, `selectel`, `twogis`, `vk` (`0` пересечений с eval: `unseen_honest_v2`, `realistic-pairs-v2`, `gold_segmentation_v1`, `bad_full_docs_v1`).
-- **Измеренные результаты:**
-  - `results/segmentation-eval-v3.json` (`google/gemini-3.1-flash-lite`): Semantic F1 **`0.7193`** vs rule-headings `0.6282` vs rule-sentences `0.2706`, `block_type` char acc **`0.8351`**, `all_lossless = True`.
-  - `results/unseen-honest-v2-ab.json` (18 кейсов / 9 пар across 8 не-dev компаний; 31/36 `google/gemini-3.1-flash-lite` + 5 `router/gemini-3.1-flash-lite`): `checklist` (`F1=0.7273`, `Sp=0.3333`, `abst=0/2`, `1` err) → **`v6`** (**`18/18 ok`, `F1=0.9474`, `Recall=1.0`, `Clean Specificity=0.8889`, `abst=2/2`, `repairs=7`**).
-  - `results/bad-full-docs-e2e-v3.json` (`google/gemini-3.1-flash-lite`): **`4/4 ok`**, `12/12 (100%)` рисков, **`3/4 (75%)`** целевых противоречий (`23` ребра `contradiction`), `9` починок `LLM Judge → Fixer`.
-  - `results/realistic-pairs-v2-ab.json` (`v5`, `3.5-flash-lite`, 32/32 ok): `checklist` `F1=0.7097` → `v5` `F1=0.9412`, `Recall=1.0`, `Sp=0.875`.
-  - `results/clean-real-full-docs-e2e-v3.json` (`v5`, `google/gemini-3.5-flash-lite`): **`6/6 ok (0 partial)`**, `25` связей, `9 open_questions`, `5` рисков.
-  - `results/model-comparison-v5.json`: **7/7 моделей** (`router/gemini-3.1-flash-lite`, `google/gemini-3.5-flash`, `google/gemini-3.7-flash`, `router/gemini-3.6-flash`, `router/gemini-3.8-flash`, `router/gemini-4-hydrogen`, `router/gemma-4-31b-it`) прошли **8/8 ok (`F1=1.0, Sp=1.0, abst=1/1`)** + **`4/4` (`ok`)** на `bad_skillbox_consent` (Gemma медленнее: `1686.4с`). Зафиксированы `gemini-4-argon` (`HTTP 404`) и `gemini-4-carbon`/`neon` (`HTTP 429`).
-  - `results/decision-model-pilot-v1.json` (`router/gemini-decision-1`): **8/8, `F1=1.0, Sp=1.0, abst=1/1`**, avg `5.47с/кейс`.
-  - `results/competitor-comparison-v2.json` (`legaltech_v6`): Case A `4` риска + `2` связи (`5` блоков); Case B `3/3` + `1 open_q` + противоречие `b002↔b005`; Case C `0` FP (`4` блока, `2` связи).
+- **Ветка:** `stage3-revision` (локальная доработка этапа 3 после оценки `0.5/5` от 13.11.2026).
+- **Методика:** `risk-methodology-v6` (`risk_methodology.py`, `pipeline.py`).
+- **Корпус:** `data/corpus/clean/` — 42 очищенных реальных документа РФ (`16` privacy, `13` terms, `13` consent across `22` компании), `clean_manifest.json` + исправленный 2-колоночный PDF `Timeweb` без HTML-мусора и склейки слов.
+- **Ключевые верифицированные результаты на `google/gemini-3.1-flash-lite`:**
+  - `unseen-honest-v2-ab.json` (18 кейсов по 8 не-dev компаниям, равный бюджет `max_repairs=2`):
+    - `risk-methodology-v6`: F1 `0.9474` (`94.74%`), Recall `1.0` (`9/9`), Precision `0.90`, Clean Control Specificity `0.8889` (`8/9`), `abstention_with_open_question = 2/2`, `false_open_questions_on_non_abstention_controls = 3/7`.
+    - `checklist`: F1 `0.7826` (`78.26%`), Recall `1.0` (`9/9`), Precision `0.6429`, Clean Control Specificity `0.4444` (`4/9`), `abstention_with_open_question = 0/2`.
+  - `bad-full-docs-e2e-v3.json` (4 полных документа с инъекциями): `4/4` ok, `12/12` (`100%`) локализованных рисков, `3/4` (`75%`) целевых противоречий, `7` противоречий суммарно без ложных срабатываний на `ч. 2 ст. 9 152-ФЗ`.
+  - `clean-real-full-docs-e2e-v4.json` (6 чистых полных документов): `4/6` ok (`skillbox_consent`, `cloudru_consent`, `yandex_pay_privacy`, `yandex_terms`), `1/6` partial (`timeweb_cloud_privacy` — incomplete `relation_review`), `1/6` error (`cloudru_marketplace_terms` — `Цитата не найдена однозначно.`), `25` связей, `11` рисков, `11` открытых вопросов.
+  - `segmentation-eval-v3.json` (6 документов): `all_lossless = True`, Semantic Boundary F1 `71.93%` (`0.7193`) vs `rule_headings` `62.82%` (`0.6282`), `block_type` char accuracy `83.51%` (`0.8351`).
+  - `competitor-comparison-v2.json`: `legaltech_v6` на 3 одинаковых кейсах — Case A Timeweb PDF `0.5` recall (+ 2 `open_questions` + `exception` без ложного `contradiction`), Case B `1.0` recall (`3/3` + `contradiction` + `dependency`), Case C чистый контроль `0` ложных рисков (`1` `open_question`, `2` `exception`).
+  - `decision-model-pilot-v1.json` (`router/gemini-decision-1`, 8 кейсов): `any_risk_binary_f1 = 1.0`, но `exact_category_only_precision = 0.25` (`1/4`) и `4` ложных вторичных флага — оставлен как R&D-пилот, не включён в прод.

@@ -222,12 +222,12 @@ function download() {
         </article>
 
         <section v-if="visibleOpenQuestions.length" aria-labelledby="oq-title">
-          <h3 id="oq-title">Недостаточно контекста — уточнить у юриста <span class="count">{{ visibleOpenQuestions.length }}</span></h3>
+          <h3 id="oq-title">Недостаточно контекста (требует внешнего документа) <span class="count">{{ visibleOpenQuestions.length }}</span></h3>
           <article v-for="(q, index) in visibleOpenQuestions" :key="'oq'+index" class="finding">
             <h4>{{ categories[q.category] ?? categories.other }} · {{ q.criterion_id }}</h4>
             <blockquote>{{ q.quote }}</blockquote>
             <p><strong>Не хватает факта:</strong> {{ q.missing_fact }}</p>
-            <p><strong>Вопрос юристу:</strong> {{ q.question_for_lawyer }}</p>
+            <p><strong>Что уточнить:</strong> {{ q.question_for_lawyer }}</p>
             <button type="button" @click="showOpenQuestion($event, q)">Подсветить цитату в документе</button>
           </article>
         </section>
@@ -269,7 +269,7 @@ function download() {
     <section class="method" aria-labelledby="method-title">
       <h2 id="method-title">Метод и проверка (Этап 3 · v6)</h2>
       <p>4-этапный конвейер: очистка HTML/PDF → декомпозиция на типизированные блоки (<code>block_type</code>) → методика <code>risk-methodology-v6</code> (риски + <code>open_questions</code> + <code>legal_source</code>) → верификация Tools → LLM Judge (<code>FIXABLE | NONSENSE</code>) → Fixer и гибридный поиск межблоковых связей.</p>
-      <p>Разбор сохранён из живого прогона Stage 3 revision; все цитаты и спаны сверены с исходным текстом программно, а итоговые юридические выводы требуют проверки юристом.</p>
+      <p>Разбор сохранён из живого прогона Stage 3 revision; все цитаты и спаны сверены с исходным текстом программно, итоговое решение по формулировкам остаётся за человеком.</p>
       <div class="method-links">
         <a href="https://github.com/nvtm03/LegalTech">Репозиторий проекта и запуск локального интерфейса</a>
       </div>

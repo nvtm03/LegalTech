@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { sameInput, decodeText, request } from './analysis-state.js'
-const text = ref(''), docType = ref('consent'), inputOrigin = ref('text'), model = ref('gemini-3.5-flash-lite'), provider = ref('router'), variant = ref('methodology'), autoFallback = ref(true)
+const text = ref(''), docType = ref('consent'), inputOrigin = ref('text'), model = ref('gemini-3.1-flash-lite'), provider = ref('router'), variant = ref('methodology'), autoFallback = ref(true)
 const historyItems = ref([])
 const health = ref(null), error = ref(''), job = ref(null), busy = ref(false), selected = ref(null)
 let timer, disposed = false
@@ -85,32 +85,31 @@ const visibleRelations = computed(() => (result.value?.relations || []).filter(e
 function blockSegments(b) {
   const txt = b?.text || ''
   const base = b?.start ?? 0
+  const rank = { critical: 4, high: 3, medium: 2, low: 1, oq: 0 }
   const spans = []
   for (const r of result.value?.risks || []) {
     if (r.block_id === b.id && r.quote_start != null && r.quote_end != null) {
-      spans.push([Math.max(0, r.quote_start - base), Math.min(txt.length, r.quote_end - base)])
+      spans.push([Math.max(0, r.quote_start - base), Math.min(txt.length, r.quote_end - base), r.severity || 'medium'])
     }
   }
   for (const q of result.value?.open_questions || []) {
     if (q.block_id === b.id && q.quote_start != null && q.quote_end != null) {
-      spans.push([Math.max(0, q.quote_start - base), Math.min(txt.length, q.quote_end - base)])
+      spans.push([Math.max(0, q.quote_start - base), Math.min(txt.length, q.quote_end - base), 'oq'])
     }
   }
-  spans.sort((a, c) => a[0] - c[0] || c[1] - a[1])
-  const merged = []
-  for (const [s, e] of spans) {
-    if (e <= s) continue
-    if (!merged.length || s >= merged[merged.length - 1][1]) merged.push([s, e])
-    else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], e)
-  }
+  if (!spans.length) return txt ? [{ text: txt, hit: false }] : []
+  const pts = [...new Set([0, txt.length, ...spans.flatMap(([s, e]) => [s, e])])].sort((a, c) => a - c)
   const out = []
-  let pos = 0
-  for (const [s, e] of merged) {
-    if (s > pos) out.push({ text: txt.slice(pos, s), hit: false })
-    out.push({ text: txt.slice(s, e), hit: true })
-    pos = e
+  for (let i = 0; i < pts.length - 1; i++) {
+    const s = pts[i], e = pts[i + 1]
+    if (e <= s) continue
+    let best = null
+    for (const [ss, ee, lvl] of spans) {
+      if (ss <= s && ee >= e && (!best || (rank[lvl] ?? -1) > (rank[best] ?? -1))) best = lvl
+    }
+    if (best) out.push({ text: txt.slice(s, e), hit: true, level: best })
+    else out.push({ text: txt.slice(s, e), hit: false })
   }
-  if (pos < txt.length) out.push({ text: txt.slice(pos), hit: false })
   return out
 }
 const configured = computed(() => health.value?.[provider.value + '_configured'])
@@ -233,7 +232,7 @@ async function removeAnalysis() {
         <div v-if="!result" class="empty"><span class="empty-mark" aria-hidden="true">§</span><h3>{{busy ? 'Проверяем формулировки' : 'Здесь появится разбор'}}</h3><p>{{busy ? 'Сопоставляем риски с точными цитатами исходного текста.' : 'Добавьте документ слева или начните с короткого примера.'}}</p><div class="steps"><span>Блоки документа</span><span>Возможные риски</span><span>Что проверить</span></div></div>
         <template v-else>
           <div class="metrics"><div><strong>{{result.blocks.length}}</strong><span>блоков</span></div><div><strong>{{result.risks.length}}</strong><span>возможных рисков</span></div><div><strong>{{result.open_questions?.length || 0}}</strong><span>открытых вопросов</span></div><div><strong>{{result.calls.reduce((s,c)=>s+c.latency_s,0).toFixed(1)}} с</strong><span>вызовы моделей</span></div></div>
-          <p class="notice">Это исследовательский разбор, требующий проверки юристом. Отсутствие найденных рисков не подтверждает безопасность документа.<template v-if="result.verification_summary?.llm_judge_calls || result.verification_summary?.repair_attempts"> Проверки §07: LLM Judge: {{result.verification_summary.llm_judge_calls || 0}}, починок Fixer: {{result.verification_summary.repair_attempts || 0}}.</template></p>
+          <p class="notice">Предварительный автоматический разбор формулировок. Отсутствие найденных рисков не подтверждает безопасность документа.<template v-if="result.verification_summary?.llm_judge_calls || result.verification_summary?.repair_attempts"> Проверки §07: LLM Judge: {{result.verification_summary.llm_judge_calls || 0}}, починок Fixer: {{result.verification_summary.repair_attempts || 0}}.</template></p>
           <p v-if="result.partial" class="notice">Анализ блоков сохранён, но проверка связей не завершена: {{result.relation_review?.error}}. Связи требуют отдельной проверки.</p>
           <p v-if="result.relation_review?.status==='no_candidates'" class="notice">Модель не выбрала пары для проверки связей. Отсутствие противоречий не установлено.</p>
           <section v-if="graphLayout" class="graph-card" aria-label="Схема блоков и межблоковых связей">
@@ -256,16 +255,16 @@ async function removeAnalysis() {
             </svg>
           </section>
           <h3>Блоки документа</h3><div class="block-tabs"><button :class="{active:!selected}" @click="selected=null">Все риски</button><button v-for="b in result.blocks" :key="b.id" :class="{active:selected===b.id}" @click="selected=selected===b.id?null:b.id">{{b.id}} · {{b.title}}<span v-if="b.block_type" class="type-pill">{{b.block_type}}</span></button></div>
-          <details v-for="b in result.blocks.filter(b=>!selected || b.id===selected)" :key="b.id" class="block"><summary>{{b.id}} · {{b.title}}<span v-if="b.block_type" class="type-pill">{{b.block_type}}</span></summary><p>{{b.summary}}</p><pre><template v-for="(seg, idx) in blockSegments(b)" :key="idx"><mark v-if="seg.hit">{{seg.text}}</mark><span v-else>{{seg.text}}</span></template></pre></details>
+          <details v-for="b in result.blocks.filter(b=>!selected || b.id===selected)" :key="b.id" class="block"><summary>{{b.id}} · {{b.title}}<span v-if="b.block_type" class="type-pill">{{b.block_type}}</span></summary><p>{{b.summary}}</p><pre><template v-for="(seg, idx) in blockSegments(b)" :key="idx"><mark v-if="seg.hit" :class="'mark-' + seg.level">{{seg.text}}</mark><span v-else>{{seg.text}}</span></template></pre></details>
           <h3>Что стоит проверить<button v-if="selected" class="text-button" style="margin-left:10px" @click="selected=null">Показать все ({{selected}})</button></h3><p v-if="!visibleRisks.length" class="muted">В выбранных блоках модель не отметила рисков.</p>
           <article v-for="(r,i) in visibleRisks" :key="i" class="risk"><div class="risk-heading"><span>{{labels[r.category]}}<template v-if="r.criterion_id"> · {{r.criterion_id}}</template></span><span class="badge" :class="r.severity">{{severity[r.severity]}}</span></div><blockquote v-if="r.context">{{r.context.slice(0,r.quote_start-r.context_start)}}<mark>{{r.quote}}</mark>{{r.context.slice(r.quote_end-r.context_start)}}</blockquote><blockquote v-else>{{r.quote}}</blockquote><p>{{r.reason}}</p><p v-if="r.legal_source" class="muted">Источник критерия: {{r.legal_source}}</p><p v-if="r.context_status==='review_with_related_clause'" class="notice">К процитированному условию найдена оговорка. Рассмотрите замечание вместе со связанной формулировкой ниже.</p><div class="suggestion"><span>Рекомендация для проверки</span><p>{{r.suggestion}}</p></div><small>Источник: {{r.block_id}}<template v-if="r.related_block_ids.length"> · Связи: {{r.related_block_ids.join(', ')}}</template><template v-if="r.related_relation_ids?.length"> · Подтверждённые связи: {{r.related_relation_ids.join(', ')}}</template></small></article>
           <template v-if="visibleOpenQuestions.length">
-            <h3>Недостаточно контекста — уточнить у юриста</h3>
+            <h3>Недостаточно контекста (требует внешнего документа)</h3>
             <article v-for="(q,i) in visibleOpenQuestions" :key="'oq'+i" class="risk">
               <div class="risk-heading"><span>{{labels[q.category] || q.category}} · {{q.criterion_id}}</span><span class="badge">Нужен контекст</span></div>
               <blockquote>{{q.quote}}</blockquote>
               <p><strong>Чего не хватает в тексте:</strong> {{q.missing_fact}}</p>
-              <p><strong>Вопрос юристу:</strong> {{q.question_for_lawyer}}</p>
+              <p><strong>Что уточнить:</strong> {{q.question_for_lawyer}}</p>
               <small>Блок: {{q.block_id}}</small>
             </article>
           </template>
@@ -280,6 +279,6 @@ async function removeAnalysis() {
           <details class="limitations"><summary>Как читать результат и ограничения</summary><ul><li v-for="item in result.limitations" :key="item">{{item}}</li></ul><p>Промпт: {{result.prompt_version}} · {{result.calls.map(c=>c.served_by).join(', ')}}</p></details>
         </template>
       </section>
-    </div><footer>LegalTech · ANTEI × ИТМО <span>Первая версия / анализ текста</span></footer>
+    </div><footer>LegalTech · ANTEI × ИТМО <span>Этап 3 · Методика v6 (блоки, риски, граф связей)</span></footer>
   </main>
 </template>

@@ -1,28 +1,30 @@
-# Архитектура системы (LegalTech · Модульный конструктор договоров)
+# Architecture Overview
 
-## 1. Реализованные компоненты (Stage 3 v6)
+Модульный анализатор юридических документов (ПДн-согласия, политики конфиденциальности, пользовательские соглашения РФ) в контексте LegalTech (ANTEI × ИТМО).
 
-1. **Веб-интерфейс (`frontend/` — Vue 3 + Vite и `demo/`):**
-   - Ввод текста или загрузка `.txt` / `.pdf` / `.docx` (до 5 МБ / 120 000 симв.), выбор класса (`consent`, `privacy`, `terms`, `unknown`), подключения (`Router ANTEI` / `Google`), модели, методики (`Методика v6` / `Чеклист v1`) и резервирования API.
-   - Интерактивный **SVG-граф логики блоков и связей** (`contradiction` красный, `exception` бирюзовый, `dependency` янтарный; клик по узлу фильтрует риски, `open_questions` и связи блока), бейджи `block_type`, inline-подсветка точных цитат (`<mark>`), открытые вопросы (`open_questions[]`), телеметрия `LLM Judge / Fixer` и экспорт JSON.
-   - Локальная история сессии (7 дней, `HttpOnly` cookie), статическое демо (`demo/src/data.json`, 3 прогона `v6` + динамический `source_label`) и маршрут отчёта `/report-draft`.
-2. **Backend API (`app.py` — FastAPI + SQLite + ThreadPoolExecutor):**
-   - `TrustedHostMiddleware` (localhost), дифференцированный `BodyLimitMiddleware` (1 МБ на `/api/analyses`, 7 МБ на `/api/extract-file`), `POST /api/extract-file` (`.txt` UTF-8, `.pdf` через `clean_pdf`, `.docx` через `zipfile + XML` с сохранением `<w:tab/>` и `<w:br/>`/`<w:cr/>`), валидатор пары `provider/model` (`@model_validator`), изоляция сессий (`owner` SHA-256), чекпоинты `jobs` и `model_calls`.
-   - Поллинг и восстановление: `POST /api/analyses`, `GET /api/analyses/{id}`, `POST /api/analyses/{id}/resume`, `POST /api/analyses/{id}/retry`.
-3. **Оркестратор AI-пайплайна (`pipeline.py` + `risk_methodology.py`):**
-   - **Шаг 1 (Сегментация):** `split_blocks` (`max_chars=2500`, `sentences=False` в методике, со склейкой рваных переносов `_coalesce_fragmented_spans`) → `semantic_blocks` с `METHODOLOGY_GROUP_SCHEMA`, 25 каноническими `block_type`, описаниями каждого `block_type`, защитой оглавления (анти-TOC), сшивкой смежных батчей (`_merge_adjacent_same_type_groups`) и проверкой `Tools → LLM Judge → Fixer` (`GROUP_FIX_SYSTEM`, до 2 попыток).
-   - **Шаг 2 (Методика `risk-methodology-v6` без спойлеров):** батчи до 11 КБ (3 КБ + `risk_instructions_compact` для Gemma) с 9 критериями (`152-ФЗ`, `ГК РФ`, `ЗоЗПП`), `propertyOrdering`, 5 `decision_checks`, `legal_source` и усиленным маршрутом делегирующих ссылок в `open_questions[]`.
-   - **Шаг 3 (Harness Guide §07 `Tools → LLM Judge → Fixer`):** `inspect_answer_issues` (подстроки, числа, отрицания, фрагментарность) → `judge_stage_output` + `run_llm_judge` (`CORRECT | FIXABLE | NONSENSE`, причём `tools_veto=True` не даёт LLM-судье пропустить `CORRECT` поверх непустых `<validation_issues>`, ранний выход при `NONSENSE` с 0 вызовов Fixer) → `FIX_SYSTEM` (≤ 2 итераций).
-   - **Шаг 4 (Гибридный граф связей и карантин):** `review_relations` объединяет LLM-выбор с `_propose_candidate_pairs` (явные ссылки `п. X.Y` и матрица `CANONICAL_CONFLICT_PAIRS`, до 12 гибридных пар), отсеивает ложные противоречия-дубли (`relation_false_contradiction`), проверяет цитаты через `Tools → LLM Judge → Fixer` и отправляет невосстановимые рёбра в карантин `dropped_invalid_edges`.
-4. **Клиент моделей (`model_client.py`):**
-   - `provider="router"` и `"google"`, адаптер `call_decision_model` для `router/gemini-decision-1` (`/api/v1/jobs`, схема `input` + `questions`), `thinkingLevel` (`LOW`/`MINIMAL`) с `config["thinkingLevel"]` для Router и `thinkingConfig` для Google, очистка JSON от markdown code fences (`_parse_json_response`), ретраи (`429, 500, 502, 503, 504`), `fallback_models` и бюджет Gemma (38 000 байт вход / 4 096 `maxOutputTokens`).
-5. **Инженерия данных (`prepare_clean_corpus.py`, `evaluate_phase4.py`):**
-   - Неизменяемый `data/corpus/raw/`, чистый слой `data/corpus/clean/` (`BeautifulSoup` + stream-деколонизация 2-колоночных PDF), непересекающиеся с `dev` оценочные наборы (`gold_segmentation_v1`, `unseen_honest_v2` по 8 не-dev компаниям, `realistic-pairs-v2`, `bad_full_docs_v1`).
+## Основные модули
 
----
-
-## 2. Дорожная карта на Этап 4
-
-1. **Экспертное ревью юристом ANTEI (`docs/lawyer_review_pack.md`):** валидация методики и пограничных клауз с проставлением `expert_reviewed: true`.
-2. **Модульный редактор замен (`block_type` library) + экспорт DOCX/PDF:** замена блоков со стресс-тестом противоречий в реальном времени.
-3. **Детерминированный валидатор реквизитов и расширение доменов:** проверка индексов/ИНН/ОГРН и подключение договоров услуг и купли-продажи.
+- **`risk_methodology.py`** (`METHODOLOGY_VERSION = "risk-methodology-v6"`):
+  - 9 критериев риска по нормам 152-ФЗ, 38-ФЗ, 63-ФЗ, ГК РФ и ЗоЗПП.
+  - Дерево решений `<decision_tree>` с 5 обязательными булевыми проверками (`decision_checks`) до выставления `severity`, разграничением смежных критериев (`changes_no_notice != changes_no_exit`, `withdrawal_blocked_or_penalized` vs `retention_indefinite`) и отдельной обработкой нехватки внешнего контекста (`open_questions`).
+- **`pipeline.py`**:
+  - Инвариант 100% сохранения исходного текста при семантической декомпозиции на типизированные смысловые блоки (`blocks[]` с `start`/`end`/`block_type`) и склейкой однотипных соседних блоков на границах батчей (`_merge_adjacent_same_type_groups`).
+  - **Harness §07 (`Tools -> LLM Judge -> Fixer`)**:
+    1. Детерминированные инструменты проверяют точность локализации цитат (`quote_start`/`quote_end`), соответствие `block_id`, полноту цитаты (действие + триггер), валидность критериев и корректность связей графа.
+    2. `LLM Judge` (`JUDGE_SCHEMA["propertyOrdering"] = ["issues", "verdict"]`) с обязательным вето инструментов: если инструменты нашли ошибки, вердикт `CORRECT` принудительно переводится в `FIXABLE`.
+    3. `Fixer` делает до 2 циклов исправления (`max_repairs=2`) и останавливается досрочно при вердикте `NONSENSE`.
+  - **Гибридный граф связей (`review_relations`)**:
+    - 10 канонических конфликтующих пар `block_type` (`CANONICAL_CONFLICT_PAIRS`), дополненных LLM-кандидатами (`max_pairs = 8` за прогон), без спойлеров тестовых мутаций в `RELATION_SYSTEM`.
+    - Явное правило исключения законных оговорок (`ч. 1 ст. 6`, `ч. 2 ст. 9 152-ФЗ`) в `exception`, а не в `contradiction`, и обязательная проверка заземлённости цитат (`GROUNDING RULE`).
+  - **Отказ от автономии**: в ограничениях отчёта фиксируется предварительный характер автоматического анализа (`"Автоматический предварительный анализ формулировок; итоговое решение по договору принимает специалист."`).
+- **`model_client.py`**:
+  - Унифицированный клиент для Google Gemini API (`google`) и прокси-роутера (`router`) с JSON Schema (`responseJsonSchema`), ретраями и трекингом метаданных вызова (`served_by`, `latency_s`).
+- **`app.py`**:
+  - FastAPI backend с cookie-сессиями и SQLite-хранилищем (`create_app`), потоковым ограничением размера тела запроса, защитой `Origin`/`Host`, загрузкой `.txt`/`.docx` и выбором провайдера/модели.
+  - Активные модели (`MODELS`): 9 моделей (`google` и `router`), по умолчанию `gemini-3.1-flash-lite`; R&D-модель `gemini-decision-1` исключена из пользовательского выбора.
+- **`frontend/`**:
+  - Рабочий Vue 3 + Vite интерфейс загрузки/вставки текста, просмотра семантических блоков с уровневой цветовой подсветкой (`.mark-critical`, `.mark-high`, `.mark-medium`, `.mark-low`, `.mark-oq`), рисков, открытых вопросов (`Что уточнить:`) и графа связей.
+- **`demo/` & `sites/legaltech-demo/`**:
+  - Автономная витринная сборка (статический клиентский SPA) с реальными результатами прогона (`data.json`: `consent`, `privacy`, `terms`) с 100% выверенными символьными смещениями цитат и связей для публикации на внешнем хостинге.
+- **`evaluate_phase4.py` & `generate_stage3_revision_report.py`**:
+  - Скрипты честных оффлайн/онлайн бенчмарков (`unseen-honest-v2-ab`, `realistic-pairs-v2-ab`, `bad-full-docs-e2e-v3`, `clean-real-full-docs-e2e-v4`, `segmentation-eval-v3`, `competitor-comparison-v2`, `decision-model-pilot-v1`) и генератор автономного HTML-отчёта `reports/LegalTech-stage3-revision.html`.

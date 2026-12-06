@@ -1,13 +1,30 @@
 {
-  "html": "reports/LegalTech-stage3-revision.html",
-  "repository_url": "https://github.com/nvtm03/LegalTech",
-  "branch": "stage3-revision",
+  "stage_id": 29,
   "methodology_version": "risk-methodology-v6",
-  "demo_url": "https://legaltech-contract-lab.bestmaxim1.chatgpt.site",
-  "demo_url_note": "На внешнем URL ChatGPT размещена более ранняя версия демо; актуальный статический бандл Stage 3 v6 с SVG-графом и точными смещениями находится в каталоге demo/ ветки stage3-revision.",
-  "comment": "reports/submission-comment.txt",
-  "portal_kit": "docs/portal_submission_kit.md",
-  "submitted": false,
-  "status": "prepared_for_user_submission",
-  "demo_mode": "fixed_real_and_control_v6_examples"
+  "default_model": "google/gemini-3.1-flash-lite",
+  "metrics": {
+    "clean_corpus_docs": 42,
+    "clean_corpus_companies": 22,
+    "unseen_honest_v2_f1_v6": 0.9474,
+    "unseen_honest_v2_f1_checklist": 0.7826,
+    "unseen_honest_v2_specificity_v6": 0.8889,
+    "unseen_honest_v2_abstention_v6": "2/2",
+    "bad_full_docs_risks_hit": "12/12",
+    "bad_full_docs_relations_hit": "3/4",
+    "clean_full_docs_ok": "4/6",
+    "segmentation_semantic_f1": 0.7193,
+    "segmentation_rule_headings_f1": 0.6282,
+    "segmentation_block_type_acc": 0.8351,
+    "competitor_case_a_recall": 0.5,
+    "competitor_case_b_recall": 1.0,
+    "competitor_case_c_overflags": 0,
+    "decision_pilot_binary_f1": 1.0,
+    "decision_pilot_exact_category_precision": 0.25
+  },
+  "access": {
+    "primary": "Hosted static demo (sites/legaltech-demo/ -> deploy URL)",
+    "local_cmd": ".venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000"
+  },
+  "report_upload_path": "reports/LegalTech-stage3-revision.html",
+  "submission_kit_path": "docs/portal_submission_kit.md"
 }
