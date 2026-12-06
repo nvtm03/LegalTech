@@ -4,13 +4,13 @@
   "model": "gemini-3.1-flash-lite",
   "summary": {
     "docs_count": 6,
-    "completed_ok": 4,
-    "partial_count": 1,
+    "completed_ok": 5,
+    "partial_count": 0,
     "error_count": 1,
-    "relations_completed": 4,
-    "total_relations_found": 25,
-    "total_risks_flagged": 11,
-    "total_open_questions": 11
+    "relations_completed": 5,
+    "total_relations_found": 34,
+    "total_risks_flagged": 10,
+    "total_open_questions": 12
   },
   "docs": [
     {
@@ -610,13 +610,13 @@
       "id": "timeweb_cloud_privacy",
       "doc_type": "privacy",
       "text_len": 8766,
-      "status": "partial",
-      "latency_s": 52.79,
+      "status": "ok",
+      "latency_s": 52.37,
       "blocks_count": 10,
       "block_types": [
         "general_scope_and_terms",
         "data_and_purposes",
-        "retention_and_localization",
+        "legal_bases_and_principles",
         "third_parties_and_cross_border",
         "subject_rights_and_withdrawal",
         "cookies_and_analytics",
@@ -625,24 +625,28 @@
         "legal_bases_and_principles",
         "policy_updates_and_contacts"
       ],
-      "risks_count": 2,
+      "risks_count": 1,
       "risk_categories": [
-        "retention",
-        "third_parties"
+        "other"
       ],
-      "open_questions_count": 2,
-      "relations_count": 0,
+      "open_questions_count": 3,
+      "relations_count": 9,
       "relation_review": {
-        "status": "failed",
-        "error": "Google не вернул полный ответ.",
-        "retry_action": "retry",
-        "exhaustive": false
+        "status": "completed",
+        "scope": "hybrid_llm_and_deterministic_pairs",
+        "review_groups_completed": 8,
+        "candidate_pairs_reviewed": 8,
+        "index_blocks": 10,
+        "risk_blocks_indexed": 4,
+        "total_blocks": 10,
+        "exhaustive": false,
+        "dropped_invalid_edges": 0
       },
       "verification_summary": {
         "initial_issues": 0,
-        "repair_attempts": 0,
-        "resolved_by_repair": false,
-        "llm_judge_calls": 0,
+        "repair_attempts": 2,
+        "resolved_by_repair": true,
+        "llm_judge_calls": 2,
         "early_exits_nonsense": 0,
         "judge_verdicts": [
           {
@@ -668,24 +672,109 @@
             "verdict": "CORRECT",
             "issue_codes": [],
             "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "FIXABLE",
+            "issue_codes": [
+              "relation_quote_invalid"
+            ],
+            "llm_issues": [
+              {
+                "ref": "left_quote",
+                "what": "Цитата 'Мы осуществляем обработку персональных данных на территории Российской Федерации.' не принадлежит блоку b002.",
+                "how_to_fix": "Измените left_id на b008, так как эта цитата находится в блоке b008, либо удалите связь, если она логически неверна. Текущая связь ошибочно ссылается на блок определений данных вместо блока трансграничной передачи."
+              }
+            ],
+            "source": "llm_judge"
+          },
+          {
+            "stage": "relations_repair",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools",
+            "repaired": true
+          },
+          {
+            "stage": "relations",
+            "verdict": "FIXABLE",
+            "issue_codes": [
+              "relation_quote_invalid"
+            ],
+            "llm_issues": [
+              {
+                "ref": "relations[0]",
+                "what": "Candidate used a split quote in the explanation field or logic, but the left_quote exists as a continuous block. However, the first relation uses b006's quote text in the right_quote that is disjointed by newline characters in the source block.",
+                "how_to_fix": "Extract the right_quote exactly as it appears in block b006, ensuring newline characters are handled correctly or simplified to match the text content exactly without breaking the JSON structure."
+              },
+              {
+                "ref": "relations[1]",
+                "what": "The quote provided for right_quote in the second relation contains a newline inside the string which is invalid JSON if not escaped properly, and it's paraphrased/split from the text.",
+                "how_to_fix": "Copy the text exactly from block b006: 'При этом, технические файлы cookie устанавливаются автоматически при загрузке страницы, если иное не указано в настройках браузера.' and ensure no stray newlines exist within the JSON string value."
+              }
+            ],
+            "source": "llm_judge"
+          },
+          {
+            "stage": "relations_repair",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools",
+            "repaired": true
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
+          },
+          {
+            "stage": "relations",
+            "verdict": "CORRECT",
+            "issue_codes": [],
+            "source": "tools"
           }
         ],
         "judge_totals": {
-          "total_checks": 4,
-          "correct": 4,
-          "fixable": 0,
+          "total_checks": 14,
+          "correct": 12,
+          "fixable": 2,
           "nonsense": 0,
-          "repaired": 0,
-          "llm_judge_calls": 0,
+          "repaired": 2,
+          "llm_judge_calls": 2,
           "early_exits_nonsense": 0
         }
       },
       "risks": [
         {
-          "block_id": "b003",
-          "criterion_id": "retention_indefinite",
-          "category": "retention",
-          "legal_source": "152-ФЗ, ст. 5 (ч. 7), ст. 21 (ч. 4, 5)",
+          "block_id": "b002",
+          "criterion_id": "other_drafting_risk",
+          "category": "other",
+          "legal_source": "152-ФЗ, ст. 9 (ч. 1)",
           "decision_checks": {
             "applies_to_block": true,
             "explicit_adverse_trigger": true,
@@ -693,51 +782,25 @@
             "context_sufficient": true,
             "quote_includes_action_and_trigger": true
           },
-          "quote": "Начало и продолжение сотрудничества, заполнение заявки и доступ к Сайту Данные субъекта Заключение договора До отзыва согласия",
+          "quote": "Основание для обработки этих данных - ваше согласие, которое вы выражаете, продолжая использовать Сайт после предупреждения об использовании данных.",
           "severity": "medium",
-          "reason": "Для обработки данных в целях заключения и исполнения договора (ч. 1 ст. 6 152-ФЗ) срок хранения должен быть привязан к сроку действия договора и обязательствам сторон, а не к отзыву согласия. Использование «согласия» как основания для исполнения договора и привязка срока хранения к воле пользователя является неверной юридической конструкцией.",
-          "suggestion": "Изменить правовое основание для обработки данных в целях исполнения договора на п. 5 ч. 1 ст. 6 152-ФЗ и установить срок хранения, соответствующий сроку действия договора и требованиям законодательства (например, сроку исковой давности или срокам хранения бухгалтерских документов).",
+          "reason": "Модель согласия «через продолжение использования» (пассивное согласие) создает риск квалификации как нарушения принципа конкретного, информированного и сознательного согласия, предусмотренного ст. 9 152-ФЗ.",
+          "suggestion": "Заменить формулировку на механизм активного действия (checkbox или кнопка «Принять»), исключающий неоднозначность выражения воли субъекта.",
           "related_block_ids": [
-            "b003"
+            "b002"
           ],
-          "quote_original": "Начало и продолжение сотрудничества, заполнение заявки и доступ к Сайту Данные субъекта Заключение договора До отзыва согласия",
-          "quote_start": 2127,
-          "quote_end": 2253,
+          "quote_original": "Основание для обработки этих данных - ваше согласие, которое вы выражаете, продолжая использовать Сайт после предупреждения об использовании данных.",
+          "quote_start": 1821,
+          "quote_end": 1969,
           "quote_match": "exact",
-          "context": "Цель обработки Какие данные используем Правовое основание Срок обработки Начало и продолжение сотрудничества, заполнение заявки и доступ к Сайту Данные субъекта Заключение договора До отзыва согласия Обслуживание клиентов и пользователей Сайта Данные субъекта, Технические данные Исполнение договора Срок действия договора и 5 лет после окончания сотрудничества Улучшение наших сервисов Данные субъекта, Технические данные Законный интерес 12 месяцев Маркетинговые коммуникации Данные субъекта, Технические данные Ваше согласие До отзыва согласия Безопасность Данные субъекта, Технические данные Законный интерес Установлены законом Рассмотрение кандидатур Резюме, сопроводительные письма Ваше согласие 3 месяца после принятия решения Как мы обрабатываем данные Обработка осуществляется как автоматизированными способами, так и вручную (для отдельных операций).",
-          "context_start": 2054,
-          "context_end": 2915,
+          "context": "Основание для обработки этих данных - ваше согласие, которое вы выражаете, продолжая использовать Сайт после предупреждения об использовании данных.",
+          "context_start": 1821,
+          "context_end": 1969,
           "review_status": "unreviewed",
-          "related_relation_ids": []
-        },
-        {
-          "block_id": "b006",
-          "criterion_id": "third_parties_unrestricted",
-          "category": "third_parties",
-          "legal_source": "152-ФЗ, ст. 6 (ч. 3), ст. 9 (ч. 4)",
-          "decision_checks": {
-            "applies_to_block": true,
-            "explicit_adverse_trigger": true,
-            "not_mitigated_by_supplied_exception": true,
-            "context_sufficient": true,
-            "quote_includes_action_and_trigger": true
-          },
-          "quote": "Партнеры также могут собирать информацию о пользователях с помощью файлов cookie или пиксельных тегов в рамках использования сайта.",
-          "severity": "medium",
-          "reason": "Формулировка позволяет неопределенному кругу партнеров собирать информацию без идентификации этих партнеров или целей сбора, что не соответствует требованиям по раскрытию информации о лицах, получающих доступ к данным.",
-          "suggestion": "Указать перечень категорий партнеров и целей их деятельности в политике или предоставить ссылку на актуальный список партнеров.",
-          "related_block_ids": [
-            "b006"
+          "related_relation_ids": [
+            "relation-7"
           ],
-          "quote_original": "Партнеры также могут собирать информацию о пользователях с помощью файлов cookie или пиксельных тегов в рамках использования сайта.",
-          "quote_start": 6053,
-          "quote_end": 6184,
-          "quote_match": "exact",
-          "context": "Партнеры также могут собирать информацию о пользователях с помощью файлов cookie или пиксельных тегов в рамках использования сайта.",
-          "context_start": 6053,
-          "context_end": 6184,
-          "review_status": "unreviewed",
-          "related_relation_ids": []
+          "context_status": "review_with_related_clause"
         }
       ],
       "open_questions": [
@@ -745,16 +808,32 @@
           "block_id": "b005",
           "criterion_id": "withdrawal_blocked_or_penalized",
           "category": "withdrawal",
-          "quote": "3. Право на отзыв:\n\nв любой момент вы можете отозвать свое согласие на обработку данных",
-          "missing_fact": "Процедура отзыва согласия (способ подачи, адрес, ответственное лицо) и установленный срок прекращения обработки (в пределах 30 дней согласно ст. 21 152-ФЗ).",
-          "question_for_lawyer": "Каким образом пользователь может реализовать право на отзыв согласия и в какой срок Оператор обязуется прекратить обработку и уничтожить данные?",
-          "quote_original": "3. Право на отзыв: в любой момент вы можете отозвать свое согласие на обработку данных",
-          "quote_start": 4423,
+          "quote": "в любой момент вы можете отозвать свое согласие на обработку данных",
+          "missing_fact": "Отсутствует информация о процедуре (канале связи) для направления отзыва согласия и сроках его обработки (30 дней согласно 152-ФЗ).",
+          "question_for_lawyer": "Каким именно способом (email, форма, письмо) пользователь должен направить запрос на отзыв согласия для обеспечения законности процедуры (ст. 21 152-ФЗ)?",
+          "quote_original": "в любой момент вы можете отозвать свое согласие на обработку данных",
+          "quote_start": 4443,
           "quote_end": 4510,
-          "quote_match": "whitespace_restored",
-          "context": "3. Право на отзыв:\n\nв любой момент вы можете отозвать свое согласие на обработку данных\n\n",
-          "context_start": 4423,
+          "quote_match": "exact",
+          "context": "в любой момент вы можете отозвать свое согласие на обработку данных\n\n",
+          "context_start": 4443,
           "context_end": 4512,
+          "review_status": "unreviewed"
+        },
+        {
+          "block_id": "b006",
+          "criterion_id": "third_parties_unrestricted",
+          "category": "third_parties",
+          "quote": "Партнеры также могут собирать информацию о пользователях с помощью файлов cookie или пиксельных тегов в рамках использования сайта.",
+          "missing_fact": "В тексте не указан конкретный перечень партнеров, получающих доступ к информации (или категории таких партнеров), и правовое основание их доступа.",
+          "question_for_lawyer": "Являются ли указанные 'партнеры' третьими лицами, получающими персональные данные (в понимании 152-ФЗ), и если да, то где раскрыт их исчерпывающий перечень?",
+          "quote_original": "Партнеры также могут собирать информацию о пользователях с помощью файлов cookie или пиксельных тегов в рамках использования сайта.",
+          "quote_start": 6053,
+          "quote_end": 6184,
+          "quote_match": "exact",
+          "context": "Партнеры также могут собирать информацию о пользователях с помощью файлов cookie или пиксельных тегов в рамках использования сайта.",
+          "context_start": 6053,
+          "context_end": 6184,
           "review_status": "unreviewed"
         },
         {
@@ -762,8 +841,8 @@
           "criterion_id": "changes_no_notice",
           "category": "unilateral_changes",
           "quote": "Мы можем обновлять эту политику.",
-          "missing_fact": "Отсутствует механизм уведомления пользователей об изменениях политики.",
-          "question_for_lawyer": "Предусмотрено ли заблаговременное уведомление пользователей (например, за 10-15 дней) об изменениях условий, как того требует принцип прозрачности (ст. 18.1 152-ФЗ)?",
+          "missing_fact": "Отсутствует механизм предварительного уведомления пользователей об изменениях и срок вступления изменений в силу.",
+          "question_for_lawyer": "Установлен ли внутренним регламентом или иным документом срок предварительного уведомления пользователей (например, за 10-15 дней) перед вступлением обновленной политики в силу?",
           "quote_original": "Мы можем обновлять эту политику.",
           "quote_start": 8007,
           "quote_end": 8039,
@@ -774,7 +853,134 @@
           "review_status": "unreviewed"
         }
       ],
-      "relations": []
+      "relations": [
+        {
+          "left_id": "b005",
+          "right_id": "b009",
+          "kind": "exception",
+          "left_quote": "3. Право на отзыв:\n\nв любой момент вы можете отозвать свое согласие на обработку данных",
+          "right_quote": "Когда согласие не требуется Помимо случаев, которые описаны выше, согласие на обработку ваших персональных данных не потребуется если:\n\n1. Такие данные являются общедоступными;\n\n2. Если обязанность обрабатывать ваши персональные данные установлены законом;",
+          "explanation": "Блок b009 устанавливает исключения из общего правила о необходимости согласия (которое упомянуто в контексте права на отзыв в b005), указывая законные основания, при которых согласие не требуется.",
+          "left_start": 4423,
+          "left_end": 4510,
+          "right_start": 7284,
+          "right_end": 7540,
+          "id": "relation-1",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b006",
+          "right_id": "b004",
+          "kind": "dependency",
+          "left_quote": "Информация, которая собрана с помощью файлов cookie, размещенных на вашем устройстве, хранится нами в соответствии с применимым законодательством.",
+          "right_quote": "Мы не передаем ваши персональные данные иным третьим лицам без вашего согласия, за исключением случаев, когда такая обязанность установлена для нас законом или когда Вы сами дали нам на это согласие.",
+          "explanation": "Раздел об использовании файлов cookie и раздел о передаче данных третьим лицам связаны общим требованием соблюдения применимого законодательства (в частности, 152-ФЗ) при обработке данных, собранных на сайте, и их потенциальной передаче.",
+          "left_start": 5905,
+          "left_end": 6051,
+          "right_start": 3768,
+          "right_end": 3967,
+          "id": "relation-2",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b002",
+          "right_id": "b004",
+          "kind": "dependency",
+          "left_quote": "Основание для обработки этих данных - ваше согласие, которое вы выражаете, продолжая использовать Сайт после предупреждения об использовании данных.",
+          "right_quote": "Мы не передаем ваши персональные данные иным третьим лицам без вашего согласия, за исключением случаев, когда такая обязанность установлена для нас законом или когда Вы сами дали нам на это согласие.",
+          "explanation": "Раздел о передаче данных (b004) конкретизирует условия обработки персональных данных, упомянутых в разделе b002, ссылаясь на согласие субъекта как на обязательное условие передачи данных третьим лицам.",
+          "left_start": 1821,
+          "left_end": 1969,
+          "right_start": 3768,
+          "right_end": 3967,
+          "id": "relation-3",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b005",
+          "right_id": "b002",
+          "kind": "dependency",
+          "left_quote": "3. Право на отзыв:\n\nв любой момент вы можете отозвать свое согласие на обработку данных",
+          "right_quote": "Основание для обработки этих данных - ваше согласие, которое вы выражаете, продолжая использовать Сайт после предупреждения об использовании данных.",
+          "explanation": "Блок прав субъекта (b005) ссылается на согласие на обработку данных, механизм получения которого (через продолжение использования сайта) описан в блоке b002.",
+          "left_start": 4423,
+          "left_end": 4510,
+          "right_start": 1821,
+          "right_end": 1969,
+          "id": "relation-4",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b008",
+          "right_id": "b008",
+          "kind": "exception",
+          "left_quote": "Мы осуществляем обработку персональных данных на территории Российской Федерации.",
+          "right_quote": "Иное может и должно быть указано в рамках конкретной функциональной возможности Сайта",
+          "explanation": "Основное правило обработки данных на территории РФ, закрепленное в блоке трансграничной передачи, допускает исключение, при котором обработка может быть осуществлена иным образом в рамках конкретных функций Сайта.",
+          "left_start": 6969,
+          "left_end": 7050,
+          "right_start": 7052,
+          "right_end": 7137,
+          "id": "relation-5",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b002",
+          "right_id": "b006",
+          "kind": "dependency",
+          "left_quote": "Основание для обработки этих данных - ваше согласие, которое вы выражаете, продолжая использовать Сайт после предупреждения об использовании данных.",
+          "right_quote": "При первом посещении Сервисов во всплывающем окне (либо с помощью другого технического решения)\n\nвам может быть предложено выбрать типы файлов cookie, которые будут записаны на вашем устройстве.",
+          "explanation": "Блок b006 детализирует механизм реализации согласия на обработку конкретных категорий данных (Cookie), упомянутых в общем блоке b002.",
+          "left_start": 1821,
+          "left_end": 1969,
+          "right_start": 5279,
+          "right_end": 5473,
+          "id": "relation-6",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b002",
+          "right_id": "b006",
+          "kind": "exception",
+          "left_quote": "Основание для обработки этих данных - ваше согласие, которое вы выражаете, продолжая использовать Сайт после предупреждения об использовании данных.",
+          "right_quote": "При этом, технические файлы cookie устанавливаются автоматически при загрузке страницы, если иное не указано в\n\nнастройках браузера.",
+          "explanation": "Общее правило об обязательном согласии пользователя, описанное в b002, квалифицируется в b006 положением об автоматической установке технических файлов cookie без явного согласия пользователя.",
+          "left_start": 1821,
+          "left_end": 1969,
+          "right_start": 5475,
+          "right_end": 5607,
+          "id": "relation-7",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b002",
+          "right_id": "b010",
+          "kind": "dependency",
+          "left_quote": "Основание для обработки этих данных - ваше согласие, которое вы выражаете, продолжая использовать Сайт после предупреждения об использовании данных.",
+          "right_quote": "Мы можем обновлять эту политику.",
+          "explanation": "Обработка данных, основанная на согласии пользователя через продолжение использования Сайта (блок b002), зависит от актуальности политики, которая может изменяться в одностороннем порядке оператором (блок b010).",
+          "left_start": 1821,
+          "left_end": 1969,
+          "right_start": 8007,
+          "right_end": 8039,
+          "id": "relation-8",
+          "review_status": "unreviewed"
+        },
+        {
+          "left_id": "b005",
+          "right_id": "b006",
+          "kind": "exception",
+          "left_quote": "3. Право на отзыв:\n\nв любой момент вы можете отозвать свое согласие на обработку данных",
+          "right_quote": "При этом, технические файлы cookie устанавливаются автоматически при загрузке страницы, если иное не указано в\n\nнастройках браузера.",
+          "explanation": "Блок прав субъекта (b005) устанавливает общее правило о праве на отзыв согласия на обработку, в то время как блок про cookie (b006) уточняет, что технические файлы cookie устанавливаются автоматически (не требуя явного согласия пользователя для их функционирования), что является исключением из общего порядка получения согласия.",
+          "left_start": 4423,
+          "left_end": 4510,
+          "right_start": 5475,
+          "right_end": 5607,
+          "id": "relation-9",
+          "review_status": "unreviewed"
+        }
+      ]
     },
     {
       "id": "yandex_pay_privacy",

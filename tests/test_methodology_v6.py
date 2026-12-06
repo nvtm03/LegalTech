@@ -150,7 +150,32 @@ class MethodologyV6Tests(unittest.TestCase):
         html = build_report()
         self.assertIn("risk-methodology-v6", html)
         self.assertEqual(re.findall(r"https?://", html), [])
-        for forbidden in (r"\b429\b", r"\b404\b", "KeyError", "BROWSER_HOST_FACTS", "browser_subagent_id", "На валидацию юристу"):
+        main_pos = html.index('<main class="wrap">')
+        first_block = html[main_pos:main_pos + 320]
+        self.assertIn('id="summary"', first_block)
+        self.assertIn("Что пробовали и что получилось", first_block)
+        self.assertIn('<details class="sec"', html)
+        self.assertIn('<pre class="code">', html)
+        self.assertIn('class="fbtn abtab"', html)
+        self.assertIn('class="fbtn pbtn"', html)
+        self.assertIn("data-tip", html)
+        self.assertNotIn("localStorage", html)
+        for forbidden in (
+            r"\b429\b",
+            r"\b404\b",
+            "KeyError",
+            "BROWSER_HOST_FACTS",
+            "browser_subagent_id",
+            "На валидацию юристу",
+            "router_job_id",
+            r"\bjob_id\b",
+            "Google не вернул полный ответ",
+            "42 чистых документов",
+            r"(?<!от )(?<!из )\b22 компаний\b",
+            "3 рисков",
+            "4 явных пересрабатываний",
+            "32 кейсов",
+        ):
             self.assertEqual(re.findall(forbidden, html), [], f"Unexpected token in HTML: {forbidden}")
         repo_root = Path(__file__).resolve().parent.parent
         known_jsons = {p.name for p in repo_root.rglob("*.json") if "node_modules" not in p.parts and ".git" not in p.parts}
