@@ -33,7 +33,7 @@
 cd frontend && npm test && npm run build
 cd ../demo && npm run build
 
-# Запуск веб-приложения (требуется GOOGLE_API_KEY или ROUTER_API_KEY)
+# Запуск веб-приложения (требуется GEMINI_API_KEY или ROUTER_API_KEY — см. .env.example)
 .venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 

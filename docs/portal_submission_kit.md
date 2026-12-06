@@ -123,7 +123,7 @@ flowchart LR
    git clone -b stage3-revision https://github.com/nvtm03/LegalTech && cd LegalTech
    python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
    cd frontend && npm ci && npm run build && cd ..
-   export GOOGLE_API_KEY="<ключ Gemini API>"
+   export GEMINI_API_KEY="<ключ Gemini API>"  # или ROUTER_API_KEY="<ключ Router>"
    .venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
    Модель по умолчанию: gemini-3.1-flash-lite.
 ```
