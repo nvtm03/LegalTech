@@ -4,13 +4,13 @@
   "default_model": "google/gemini-3.1-flash-lite",
   "primary_metrics": [
     {
-      "name": "F1 выявления скрытых рисков на слепом наборе (blind_holdout_v1)",
+      "name": "F1 на 6 дополнительных парах с зафиксированной версией v6 (blind_holdout_v1)",
       "unit": "%",
       "value": 100.0,
       "baseline_checklist": 85.71,
       "n_cases": 12,
-      "untouched_companies": 5,
-      "caveat": "small_sample_and_full_config_ab; 2/5 extra open_questions on short non-abstention controls"
+      "sources_reused_from_earlier_sets": true,
+      "caveat": "All 5 companies (SberTech, Selectel, Kaspersky, 2GIS, VK) and 6 sources appeared in earlier sets (pair_specs, heldout_specs, context_pair_specs; Selectel was previously calibrated for FP); both variants hit 6/6 mutations; diff is 2 checklist FPs; case-level F1 with 2/5 extra open_questions on v6."
     },
     {
       "name": "Boundary F1 семантической декомпозиции (gold_segmentation_v1)",
@@ -33,14 +33,17 @@
     "blind_holdout_v1_specificity_v6": 1.0,
     "blind_holdout_v1_abstention_v6": "1/1",
     "blind_holdout_v1_false_open_q": "2/5",
+    "blind_holdout_v1_v6_judge_calls": 2,
     "unseen_honest_v2_f1_v6": 94.74,
     "unseen_honest_v2_f1_checklist": 78.26,
     "unseen_honest_v2_specificity_v6": 0.8889,
     "unseen_honest_v2_abstention_v6": "2/2",
     "unseen_honest_v2_false_open_q": "3/7",
-    "unseen_honest_v2_note": "reused Habr/HSE text slices from v1 and overlapped Habr/Kontur/MTS with realistic_pairs_v2",
+    "unseen_honest_v2_v6_judge_calls": 3,
+    "unseen_honest_v2_note": "reused Habr/HSE text slices from v1 and overlapped Habr/Kontur/MTS with realistic_pairs_v2_specs",
     "bad_full_docs_risks_hit": "12/12",
     "bad_full_docs_total_risk_flags": 23,
+    "bad_full_docs_unannotated_extra_risk_flags": 11,
     "bad_full_docs_total_contradiction_edges": 7,
     "bad_full_docs_total_relations": 36,
     "clean_full_docs_ok": "5/6",

@@ -183,6 +183,12 @@ class MethodologyV6Tests(unittest.TestCase):
             "100% посимвольном покрытии",
             "охвату опечаток",
             "юристом-экспертом",
+            r"нетронут",
+            r"5 новых компан",
+            r"нулевое пересечен",
+            r"0 в unseen_v2",
+            r"в unseen_v2 — 0",
+            r"полные ответы и оценки сохранены",
             r"(?<!от )(?<!из )\b22 компаний\b",
             "3 рисков",
             "4 явных пересрабатываний",
@@ -190,7 +196,8 @@ class MethodologyV6Tests(unittest.TestCase):
         ):
             self.assertEqual(re.findall(forbidden, html), [], f"Unexpected token in HTML: {forbidden}")
         repo_root = Path(__file__).resolve().parent.parent
-        known_jsons = {p.name for p in repo_root.rglob("*.json") if "node_modules" not in p.parts and ".git" not in p.parts}
+        ignored_dirs = {"node_modules", ".git", ".venv", "derived", "raw", "runtime", "private", "sites", "site-materials"}
+        known_jsons = {p.name for p in repo_root.rglob("*.json") if not (ignored_dirs & set(p.parts))}
         for ref in set(re.findall(r"[a-zA-Z0-9_.-]+\.json", html)):
             self.assertIn(ref, known_jsons, f"Missing referenced JSON file: {ref}")
         ann_proto = (repo_root / "docs" / "annotation_protocol.md").read_text(encoding="utf-8")
@@ -198,8 +205,14 @@ class MethodologyV6Tests(unittest.TestCase):
         comp_audit = (repo_root / "docs" / "competitor_audit.md").read_text(encoding="utf-8")
         self.assertNotIn("file://", comp_audit)
         self.assertIn("ч. 5.1 ст. 21", comp_audit)
+        comp_res = (repo_root / "results" / "competitor-comparison-v2.json").read_text(encoding="utf-8")
+        self.assertNotIn("/Users/", comp_res)
+        kit = (repo_root / "docs" / "portal_submission_kit.md").read_text(encoding="utf-8")
+        self.assertNotIn("Judge -->|CORRECT| Out", kit)
+        for mermaid in re.findall(r"```mermaid\n(.*?)```", kit, re.S):
+            self.assertNotIn("&", mermaid)
 
-    def test_blind_holdout_v1_has_zero_overlap_and_exact_source_provenance(self):
+    def test_blind_holdout_v1_source_provenance_and_results_integrity(self):
         repo_root = Path(__file__).resolve().parent.parent
         eval_dir = repo_root / "data" / "evaluation"
         clean_dir = repo_root / "data" / "corpus" / "clean"
@@ -217,9 +230,6 @@ class MethodologyV6Tests(unittest.TestCase):
             {"consent": 2, "privacy": 2, "terms": 2},
         )
 
-        blind_sources = set()
-        blind_families = set()
-        blind_norm_originals = set()
         for case in blind:
             src_path = clean_dir / f"{case['source_id']}.txt"
             self.assertTrue(src_path.exists(), f"Missing clean corpus file: {src_path}")
@@ -228,42 +238,12 @@ class MethodologyV6Tests(unittest.TestCase):
                 hashlib.sha256(src_text.encode("utf-8")).hexdigest(),
                 case["source_text_sha256"],
             )
-            blind_sources.add(case["source_id"])
-            blind_families.add(case["family_id"])
             if case["origin"] == "original":
                 self.assertIn(case["text"], src_text)
-                blind_norm_originals.add(" ".join(case["text"].split()))
             else:
                 self.assertGreaterEqual(case["target_start"], 0)
                 self.assertLess(case["target_start"], case["target_end"])
                 self.assertLessEqual(case["target_end"], len(case["text"]))
-
-        other_sources = set()
-        other_families = set()
-        other_norm_texts = set()
-        for fname in (
-            "unseen_honest_v1.json",
-            "unseen_honest_v2.json",
-            "realistic_pairs_v2_specs.json",
-            "heldout_hard_specs.json",
-            "bad_full_docs_v1.json",
-            "gold_segmentation_v1.json",
-        ):
-            payload = json.loads((eval_dir / fname).read_text(encoding="utf-8"))
-            items = payload["docs"] if isinstance(payload, dict) and "docs" in payload else payload
-            for item in items:
-                if item.get("source_id"):
-                    other_sources.add(item["source_id"])
-                if item.get("source_path"):
-                    other_sources.add(Path(item["source_path"]).stem)
-                if item.get("family_id"):
-                    other_families.add(item["family_id"])
-                if item.get("text"):
-                    other_norm_texts.add(" ".join(item["text"].split()))
-
-        self.assertEqual(blind_sources & other_sources, set())
-        self.assertEqual(blind_families & other_families, set())
-        self.assertEqual(blind_norm_originals & other_norm_texts, set())
 
         res_path = repo_root / "results" / "blind-holdout-v1-ab.json"
         res_raw = res_path.read_text(encoding="utf-8")
@@ -274,6 +254,12 @@ class MethodologyV6Tests(unittest.TestCase):
             summary = res["variants"][variant]["summary"]
             self.assertEqual(summary["completed_ok"], 12)
             self.assertEqual(summary["errors"], 0)
+
+        blind_v6_judge = sum(c.get("llm_judge_calls", 0) for c in res["variants"]["risk-methodology-v6"]["cases"])
+        self.assertEqual(blind_v6_judge, 2)
+        unseen_res = json.loads((repo_root / "results" / "unseen-honest-v2-ab.json").read_text(encoding="utf-8"))
+        unseen_v6_judge = sum(c.get("llm_judge_calls", 0) for c in unseen_res["variants"]["risk-methodology-v6"]["cases"])
+        self.assertEqual(unseen_v6_judge, 3)
 
 
 if __name__ == "__main__":

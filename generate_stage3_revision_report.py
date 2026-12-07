@@ -203,18 +203,19 @@ def build_report() -> str:
     # 1. REQUIRED FIRST BLOCK (/reports/guide): "Что пробовали и что получилось"
     summary_rows = [
         {
-            "approach": "Слепой A/B на 5 нетронутых компаниях (blind-holdout-v1-ab)",
+            "approach": "Доп. прогон на 6 парах с фикс. v6 (blind-holdout-v1-ab)",
             "what": (
-                f"Одиночный слепой прогон полной конфигурации {METHODOLOGY_VERSION} vs checklist на {blind_ab.get('cases_count', 12)} новых кейсах "
-                "(СберТех, Selectel, Касперский, 2ГИС, VK; 0 пересечений со всеми прежними наборами; код заморожен до прогона)."
+                f"Прогон замороженной конфигурации {METHODOLOGY_VERSION} vs checklist на {blind_ab.get('cases_count', 12)} кейсах (6 пар) "
+                "по 5 компаниям корпуса (СберТех, Selectel, Касперский, 2ГИС, VK); все 5 компаний и 6 источников уже были в прежних наборах "
+                "(pair_specs, heldout_specs, context_pair_specs), а СберТех 118/118, Касперский 400/400 и Selectel 240/240 (калиброванный контроль) совпадают по тексту."
             ),
             "result": (
                 f"v6: F1 = {blind_f1_v6}% (TP=6, FP=0, Sp={blind_spec_v6}%, abst={blind_abst}, repairs={blind_v6.get('repairs_triggered',0)}, "
-                f"лишних open_q={blind_false_oq}) vs checklist: F1 = {blind_f1_chk}% (FP=2, Sp={blind_spec_chk}%, abst=0/1)."
+                f"Judge={blind_judge_calls}, лишних open_q={blind_false_oq}) vs checklist: F1 = {blind_f1_chk}% (FP=2 на Selectel/VK, Sp={blind_spec_chk}%, abst=0/1)."
             ),
-            "conclusion": "Первичный перенос на 5 незнакомых компаниях подтверждён; малая выборка (n=12) и 2/5 лишних open_q зафиксированы честно.",
-            "status": "ok",
-            "status_rank": 1,
+            "conclusion": "Воспроизведена защита от FP на известных источниках при замороженном коде; на 3/6 мутаций v6 выдал по 2 флага. Перенос на новые компании не доказывает.",
+            "status": "part",
+            "status_rank": 2,
         },
         {
             "approach": "DOM-очистка корпуса и деколонизация 2-колоночного PDF",
@@ -235,7 +236,7 @@ def build_report() -> str:
         {
             "approach": "Бейзлайны нарезки (заголовки и размерные абзацы)",
             "what": "Детерминированное разбиение по заголовкам (rule-headings) и абзацам/нумерации до 2 500 симв. (split_blocks, sentences=False) на gold_segmentation_v1.",
-            "result": f"Rule-headings F1 = {rh_f1}%, разбиение по абзацам/размеру (sentences=False) = {rule_f1}% (ниже семантики на {round(seg_f1 - rh_f1, 1)} п.п.).",
+            "result": f"Rule-headings F1 = {rh_f1}% (ниже семантики на {round(seg_f1 - rh_f1, 1)} п.п.), разбиение по абзацам/размеру (sentences=False) = {rule_f1}% (ниже семантики на {round(seg_f1 - rule_f1, 1)} п.п.).",
             "conclusion": "Не определяют смысловые типы блоков и проседают на сплошном ненумерованном тексте.",
             "status": "fail",
             "status_rank": 3,
@@ -251,8 +252,8 @@ def build_report() -> str:
         {
             "approach": "Полные проблемные документы (bad_full_docs_v1)",
             "what": f"Сквозной прогон на {bad_sum.get('docs_count', 4)} полных договорах (4.4–14.0 тыс. симв.) со скрытыми рисками и межпунктовыми противоречиями.",
-            "result": f"4/4 завершены: {bad_risk_hits}/{bad_risk_tot} (100%) инъекций рисков (всего {bad_all_risks} флага); противоречия {bad_rel_hits}/{bad_rel_tot} по паре блоков ({bad_rel_verb}/{bad_rel_tot} строго по цитатам); {bad_cont_total} рёбер contradiction из {bad_all_rels} связей.",
-            "conclusion": "Общее число рёбер contradiction упало с 23 до 7 (−70%, в 3.3 раза); разметка истинности всех 7 рёбер отдельно не проводилась.",
+            "result": f"4/4 завершены: {bad_risk_hits}/{bad_risk_tot} (100%) инъекций рисков (всего {bad_all_risks} флага; {bad_all_risks - bad_risk_hits} прочих не размечены); противоречия {bad_rel_hits}/{bad_rel_tot} по паре блоков ({bad_rel_verb}/{bad_rel_tot} строго по цитатам); {bad_cont_total} рёбер contradiction из {bad_all_rels} связей.",
+            "conclusion": f"Число рёбер contradiction снижено с 23 до {bad_cont_total} (−70%, в 3.3 раза); разметка precision всех {bad_all_risks} флагов риска и {bad_cont_total} рёбер не проводилась.",
             "status": "part",
             "status_rank": 2,
         },
@@ -260,7 +261,7 @@ def build_report() -> str:
             "approach": "Исторический срез realistic-pairs-v2-ab (v5)",
             "what": f"Сравнение конфигурации risk-methodology-v5 (max_repairs=2) против checklist (0 ремонтов) на {rp_v2.get('cases_count', 32)} парных кейсах.",
             "result": f"{rp_v6_key}: F1 = {f1_v5}% (Sp={spec_v5}%, abst={rp_abst}) против {f1_chk}% у checklist (Sp={spec_chk}%).",
-            "conclusion": "Архивный замер на неравном бюджете ремонтов; актуален как сравнительный исторический ориентир к слепому v6.",
+            "conclusion": "Архивный замер на неравном бюджете ремонтов; актуален как сравнительный исторический ориентир к v6.",
             "status": "part",
             "status_rank": 2,
         },
@@ -313,8 +314,8 @@ def build_report() -> str:
             "a": (
                 f"Корпус расширен до {len(clean_records)} очищенных полных документов ({by_type_clean['consent']} consent, {by_type_clean['privacy']} privacy, "
                 f"{by_type_clean['terms']} terms; {companies_str}). Отдельно сформированы: 6 полных документов для границ блоков (gold_segmentation_v1), "
-                f"4 полных проблемных документа (bad_full_docs_v1), 50 парных вырезок для контроля мутаций (unseen_honest_v2 и realistic-pairs-v2 + исторический heldout-hard-v1) "
-                f"и свежий слепой набор blind_holdout_v1 (12 кейсов по 5 нетронутым компаниям)."
+                f"4 полных проблемных документа (bad_full_docs_v1), 50 парных вырезок для контроля мутаций (unseen_honest_v2, realistic_pairs_v2_specs, heldout-hard-v1) "
+                f"и 6 доп. пар blind_holdout_v1 (12 кейсов на уже присутствовавших в корпусе/наборах источниках при замороженной v6)."
             ),
             "p": "data/corpus/clean/clean_manifest.json, data/evaluation/blind_holdout_v1.json, bad_full_docs_v1.json, gold_segmentation_v1.json",
             "s": "ok",
@@ -332,10 +333,11 @@ def build_report() -> str:
             "f": "3. Следовать Specific Prompt-Based Harness Guide §01–07",
             "a": (
                 "Внедрены JSON-схемы с propertyOrdering, англоязычные промпты с XML-тегами (<decision_tree>, <examples>, <final_instruction>), "
-                "5 булевых decision_checks до severity, пары CORRECT/WRONG и цикл Tools -> LLM Judge (issues перед verdict, ранний выход NONSENSE) -> Fixer (max_repairs=2). "
-                "Уточнение схемы: при 0 ошибках от Tools вывод принимается сразу без вызова LLM Judge."
+                "5 булевых decision_checks до severity, пары CORRECT/WRONG и цикл Tools -> (при FIXABLE) LLM Judge -> Fixer (max_repairs=2). "
+                "Точная логика (pipeline.py:589–613): Tools=CORRECT сразу принимает ответ; Tools=NONSENSE завершает этап до Judge; при FIXABLE вызывается Judge "
+                "(где его CORRECT при активных ошибках Tools переводится через tools_veto в FIXABLE -> Fixer)."
             ),
-            "p": f"risk_methodology.py (L405–417), pipeline.py (JUDGE_SCHEMA, Tools->Judge->Fixer); 2 вызова Judge в blind_v1, 0 в unseen_v2",
+            "p": f"risk_methodology.py (L405–417), pipeline.py (L589–613); для v6: {blind_judge_calls} вызова Judge в blind_v1, {hon_judge_calls} в unseen_v2 (0 у checklist)",
             "s": "ok",
         },
         {
@@ -369,8 +371,9 @@ def build_report() -> str:
         {
             "f": "7. Лично изучить рынок и вручную проверить конкурентов (AI Lawyer, Яндекс Нейроюрист)",
             "a": (
-                "Составлен обзор 8 платформ (Spellbook, Harvey, Luminance, Doczilla Pro, Law2You, Контур.Фокус, AI Lawyer, Яндекс Нейроюрист) и проведено сравнение пользовательских "
-                "результатов на 3 кейсах (AI Lawyer и Нейроюрист — единый нейтральный промпт, LegalTech v6 — штатный конвейер). Исправлена ссылка Нейроюриста (ч. 5.1 ст. 21 вместо ч. 1)."
+                "Составлен обзор 8 платформ и сравнение пользовательских результатов на 3 кейсах (AI Lawyer и Яндекс Нейроюрист — нейтральный запрос, "
+                "LegalTech v6 — штатный конвейер). Исправлена ссылка Нейроюриста (ч. 5.1 ст. 21 вместо ч. 1). В competitor-comparison-v2.json сохранён "
+                "полный текст ответа AI Lawyer (Case A), резюме/оценки для остальных 5 ответов чатов (без сырых дампов в Git) и все 3 JSON-выхода v6; общего превосходства 3 кейса не показывают."
             ),
             "p": "docs/competitor_audit.md и results/competitor-comparison-v2.json",
             "s": "ok",
@@ -379,7 +382,7 @@ def build_report() -> str:
             "f": "8. Переделать отчёт по /reports/guide, честно разобрать провалы и предложить шаги",
             "a": (
                 "Отчёт перестроен под стандарт /reports/guide: таблица «Что пробовали и что получилось» на первом экране с фильтром/сортировкой и вердиктом, "
-                "слепой перенос, интерактивные графики, блоки кода, айсберг, детальная таблица 4 противоречий и честный разбор ограничений."
+                "доп. прогон на 6 парах (12 кейсов), интерактивные графики, блоки кода, айсберг, детальная таблица 4 противоречий и честный разбор ограничений."
             ),
             "p": "reports/LegalTech-stage3-revision.html, docs/portal_submission_kit.md",
             "s": "ok",
@@ -501,7 +504,7 @@ def build_report() -> str:
     # Borderline cases across blind_holdout_v1, unseen_honest_v2, realistic-pairs-v2 — COMPLETE notes (no mid-sentence clipping)
     ab_detail_rows = []
     for suite_lbl, vdict, vkey in [
-        ("blind_v1 (слепой v6)", blind_vars, "risk-methodology-v6"),
+        ("blind_v1 (6 доп. пар v6)", blind_vars, "risk-methodology-v6"),
         (f"unseen_v2 (повтор {hon_v6_key.rsplit('-',1)[-1]})", hon_vars, hon_v6_key),
         (f"pairs_v2 ({rp_v6_key.rsplit('-',1)[-1]})", rp_vars, rp_v6_key),
     ]:
@@ -630,7 +633,7 @@ def build_report() -> str:
 
     ab_charts = {
         "blind": {
-            "title": f"blind-holdout-v1-ab (n = {blind_ab.get('cases_count', 12)} кейсов · 5 нетронутых компаний · {blind_ab.get('model', 'gemini-3.1-flash-lite')})",
+            "title": f"blind-holdout-v1-ab (n = {blind_ab.get('cases_count', 12)} кейсов · 6 пар на источниках корпуса · {blind_ab.get('model', 'gemini-3.1-flash-lite')})",
             "source": "results/blind-holdout-v1-ab.json",
             "chkLabel": "checklist (max_repairs=0 в сегм.)",
             "vLabel": f"{METHODOLOGY_VERSION} (полная конфиг.)",
@@ -914,8 +917,8 @@ const ARCH={
      desc:'Рабочий веб-сервис (frontend -> FastAPI + SQLite) извлекает .txt/.docx/PDF (с деколонизацией Timeweb), статическая витрина sites/legaltech-demo читает встроенный data.json. Декомпозиция делит длинные тексты на батчи, размечает 25 block_type и сшивает соседние однотипные блоки.'},
     {id:'s2',tag:'ШАГ 2',t:'Методика risk-methodology-v6',sub:'9 критериев + decision_checks',ok:'risks[] vs open_questions[]',col:'#FCF3E1',bd:'#E2A12B',tc:'#7A5208',
      desc:'Модель заполняет 5 булевых проверок до выставления severity. Если критерий не подтверждён дословно или зависит от внешнего документа — он переводится в open_questions[].'},
-    {id:'s3',tag:'ШАГ 3',t:'Harness §07: Tools → (Judge → Fixer)',sub:'0 ошибок Tools -> сразу Принято',ok:'Judge только при ошибках Tools',col:'#E6F4F1',bd:'#1F8A7A',tc:'#155F54',
-     desc:'Детерминированные Tools проверяют смещения внутри block["text"], полноту цитаты и block_id. При 0 ошибок ответ принимается сразу без LLM Judge; при нарушениях Tools запускается Judge (tools_veto -> FIXABLE -> Fixer или ранний выход NONSENSE).'},
+    {id:'s3',tag:'ШАГ 3',t:'Harness §07: Tools → (Judge → Fixer)',sub:'CORRECT=выход | NONSENSE=стоп',ok:'Judge только при FIXABLE',col:'#E6F4F1',bd:'#1F8A7A',tc:'#155F54',
+     desc:'Tools=CORRECT (0 ошибок) принимается сразу; Tools=NONSENSE завершает этап до Judge; только при FIXABLE запускается LLM Judge (где CORRECT при активных ошибках Tools принудительно даёт tools_veto -> FIXABLE -> Fixer).'},
     {id:'s4',tag:'ШАГ 4',t:'Гибридный граф связей',sub:'<=11К байт сразу | иначе 10 пар',ok:'ст. 6 / ч. 2 ст. 9 -> exception',col:'#EBEEF4',bd:'#3D4B63',tc:'#3D4B63',
      desc:'Короткие документы (<= 11 тыс. байт; 3.5 тыс. для Gemma) проверяются за 1 проход; длинные — через 10 канонических пар + LLM-кандидаты (max_pairs=8). Бракованные рёбра отбрасываются с сохранением валидных.'}
   ],
@@ -927,8 +930,8 @@ const ARCH={
   ],
   risks:[
     {id:'r1',tag:'PROMPT',t:'9 критериев + <decision_tree>',sub:'5 decision_checks',ok:'Без тестовых спойлеров',col:'#FCF3E1',bd:'#E2A12B',tc:'#7A5208',desc:'Проверяет релевантность, триггер, исключения в том же документе, достаточность контекста и полноту цитаты.'},
-    {id:'r2',tag:'TOOLS',t:'Детерминированный контроль',sub:'locate_evidence в block["text"]',ok:'При 0 ошибок -> сразу Выход',col:'#F6F4EF',bd:'#E4E0D6',tc:'#7A5208',desc:'Если нарушений цитат/схемы нет — LLM Judge не вызывается (в blind_v1 — 2 вызова Judge на 12 кейсов, в unseen_v2 — 0).'},
-    {id:'r3',tag:'JUDGE',t:'LLM Judge (§07)',sub:'Вызов только при ошибках Tools',ok:'Ранний выход NONSENSE',col:'#E6F4F1',bd:'#1F8A7A',tc:'#155F54',desc:'Принудительное tools_veto не даёт вернуть CORRECT при сбое цитаты; NONSENSE завершает анализ без вызова Fixer.'},
+    {id:'r2',tag:'TOOLS',t:'Детерминированный контроль',sub:'locate_evidence в block["text"]',ok:'CORRECT=выход | NONSENSE=стоп',col:'#F6F4EF',bd:'#E4E0D6',tc:'#7A5208',desc:'Если нарушений Tools нет (CORRECT) — сразу Выход без Judge; при NONSENSE — ранний выход до Judge; только FIXABLE идёт в Judge (у v6: __BLIND_JUDGE_CALLS__ вызова в blind_v1, __HON_JUDGE_CALLS__ в unseen_v2; 0 у checklist).'},
+    {id:'r3',tag:'JUDGE',t:'LLM Judge (§07)',sub:'Только при Tools = FIXABLE',ok:'NONSENSE=стоп | veto->FIXABLE',col:'#E6F4F1',bd:'#1F8A7A',tc:'#155F54',desc:'Judge не переводит результат напрямую в Принято: при активных ошибках Tools даже вердикт CORRECT через tools_veto возвращает FIXABLE -> Fixer; NONSENSE завершает анализ.'},
     {id:'r4',tag:'FIXER',t:'Точечное исправление',sub:'max_repairs = 2',ok:'Только проблемные поля',col:'#EBEEF4',bd:'#3D4B63',tc:'#3D4B63',desc:'Чинит конкретные issues от Judge и переводит недоказанные гипотезы в open_questions.'}
   ],
   rels:[
@@ -1133,8 +1136,8 @@ if(secs[0])setNav(secs[0].id);
 <header class="hero">
   <div class="wrap">
     <div class="eyebrow">PERFORMANCE ENGINEERING (ANTEI × ИТМО) · ЭТАП 3 · ДОРАБОТКА V6</div>
-    <h1>Модульный конструктор договоров: корпус (__CLEAN_DOCS__), методика __METHOD_VER__ и слепой перенос</h1>
-    <p class="sub">Исследовательский и инженерный отчёт по доработке Этапа 3 (после замечаний от 13.11.2026): DOM-очистка корпуса, деколонизация 2-колоночного PDF, промпты по Harness §01–07, Tools → (LLM Judge → Fixer), граф противоречий, слепой A/B на 5 нетронутых компаниях, тест конкурентов и разбор ограничений.</p>
+    <h1>Модульный конструктор договоров: корпус (__CLEAN_DOCS__), методика __METHOD_VER__ и доп. контроль v6</h1>
+    <p class="sub">Исследовательский и инженерный отчёт по доработке Этапа 3 (после замечаний от 13.11.2026): DOM-очистка корпуса, деколонизация 2-колоночного PDF, промпты по Harness §01–07, Tools → (при FIXABLE: LLM Judge → Fixer), граф противоречий, доп. прогон на 6 парах корпуса, тест конкурентов и разбор ограничений.</p>
     <div class="meta">
       <span>Студент: Новиков Тимофей Витальевич</span>
       <span>Сформирован: __STAMP__</span>
@@ -1144,15 +1147,15 @@ if(secs[0])setNav(secs[0].id);
     </div>
     <div class="stats">
       <div class="stat"><b>__CLEAN_NUM__</b><span>полных документов РФ (__COMPANIES_GEN__ · 3 класса)</span></div>
-      <div class="stat"><b>__BLIND_F1_V6__% F1</b><span>слепой holdout (12 к. / 5 новых компаний vs __BLIND_F1_CHK__% chk)</span></div>
+      <div class="stat"><b>__BLIND_F1_V6__% F1</b><span>6 доп. пар при фикс. v6 (12 к. vs __BLIND_F1_CHK__% chk; известные источники)</span></div>
       <div class="stat"><b>__SEG_F1__% F1</b><span>границы блоков (vs __RH_F1__% заголовки; __BT_ACC__% типы)</span></div>
-      <div class="stat"><b>__BAD_RISK_HITS__/__BAD_RISK_TOT__ · __BAD_REL_HITS__/__BAD_REL_TOT__</b><span>риски и противоречия по паре блоков (строго __BAD_REL_VERB__/__BAD_REL_TOT__)</span></div>
+      <div class="stat"><b>__BAD_RISK_HITS__/__BAD_RISK_TOT__ · __BAD_REL_HITS__/__BAD_REL_TOT__</b><span>внесённые риски (из __BAD_ALL_RISKS__ флагов) и связи-пары (строго __BAD_REL_VERB__/__BAD_REL_TOT__)</span></div>
     </div>
     <div class="tldr">
       <b>TL;DR:</b> <b>Цель доработки</b> — закрыть 8 замечаний от 13.11.2026 (размер корпуса, методика и Harness Guide §01–07, ИИ-архитектура, конкуренты, отказ от опоры на юриста, структура отчёта).
-      <b>Что сработало:</b> собран корпус из __CLEAN_ADJ_GEN__ (__COMPANIES_GEN__); на замороженном <b>слепом наборе <code>blind_holdout_v1</code></b> (12 кейсов по 5 нетронутым компаниям: СберТех, Selectel, Касперский, 2ГИС, VK) полная конфигурация v6 получила <b>__BLIND_F1_V6__% F1</b> (TP=6, FP=0, Sp=__BLIND_SPEC_V6__%) против <b>__BLIND_F1_CHK__%</b> у <code>checklist</code> (FP=2, Sp=__BLIND_SPEC_CHK__%); на повторном наборе <code>unseen_honest_v2</code> — <b>__HON_F1_V6__%</b> vs __HON_F1_CHK__%; декомпозиция на 6 полных документах обошла заголовки (<b>__SEG_F1__%</b> vs __RH_F1__%); в E2E завершены <b>__CLEAN_OK__/__CLEAN_TOT__</b> длинных чистых документов (__CLEAN_RELS_STR__) и <b>4/4</b> проблемных.
-      <b>Что не сработало и границы:</b> R&amp;D-пилот <code>gemini-decision-1</code> дал 1/4 (__DEC_EXACT_PCT__%) точных категорий и исключён из UI/API; в слепом тесте (n=12) у v6 есть __BLIND_FALSE_OQ__ лишних <code>open_questions</code> на коротких контролях; из 3/4 блочных противоречий на <code>bad_full</code> строго по префиксам цитат проходит <b>__BAD_REL_VERB__/__BAD_REL_TOT__</b>; <code>cloudru_marketplace_terms</code> прерван на <code>locate_evidence</code>; опечатка индекса <code>1420500</code> пропущена LLM в Case A; <code>hh_terms</code> (127 945 симв.) больше лимита пайплайна 120 000 симв.
-      <b>Дальше:</b> согласование 4-шаговой ИИ-схемы с преподавателем, публикация витрины v6, покомпонентная абляция и переход к Этапу 4 (валидаторы реквизитов, доработка <code>locate_evidence</code> и редактор блоков).
+      <b>Что сработало:</b> собран корпус из __CLEAN_ADJ_GEN__ (__COMPANIES_GEN__); на <b>дополнительных 6 парах <code>blind_holdout_v1</code></b> при замороженном коде (12 кейсов на уже встречавшихся в ранних наборах компаниях СберТех, Selectel, Касперский, 2ГИС, VK) полная конфигурация v6 получила кейсовый <b>__BLIND_F1_V6__% F1</b> (TP=6, FP=0, Sp=__BLIND_SPEC_V6__%) против <b>__BLIND_F1_CHK__%</b> у <code>checklist</code> (FP=2 на Selectel/VK, Sp=__BLIND_SPEC_CHK__%); на наборе <code>unseen_honest_v2</code> — <b>__HON_F1_V6__%</b> vs __HON_F1_CHK__%; декомпозиция на 6 полных документах обошла заголовки (<b>__SEG_F1__%</b> vs __RH_F1__%); в E2E завершены <b>__CLEAN_OK__/__CLEAN_TOT__</b> длинных чистых документов (__CLEAN_RELS_STR__) и <b>4/4</b> проблемных.
+      <b>Что не сработало и границы:</b> все 5 компаний и 6 источников <code>blind_holdout_v1</code> уже использовались ранее (в т.ч. фрагменты СберТеха 118/118, Касперского 400/400 и калиброванного контроля Selectel 240/240), поэтому перенос на brand-new компании не доказан; R&amp;D-пилот <code>gemini-decision-1</code> дал 1/4 (__DEC_EXACT_PCT__%) точных категорий и исключён из UI/API; у v6 __BLIND_FALSE_OQ__ лишних <code>open_questions</code> на <code>blind_v1</code>; на <code>bad_full</code> из __BAD_ALL_RISKS__ флагов размечены лишь 12 инъекций (precision всех 23 не измерен), а строго по цитатам проходит <b>__BAD_REL_VERB__/__BAD_REL_TOT__</b> связей; <code>cloudru_marketplace_terms</code> прерван на <code>locate_evidence</code>; опечатка <code>1420500</code> пропущена в Case A; <code>hh_terms</code> (127 945 симв.) > 120 000 симв.
+      <b>Дальше:</b> согласование 4-шаговой ИИ-схемы, публикация витрины v6, проверка на действительно новых компаниях вне 42 документов, покомпонентная абляция и Этап 4 (валидаторы реквизитов, доработка <code>locate_evidence</code>, редактор блоков).
     </div>
   </div>
 </header>
@@ -1179,7 +1182,7 @@ if(secs[0])setNav(secs[0].id);
 <section class="sec" id="summary">
   <div class="stag">Обязательная сводка (/reports/guide)</div>
   <h2>Что пробовали и что получилось</h2>
-  <p class="take"><b>Главный итог:</b> в таблице собраны все 12 проверок — включая замороженный слепой перенос на 5 новых компаниях, уточнённые метрики E2E и три честно провалившихся подхода.</p>
+  <p class="take"><b>Главный итог:</b> в таблице собраны все 12 проверок — включая доп. прогон на 6 парах при зафиксированной v6 (на источниках корпуса), уточнённые метрики E2E и три честно провалившихся подхода.</p>
   <div class="filters" role="group" aria-label="Фильтр статусов экспериментов">
     <button class="fbtn" type="button" data-f="all" aria-pressed="true">Все (12)</button>
     <button class="fbtn" type="button" data-f="ok" aria-pressed="false">Сработало</button>
@@ -1187,7 +1190,7 @@ if(secs[0])setNav(secs[0].id);
     <button class="fbtn" type="button" data-f="fail" aria-pressed="false">Не сработало</button>
   </div>
   <div id="sumTable"></div>
-  <div class="verdict"><b>Вердикт:</b> на слепом наборе из 5 нетронутых компаний (<code>blind_holdout_v1</code>, n=12) полная конфигурация <code>__METHOD_VER__</code> показала __BLIND_F1_V6__% F1 (0 ложных рисков) против __BLIND_F1_CHK__% у <code>checklist</code>, однако для отделения вклада отдельных модулей и масштабирования слепого теста до ≥30–40 кейсов требуется Этап 4.</div>
+  <div class="verdict"><b>Вердикт:</b> на дополнительных 6 парах (<code>blind_holdout_v1</code>, n=12, код v6 заморожен) полная конфигурация <code>__METHOD_VER__</code> дала кейсовый F1 = __BLIND_F1_V6__% (0 FP против 2 FP у <code>checklist</code> на Selectel и VK), но поскольку все 5 компаний и фрагменты СберТеха/Касперского/Selectel уже были в ранних наборах, для доказательства переноса на новые компании вне корпуса 42 документов и покомпонентной абляции нужен прогон Этапа 4.</div>
 </section>
 
 <details class="sec" id="feedback" open>
@@ -1199,14 +1202,14 @@ if(secs[0])setNav(secs[0].id);
     <button class="fbtn" type="button" data-f="part" aria-pressed="false">На согласовании</button>
   </div>
   <div id="fbTable"></div>
-  <p class="small muted"><span class="lab fact">Прозрачность данных</span>Полных очищенных документов в корпусе — 42; сквозных проверок — 6 (границы блоков) + 4 (проблемные E2E) + 6 (чистые E2E); парных вырезок — 12 (слепой <code>blind_holdout_v1</code> по 5 новым компаниям) + 18 (повторный <code>unseen_honest_v2</code>) + 32 (архивный <code>realistic-pairs-v2</code> + <code>heldout-hard-v1</code>). Вся разметка авторская по <code>docs/annotation_protocol.md</code>.</p>
+  <p class="small muted"><span class="lab fact">Прозрачность данных</span>Полных очищенных документов в корпусе — 42; сквозных проверок — 6 (границы блоков) + 4 (проблемные E2E) + 6 (чистые E2E); парных вырезок — 12 (доп. набор <code>blind_holdout_v1</code> на источниках из ранних наборов при фикс. <code>v6</code>) + 18 (повторный <code>unseen_honest_v2</code>) + 32 (архивный <code>realistic_pairs_v2_specs</code> + <code>heldout-hard-v1</code>). Вся разметка авторская по <code>docs/annotation_protocol.md</code>.</p>
 </details>
 
 <details class="sec" id="market" open>
   <summary><div><div class="stag">Фаза 1 · Рынок и сравнение продуктов</div><h2>2. Анализ конкурентов и тест на 3 стандартизированных кейсах</h2></div><span class="chev"></span></summary>
-  <p class="take"><b>Вывод:</b> сравнение пользовательских результатов показало, что <code>AI Lawyer</code> (100% по 4 целям Case A — единственный поймал опечатку индекса <code>1420500</code>) и <code>Яндекс Нейроюрист</code> (75% по 4 целям) шире покрывают единичные опечатки и внешние подзаконные письма, но не строят блочную структуру и граф связей; у <code>AI Lawyer</code> на контроле Case C зафиксированы 4 явных ложных замечания против 0 у <code>LegalTech v6</code>.</p>
+  <p class="take"><b>Вывод:</b> сравнение пользовательских результатов показало, что <code>AI Lawyer</code> (100% по 4 целям Case A — единственный поймал опечатку индекса <code>1420500</code>) и <code>Яндекс Нейроюрист</code> (75% по 4 целям) шире покрывают единичные опечатки и внешние подзаконные письма, но не строят блочную структуру и граф связей; у <code>AI Lawyer</code> на контроле Case C зафиксированы 4 явных ложных замечания против 0 у <code>LegalTech v6</code> и Яндекса. Общего превосходства над универсальными чатами эти 3 кейса не показывают.</p>
   <div id="compTable"></div>
-  <p class="small"><span class="lab fact">Факт</span>Методика теста: оба внешних чат-сервиса получили единый нейтральный промпт без подсказок, а <code>LegalTech v6</code> анализировал те же 3 текста штатным конвейером с известным <code>doc_type</code> (подробнее — <code>docs/competitor_audit.md</code> и <code>results/competitor-comparison-v2.json</code>). На Case B ответ Нейроюриста содержал неверную ссылку (<code>ч. 1 ст. 21</code> вместо <code>ч. 5.1 ст. 21 152-ФЗ</code> для 10 рабочих дней) — в отчёте это зафиксировано явно.</p>
+  <p class="small"><span class="lab fact">Факт</span>Методика теста: оба внешних чат-сервиса получили единый нейтральный промпт без подсказок, а <code>LegalTech v6</code> анализировал те же 3 текста штатным конвейером с известным <code>doc_type</code> (<code>docs/competitor_audit.md</code> и <code>results/competitor-comparison-v2.json</code>). В <code>competitor-comparison-v2.json</code> сохранён полный текст ответа для <code>AI Lawyer (Case A)</code>, структурированные резюме и рубричные оценки для остальных 5 прогонов внешних чатов (сырые дампы браузера и скриншоты не включены в Git, что ограничивает независимую перепроверку этих 5 оценок), а также полные JSON-выходы <code>LegalTech v6</code>. На Case B ответ Нейроюриста содержал неверную ссылку (<code>ч. 1 ст. 21</code> вместо <code>ч. 5.1 ст. 21 152-ФЗ</code> для 10 рабочих дней).</p>
   <p class="small muted"><span class="lab interp">Интерпретация</span>Преимущество LegalTech на данном этапе — не превосходство в общих юридических знаниях (данных для такого вывода недостаточно), а машиночитаемые типы блоков, точные координаты фрагментов и граф перекрёстных зависимостей.</p>
 </details>
 
@@ -1228,7 +1231,7 @@ if(secs[0])setNav(secs[0].id);
 
 <details class="sec" id="pipeline" open>
   <summary><div><div class="stag">Архитектура ИИ · На согласование преподавателю</div><h2>4. Четырёхэтапный ИИ-пайплайн (реальная логика ветвлений)</h2></div><span class="chev"></span></summary>
-  <p class="take"><b>Вывод:</b> схема разделяет веб-сервис и статическую витрину, явно показывает ветку «0 ошибок Tools → принято сразу без вызова LLM Judge» и переводит этот архитектурный блок на согласование с преподавателем.</p>
+  <p class="take"><b>Вывод:</b> схема разделяет веб-сервис и статическую витрину, явно показывает ветки <code>Tools = CORRECT → сразу Выход</code>, <code>Tools = NONSENSE → стоп до Judge</code> и <code>Tools = FIXABLE → LLM Judge → Fixer</code> (причём при активных ошибках Tools даже ответ <code>Judge = CORRECT</code> через <code>tools_veto</code> переводится в <code>FIXABLE</code>) и вынесена на согласование с преподавателем.</p>
   <div class="filters" role="group" aria-label="Выбор схемы этапа">
     <button class="fbtn pbtn" type="button" data-m="overview" aria-pressed="true">Общая схема (4 шага)</button>
     <button class="fbtn pbtn" type="button" data-m="seg" aria-pressed="false">AI-функция 1 · Декомпозиция</button>
@@ -1243,13 +1246,13 @@ if(secs[0])setNav(secs[0].id);
   <div class="iceberg">
     <div class="ice-top">
       <h4>Айсберг работы · Выше ватерлинии (измеряемый результат)</h4>
-      <p class="small" style="margin:0"><span class="chip t">__CLEAN_NUM__ полных документов</span> <span class="chip t">__BLIND_F1_V6__% F1 (слепой holdout n=12)</span> <span class="chip t">__CLEAN_OK__/__CLEAN_TOT__ чистых E2E</span> <span class="chip t">__BAD_RISK_HITS__/__BAD_RISK_TOT__ рисков и __BAD_REL_HITS__/__BAD_REL_TOT__ блок-связей (строго __BAD_REL_VERB__/__BAD_REL_TOT__)</span> <span class="chip t">__PY_TESTS__ + 3 JS-теста</span></p>
+      <p class="small" style="margin:0"><span class="chip t">__CLEAN_NUM__ полных документов</span> <span class="chip t">__BLIND_F1_V6__% F1 (6 доп. пар v6, известные источники)</span> <span class="chip t">__CLEAN_OK__/__CLEAN_TOT__ чистых E2E</span> <span class="chip t">__BAD_RISK_HITS__/__BAD_RISK_TOT__ рисков (из __BAD_ALL_RISKS__) и __BAD_REL_HITS__/__BAD_REL_TOT__ блок-связей (строго __BAD_REL_VERB__/__BAD_REL_TOT__)</span> <span class="chip t">__PY_TESTS__ + 3 JS-теста</span></p>
     </div>
     <div class="ice-sub">
       <h4>Ниже ватерлинии (инженерная база)</h4>
       <ul class="small" style="margin:6px 0 0">
         <li>Пересборка __CLEAN_ADJ_GEN__ через DOM-очистку + stream-деколонизация 2-колоночного PDF Timeweb.</li>
-        <li>Удаление спойлеров из <code>RELATION_SYSTEM</code> и примеров; добавление независимого слепого набора <code>blind_holdout_v1</code> без единой правки промптов после формирования выборки.</li>
+        <li>Удаление спойлеров из <code>RELATION_SYSTEM</code> и примеров; дополнительный прогон <code>blind_holdout_v1</code> без единой правки <code>risk_methodology.py</code> и <code>pipeline.py</code>.</li>
         <li>Реализация <code>tools_veto</code>, раннего выхода <code>NONSENSE</code>, карантина плохих рёбер в графе и честное исключение R&amp;D <code>gemini-decision-1</code> (1/4 точных категорий) из UI/API.</li>
       </ul>
     </div>
@@ -1287,10 +1290,10 @@ if(secs[0])setNav(secs[0].id);
 </details>
 
 <details class="sec" id="tests" open>
-  <summary><div><div class="stag">Фаза 4 · Слепой перенос, E2E и модели</div><h2>6. Результаты экспериментов и сквозной проверки</h2></div><span class="chev"></span></summary>
-  <p class="take"><b>Вывод:</b> на замороженном слепом наборе <code>blind-holdout-v1-ab</code> (12 кейсов, 5 нетронутых компаний) полная конфигурация v6 получила <b>__BLIND_F1_V6__% F1</b> против <b>__BLIND_F1_CHK__%</b> у <code>checklist</code>; на повторном <code>unseen_honest_v2</code> — <b>__HON_F1_V6__%</b> vs __HON_F1_CHK__%; на 4 полных проблемных документах выявлены <b>__BAD_RISK_HITS__/__BAD_RISK_TOT__</b> рисков и <b>__BAD_REL_HITS__/__BAD_REL_TOT__</b> противоречий по паре блоков (<b>__BAD_REL_VERB__/__BAD_REL_TOT__</b> строго по цитатам).</p>
+  <summary><div><div class="stag">Фаза 4 · Доп. контроль v6, E2E и модели</div><h2>6. Результаты экспериментов и сквозной проверки</h2></div><span class="chev"></span></summary>
+  <p class="take"><b>Вывод:</b> на дополнительных 6 парах <code>blind-holdout-v1-ab</code> (12 кейсов, источники уже встречались в ранних наборах; код v6 заморожен) полная конфигурация v6 получила кейсовый <b>__BLIND_F1_V6__% F1</b> против <b>__BLIND_F1_CHK__%</b> у <code>checklist</code> (разница — 2 FP чеклиста на контролях Selectel и VK); на <code>unseen_honest_v2</code> — <b>__HON_F1_V6__%</b> vs __HON_F1_CHK__%; на 4 проблемных документах выявлены <b>__BAD_RISK_HITS__/__BAD_RISK_TOT__</b> инъекций (из __BAD_ALL_RISKS__ флагов; 11 дополнительных флагов не размечены) и <b>__BAD_REL_HITS__/__BAD_REL_TOT__</b> противоречий по паре блоков (<b>__BAD_REL_VERB__/__BAD_REL_TOT__</b> строго по цитатам).</p>
   <div class="filters" role="group" aria-label="Выбор A/B выборки и легенда">
-    <button class="fbtn abtab" type="button" data-suite="blind" aria-pressed="true">blind-holdout-v1-ab (12 к. · слепой v6)</button>
+    <button class="fbtn abtab" type="button" data-suite="blind" aria-pressed="true">blind-holdout-v1-ab (12 к. · 6 доп. пар v6)</button>
     <button class="fbtn abtab" type="button" data-suite="unseen" aria-pressed="false">unseen-honest-v2-ab (18 к. · повторный)</button>
     <button class="fbtn abtab" type="button" data-suite="pairs" aria-pressed="false">realistic-pairs-v2-ab (32 к. · архив v5)</button>
     <span style="width:12px"></span>
@@ -1304,14 +1307,14 @@ if(secs[0])setNav(secs[0].id);
     <svg id="abSvg" viewBox="0 0 880 240" role="img" aria-label="График A/B сравнения checklist и методики"></svg>
   </div>
   <p class="small muted" id="abChartCap" style="margin-top:-6px"></p>
-  <p class="small muted"><span class="lab interp">Условия A/B</span>В обоих тестах сравниваются <b>полные конфигурации целиком</b> (у <code>checklist</code> принудительно <code>max_repairs=0</code> в сегментации и нет <code>open_questions</code> / <code>LLM Judge</code>). Вклад каждого отдельного компонента будет измерен пошаговой абляцией в Этапе 4. Кроме того, кейсовый F1 не штрафует за лишние вторичные категории на положительных мутациях (например, две категории вместо одной).</p>
+  <p class="small muted"><span class="lab interp">Условия A/B</span>В обоих тестах сравниваются <b>полные конфигурации целиком</b> (у <code>checklist</code> принудительно <code>max_repairs=0</code> в сегментации и нет <code>open_questions</code> / <code>LLM Judge</code>). Кейсовый F1 не штрафует за лишние вторичные флаги (в <code>blind_v1</code> на 3/6 мутаций <code>v6</code> выдала по 2 флага риска). На <code>blind_v1</code> обе ветки поймали 6/6 мутаций; разница — 2 ложных флага <code>checklist</code> на контролях <code>Selectel</code> (ранее участвовавшем в калибровке) и <code>VK</code>.</p>
 
   <h3>Разбор пограничных кейсов и контролей (полный текст обоснований)</h3>
   <div id="abTable"></div>
 
   <h3>Верификация 4 целевых противоречий (<code>bad-full-docs-e2e-v3.json</code>)</h3>
   <div id="contTable"></div>
-  <p class="small muted"><span class="lab fact">О числе рёбер</span>На 4 проблемных документах общее число выданных рёбер типа <code>contradiction</code> снизилось с 23 до <b>__BAD_CONT_TOTAL__</b> (−70%, в 3.3 раза; всего рёбер всех типов — <b>__BAD_ALL_RELS__</b>). Отдельная разметка истинности каждого из __BAD_CONT_TOTAL__ рёбер не выполнялась, поэтому снижение числа FP не заявляется.</p>
+  <p class="small muted"><span class="lab fact">О числе рёбер и флагов</span>На 4 проблемных документах выявлены <b>__BAD_RISK_HITS__/__BAD_RISK_TOT__</b> внесённых дефектов при <b>__BAD_ALL_RISKS__</b> выданных флагах риска, а общее число рёбер <code>contradiction</code> снизилось с 23 до <b>__BAD_CONT_TOTAL__</b> (−70%, в 3.3 раза; всего рёбер всех типов — <b>__BAD_ALL_RELS__</b>). Отдельная разметка истинности оставшихся 11 флагов риска и всех __BAD_CONT_TOTAL__ рёбер <code>contradiction</code> не выполнялась, поэтому Precision по всем находкам не заявляется.</p>
 
   <h3>Сравнение 7 моделей (<code>model-comparison-v5.json</code>)</h3>
   <div id="modTable"></div>
@@ -1353,7 +1356,7 @@ if(secs[0])setNav(secs[0].id);
   <div class="panel" style="margin-top:12px">
     <h4>Ограничения и угрозы валидности</h4>
     <ul class="small" style="margin:6px 0 0">
-      <li><span class="lab fact">Факт</span><b>Авторская разметка и объём слепой выборки:</b> эталоны размечены автором по <code>docs/annotation_protocol.md</code>; <code>unseen_honest_v2</code> пересекается с ранними наборами (<code>Habr</code>/<code>ВШЭ</code>), а чистый слепой набор <code>blind_holdout_v1</code> пока содержит 12 кейсов (5 компаний).</li>
+      <li><span class="lab fact">Факт</span><b>Авторская разметка и перекрытие источников:</b> эталоны размечены автором по <code>docs/annotation_protocol.md</code>; в <code>unseen_honest_v2</code> тексты <code>Habr</code>/<code>ВШЭ</code> пересекаются с <code>v1</code>, а в <code>blind_holdout_v1</code> (12 кейсов) все 5 компаний и 6 источников уже фигурировали в <code>pair_specs</code>/<code>heldout_specs</code>/<code>context_pair_specs</code> (совпадают контроли СберТех 118/118, Касперский 400/400 и калиброванный Selectel 240/240). Независимый перенос на совершенно новые компании этим набором не доказывается.</li>
       <li><span class="lab fact">Факт</span><b>Размер текстов и UTF-8 vs лимит 120 000 симв.:</b> указанные диапазоны (например, <code>3.9–28.2 тыс. симв.</code>) приведены в символах (байтовый размер кириллицы в UTF-8 примерно в 2× выше: у <code>yandex_terms</code> 28 248 симв. = 50 442 байта). Документ <code>hh_terms</code> (127 945 симв.) превышает лимит пайплайна 120 000 симв.</li>
       <li><span class="lab fact">Факт</span><b>Повторно-парные вырезки и нераздельность конфигурации:</b> A/B замеряет эффект полной конфигурации (<code>v6</code> vs <code>checklist</code> без Judge/ремонтов сегментации/<code>open_questions</code>) и не выделяет вклад каждого шага в отдельности.</li>
       <li><span class="lab hyp">Гипотеза</span><b>Детерминизм и стабильность на длинных текстах:</b> все прогоны одиночные; разброс числа связей на длинных документах у разных моделей требует минимум 3 повторов в Этапе 4.</li>
@@ -1368,7 +1371,7 @@ if(secs[0])setNav(secs[0].id);
     <li><input type="checkbox" aria-label="Шаг 1"><div><b>1. Согласовать 4-шаговую архитектуру ИИ-пайплайна с преподавателем.</b><br><span class="small muted"><b>Как:</b> передать схемы из раздела 4 и 4 Mermaid-диаграммы на ревью при сдаче этапа. <b>Почему:</b> пункт прямо запрошен в отзыве от 13.11 перед реализацией генерации и замены блоков.</span></div></li>
     <li><input type="checkbox" aria-label="Шаг 2"><div><b>2. Разделить диагностику <code>locate_evidence</code> (<code>not_found</code> vs <code>ambiguous</code>) и починить <code>cloudru_marketplace_terms</code>.</b><br><span class="small muted"><b>Как:</b> внутри существующего поиска по <code>block["text"]</code> выдавать отдельные коды и логировать проблемный блок + цитату, а затем донастроить PDF-нормализацию. <b>Почему:</b> сейчас единое сообщение «Цитата не найдена однозначно» скрывает причину отказа на длинной оферте.</span></div></li>
     <li><input type="checkbox" aria-label="Шаг 3"><div><b>3. Добавить детерминированные Python-валидаторы реквизитов, сроков и межблочной реконструкции.</b><br><span class="small muted"><b>Как:</b> реализовать проверки 6-значного индекса, 10/12-значного ИНН, 13-значного ОГРН, сроков 10/30 дней (ч. 5 и ч. 5.1 ст. 21 152-ФЗ) + тест точного восстановления строки по координатам <code>start/end</code>. <b>Почему:</b> закроет пропуск <code>1420500</code> (Case A) и гарантирует посимвольный экспорт в конструкторе.</span></div></li>
-    <li><input type="checkbox" aria-label="Шаг 4"><div><b>4. Провести покомпонентную абляцию <code>v6</code> и снизить лишние <code>open_questions</code>.</b><br><span class="small muted"><b>Как:</b> замерить вклад <code>decision_checks</code>, <code>Judge</code> и <code>max_repairs</code> по отдельности на расширенном до 30–40 кейсов слепом наборе; откалибровать <code>open_questions</code> (сейчас 2/5 на <code>blind_v1</code> и 3/7 на <code>unseen_v2</code>). <b>Почему:</b> докажет вклад каждого блока архитектуры без смешения условий.</span></div></li>
+    <li><input type="checkbox" aria-label="Шаг 4"><div><b>4. Проверить перенос на действительно новых компаниях (вне корпуса 42 документов), провести абляцию <code>v6</code> и снизить лишние <code>open_questions</code>.</b><br><span class="small muted"><b>Как:</b> собрать выборку ≥30–40 кейсов из компаний, которых не было ни в одном прежнем наборе; отдельно замерить вклад <code>decision_checks</code>, <code>Judge</code> и <code>max_repairs</code>; откалибровать <code>open_questions</code> (сейчас __BLIND_FALSE_OQ__ на <code>blind_v1</code> и 3/7 на <code>unseen_v2</code>). <b>Почему:</b> закроет перекрытие источников и отделит вклад каждого модуля.</span></div></li>
     <li><input type="checkbox" aria-label="Шаг 5"><div><b>5. Поддержка документов >120 000 симв., параллелизация графа и полная разметка рёбер.</b><br><span class="small muted"><b>Как:</b> добавить секционное чанкование для 120К+ документов (<code>hh_terms</code>), распараллелить <code>review_relations</code> и полностью разметить истинность всех рёбер графа. <b>Почему:</b> позволит замерять не только полноту (3/4), но и точность (Precision) графа.</span></div></li>
     <li><input type="checkbox" aria-label="Шаг 6"><div><b>6. Модульный блочный редактор и экспорт <code>.docx</code>.</b><br><span class="small muted"><b>Как:</b> на базе точных координат <code>start/end</code> (с сохранением оригинальных разделителей) реализовать замену формулировок и выгрузку в Word. <b>Почему:</b> целевая функциональность Этапа 4 после закрытия аналитических ограничений.</span></div></li>
   </ul>
@@ -1381,7 +1384,7 @@ if(secs[0])setNav(secs[0].id);
     <li><b>Нормативная база РФ:</b> Федеральный закон № 152-ФЗ (ст. 5, 6, 9, 11, 12, 18, 18.1, 19, 21 — в т.ч. ч. 5 и ч. 5.1), Рекомендации Роскомнадзора от 31.07.2017, ГК РФ (ст. 310, 400, 401), Закон РФ «О защите прав потребителей» (ст. 16, 17, 32), № 63-ФЗ (ст. 6), № 38-ФЗ (ст. 18) — <code>docs/methodology_sources/ru_law_basis.md</code>.</li>
     <li><b>Методологические первоисточники:</b> Atticus Project CUAD Labeling Handbook (<code>docs/methodology_sources/cuad_handbook_notes.md</code>); Stanford Hazy Research LegalBench (<code>docs/methodology_sources/legalbench_notes.md</code>); Specific Prompt-Based Harness Guide §01–07.</li>
     <li><b>Аудит конкурентов:</b> AI Lawyer (<code>app.ailawyer.pro</code>), Яндекс Нейроюрист (<code>neurolegal.ya.ru/expert</code>), обзор зарубежных решений Spellbook / Harvey / Luminance — <code>docs/competitor_audit.md</code>.</li>
-    <li><b>Воспроизводимые артефакты репозитория:</b> <code>data/corpus/clean/clean_manifest.json</code>, <code>data/evaluation/blind_holdout_v1.json</code>, <code>data/evaluation/unseen_honest_v2.json</code>, <code>data/corpus/derived/realistic-pairs-v2.json</code>, <code>data/evaluation/bad_full_docs_v1.json</code>, <code>data/evaluation/gold_segmentation_v1.json</code>, <code>results/blind-holdout-v1-ab.json</code>, <code>results/unseen-honest-v2-ab.json</code>, <code>results/realistic-pairs-v2-ab.json</code>, <code>results/segmentation-eval-v3.json</code>, <code>results/bad-full-docs-e2e-v3.json</code>, <code>results/clean-real-full-docs-e2e-v4.json</code>, <code>results/competitor-comparison-v2.json</code>, <code>results/model-comparison-v5.json</code>, <code>results/decision-model-pilot-v1.json</code>.</li>
+    <li><b>Воспроизводимые артефакты репозитория:</b> <code>data/corpus/clean/clean_manifest.json</code>, <code>data/evaluation/blind_holdout_v1.json</code>, <code>data/evaluation/unseen_honest_v2.json</code>, <code>data/evaluation/realistic_pairs_v2_specs.json</code>, <code>data/evaluation/bad_full_docs_v1.json</code>, <code>data/evaluation/gold_segmentation_v1.json</code>, <code>results/blind-holdout-v1-ab.json</code>, <code>results/unseen-honest-v2-ab.json</code>, <code>results/realistic-pairs-v2-ab.json</code>, <code>results/segmentation-eval-v3.json</code>, <code>results/bad-full-docs-e2e-v3.json</code>, <code>results/clean-real-full-docs-e2e-v4.json</code>, <code>results/competitor-comparison-v2.json</code>, <code>results/model-comparison-v5.json</code>, <code>results/decision-model-pilot-v1.json</code>.</li>
   </ul>
 </details>
 
@@ -1410,6 +1413,9 @@ if(secs[0])setNav(secs[0].id);
         "__BLIND_SPEC_V6__": str(blind_spec_v6),
         "__BLIND_SPEC_CHK__": str(blind_spec_chk),
         "__BLIND_FALSE_OQ__": str(blind_false_oq),
+        "__BLIND_JUDGE_CALLS__": str(blind_judge_calls),
+        "__HON_JUDGE_CALLS__": str(hon_judge_calls),
+        "__BAD_ALL_RISKS__": str(bad_all_risks),
         "__HON_F1_V6__": str(hon_f1_v5),
         "__HON_F1_CHK__": str(hon_f1_chk),
         "__SEG_F1__": str(seg_f1),

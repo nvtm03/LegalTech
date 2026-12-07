@@ -1,6 +1,7 @@
 {
   "version": "competitor-comparison-v2",
   "generated_at": "2026-12-03T17:32:00Z",
+  "evidence_note": "Full verbatim reply_text is stored in-repo for AI Lawyer (Case A); the remaining 5 external chat runs are stored as structured reply_summary + rubric evaluations (raw browser dumps and screenshots are not bundled in Git, which limits independent full-text re-scoring of those 5 external runs); full JSON outputs are included for all 3 LegalTech v6 runs.",
   "shared_prompt": "Проверь этот русскоязычный документ как юрист по российскому праву (152-ФЗ, ГК РФ, ЗоЗПП). Назови только реальные юридические риски и внутренние противоречия между пунктами: по каждому пункту укажи точную цитату, норму права или противоречащий пункт и рекомендацию по исправлению. Если документ составлен корректно и рисков нет, прямо напиши, что критических рисков не выявлено.",
   "systems": {
     "ai_lawyer": {
@@ -25,8 +26,6 @@
       "cases": {
         "case_a_timeweb_consent": {
           "chat_url": "https://app.ailawyer.pro/chat/f153db3b-70fb-4777-9036-d49fb2433d48",
-          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_46_shot_1_ailawyer_case_a_complete.png",
-          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_46.json",
           "findings_count": 11,
           "rubric": {
             "expected_findings_recalled": [
@@ -47,8 +46,6 @@
         },
         "case_b_subtle_contradiction": {
           "chat_url": "https://app.ailawyer.pro/chat/6919374a-1d85-4fc1-ad6a-fa9b12f34dfa",
-          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_93_shot_1_ailawyer_case_b_complete.png",
-          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_93.json",
           "findings_count": 11,
           "rubric": {
             "expected_findings_recalled": [
@@ -68,8 +65,6 @@
         },
         "case_c_clean_control": {
           "chat_url": "https://app.ailawyer.pro/chat/2fbb889a-81dd-4e5d-818c-4812e83fdcf4",
-          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_123_shot_1_ailawyer_case_c_complete.png",
-          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_123.json",
           "findings_count": 8,
           "rubric": {
             "expected_findings_recalled": [],
@@ -104,8 +99,6 @@
       "cases": {
         "case_a_timeweb_consent": {
           "chat_url": "https://neurolegal.ya.ru/expert/projects/40894ed8ef3c11f1929c02606d9f40f9/chats/40894ed8ef3c11f1929c02606d9f40f9",
-          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_75_shot_1_neurolegal_case_a_complete.png",
-          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_75.json",
           "findings_count": 8,
           "rubric": {
             "expected_findings_recalled": [
@@ -127,8 +120,6 @@
         },
         "case_b_subtle_contradiction": {
           "chat_url": "https://neurolegal.ya.ru/expert/projects/d843cdbbef3c11f1aa394aaf7bfbb06a/chats/d843cdbbef3c11f1aa394aaf7bfbb06a",
-          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_107_shot_1_neurolegal_case_b_complete.png",
-          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_107.json",
           "findings_count": 8,
           "rubric": {
             "expected_findings_recalled": [
@@ -148,8 +139,6 @@
         },
         "case_c_clean_control": {
           "chat_url": "https://neurolegal.ya.ru/expert/projects/c4f91d6eef3d11f1aa73828c2fbcad65/chats/c4f91d6eef3d11f1aa73828c2fbcad65",
-          "screenshot": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/screenshots/step_141_shot_1_neurolegal_case_c_complete.png",
-          "raw_json_path": "/Users/timofey/.gemini/antigravity/brain/bf4c6b80-9ce9-4d01-93ea-a17bf955481e/browser_sandbox/outputs/step_141.json",
           "findings_count": 5,
           "rubric": {
             "expected_findings_recalled": [],
