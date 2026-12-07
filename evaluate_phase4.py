@@ -690,6 +690,30 @@ def run_unseen_v2_ab_benchmark(provider: str, model: str):
     print("  methodology-v6:", v6_res["summary"])
 
 
+def run_blind_v1_ab_benchmark(provider: str, model: str):
+    cases = json.loads((ROOT / "data/evaluation/blind_holdout_v1.json").read_text(encoding="utf-8"))
+    checklist_res = score_variant_on_cases(cases, provider=provider, model=model, variant="checklist")
+    v6_res = score_variant_on_cases(cases, provider=provider, model=model, variant="methodology")
+    out = {
+        "benchmark": "blind-holdout-v1-ab",
+        "provider": provider,
+        "model": model,
+        "cases_count": len(cases),
+        "comparison_note": (
+            "Full configuration A/B (v6 semantic+block_type+open_questions+Judge vs "
+            "checklist segmentation max_repairs=0, risk max_repairs=2, no open_questions/Judge)"
+        ),
+        "variants": {
+            "checklist": checklist_res,
+            "risk-methodology-v6": v6_res,
+        },
+    }
+    save_clean_json(ROOT / "results/blind-holdout-v1-ab.json", out)
+    print("Saved results/blind-holdout-v1-ab.json:")
+    print("  checklist:", checklist_res["summary"])
+    print("  methodology-v6:", v6_res["summary"])
+
+
 def run_repair_unseen_v2_errors(provider: str, model: str):
     """Re-run only rows in unseen-honest-v2-ab.json that failed due to pre-fix evaluate.py KeyError('target_end')."""
     path = ROOT / "results/unseen-honest-v2-ab.json"
@@ -1081,7 +1105,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument(
         "--part",
-        choices=["seg", "clean_full", "bad_full", "rescore_bad_full", "comp_v6", "ab", "unseen_v2", "repair_unseen_v2", "models_v5", "decision_probe"],
+        choices=["seg", "clean_full", "bad_full", "rescore_bad_full", "comp_v6", "ab", "unseen_v2", "blind_v1", "repair_unseen_v2", "models_v5", "decision_probe"],
         required=True,
     )
     p.add_argument("--provider", default="google")
@@ -1101,6 +1125,8 @@ if __name__ == "__main__":
         run_ab_benchmark(args.provider, args.model)
     elif args.part == "unseen_v2":
         run_unseen_v2_ab_benchmark(args.provider, args.model)
+    elif args.part == "blind_v1":
+        run_blind_v1_ab_benchmark(args.provider, args.model)
     elif args.part == "repair_unseen_v2":
         run_repair_unseen_v2_errors(args.provider, args.model)
     elif args.part == "models_v5":

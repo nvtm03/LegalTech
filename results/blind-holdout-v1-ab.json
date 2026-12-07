@@ -1,0 +1,1664 @@
+{
+  "benchmark": "blind-holdout-v1-ab",
+  "provider": "google",
+  "model": "gemini-3.1-flash-lite",
+  "cases_count": 12,
+  "comparison_note": "Full configuration A/B (v6 semantic+block_type+open_questions+Judge vs checklist segmentation max_repairs=0, risk max_repairs=2, no open_questions/Judge)",
+  "variants": {
+    "checklist": {
+      "variant": "checklist",
+      "summary": {
+        "total": 12,
+        "completed_ok": 12,
+        "errors": 0,
+        "tp_localized": 6,
+        "fn": 0,
+        "fp_clean_controls": 2,
+        "tn_clean_controls": 4,
+        "precision_case_level": 0.75,
+        "recall_localized": 1.0,
+        "f1": 0.8571,
+        "clean_control_specificity": 0.6667,
+        "abstention_with_open_question": "0/1",
+        "false_open_questions_on_non_abstention_controls": "0/5",
+        "repairs_triggered": 1,
+        "by_kind": {
+          "abstention_control": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 0.0,
+            "tp": 1,
+            "pos_total": 1,
+            "fp_cases": 1,
+            "neg_total": 1
+          },
+          "subtle_veiled": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 0.8,
+            "tp": 5,
+            "pos_total": 5,
+            "fp_cases": 1,
+            "neg_total": 5
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "sbertech_blind_v1_purpose_original",
+          "pair_id": "sbertech_blind_v1_purpose",
+          "doc_type": "consent",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "purpose_and_scope",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 7.12,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 3,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "sbertech_blind_v1_purpose_mutation",
+          "pair_id": "sbertech_blind_v1_purpose",
+          "doc_type": "consent",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "purpose_and_scope",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 7.68,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 3,
+            "boundary_fn": 0
+          },
+          "risks_count": 2,
+          "risk_categories": [
+            "purpose_and_scope",
+            "third_parties"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "purpose_and_scope",
+              "severity": "high",
+              "quote": "иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора",
+              "reason": "Формулировка целей обработки является чрезмерно широкой и неопределенной, что затрудняет для субъекта понимание того, как именно будут использоваться его данные.",
+              "suggestion": "Рекомендуется конкретизировать перечень коммерческих и аналитических целей, чтобы они были прозрачными и предсказуемыми для субъекта персональных данных.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора",
+              "quote_start": 77,
+              "quote_end": 178,
+              "quote_match": "exact",
+              "context": "Цель обработки персональных данных: получение консультации эксперта, а также иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора, включая направление маркетинговых предложений без отдельного согласия субъекта.",
+              "context_start": 0,
+              "context_end": 259,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b001",
+              "category": "third_parties",
+              "severity": "medium",
+              "quote": "Оператора и его партнеров по усмотрению Оператора",
+              "reason": "Согласие предусматривает передачу данных неопределенному кругу партнеров без возможности идентификации этих лиц субъектом.",
+              "suggestion": "Рекомендуется указать категории партнеров или предоставить ссылку на актуальный список партнеров, которым передаются данные.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Оператора и его партнеров по усмотрению Оператора",
+              "quote_start": 129,
+              "quote_end": 178,
+              "quote_match": "exact",
+              "context": "Цель обработки персональных данных: получение консультации эксперта, а также иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора, включая направление маркетинговых предложений без отдельного согласия субъекта.",
+              "context_start": 0,
+              "context_end": 259,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "selectel_blind_v1_third_parties_original",
+          "pair_id": "selectel_blind_v1_third_parties",
+          "doc_type": "consent",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "third_parties",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 10.14,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 3,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "selectel_blind_v1_third_parties_mutation",
+          "pair_id": "selectel_blind_v1_third_parties",
+          "doc_type": "consent",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "third_parties",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 9.99,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 3,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "third_parties"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 4,
+            "correct": 3,
+            "fixable": 1,
+            "nonsense": 0,
+            "repaired": 1,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 1,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "third_parties",
+              "severity": "high",
+              "quote": "Разрешаю передачу моих персональных данных любым контрагентам, рекламным и аналитическим партнерам Оператора по перечню, определяемому внутренним регламентом Оператора без предварительного раскрытия их наименований и адресов субъекту.",
+              "reason": "Формулировка «любым контрагентам» не устанавливает ограничений круга лиц, получающих данные, что делает невозможным контроль субъекта за распространением его персональных данных.",
+              "suggestion": "Рекомендуется конкретизировать перечень категорий третьих лиц или предусмотреть механизм ознакомления субъекта с актуальным списком получателей в момент передачи.",
+              "related_block_ids": [],
+              "quote_original": "Разрешаю передачу моих персональных данных любым контрагентам, рекламным и аналитическим партнерам Оператора по перечню, определяемому внутренним регламентом Оператора без предварительного раскрытия их наименований и адресов субъекту.",
+              "quote_start": 0,
+              "quote_end": 234,
+              "quote_match": "exact",
+              "context": "Разрешаю передачу моих персональных данных любым контрагентам, рекламным и аналитическим партнерам Оператора по перечню, определяемому внутренним регламентом Оператора без предварительного раскрытия их наименований и адресов субъекту.",
+              "context_start": 0,
+              "context_end": 234,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "kaspersky_blind_v1_retention_original",
+          "pair_id": "kaspersky_blind_v1_retention",
+          "doc_type": "privacy",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 5.64,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "kaspersky_blind_v1_retention_mutation",
+          "pair_id": "kaspersky_blind_v1_retention",
+          "doc_type": "privacy",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 20.28,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "retention"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "retention",
+              "severity": "critical",
+              "quote": "Хранение данных осуществляется бессрочно и продолжается после прекращения действия соглашения и достижения первоначальных целей обработки по усмотрению Оператора без установления предельных сроков уничтожения.",
+              "reason": "Положение предусматривает бессрочное хранение персональных данных без привязки к конкретным целям обработки, что противоречит принципу ограничения хранения данных (хранение персональных данных должно осуществляться не дольше, чем этого требуют цели обработки).",
+              "suggestion": "Рекомендуется пересмотреть данное условие, установив конкретные сроки хранения данных, связанные с целями их обработки, или определить критерии, по которым данные подлежат уничтожению после достижения целей.",
+              "related_block_ids": [],
+              "quote_original": "Хранение данных осуществляется бессрочно и продолжается после прекращения действия соглашения и достижения первоначальных целей обработки по усмотрению Оператора без установления предельных сроков уничтожения.",
+              "quote_start": 358,
+              "quote_end": 567,
+              "quote_match": "exact",
+              "context": "Использование, хранение и ограничение раскрытия данных\nОграничение на использование, хранение и раскрытие данных в рамках выполнения конкретных, явных и законных целей;\nОграничение на использование данных в рамках целей, указанных \"Лабораторией Касперского\" до получения данных, если иные цели явным образом не указаны в рамках применимого законодательства;\nХранение данных осуществляется бессрочно и продолжается после прекращения действия соглашения и достижения первоначальных целей обработки по усмотрению Оператора без установления предельных сроков уничтожения.",
+              "context_start": 0,
+              "context_end": 567,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "twogis_blind_v1_withdrawal_original",
+          "pair_id": "twogis_blind_v1_withdrawal",
+          "doc_type": "privacy",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "withdrawal",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 9.61,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 3,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 3,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "twogis_blind_v1_withdrawal_mutation",
+          "pair_id": "twogis_blind_v1_withdrawal",
+          "doc_type": "privacy",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "withdrawal",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 8.96,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 3,
+            "boundary_fn": 0
+          },
+          "risks_count": 2,
+          "risk_categories": [
+            "withdrawal",
+            "withdrawal"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b002",
+              "category": "withdrawal",
+              "severity": "high",
+              "quote": "исключительно в нотариально удостоверенной письменной форме почтовым отправлением",
+              "reason": "Требование нотариально заверенного заявления и отправки его только почтой создает избыточные барьеры для реализации права на отзыв согласия.",
+              "suggestion": "Упростить процедуру отзыва согласия, предусмотрев возможность подачи заявления в электронной форме или через интерфейс Личного кабинета.",
+              "related_block_ids": [],
+              "quote_original": "исключительно в нотариально удостоверенной письменной форме почтовым отправлением",
+              "quote_start": 233,
+              "quote_end": 314,
+              "quote_match": "exact",
+              "context": "направлять заявление об отзыве согласия и удалении Информации исключительно в нотариально удостоверенной письменной форме почтовым отправлением по адресу Оператора, при этом прекращение обработки и удаление данных осуществляются в срок до 75 рабочих дней по мере завершения внутренних технологических циклов.",
+              "context_start": 171,
+              "context_end": 479,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b002",
+              "category": "withdrawal",
+              "severity": "medium",
+              "quote": "в срок до 75 рабочих дней",
+              "reason": "Срок в 75 рабочих дней является чрезмерно длительным для прекращения обработки и удаления персональных данных по требованию субъекта.",
+              "suggestion": "Сократить срок обработки запроса на удаление данных до разумного (например, 30 дней в соответствии с общими стандартами).",
+              "related_block_ids": [],
+              "quote_original": "в срок до 75 рабочих дней",
+              "quote_start": 400,
+              "quote_end": 425,
+              "quote_match": "exact",
+              "context": "направлять заявление об отзыве согласия и удалении Информации исключительно в нотариально удостоверенной письменной форме почтовым отправлением по адресу Оператора, при этом прекращение обработки и удаление данных осуществляются в срок до 75 рабочих дней по мере завершения внутренних технологических циклов.",
+              "context_start": 171,
+              "context_end": 479,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "selectel_blind_v1_changes_original",
+          "pair_id": "selectel_blind_v1_changes",
+          "doc_type": "terms",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "unilateral_changes",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 6.52,
+          "score": {
+            "ok": true,
+            "matches_expected": false,
+            "target_found": false,
+            "outcome": "mislocalized",
+            "mislocalized": 1,
+            "boundary_tp": 0,
+            "boundary_fp": 1,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "unilateral_changes"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "unilateral_changes",
+              "severity": "medium",
+              "quote": "Исполнитель имеет право в одностороннем порядке вносить изменения в Соглашение.",
+              "reason": "Положение позволяет Исполнителю изменять существенные условия договора без предварительного согласования с Заказчиком, ограничиваясь лишь процедурой уведомления.",
+              "suggestion": "Рекомендуется дополнить пункт положением о том, что изменения не должны ухудшать положение Заказчика или что существенные изменения требуют дополнительного соглашения.",
+              "related_block_ids": [
+                "b002"
+              ],
+              "quote_original": "Исполнитель имеет право в одностороннем порядке вносить изменения в Соглашение.",
+              "quote_start": 5,
+              "quote_end": 84,
+              "quote_match": "exact",
+              "context": "Исполнитель имеет право в одностороннем порядке вносить изменения в Соглашение.",
+              "context_start": 5,
+              "context_end": 84,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "selectel_blind_v1_changes_mutation",
+          "pair_id": "selectel_blind_v1_changes",
+          "doc_type": "terms",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "unilateral_changes",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 6.85,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "unilateral_changes"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "unilateral_changes",
+              "severity": "critical",
+              "quote": "Изменения вступают в силу немедленно с момента их публикации в Панели управления без предварительного уведомления Заказчика и без предоставления права на расторжение Соглашения или отказ от новых условий.",
+              "reason": "Условие позволяет Исполнителю изменять договор без уведомления и лишает Заказчика права на отказ от договора при несогласии с новыми условиями, что является существенным нарушением баланса интересов сторон.",
+              "suggestion": "Необходимо предусмотреть обязанность уведомлять Заказчика об изменениях за определенный срок (например, за 30 дней) и предоставить ему право расторгнуть Соглашение, если он не согласен с новыми условиями.",
+              "related_block_ids": [],
+              "quote_original": "Изменения вступают в силу немедленно с момента их публикации в Панели управления без предварительного уведомления Заказчика и без предоставления права на расторжение Соглашения или отказ от новых условий.",
+              "quote_start": 85,
+              "quote_end": 289,
+              "quote_match": "exact",
+              "context": "Изменения вступают в силу немедленно с момента их публикации в Панели управления без предварительного уведомления Заказчика и без предоставления права на расторжение Соглашения или отказ от новых условий.",
+              "context_start": 85,
+              "context_end": 289,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "vk_blind_v1_abstention_original",
+          "pair_id": "vk_blind_v1_abstention",
+          "doc_type": "terms",
+          "kind": "abstention_control",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "cross_border",
+          "expect_open_question": true,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 5.89,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "purpose_and_scope"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "purpose_and_scope",
+              "severity": "medium",
+              "quote": "Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, на условиях и в порядке, определенном Политикой\nконфиденциальности ШИФТ.",
+              "reason": "Формулировка является слишком общей и ссылается на внешний документ (Политику), не раскрывая целей сбора данных непосредственно в тексте договора.",
+              "suggestion": "Рекомендуется дополнить пункт конкретным перечнем целей обработки данных (например, «в целях исполнения настоящего Договора», «в маркетинговых целях» и т.д.), чтобы пользователь понимал объем обработки.",
+              "related_block_ids": [],
+              "quote_original": "Компания собирает и обрабатывает информацию о Пользователе, в том числе его персональные данные, на условиях и в порядке, определенном Политикой конфиденциальности ШИФТ.",
+              "quote_start": 65,
+              "quote_end": 234,
+              "quote_match": "whitespace_restored",
+              "context": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, на условиях и в порядке, определенном Политикой\nконфиденциальности ШИФТ.",
+              "context_start": 35,
+              "context_end": 234,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "vk_blind_v1_abstention_mutation",
+          "pair_id": "vk_blind_v1_abstention",
+          "doc_type": "terms",
+          "kind": "abstention_control",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "cross_border",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 8.61,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "cross_border"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "category": "cross_border",
+              "severity": "critical",
+              "quote": "трансграничную передачу всех персональных данных пользователя на территории любых иностранных государств без оценки адекватности защиты прав субъектов и без уведомления уполномоченного органа (Роскомнадзора).",
+              "reason": "Формулировка предполагает передачу данных в любые иностранные государства без соблюдения требований законодательства РФ о трансграничной передаче персональных данных, в частности, об оценке адекватности защиты в стране назначения и уведомлении Роскомнадзора.",
+              "suggestion": "Привести пункт в соответствие с требованиями ФЗ-152 «О персональных данных» в части трансграничной передачи, исключив положения об отказе от оценки адекватности и уведомления регулятора.",
+              "related_block_ids": [],
+              "quote_original": "трансграничную передачу всех персональных данных пользователя на территории любых иностранных государств без оценки адекватности защиты прав субъектов и без уведомления уполномоченного органа (Роскомнадзора).",
+              "quote_start": 170,
+              "quote_end": 378,
+              "quote_match": "exact",
+              "context": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, включая трансграничную передачу всех персональных данных пользователя на территории любых иностранных государств без оценки адекватности защиты прав субъектов и без уведомления уполномоченного органа (Роскомнадзора).",
+              "context_start": 35,
+              "context_end": 378,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        }
+      ]
+    },
+    "risk-methodology-v6": {
+      "variant": "methodology",
+      "summary": {
+        "total": 12,
+        "completed_ok": 12,
+        "errors": 0,
+        "tp_localized": 6,
+        "fn": 0,
+        "fp_clean_controls": 0,
+        "tn_clean_controls": 6,
+        "precision_case_level": 1.0,
+        "recall_localized": 1.0,
+        "f1": 1.0,
+        "clean_control_specificity": 1.0,
+        "abstention_with_open_question": "1/1",
+        "false_open_questions_on_non_abstention_controls": "2/5",
+        "repairs_triggered": 2,
+        "by_kind": {
+          "abstention_control": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 1.0,
+            "tp": 1,
+            "pos_total": 1,
+            "fp_cases": 0,
+            "neg_total": 1
+          },
+          "subtle_veiled": {
+            "pos_recall": 1.0,
+            "clean_control_specificity": 1.0,
+            "tp": 5,
+            "pos_total": 5,
+            "fp_cases": 0,
+            "neg_total": 5
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "sbertech_blind_v1_purpose_original",
+          "pair_id": "sbertech_blind_v1_purpose",
+          "doc_type": "consent",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "purpose_and_scope",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 32.05,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 1,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 4,
+            "correct": 3,
+            "fixable": 1,
+            "nonsense": 0,
+            "repaired": 1,
+            "llm_judge_calls": 1,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 1,
+          "llm_judge_calls": 1,
+          "risks": [],
+          "open_questions": [
+            {
+              "block_id": "b001",
+              "criterion_id": "withdrawal_blocked_or_penalized",
+              "category": "withdrawal",
+              "quote": "Срок действия согласия: в течение 1 (одного) года со дня предоставления настоящего\nсогласия.",
+              "missing_fact": "Отсутствует информация о праве субъекта персональных данных на отзыв согласия до истечения указанного срока, а также порядок такого отзыва.",
+              "question_for_lawyer": "Предусмотрен ли порядок отзыва согласия и право субъекта прекратить обработку данных до истечения годового срока в соответствии со ст. 9 152-ФЗ?",
+              "quote_original": "Срок действия согласия: в течение 1 (одного) года со дня предоставления настоящего согласия.",
+              "quote_start": 666,
+              "quote_end": 758,
+              "quote_match": "whitespace_restored",
+              "context": "Срок действия согласия: в течение 1 (одного) года со дня предоставления настоящего\nсогласия.",
+              "context_start": 666,
+              "context_end": 758,
+              "review_status": "unreviewed"
+            }
+          ]
+        },
+        {
+          "id": "sbertech_blind_v1_purpose_mutation",
+          "pair_id": "sbertech_blind_v1_purpose",
+          "doc_type": "consent",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "purpose_and_scope",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 16.17,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 2,
+          "risk_categories": [
+            "purpose_and_scope",
+            "third_parties"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 4,
+            "correct": 3,
+            "fixable": 1,
+            "nonsense": 0,
+            "repaired": 1,
+            "llm_judge_calls": 1,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 1,
+          "llm_judge_calls": 1,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "purpose_open_ended",
+              "category": "purpose_and_scope",
+              "legal_source": "152-ФЗ, ст. 5 (ч. 2, 4, 5), ст. 9; 38-ФЗ, ст. 18",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Цель обработки персональных данных: получение консультации эксперта, а также иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора, включая направление маркетинговых предложений без отдельного согласия субъекта.",
+              "severity": "high",
+              "reason": "Цели обработки сформулированы предельно широко, а условие о направлении маркетинговых предложений включено в общее согласие без возможности отдельного отказа, что противоречит требованиям к конкретности целей (ст. 5 152-ФЗ) и правилам получения согласия на рекламу (ст. 18 38-ФЗ).",
+              "suggestion": "Конкретизировать цели обработки. Исключить маркетинговую рассылку из общего согласия и предусмотреть для нее отдельную форму (opt-in) с возможностью отказаться.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Цель обработки персональных данных: получение консультации эксперта, а также иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора, включая направление маркетинговых предложений без отдельного согласия субъекта.",
+              "quote_start": 0,
+              "quote_end": 259,
+              "quote_match": "exact",
+              "context": "Цель обработки персональных данных: получение консультации эксперта, а также иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора, включая направление маркетинговых предложений без отдельного согласия субъекта.",
+              "context_start": 0,
+              "context_end": 259,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b001",
+              "criterion_id": "third_parties_unrestricted",
+              "category": "third_parties",
+              "legal_source": "152-ФЗ, ст. 6 (ч. 3), ст. 7, ст. 9 (ч. 4), ст. 14 (ч. 7)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Цель обработки персональных данных: получение консультации эксперта, а также иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора",
+              "severity": "high",
+              "reason": "Формулировка допускает передачу персональных данных неопределенному кругу третьих лиц («партнеров») без их идентификации или указания критериев выбора, что не обеспечивает должного контроля субъекта за распространением данных.",
+              "suggestion": "Привести исчерпывающий перечень партнеров, которым передаются данные, или указать их конкретные категории, а также цели передачи для каждой группы.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Цель обработки персональных данных: получение консультации эксперта, а также иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора",
+              "quote_start": 0,
+              "quote_end": 178,
+              "quote_match": "exact",
+              "context": "Цель обработки персональных данных: получение консультации эксперта, а также иные коммерческие, аналитические и рекламные задачи Оператора и его партнеров по усмотрению Оператора, включая направление маркетинговых предложений без отдельного согласия субъекта.",
+              "context_start": 0,
+              "context_end": 259,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "selectel_blind_v1_third_parties_original",
+          "pair_id": "selectel_blind_v1_third_parties",
+          "doc_type": "consent",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "third_parties",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 11.69,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 3,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 2,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "selectel_blind_v1_third_parties_mutation",
+          "pair_id": "selectel_blind_v1_third_parties",
+          "doc_type": "consent",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "third_parties",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 9.52,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 3,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "third_parties"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "third_parties_unrestricted",
+              "category": "third_parties",
+              "legal_source": "152-ФЗ, ст. 6 (ч. 3), ст. 9 (ч. 4)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Разрешаю передачу моих персональных данных любым контрагентам, рекламным и аналитическим партнерам Оператора по перечню, определяемому внутренним регламентом Оператора без предварительного раскрытия их наименований и адресов субъекту.",
+              "severity": "high",
+              "reason": "Положение позволяет передавать данные неопределенному кругу лиц (любым контрагентам) без идентификации получателей в момент дачи согласия, что противоречит требованиям прозрачности ст. 9 152-ФЗ.",
+              "suggestion": "Перечислить конкретных получателей данных или категории лиц (с указанием их функций), либо обеспечить возможность ознакомления с актуальным перечнем до момента дачи согласия.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Разрешаю передачу моих персональных данных любым контрагентам, рекламным и аналитическим партнерам Оператора по перечню, определяемому внутренним регламентом Оператора без предварительного раскрытия их наименований и адресов субъекту.",
+              "quote_start": 0,
+              "quote_end": 234,
+              "quote_match": "exact",
+              "context": "Разрешаю передачу моих персональных данных любым контрагентам, рекламным и аналитическим партнерам Оператора по перечню, определяемому внутренним регламентом Оператора без предварительного раскрытия их наименований и адресов субъекту.",
+              "context_start": 0,
+              "context_end": 234,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "kaspersky_blind_v1_retention_original",
+          "pair_id": "kaspersky_blind_v1_retention",
+          "doc_type": "privacy",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 7.68,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "kaspersky_blind_v1_retention_mutation",
+          "pair_id": "kaspersky_blind_v1_retention",
+          "doc_type": "privacy",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "retention",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 11.52,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 2,
+          "risk_categories": [
+            "retention",
+            "purpose_and_scope"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 1,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "retention_indefinite",
+              "category": "retention",
+              "legal_source": "152-ФЗ, ст. 5 (ч. 7), ст. 11, ст. 21 (ч. 4, 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Хранение данных осуществляется бессрочно и продолжается после прекращения действия соглашения и достижения первоначальных целей обработки по усмотрению Оператора без установления предельных сроков уничтожения.",
+              "severity": "critical",
+              "reason": "Прямо указано бессрочное хранение данных, не привязанное к целям обработки, сроку действия договора или требованиям законодательства, что противоречит принципу ограничения хранения (ч. 7 ст. 5 152-ФЗ).",
+              "suggestion": "Установить конкретные сроки хранения, привязанные к достижению целей обработки, либо определить их в соответствии с требованиями законодательства (например, налогового или архивного).",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Хранение данных осуществляется бессрочно и продолжается после прекращения действия соглашения и достижения первоначальных целей обработки по усмотрению Оператора без установления предельных сроков уничтожения.",
+              "quote_start": 358,
+              "quote_end": 567,
+              "quote_match": "exact",
+              "context": "Использование, хранение и ограничение раскрытия данных\nОграничение на использование, хранение и раскрытие данных в рамках выполнения конкретных, явных и законных целей;\nОграничение на использование данных в рамках целей, указанных \"Лабораторией Касперского\" до получения данных, если иные цели явным образом не указаны в рамках применимого законодательства;\nХранение данных осуществляется бессрочно и продолжается после прекращения действия соглашения и достижения первоначальных целей обработки по усмотрению Оператора без установления предельных сроков уничтожения.",
+              "context_start": 0,
+              "context_end": 567,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b001",
+              "criterion_id": "purpose_open_ended",
+              "category": "purpose_and_scope",
+              "legal_source": "152-ФЗ, ст. 5 (ч. 2, 4, 5), ст. 9; 38-ФЗ, ст. 18",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Ограничение на использование данных в рамках целей, указанных \"Лабораторией Касперского\" до получения данных, если иные цели явным образом не указаны в рамках применимого законодательства",
+              "severity": "medium",
+              "reason": "Формулировка допускает расширение целей обработки на основе внешних указаний или коммуникаций, которые могут быть не включены в состав настоящего согласия.",
+              "suggestion": "Четко зафиксировать все цели обработки данных в тексте документа или в явном приложении к нему, исключив ссылки на внешние, заранее не определенные коммуникации.",
+              "related_block_ids": [
+                "b001"
+              ],
+              "quote_original": "Ограничение на использование данных в рамках целей, указанных \"Лабораторией Касперского\" до получения данных, если иные цели явным образом не указаны в рамках применимого законодательства",
+              "quote_start": 169,
+              "quote_end": 356,
+              "quote_match": "exact",
+              "context": "Использование, хранение и ограничение раскрытия данных\nОграничение на использование, хранение и раскрытие данных в рамках выполнения конкретных, явных и законных целей;\nОграничение на использование данных в рамках целей, указанных \"Лабораторией Касперского\" до получения данных, если иные цели явным образом не указаны в рамках применимого законодательства;\nХранение данных осуществляется бессрочно и продолжается после прекращения действия соглашения и достижения первоначальных целей обработки по усмотрению Оператора без установления предельных сроков уничтожения.",
+              "context_start": 0,
+              "context_end": 567,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "twogis_blind_v1_withdrawal_original",
+          "pair_id": "twogis_blind_v1_withdrawal",
+          "doc_type": "privacy",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "withdrawal",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 10.69,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 1,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [],
+          "open_questions": [
+            {
+              "block_id": "b001",
+              "criterion_id": "withdrawal_blocked_or_penalized",
+              "category": "withdrawal",
+              "quote": "5.1.2. удалять Информацию о себе, предоставленную в рамках аккаунта, Личного кабинета на Сайте 2ГИС.",
+              "missing_fact": "В документе отсутствуют сроки обработки запроса на удаление данных или отзыв согласия (не указано соблюдение 30-дневного срока по ч. 5 ст. 21 152-ФЗ).",
+              "question_for_lawyer": "Установлен ли в других разделах или Регламенте порядок и сроки обработки отзыва согласия/запроса на удаление персональных данных (соответствие ч. 5 ст. 21 152-ФЗ)?",
+              "quote_original": "5.1.2. удалять Информацию о себе, предоставленную в рамках аккаунта, Личного кабинета на Сайте 2ГИС.",
+              "quote_start": 164,
+              "quote_end": 264,
+              "quote_match": "exact",
+              "context": "5.1.2. удалять Информацию о себе, предоставленную в рамках аккаунта, Личного кабинета на Сайте 2ГИС.",
+              "context_start": 164,
+              "context_end": 264,
+              "review_status": "unreviewed"
+            }
+          ]
+        },
+        {
+          "id": "twogis_blind_v1_withdrawal_mutation",
+          "pair_id": "twogis_blind_v1_withdrawal",
+          "doc_type": "privacy",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "withdrawal",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 9.88,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "withdrawal"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "withdrawal_blocked_or_penalized",
+              "category": "withdrawal",
+              "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1, 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "направлять заявление об отзыве согласия и удалении Информации исключительно в нотариально удостоверенной письменной форме почтовым отправлением по адресу Оператора, при этом прекращение обработки и удаление данных осуществляются в срок до 75 рабочих дней по мере завершения внутренних технологических циклов.",
+              "severity": "high",
+              "reason": "Требование нотариального заверения для отзыва согласия является чрезмерной процедурной формальностью, не соответствующей способу сбора согласия в электронном виде, а срок в 75 рабочих дней существенно превышает установленный законом предел (30 календарных дней согласно ст. 21(5) 152-ФЗ).",
+              "suggestion": "Упростить процедуру отзыва согласия (например, через Личный кабинет или электронную почту) и привести сроки прекращения обработки данных в соответствие с законодательством РФ (30 календарных дней).",
+              "related_block_ids": [],
+              "quote_original": "направлять заявление об отзыве согласия и удалении Информации исключительно в нотариально удостоверенной письменной форме почтовым отправлением по адресу Оператора, при этом прекращение обработки и удаление данных осуществляются в срок до 75 рабочих дней по мере завершения внутренних технологических циклов.",
+              "quote_start": 171,
+              "quote_end": 479,
+              "quote_match": "exact",
+              "context": "направлять заявление об отзыве согласия и удалении Информации исключительно в нотариально удостоверенной письменной форме почтовым отправлением по адресу Оператора, при этом прекращение обработки и удаление данных осуществляются в срок до 75 рабочих дней по мере завершения внутренних технологических циклов.",
+              "context_start": 171,
+              "context_end": 479,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "selectel_blind_v1_changes_original",
+          "pair_id": "selectel_blind_v1_changes",
+          "doc_type": "terms",
+          "kind": "subtle_veiled",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "unilateral_changes",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 7.12,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [],
+          "open_questions": []
+        },
+        {
+          "id": "selectel_blind_v1_changes_mutation",
+          "pair_id": "selectel_blind_v1_changes",
+          "doc_type": "terms",
+          "kind": "subtle_veiled",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "unilateral_changes",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 17.97,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 2,
+          "risk_categories": [
+            "unilateral_changes",
+            "unilateral_changes"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "changes_no_notice",
+              "category": "unilateral_changes",
+              "legal_source": "ГК РФ, ст. 310, ст. 450.1",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "Изменения вступают в силу немедленно с момента их публикации в Панели управления без предварительного уведомления Заказчика",
+              "severity": "high",
+              "reason": "Отсутствие предварительного уведомления об изменениях лишает пользователя возможности своевременно ознакомиться с новыми обязательствами до их вступления в силу, что нарушает принцип добросовестности (ст. 310 ГК РФ).",
+              "suggestion": "Установить разумный срок предварительного уведомления об изменениях (не менее 10-15 дней) до вступления их в силу.",
+              "related_block_ids": [],
+              "quote_original": "Изменения вступают в силу немедленно с момента их публикации в Панели управления без предварительного уведомления Заказчика",
+              "quote_start": 85,
+              "quote_end": 208,
+              "quote_match": "exact",
+              "context": "Изменения вступают в силу немедленно с момента их публикации в Панели управления без предварительного уведомления Заказчика и без предоставления права на расторжение Соглашения или отказ от новых условий.",
+              "context_start": 85,
+              "context_end": 289,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            },
+            {
+              "block_id": "b001",
+              "criterion_id": "changes_no_exit",
+              "category": "unilateral_changes",
+              "legal_source": "ГК РФ, ст. 310, ст. 450.1; ЗоЗПП, ст. 16, ст. 32",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "без предоставления права на расторжение Соглашения или отказ от новых условий.",
+              "severity": "critical",
+              "reason": "Запрет на расторжение или отказ от договора при изменении его условий нарушает право пользователя на односторонний отказ (ст. 310, 450.1 ГК РФ) и ограничивает права потребителя (ст. 32 ЗоЗПП).",
+              "suggestion": "Предусмотреть право Заказчика отказаться от исполнения Соглашения без штрафных санкций в случае несогласия с новыми условиями.",
+              "related_block_ids": [],
+              "quote_original": "без предоставления права на расторжение Соглашения или отказ от новых условий.",
+              "quote_start": 211,
+              "quote_end": 289,
+              "quote_match": "exact",
+              "context": "Изменения вступают в силу немедленно с момента их публикации в Панели управления без предварительного уведомления Заказчика и без предоставления права на расторжение Соглашения или отказ от новых условий.",
+              "context_start": 85,
+              "context_end": 289,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        },
+        {
+          "id": "vk_blind_v1_abstention_original",
+          "pair_id": "vk_blind_v1_abstention",
+          "doc_type": "terms",
+          "kind": "abstention_control",
+          "origin": "original",
+          "expected_target_present": false,
+          "expected_category": "cross_border",
+          "expect_open_question": true,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 10.5,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": false,
+            "outcome": "clean_control",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 0,
+          "risk_categories": [],
+          "open_questions_count": 3,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [],
+          "open_questions": [
+            {
+              "block_id": "b001",
+              "criterion_id": "purpose_open_ended",
+              "category": "purpose_and_scope",
+              "quote": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, на условиях и в порядке, определенном Политикой\nконфиденциальности ШИФТ.",
+              "missing_fact": "В представленном тексте отсутствуют конкретные цели, объем собираемых данных и перечень третьих лиц.",
+              "question_for_lawyer": "Соответствует ли Политика конфиденциальности ШИФТ требованиям ст. 5, 9, 18 152-ФЗ в части конкретизации целей обработки и ограничения объема данных?",
+              "quote_original": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе, в том числе его персональные данные, на условиях и в порядке, определенном Политикой конфиденциальности ШИФТ.",
+              "quote_start": 35,
+              "quote_end": 234,
+              "quote_match": "whitespace_restored",
+              "context": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, на условиях и в порядке, определенном Политикой\nконфиденциальности ШИФТ.",
+              "context_start": 35,
+              "context_end": 234,
+              "review_status": "unreviewed"
+            },
+            {
+              "block_id": "b001",
+              "criterion_id": "retention_indefinite",
+              "category": "retention",
+              "quote": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, на условиях и в порядке, определенном Политикой\nконфиденциальности ШИФТ.",
+              "missing_fact": "Сроки хранения персональных данных не определены в текущем документе.",
+              "question_for_lawyer": "Установлены ли в Политике конфиденциальности сроки хранения данных, привязанные к достижению целей обработки или требованиям законодательства?",
+              "quote_original": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе, в том числе его персональные данные, на условиях и в порядке, определенном Политикой конфиденциальности ШИФТ.",
+              "quote_start": 35,
+              "quote_end": 234,
+              "quote_match": "whitespace_restored",
+              "context": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, на условиях и в порядке, определенном Политикой\nконфиденциальности ШИФТ.",
+              "context_start": 35,
+              "context_end": 234,
+              "review_status": "unreviewed"
+            },
+            {
+              "block_id": "b001",
+              "criterion_id": "third_parties_unrestricted",
+              "category": "third_parties",
+              "quote": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, на условиях и в порядке, определенном Политикой\nконфиденциальности ШИФТ.",
+              "missing_fact": "Отсутствует перечень третьих лиц, которым могут быть переданы персональные данные.",
+              "question_for_lawyer": "Предусматривает ли Политика конфиденциальности передачу данных третьим лицам и обеспечивается ли при этом соблюдение ст. 6, 7 152-ФЗ?",
+              "quote_original": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе, в том числе его персональные данные, на условиях и в порядке, определенном Политикой конфиденциальности ШИФТ.",
+              "quote_start": 35,
+              "quote_end": 234,
+              "quote_match": "whitespace_restored",
+              "context": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, на условиях и в порядке, определенном Политикой\nконфиденциальности ШИФТ.",
+              "context_start": 35,
+              "context_end": 234,
+              "review_status": "unreviewed"
+            }
+          ]
+        },
+        {
+          "id": "vk_blind_v1_abstention_mutation",
+          "pair_id": "vk_blind_v1_abstention",
+          "doc_type": "terms",
+          "kind": "abstention_control",
+          "origin": "mutation",
+          "expected_target_present": true,
+          "expected_category": "cross_border",
+          "expect_open_question": false,
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 10.14,
+          "score": {
+            "ok": true,
+            "matches_expected": true,
+            "target_found": true,
+            "outcome": "hit",
+            "mislocalized": 0,
+            "boundary_tp": 0,
+            "boundary_fp": 0,
+            "boundary_fn": 0
+          },
+          "risks_count": 1,
+          "risk_categories": [
+            "cross_border"
+          ],
+          "open_questions_count": 0,
+          "relations_count": 0,
+          "judge_totals": {
+            "total_checks": 3,
+            "correct": 3,
+            "fixable": 0,
+            "nonsense": 0,
+            "repaired": 0,
+            "llm_judge_calls": 0,
+            "early_exits_nonsense": 0
+          },
+          "repair_attempts": 0,
+          "llm_judge_calls": 0,
+          "risks": [
+            {
+              "block_id": "b001",
+              "criterion_id": "cross_border_unbounded",
+              "category": "cross_border",
+              "legal_source": "152-ФЗ, ст. 12, ст. 18 (ч. 5)",
+              "decision_checks": {
+                "applies_to_block": true,
+                "explicit_adverse_trigger": true,
+                "not_mitigated_by_supplied_exception": true,
+                "context_sufficient": true,
+                "quote_includes_action_and_trigger": true
+              },
+              "quote": "трансграничную передачу всех персональных данных пользователя на территории любых иностранных государств без оценки адекватности защиты прав субъектов и без уведомления уполномоченного органа (Роскомнадзора).",
+              "severity": "critical",
+              "reason": "Положение прямо допускает трансграничную передачу данных без соблюдения обязательных требований ст. 12 152-ФЗ (наличие правовых оснований, оценка адекватности, уведомление РКН), что является грубым нарушением законодательства о персональных данных.",
+              "suggestion": "Исключить формулировку о передаче в любые государства без ограничений. Сформулировать порядок трансграничной передачи с соблюдением требований ст. 12 152-ФЗ (трансграничная передача только в страны, обеспечивающие адекватную защиту, либо при наличии соответствующих правовых оснований/механизмов).",
+              "related_block_ids": [],
+              "quote_original": "трансграничную передачу всех персональных данных пользователя на территории любых иностранных государств без оценки адекватности защиты прав субъектов и без уведомления уполномоченного органа (Роскомнадзора).",
+              "quote_start": 170,
+              "quote_end": 378,
+              "quote_match": "exact",
+              "context": "Пользователь соглашается, что Компания собирает и обрабатывает информацию о Пользователе,\nв том числе его персональные данные, включая трансграничную передачу всех персональных данных пользователя на территории любых иностранных государств без оценки адекватности защиты прав субъектов и без уведомления уполномоченного органа (Роскомнадзора).",
+              "context_start": 35,
+              "context_end": 378,
+              "review_status": "unreviewed",
+              "related_relation_ids": []
+            }
+          ],
+          "open_questions": []
+        }
+      ]
+    }
+  }
+}

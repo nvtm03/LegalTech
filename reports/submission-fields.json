@@ -4,42 +4,58 @@
   "default_model": "google/gemini-3.1-flash-lite",
   "primary_metrics": [
     {
-      "name": "F1 выявления скрытых рисков (unseen_honest_v2)",
+      "name": "F1 выявления скрытых рисков на слепом наборе (blind_holdout_v1)",
       "unit": "%",
-      "value": 94.74,
-      "baseline_checklist": 78.26
+      "value": 100.0,
+      "baseline_checklist": 85.71,
+      "n_cases": 12,
+      "untouched_companies": 5,
+      "caveat": "small_sample_and_full_config_ab; 2/5 extra open_questions on short non-abstention controls"
     },
     {
       "name": "Boundary F1 семантической декомпозиции (gold_segmentation_v1)",
       "unit": "%",
       "value": 71.93,
       "baseline_rule_headings": 62.82,
-      "baseline_rule_sentences": 27.06,
-      "block_type_char_accuracy": 83.51
+      "baseline_split_blocks_sentences_false": 27.06,
+      "block_type_char_accuracy_best_overlap": 83.51,
+      "non_whitespace_preserved_ratio": 1.0
     },
     {
-      "name": "Полнота на полных проблемных документах (bad_full_docs_v1)",
-      "unit": "ratio",
-      "risks_hit": "12/12",
-      "relations_hit": "3/4",
-      "total_contradiction_edges": 7
+      "name": "Полнота выявления межпунктовых противоречий на полных проблемных документах (bad_full_docs_v1)",
+      "unit": "%",
+      "value": 75,
+      "relations_hit_block_pair": "3/4",
+      "relations_hit_strict_quotes": "1/4"
     }
   ],
   "secondary_metrics": {
+    "blind_holdout_v1_specificity_v6": 1.0,
+    "blind_holdout_v1_abstention_v6": "1/1",
+    "blind_holdout_v1_false_open_q": "2/5",
+    "unseen_honest_v2_f1_v6": 94.74,
+    "unseen_honest_v2_f1_checklist": 78.26,
     "unseen_honest_v2_specificity_v6": 0.8889,
     "unseen_honest_v2_abstention_v6": "2/2",
     "unseen_honest_v2_false_open_q": "3/7",
+    "unseen_honest_v2_note": "reused Habr/HSE text slices from v1 and overlapped Habr/Kontur/MTS with realistic_pairs_v2",
+    "bad_full_docs_risks_hit": "12/12",
+    "bad_full_docs_total_risk_flags": 23,
+    "bad_full_docs_total_contradiction_edges": 7,
+    "bad_full_docs_total_relations": 36,
     "clean_full_docs_ok": "5/6",
     "clean_full_docs_relations": 34,
     "clean_full_docs_risks": 10,
     "clean_full_docs_open_questions": 12,
     "clean_corpus_docs": 42,
     "clean_corpus_companies": 22,
+    "clean_corpus_exceeds_120k_limit": ["hh_terms"],
     "competitor_case_a_recall": 0.5,
     "competitor_case_b_recall": 1.0,
     "competitor_case_c_overflags": 0,
     "decision_pilot_binary_f1": 1.0,
-    "decision_pilot_exact_category_precision": 0.25
+    "decision_pilot_exact_category_precision": 0.25,
+    "decision_pilot_false_needs_context": "2/7"
   },
   "access": {
     "primary": "Hosted static demo (sites/legaltech-demo/ -> deploy URL)",

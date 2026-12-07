@@ -1,14 +1,18 @@
 # Project Context (Stage 3 Revision)
 
-- **Ветка:** `stage3-revision` (локальная доработка этапа 3 после оценки `0.5/5` от 13.11.2026).
-- **Методика:** `risk-methodology-v6` (`risk_methodology.py`, `pipeline.py`).
-- **Корпус:** `data/corpus/clean/` — 42 очищенных реальных документа РФ (`16` privacy, `13` terms, `13` consent across `22` компании), `clean_manifest.json` + исправленный 2-колоночный PDF `Timeweb` без HTML-мусора и склейки слов.
+- **Ветка:** `stage3-revision` (локальная доработка этапа 3 после оценки `0.5/5` от 13.11.2026 и доработки по результатам независимого аудита).
+- **Методика:** `risk-methodology-v6` (`risk_methodology.py`, `pipeline.py`, заморожены перед слепым тестом `blind_holdout_v1`).
+- **Корпус:** `data/corpus/clean/` — `42` очищенных реальных документа РФ (`16` privacy, `13` terms, `13` consent от `22` компаний), `clean_manifest.json` + исправленный 2-колоночный PDF `Timeweb` без HTML-мусора и склейки слов. `hh_terms` (`127 945` симв.) превышает текущий лимит `120 000` симв.
 - **Ключевые верифицированные результаты на `google/gemini-3.1-flash-lite`:**
-  - `unseen-honest-v2-ab.json` (18 кейсов по 8 не-dev компаниям, равный бюджет `max_repairs=2`):
+  - `blind-holdout-v1-ab.json` (`12` кейсов / `6` пар по `5` нетронутым компаниям: `kaspersky`, `sbertech`, `selectel`, `twogis`, `vk`; нулевое пересечение с прошлыми наборами):
+    - `risk-methodology-v6`: F1 `1.0` (`100.0%`), Recall `1.0` (`6/6`), Precision `1.0` (`6/6`), Clean Control Specificity `1.0` (`6/6`), `abstention_with_open_question = 1/1`, `false_open_questions_on_non_abstention_controls = 2/5` (`sbertech`, `twogis`).
+    - `checklist`: F1 `0.8571` (`85.71%`), Recall `1.0` (`6/6`), Precision `0.75` (`6/8`), Clean Control Specificity `0.6667` (`4/6`, FP на `selectel` и `vk`), `abstention_with_open_question = 0/1`.
+    - *Оговорка:* малая выборка (`n=12`) и A/B между полными конфигурациями (`checklist` в сегментации без ремонтов и без `open_questions`/Judge).
+  - `unseen-honest-v2-ab.json` (`18` кейсов; `Habr`/`ВШЭ` пересекаются с `v1`, `Habr`/`Контур`/`МТС` есть в `realistic_pairs_v2`):
     - `risk-methodology-v6`: F1 `0.9474` (`94.74%`), Recall `1.0` (`9/9`), Precision `0.90`, Clean Control Specificity `0.8889` (`8/9`), `abstention_with_open_question = 2/2`, `false_open_questions_on_non_abstention_controls = 3/7`.
     - `checklist`: F1 `0.7826` (`78.26%`), Recall `1.0` (`9/9`), Precision `0.6429`, Clean Control Specificity `0.4444` (`4/9`), `abstention_with_open_question = 0/2`.
-  - `bad-full-docs-e2e-v3.json` (4 полных документа с инъекциями): `4/4` ok, `12/12` (`100%`) локализованных рисков, `3/4` (`75%`) целевых противоречий, `7` противоречий суммарно без ложных срабатываний на `ч. 2 ст. 9 152-ФЗ`.
-  - `clean-real-full-docs-e2e-v4.json` (6 чистых полных документов): `5/6` ok (`skillbox_consent`, `cloudru_consent`, `timeweb_cloud_privacy`, `yandex_pay_privacy`, `yandex_terms`), `1/6` error (`cloudru_marketplace_terms` — `Цитата не найдена однозначно.`), `34` связи, `10` рисков, `12` открытых вопросов (`0` сбоев провайдера).
-  - `segmentation-eval-v3.json` (6 документов): `all_lossless = True`, Semantic Boundary F1 `71.93%` (`0.7193`) vs `rule_headings` `62.82%` (`0.6282`), `block_type` char accuracy `83.51%` (`0.8351`).
-  - `competitor-comparison-v2.json`: `legaltech_v6` на 3 одинаковых кейсах — Case A Timeweb PDF `0.5` recall (+ 2 `open_questions` + `exception` без ложного `contradiction`), Case B `1.0` recall (`3/3` + `contradiction` + `dependency`), Case C чистый контроль `0` ложных рисков (`1` `open_question`, `2` `exception`).
-  - `decision-model-pilot-v1.json` (`router/gemini-decision-1`, 8 кейсов): `any_risk_binary_f1 = 1.0`, но `exact_category_only_precision = 0.25` (`1/4`) и `4` ложных вторичных флага — оставлен как R&D-пилот, не включён в прод.
+  - `bad-full-docs-e2e-v3.json` (`4` полных документа с инъекциями): `4/4` ok, `12/12` (`100%`) локализованных рисков (`23` флага всего), `3/4` (`75%`) целевых противоречий по паре блоков (`1/4` строго по префиксам цитат), суммарно `7` рёбер `contradiction` из `36` связей всех типов (снижение с `23` в ранней версии).
+  - `clean-real-full-docs-e2e-v4.json` (`6` чистых полных документов): `5/6` завершены (`skillbox_consent`, `cloudru_consent`, `timeweb_cloud_privacy`, `yandex_pay_privacy`, `yandex_terms`), `1/6` error (`cloudru_marketplace_terms` — «Цитата не найдена однозначно.», локатор внутри `block["text"]` объединяет `not_found` и `ambiguous`), `34` связи, `10` рисков, `12` открытых вопросов.
+  - `segmentation-eval-v3.json` (`6` документов `3.9–28.2 тыс. симв.`): `all_lossless = True` (`100%` непробельного текста; межблочные пробелы `8–28` симв. восстанавливаются по `start/end`), Semantic Boundary F1 `71.93%` vs `rule_headings` `62.82%` vs `split_blocks(sentences=False, max_chars=2500)` `27.06%`, `block_type` char accuracy `83.51%` (по наибольшему перекрытию).
+  - `competitor-comparison-v2.json` и `docs/competitor_audit.md`: сравнение продуктов на `3` кейсах (`yandex_neuro` ошибся в ссылке на `ч. 1` вместо `ч. 5.1 ст. 21 152-ФЗ`; `legaltech_v6` в Case A дал `0.5` recall по 4 целям и пропустил опечатку индекса `1420500`).
+  - `decision-model-pilot-v1.json` (`router/gemini-decision-1`, `8` кейсов): `any_risk_binary_f1 = 1.0`, но `exact_category_only_precision = 0.25` (`1/4`), `4` лишние вторичные категории и `2/7` лишних `needs_context` (на 7 не-abstention кейсах: мутации `VSK` и `Rambler`) — оставлен как R&D-пилот, не включён в прод.

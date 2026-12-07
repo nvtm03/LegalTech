@@ -1,4 +1,6 @@
+import hashlib
 import io
+import json
 from pathlib import Path
 import re
 import tempfile
@@ -149,6 +151,7 @@ class MethodologyV6Tests(unittest.TestCase):
 
         html = build_report()
         self.assertIn("risk-methodology-v6", html)
+        self.assertIn("blind_holdout_v1", html)
         self.assertEqual(re.findall(r"https?://", html), [])
         main_pos = html.index('<main class="wrap">')
         first_block = html[main_pos:main_pos + 320]
@@ -171,6 +174,15 @@ class MethodologyV6Tests(unittest.TestCase):
             r"\bjob_id\b",
             "Google не вернул полный ответ",
             "42 чистых документов",
+            "42 документа полных документа",
+            "из 42 чистых документа",
+            "34 связей",
+            "ложных противоречий",
+            "API-обрывов",
+            "сбоев API",
+            "100% посимвольном покрытии",
+            "охвату опечаток",
+            "юристом-экспертом",
             r"(?<!от )(?<!из )\b22 компаний\b",
             "3 рисков",
             "4 явных пересрабатываний",
@@ -181,6 +193,87 @@ class MethodologyV6Tests(unittest.TestCase):
         known_jsons = {p.name for p in repo_root.rglob("*.json") if "node_modules" not in p.parts and ".git" not in p.parts}
         for ref in set(re.findall(r"[a-zA-Z0-9_.-]+\.json", html)):
             self.assertIn(ref, known_jsons, f"Missing referenced JSON file: {ref}")
+        ann_proto = (repo_root / "docs" / "annotation_protocol.md").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"юрист", ann_proto, flags=re.I), [])
+        comp_audit = (repo_root / "docs" / "competitor_audit.md").read_text(encoding="utf-8")
+        self.assertNotIn("file://", comp_audit)
+        self.assertIn("ч. 5.1 ст. 21", comp_audit)
+
+    def test_blind_holdout_v1_has_zero_overlap_and_exact_source_provenance(self):
+        repo_root = Path(__file__).resolve().parent.parent
+        eval_dir = repo_root / "data" / "evaluation"
+        clean_dir = repo_root / "data" / "corpus" / "clean"
+        blind = json.loads((eval_dir / "blind_holdout_v1.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(len(blind), 12)
+        self.assertEqual(len({c["pair_id"] for c in blind}), 6)
+        self.assertEqual(
+            {c["family_id"] for c in blind},
+            {"kaspersky", "sbertech", "selectel", "twogis", "vk"},
+        )
+        orig_doc_types = [c["doc_type"] for c in blind if c["origin"] == "original"]
+        self.assertEqual(
+            {dt: orig_doc_types.count(dt) for dt in ("consent", "privacy", "terms")},
+            {"consent": 2, "privacy": 2, "terms": 2},
+        )
+
+        blind_sources = set()
+        blind_families = set()
+        blind_norm_originals = set()
+        for case in blind:
+            src_path = clean_dir / f"{case['source_id']}.txt"
+            self.assertTrue(src_path.exists(), f"Missing clean corpus file: {src_path}")
+            src_text = src_path.read_text(encoding="utf-8")
+            self.assertEqual(
+                hashlib.sha256(src_text.encode("utf-8")).hexdigest(),
+                case["source_text_sha256"],
+            )
+            blind_sources.add(case["source_id"])
+            blind_families.add(case["family_id"])
+            if case["origin"] == "original":
+                self.assertIn(case["text"], src_text)
+                blind_norm_originals.add(" ".join(case["text"].split()))
+            else:
+                self.assertGreaterEqual(case["target_start"], 0)
+                self.assertLess(case["target_start"], case["target_end"])
+                self.assertLessEqual(case["target_end"], len(case["text"]))
+
+        other_sources = set()
+        other_families = set()
+        other_norm_texts = set()
+        for fname in (
+            "unseen_honest_v1.json",
+            "unseen_honest_v2.json",
+            "realistic_pairs_v2_specs.json",
+            "heldout_hard_specs.json",
+            "bad_full_docs_v1.json",
+            "gold_segmentation_v1.json",
+        ):
+            payload = json.loads((eval_dir / fname).read_text(encoding="utf-8"))
+            items = payload["docs"] if isinstance(payload, dict) and "docs" in payload else payload
+            for item in items:
+                if item.get("source_id"):
+                    other_sources.add(item["source_id"])
+                if item.get("source_path"):
+                    other_sources.add(Path(item["source_path"]).stem)
+                if item.get("family_id"):
+                    other_families.add(item["family_id"])
+                if item.get("text"):
+                    other_norm_texts.add(" ".join(item["text"].split()))
+
+        self.assertEqual(blind_sources & other_sources, set())
+        self.assertEqual(blind_families & other_families, set())
+        self.assertEqual(blind_norm_originals & other_norm_texts, set())
+
+        res_path = repo_root / "results" / "blind-holdout-v1-ab.json"
+        res_raw = res_path.read_text(encoding="utf-8")
+        for leaked in ("router_job_id", "browser_subagent_id", '"job_id"'):
+            self.assertNotIn(leaked, res_raw)
+        res = json.loads(res_raw)
+        for variant in ("checklist", "risk-methodology-v6"):
+            summary = res["variants"][variant]["summary"]
+            self.assertEqual(summary["completed_ok"], 12)
+            self.assertEqual(summary["errors"], 0)
 
 
 if __name__ == "__main__":

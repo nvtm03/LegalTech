@@ -4,24 +4,25 @@
 
 ## Ключевые возможности (`risk-methodology-v6`)
 
-- **Lossless-декомпозиция:** разбиение документа на типизированные смысловые блоки с сохранением 100% исходного текста и склейкой соседних однотипных блоков на границах батчей (`pipeline.py`).
+- **Lossless-декомпозиция:** разбиение документа на типизированные смысловые блоки с сохранением `100%` непробельного текста (межблочные пробелы `8–28` симв. восстанавливаются по `start/end`) и склейкой соседних однотипных блоков на границах батчей (`pipeline.py`). Лимит одного прохода — `120 000` символов.
 - **Методика `risk-methodology-v6` (`risk_methodology.py`):** 9 правовых критериев, `<decision_tree>` с 5 булевыми проверками до оценки `severity` и вынесением неполного контекста в `open_questions`.
-- **Harness §07 (`Tools → LLM Judge → Fixer`):** детерминированная проверка цитат и ID с обязательным вето на вердикт `LLM Judge` (`JUDGE_SCHEMA["propertyOrdering"] = ["issues", "verdict"]`), до 2 циклов ремонта и ранним выходом по `NONSENSE`.
-- **Гибридный граф связей:** 10 канонических конфликтующих пар типов блоков + LLM-кандидаты (`max_pairs = 8`), исключающие законные оговорки (ч. 1 ст. 6, ч. 2 ст. 9 152-ФЗ → `exception`).
+- **Harness §07 (`Tools → (при ошибках) LLM Judge → Fixer`):** детерминированная проверка цитат и ID; при `0` ошибок `Tools` вердикт `LLM Judge` пропускается, а при ошибках работает с обязательным вето `Tools` (`JUDGE_SCHEMA["propertyOrdering"] = ["issues", "verdict"]`), до `2` циклов ремонта и ранним выходом по `NONSENSE`.
+- **Гибридный граф связей:** на коротких текстах (`<= 11 000` байт, для `gemma <= 3 500`) — единый проход; на длинных — `10` канонических конфликтующих пар типов блоков + LLM-кандидаты (`max_pairs = 8`), исключающие законные оговорки (ч. 1 ст. 6, ч. 2 ст. 9 152-ФЗ → `exception`).
 - **Две ветки интерфейса:**
-  - `frontend/` + `app.py` (FastAPI + SQLite): загрузка `.txt`/`.docx` и поштучный анализ с моделью по умолчанию `gemini-3.1-flash-lite`.
-  - `demo/` и `sites/legaltech-demo/`: статическая клиентская витрина на реальных прогонах `v6` (для быстрого просмотра без API-ключа).
+  - `frontend/` + `app.py` (FastAPI + SQLite): загрузка `.txt`/`.docx`/`.pdf` и поштучный анализ с моделью по умолчанию `gemini-3.1-flash-lite`.
+  - `demo/` и `sites/legaltech-demo/`: статическая клиентская витрина на зафиксированных прогонах `v6` (для быстрого просмотра без API-ключа).
 
 ## Основные измеренные результаты (`google/gemini-3.1-flash-lite`)
 
 | Бенчмарк / Эксперимент | Ключевая метрика | Файл результатов |
 | --- | --- | --- |
-| `unseen-honest-v2-ab` (18 кейсов, 8 не-dev компаний) | `v6` **94.74% F1** (Recall 100%, Spec 88.89%, `2/2` abstention) vs `checklist` 78.26% F1 (Spec 44.44%, `0/2` abstention) | `results/unseen-honest-v2-ab.json` |
-| `bad-full-docs-e2e-v3` (4 полных документа с инъекциями) | **12/12 (100%)** рисков, **3/4 (75%)** целевых противоречий, 7 противоречий всего | `results/bad-full-docs-e2e-v3.json` |
-| `clean-real-full-docs-e2e-v4` (6 чистых полных документов) | **5/6** ok без API-сбоев, **1/6** отказ локализации (`Цитата не найдена однозначно.`), 34 связи, 10 рисков, 12 `open_questions` | `results/clean-real-full-docs-e2e-v4.json` |
-| `segmentation-eval-v3` (6 полных документов) | Lossless 6/6, **71.93%** Semantic Boundary F1 vs 62.82% заголовки, 83.51% `block_type` | `results/segmentation-eval-v3.json` |
-| `competitor-comparison-v2` (3 кейса) | Case A: `0.5` recall (+2 `open_q`, 0 ложных противоречий на ст. 9(2)); Case B: `1.0`; Case C: `0` ложных рисков | `results/competitor-comparison-v2.json` |
-| `decision-model-pilot-v1` (R&D пилот, 8 кейсов) | Binary F1 `1.0`, но точная категория `1/4` (`0.25`) — в прод не включён | `results/decision-model-pilot-v1.json` |
+| `blind-holdout-v1-ab` (12 кейсов, 5 нетронутых компаний, замороженный код) | `v6` **100.0% F1** (Recall 100%, Spec 100.0%, `1/1` abstention, `2/5` лишних `open_q`) vs `checklist` 85.71% F1 (Spec 66.67%, `0/1` abstention) | `results/blind-holdout-v1-ab.json` |
+| `unseen-honest-v2-ab` (18 кейсов; `Habr`/`ВШЭ` пересекаются с `v1`) | `v6` **94.74% F1** (Recall 100%, Spec 88.89%, `2/2` abstention) vs `checklist` 78.26% F1 (Spec 44.44%, `0/2` abstention) | `results/unseen-honest-v2-ab.json` |
+| `bad-full-docs-e2e-v3` (4 полных документа с инъекциями) | **12/12 (100%)** рисков, **3/4 (75%)** противоречий по паре блоков (**1/4** строго по цитатам), `7` рёбер `contradiction` из `36` связей | `results/bad-full-docs-e2e-v3.json` |
+| `clean-real-full-docs-e2e-v4` (6 чистых полных документов) | **5/6** завершены, **1/6** отказ `locate_evidence` (`Цитата не найдена однозначно.`), `34` связи, `10` рисков, `12` `open_questions` | `results/clean-real-full-docs-e2e-v4.json` |
+| `segmentation-eval-v3` (6 полных документов `3.9–28.2 тыс. симв.`) | `100%` непробельного текста (`6/6`), **71.93%** Semantic Boundary F1 vs `62.82%` заголовки vs `27.06%` `split_blocks(sentences=False)`, `83.51%` `block_type` | `results/segmentation-eval-v3.json` |
+| `competitor-comparison-v2` (3 кейса, сравнение продуктов) | Case A: `0.5` recall (4 цели, пропуск `1420500`, `0` ложных противоречий на ст. 9(2)); Case B: `1.0`; Case C: `0` ложных рисков | `results/competitor-comparison-v2.json` |
+| `decision-model-pilot-v1` (R&D пилот, 8 кейсов) | Binary F1 `1.0`, но точная категория `1/4` (`0.25`), `4` лишние категории и `2/7` лишних `needs_context` — в прод не включён | `results/decision-model-pilot-v1.json` |
 
 ## Локальный запуск и проверка
 
