@@ -168,6 +168,8 @@ def build_report() -> str:
     seg_f1 = round(100 * seg_sum.get("macro_semantic_boundary_f1", 0.0), 1)
     rh_f1 = round(100 * seg_sum.get("macro_rule_heading_boundary_f1", 0.0), 1)
     rule_f1 = round(100 * seg_sum.get("macro_rule_boundary_f1", 0.0), 1)
+    seg_diff_head = round(100 * (seg_sum.get("macro_semantic_boundary_f1", 0.0) - seg_sum.get("macro_rule_heading_boundary_f1", 0.0)), 1)
+    seg_diff_rule = round(100 * (seg_sum.get("macro_semantic_boundary_f1", 0.0) - seg_sum.get("macro_rule_boundary_f1", 0.0)), 1)
     bt_acc = round(100 * seg_sum.get("macro_block_type_char_accuracy", 0.0), 1)
 
     bad_rel_hits = bad_sum.get("injected_relations_hits", 0)
@@ -218,12 +220,12 @@ def build_report() -> str:
             "status_rank": 2,
         },
         {
-            "approach": "DOM-очистка корпуса и деколонизация 2-колоночного PDF",
-            "what": f"Пересборка {len(clean_records)} публичных документов РФ через BeautifulSoup + _coalesce_stream_lines для PDF Timeweb Cloud; отказ от базы из 9 фрагментов.",
-            "result": f"{len(clean_records)}/{len(clean_records)} очищенных файлов (1 617–127 945 симв.), {companies_str}, raw-источники не затронуты.",
-            "conclusion": "Устранены HTML-меню/баннеры и склейка колонок PDF; hh_terms (127 945 симв.) превышает лимит пайплайна 120 000 симв.",
-            "status": "ok",
-            "status_rank": 1,
+            "approach": "DOM-очистка корпуса и извлечение PDF (частично)",
+            "what": f"Пересборка {len(clean_records)} публичных документов РФ (BeautifulSoup + сборка потока _coalesce_stream_lines для privacy-PDF Timeweb); отказ от базы из 9 фрагментов.",
+            "result": f"{len(clean_records)}/{len(clean_records)} файлов ({companies_str}), но в табличном 2-колоночном PDF timeweb_cloud_consent (pypdf_layout, 2 725 симв.) строки левой и правой колонок всё ещё чередуются (стр. 20–21, 50–52).",
+            "conclusion": "HTML-мусор и склейка слов privacy-PDF сняты, однако 2-колоночные таблицы в timeweb_cloud_consent.pdf не исправлены; hh_terms (127 945 симв.) > лимита 120 000.",
+            "status": "part",
+            "status_rank": 2,
         },
         {
             "approach": "Семантическая декомпозиция (risk-methodology-v6)",
@@ -236,7 +238,7 @@ def build_report() -> str:
         {
             "approach": "Бейзлайны нарезки (заголовки и размерные абзацы)",
             "what": "Детерминированное разбиение по заголовкам (rule-headings) и абзацам/нумерации до 2 500 симв. (split_blocks, sentences=False) на gold_segmentation_v1.",
-            "result": f"Rule-headings F1 = {rh_f1}% (ниже семантики на {round(seg_f1 - rh_f1, 1)} п.п.), разбиение по абзацам/размеру (sentences=False) = {rule_f1}% (ниже семантики на {round(seg_f1 - rule_f1, 1)} п.п.).",
+            "result": f"Rule-headings F1 = {rh_f1}% (ниже семантики на {seg_diff_head} п.п.), разбиение по абзацам/размеру (sentences=False) = {rule_f1}% (ниже семантики на {seg_diff_rule} п.п.).",
             "conclusion": "Не определяют смысловые типы блоков и проседают на сплошном ненумерованном тексте.",
             "status": "fail",
             "status_rank": 3,
@@ -343,7 +345,7 @@ def build_report() -> str:
         {
             "f": "4. Не делать ставку на софт-обёртку; предложить и согласовать архитектуру ИИ-пайплайна",
             "a": (
-                "Основная логика перенесена в 4-шаговый ИИ-конвейер (очистка и деколонизация PDF -> семантические блоки -> методика v6 с Judge -> граф связей). "
+                "Основная логика перенесена в 4-шаговый ИИ-конвейер (очистка и сборка потока PDF -> семантические блоки -> методика v6 с Judge -> граф связей). "
                 "Все 4 схемы (общая + 3 AI-функции) вынесены на формальное согласование с преподавателем при сдаче этапа."
             ),
             "p": f"Раздел #pipeline в отчёте + 4 Mermaid-схемы в docs/portal_submission_kit.md; {py_tests_count} Python + 3 JS-теста",
@@ -371,9 +373,9 @@ def build_report() -> str:
         {
             "f": "7. Лично изучить рынок и вручную проверить конкурентов (AI Lawyer, Яндекс Нейроюрист)",
             "a": (
-                "Составлен обзор 8 платформ и сравнение пользовательских результатов на 3 кейсах (AI Lawyer и Яндекс Нейроюрист — нейтральный запрос, "
-                "LegalTech v6 — штатный конвейер). Исправлена ссылка Нейроюриста (ч. 5.1 ст. 21 вместо ч. 1). В competitor-comparison-v2.json сохранён "
-                "полный текст ответа AI Lawyer (Case A), резюме/оценки для остальных 5 ответов чатов (без сырых дампов в Git) и все 3 JSON-выхода v6; общего превосходства 3 кейса не показывают."
+                "Составлен обзор 8 платформ и сравнение пользовательских результатов на 3 кейсах. Обновлены эталоны по замечаниям: в Case A показаны обе рубрики "
+                "(исх. 4 цели и согл. 3 жёстких риска по annotation_protocol.md:48, где срок согласия «до отзыва» ≠ retention); в Case C п. 2.3 («либо») признан спорным "
+                "по ч. 3/ч. 10 ст. 12 152-ФЗ. В competitor-comparison-v2.json: 1 полный ответ (AI Lawyer Case A), 5 резюме внешних ответов и 3 JSON v6."
             ),
             "p": "docs/competitor_audit.md и results/competitor-comparison-v2.json",
             "s": "ok",
@@ -419,26 +421,34 @@ def build_report() -> str:
             cb_rub = cb.get("rubric") or {}
             cc_rub = cc.get("rubric") or {}
             ca_missed = ", ".join(ca_rub.get("expected_findings_missed") or []) or "нет"
+            ca_3_pct = round(100 * (ca_rub.get("protocol_aligned_3_hard_targets_recall") or 0))
             comp_rows.append({
                 "sys": sname,
-                "a": f"{round(100*(ca_rub.get('recall') or 0))}% по 4 целям ({_ru_plural(ca.get('risks_count',0), 'риск', 'риска', 'рисков')}, {ca.get('open_questions_count',0)} open_q; пропущены: {ca_missed})",
+                "a": f"{round(100*(ca_rub.get('recall') or 0))}% исх. (4) / {ca_3_pct}% по протоколу (3) + биометрия в open_q ({_ru_plural(ca.get('risks_count',0), 'риск', 'риска', 'рисков')}, пропущено: {ca_missed})",
                 "b": f"{round(100*(cb_rub.get('recall') or 0))}% по 3 целям ({_ru_plural(cb.get('risks_count',0), 'риск', 'риска', 'рисков')} + {_ru_plural(cb.get('relations_count',0), 'связь', 'связи', 'связей')}, b002↔b005)",
-                "c": f"{_ru_plural(cc_rub.get('clean_control_overflags',0), 'ложный риск', 'ложных риска', 'ложных рисков')} ({cc.get('open_questions_count',0)} open_q, {cc.get('relations_count',0)} exception)",
+                "c": f"{_ru_plural(cc_rub.get('clean_control_overflags') or 0, 'ложный риск', 'ложных риска', 'ложных рисков')} на корректных норм.; пропустила спорный п. 2.3 «либо» ст. 12 ({cc.get('open_questions_count',0)} open_q)",
                 "struct": f"Да ({len(ALL_BLOCK_TYPES)} типов block_type + offsets + SVG-граф + JSON)",
             })
         else:
-            ca_missed = ca.get("rubric", {}).get("expected_findings_missed") or []
-            ca_note = "нашёл все 4 цели (в т.ч. индекс 1420500)" if not ca_missed else "пропустил " + ", ".join(ca_missed)
+            ca_rub = ca.get("rubric") or {}
+            cc_rub = cc.get("rubric") or {}
+            ca_missed = ca_rub.get("expected_findings_missed") or []
+            ca_note = "все цели + индекс 1420500" if not ca_missed else "пропустил " + ", ".join(ca_missed)
             ca_cnt = _ru_plural(ca.get("findings_count", 0), "замечание", "замечания", "замечаний")
+            ca_3_pct = round(100 * (ca_rub.get("protocol_aligned_3_hard_targets_recall") or 0))
             cb_cnt = _ru_plural(cb.get("findings_count", 0), "замечание", "замечания", "замечаний")
             cb_note = "противоречие п. 2.2 ↔ 5.1 (не назвал лимит 30 дн.)" if skey == "ai_lawyer" else "противоречия найдены; неточно сослался на ч. 1 вместо ч. 5.1 ст. 21 для 10 р. дн."
-            cc_over = _ru_plural(cc.get("rubric", {}).get("clean_control_overflags", 0), "явное пересрабатывание", "явных пересрабатывания", "явных пересрабатываний")
             cc_tot = _ru_plural(cc.get("findings_count", 0), "замечание", "замечания", "замечаний")
+            if skey == "ai_lawyer":
+                clear_over = cc_rub.get("verifiable_clear_overflags_in_summary", 2)
+                cc_str = f"{clear_over} однозначно спорных в резюме (п. 3.2, 401 ГК) + ст. 12 по п. 2.3 ({cc_tot} всего; полн. текст не сохр.)"
+            else:
+                cc_str = f"0 ложных на контроле + B2C-нюанс п. 4.1 и напряжение п. 2.2/2.3 ({cc_tot} всего)"
             comp_rows.append({
                 "sys": sname,
-                "a": f"{round(100*(ca.get('rubric',{}).get('recall') or 0))}% по 4 целям ({ca_cnt}; {ca_note})",
+                "a": f"{round(100*(ca_rub.get('recall') or 0))}% (4) / {ca_3_pct}% (3) ({ca_cnt}; {ca_note})",
                 "b": f"{round(100*(cb.get('rubric',{}).get('recall') or 0))}% по 3 целям ({cb_cnt}; {cb_note})",
-                "c": f"{cc_over} ({cc_tot} всего)",
+                "c": cc_str,
                 "struct": "Нет (чат-проза" + (" + таблица/Гарант)" if skey == "yandex_neurolegal" else ")"),
             })
 
@@ -914,7 +924,7 @@ $$('#corpus .mbtn').forEach(b=>b.onclick=()=>{
 const ARCH={
   overview:[
     {id:'s1',tag:'ШАГ 1',t:'Очистка и декомпозиция',sub:'frontend->FastAPI | витрина->data.json',ok:'Непроб. текст 100%, сшивка батчей',col:'#F6F4EF',bd:'#E4E0D6',tc:'#7A5208',
-     desc:'Рабочий веб-сервис (frontend -> FastAPI + SQLite) извлекает .txt/.docx/PDF (с деколонизацией Timeweb), статическая витрина sites/legaltech-demo читает встроенный data.json. Декомпозиция делит длинные тексты на батчи, размечает 25 block_type и сшивает соседние однотипные блоки.'},
+     desc:'Рабочий веб-сервис (frontend -> FastAPI + SQLite) извлекает .txt/.docx/PDF (для timeweb_cloud_privacy.pdf восстановлен поток чтения, табличный consent PDF требует доработки), статическая витрина sites/legaltech-demo читает встроенный data.json. Декомпозиция размечает 25 block_type и сшивает однотипные блоки.'},
     {id:'s2',tag:'ШАГ 2',t:'Методика risk-methodology-v6',sub:'9 критериев + decision_checks',ok:'risks[] vs open_questions[]',col:'#FCF3E1',bd:'#E2A12B',tc:'#7A5208',
      desc:'Модель заполняет 5 булевых проверок до выставления severity. Если критерий не подтверждён дословно или зависит от внешнего документа — он переводится в open_questions[].'},
     {id:'s3',tag:'ШАГ 3',t:'Harness §07: Tools → (Judge → Fixer)',sub:'CORRECT=выход | NONSENSE=стоп',ok:'Judge только при FIXABLE',col:'#E6F4F1',bd:'#1F8A7A',tc:'#155F54',
@@ -923,7 +933,7 @@ const ARCH={
      desc:'Короткие документы (<= 11 тыс. байт; 3.5 тыс. для Gemma) проверяются за 1 проход; длинные — через 10 канонических пар + LLM-кандидаты (max_pairs=8). Бракованные рёбра отбрасываются с сохранением валидных.'}
   ],
   seg:[
-    {id:'g1',tag:'ВХОД',t:'Текст + абзацы',sub:'_coalesce_stream_lines()',ok:'Без склейки слов',col:'#F6F4EF',bd:'#E4E0D6',tc:'#7A5208',desc:'Собирает 2-колоночный PDF в единый поток и режет на абзацы до лимита батча (лимит документа: 120 000 симв.).'},
+    {id:'g1',tag:'ВХОД',t:'Текст + абзацы',sub:'_coalesce_stream_lines()',ok:'Поток privacy OK (табл. PDF в Этап 4)',col:'#F6F4EF',bd:'#E4E0D6',tc:'#7A5208',desc:'Собирает разорванные текстовые потоки PDF (timeweb_cloud_privacy.pdf) и режет на абзацы; табличный 2-колоночный timeweb_cloud_consent.pdf пока чередует колонки (лимит: 120 000 симв.).'},
     {id:'g2',tag:'LLM',t:'Разметка границ и типов',sub:'semantic_blocks (25 типов)',ok:'propertyOrdering JSON',col:'#FCF3E1',bd:'#E2A12B',tc:'#7A5208',desc:'Определяет границы смысловых блоков и запрещает отрывать оглавление от основного текста.'},
     {id:'g3',tag:'СШИВКА',t:'Межбатчевый шов',sub:'_merge_adjacent_same_type',ok:'Непробельный текст 100%',col:'#E6F4F1',bd:'#1F8A7A',tc:'#155F54',desc:'Объединяет разорванные на стыках батчей однотипные блоки; межблочные пробелы и переносы восстанавливаются из оригинала по start/end.'},
     {id:'g4',tag:'TOOLS',t:'Инвариант смещений',sub:'start / end проверка',ok:'71.9% Boundary F1',col:'#EBEEF4',bd:'#3D4B63',tc:'#3D4B63',desc:'Проверяет text[start:end] == block.text и при расхождении запускает ремонт границ (0 ремонтов для checklist, до 2 для v6).'}
@@ -1137,7 +1147,7 @@ if(secs[0])setNav(secs[0].id);
   <div class="wrap">
     <div class="eyebrow">PERFORMANCE ENGINEERING (ANTEI × ИТМО) · ЭТАП 3 · ДОРАБОТКА V6</div>
     <h1>Модульный конструктор договоров: корпус (__CLEAN_DOCS__), методика __METHOD_VER__ и доп. контроль v6</h1>
-    <p class="sub">Исследовательский и инженерный отчёт по доработке Этапа 3 (после замечаний от 13.11.2026): DOM-очистка корпуса, деколонизация 2-колоночного PDF, промпты по Harness §01–07, Tools → (при FIXABLE: LLM Judge → Fixer), граф противоречий, доп. прогон на 6 парах корпуса, тест конкурентов и разбор ограничений.</p>
+    <p class="sub">Исследовательский и инженерный отчёт по доработке Этапа 3 (после замечаний от 13.11.2026): DOM-очистка корпуса, восстановление порядка чтения колонок PDF (частично: табличный <code>timeweb_cloud_consent.pdf</code> остаётся с чередованием колонок), промпты по Harness §01–07, Tools → (при FIXABLE: LLM Judge → Fixer), граф противоречий, доп. прогон на 6 парах корпуса, тест конкурентов и честный разбор ограничений.</p>
     <div class="meta">
       <span>Студент: Новиков Тимофей Витальевич</span>
       <span>Сформирован: __STAMP__</span>
@@ -1152,10 +1162,7 @@ if(secs[0])setNav(secs[0].id);
       <div class="stat"><b>__BAD_RISK_HITS__/__BAD_RISK_TOT__ · __BAD_REL_HITS__/__BAD_REL_TOT__</b><span>внесённые риски (из __BAD_ALL_RISKS__ флагов) и связи-пары (строго __BAD_REL_VERB__/__BAD_REL_TOT__)</span></div>
     </div>
     <div class="tldr">
-      <b>TL;DR:</b> <b>Цель доработки</b> — закрыть 8 замечаний от 13.11.2026 (размер корпуса, методика и Harness Guide §01–07, ИИ-архитектура, конкуренты, отказ от опоры на юриста, структура отчёта).
-      <b>Что сработало:</b> собран корпус из __CLEAN_ADJ_GEN__ (__COMPANIES_GEN__); на <b>дополнительных 6 парах <code>blind_holdout_v1</code></b> при замороженном коде (12 кейсов на уже встречавшихся в ранних наборах компаниях СберТех, Selectel, Касперский, 2ГИС, VK) полная конфигурация v6 получила кейсовый <b>__BLIND_F1_V6__% F1</b> (TP=6, FP=0, Sp=__BLIND_SPEC_V6__%) против <b>__BLIND_F1_CHK__%</b> у <code>checklist</code> (FP=2 на Selectel/VK, Sp=__BLIND_SPEC_CHK__%); на наборе <code>unseen_honest_v2</code> — <b>__HON_F1_V6__%</b> vs __HON_F1_CHK__%; декомпозиция на 6 полных документах обошла заголовки (<b>__SEG_F1__%</b> vs __RH_F1__%); в E2E завершены <b>__CLEAN_OK__/__CLEAN_TOT__</b> длинных чистых документов (__CLEAN_RELS_STR__) и <b>4/4</b> проблемных.
-      <b>Что не сработало и границы:</b> все 5 компаний и 6 источников <code>blind_holdout_v1</code> уже использовались ранее (в т.ч. фрагменты СберТеха 118/118, Касперского 400/400 и калиброванного контроля Selectel 240/240), поэтому перенос на brand-new компании не доказан; R&amp;D-пилот <code>gemini-decision-1</code> дал 1/4 (__DEC_EXACT_PCT__%) точных категорий и исключён из UI/API; у v6 __BLIND_FALSE_OQ__ лишних <code>open_questions</code> на <code>blind_v1</code>; на <code>bad_full</code> из __BAD_ALL_RISKS__ флагов размечены лишь 12 инъекций (precision всех 23 не измерен), а строго по цитатам проходит <b>__BAD_REL_VERB__/__BAD_REL_TOT__</b> связей; <code>cloudru_marketplace_terms</code> прерван на <code>locate_evidence</code>; опечатка <code>1420500</code> пропущена в Case A; <code>hh_terms</code> (127 945 симв.) > 120 000 симв.
-      <b>Дальше:</b> согласование 4-шаговой ИИ-схемы, публикация витрины v6, проверка на действительно новых компаниях вне 42 документов, покомпонентная абляция и Этап 4 (валидаторы реквизитов, доработка <code>locate_evidence</code>, редактор блоков).
+      <b>TL;DR:</b> Корпус — <b>__CLEAN_NUM__</b> документа (__COMPANIES_GEN__). На 6 доп. парах (<code>blind_holdout_v1</code>, фикс. код <code>v6</code>) кейсовый F1 = <b>__BLIND_F1_V6__%</b> против <b>__BLIND_F1_CHK__%</b> у <code>checklist</code>; сегментация на 6 полных документах — <b>__SEG_F1__%</b> vs __RH_F1__% заголовков; сквозной прогон — <b>__CLEAN_OK__/__CLEAN_TOT__</b> чистых и <b>4/4</b> проблемных документов. <b>Главные ограничения:</b> все 5 компаний и 6 источников <code>blind_v1</code> встречались в ранних наборах (перенос на новые компании не доказан); в демонстрационном PDF <code>timeweb_cloud_consent</code> строки 2-колоночных таблиц чередуются; <code>cloudru_marketplace_terms</code> прерван на <code>locate_evidence</code>; опечатка <code>1420500</code> пропущена; <code>hh_terms</code> &gt; 120 000 симв.
     </div>
   </div>
 </header>
@@ -1207,9 +1214,9 @@ if(secs[0])setNav(secs[0].id);
 
 <details class="sec" id="market" open>
   <summary><div><div class="stag">Фаза 1 · Рынок и сравнение продуктов</div><h2>2. Анализ конкурентов и тест на 3 стандартизированных кейсах</h2></div><span class="chev"></span></summary>
-  <p class="take"><b>Вывод:</b> сравнение пользовательских результатов показало, что <code>AI Lawyer</code> (100% по 4 целям Case A — единственный поймал опечатку индекса <code>1420500</code>) и <code>Яндекс Нейроюрист</code> (75% по 4 целям) шире покрывают единичные опечатки и внешние подзаконные письма, но не строят блочную структуру и граф связей; у <code>AI Lawyer</code> на контроле Case C зафиксированы 4 явных ложных замечания против 0 у <code>LegalTech v6</code> и Яндекса. Общего превосходства над универсальными чатами эти 3 кейса не показывают.</p>
+  <p class="take"><b>Вывод:</b> по исходной рубрике Case A (4 цели) результаты — <code>AI Lawyer</code> 100%, <code>Яндекс Нейроюрист</code> 75%, <code>LegalTech v6</code> 50%; по согласованному с <code>annotation_protocol.md:48</code> пересчёту (3 бесспорных жёстких риска без приравнивания срока согласия «до отзыва» к <code>retention</code>) — 100% / 67% / 67% (+ биометрия в <code>open_questions</code>). На Case B — 3/3 у всех; на Case C п. 2.3 («либо» по ст. 12 152-ФЗ) признан спорным, и <code>v6</code> эту двусмысленность пропустила. Общего превосходства над чатами эти 3 кейса не показывают; отличие <code>v6</code> — типизированные блоки, оффсеты и граф связей.</p>
   <div id="compTable"></div>
-  <p class="small"><span class="lab fact">Факт</span>Методика теста: оба внешних чат-сервиса получили единый нейтральный промпт без подсказок, а <code>LegalTech v6</code> анализировал те же 3 текста штатным конвейером с известным <code>doc_type</code> (<code>docs/competitor_audit.md</code> и <code>results/competitor-comparison-v2.json</code>). В <code>competitor-comparison-v2.json</code> сохранён полный текст ответа для <code>AI Lawyer (Case A)</code>, структурированные резюме и рубричные оценки для остальных 5 прогонов внешних чатов (сырые дампы браузера и скриншоты не включены в Git, что ограничивает независимую перепроверку этих 5 оценок), а также полные JSON-выходы <code>LegalTech v6</code>. На Case B ответ Нейроюриста содержал неверную ссылку (<code>ч. 1 ст. 21</code> вместо <code>ч. 5.1 ст. 21 152-ФЗ</code> для 10 рабочих дней).</p>
+  <p class="small"><span class="lab fact">Факт</span>Методика теста: внешние чаты получили нейтральный промпт без подсказок, <code>LegalTech v6</code> — штатный конвейер с <code>doc_type</code> (<code>docs/competitor_audit.md</code>, <code>results/competitor-comparison-v2.json</code>). В <code>competitor-comparison-v2.json</code> сохранён полный текст для <code>AI Lawyer (Case A)</code>, резюме/оценки для 5 прогонов чатов (без сырых дампов в Git) и все 3 JSON <code>v6</code>. В Case B у Нейроюриста ссылка <code>ч. 1</code> вместо <code>ч. 5.1 ст. 21 152-ФЗ</code>; в Case C у <code>AI Lawyer</code> по резюме однозначно спорны 2 из 8 замечаний (п. 3.2 и п. 4 ст. 401 ГК), тогда как замечание по ст. 12 опирается на спорную формулировку п. 2.3.</p>
   <p class="small muted"><span class="lab interp">Интерпретация</span>Преимущество LegalTech на данном этапе — не превосходство в общих юридических знаниях (данных для такого вывода недостаточно), а машиночитаемые типы блоков, точные координаты фрагментов и граф перекрёстных зависимостей.</p>
 </details>
 
@@ -1251,7 +1258,7 @@ if(secs[0])setNav(secs[0].id);
     <div class="ice-sub">
       <h4>Ниже ватерлинии (инженерная база)</h4>
       <ul class="small" style="margin:6px 0 0">
-        <li>Пересборка __CLEAN_ADJ_GEN__ через DOM-очистку + stream-деколонизация 2-колоночного PDF Timeweb.</li>
+        <li>Пересборка __CLEAN_ADJ_GEN__ через DOM-очистку + сборка потока для <code>timeweb_cloud_privacy.pdf</code> (табличный 2-col PDF <code>timeweb_cloud_consent</code> пока чередует колонки и отмечен как открытый дефект).</li>
         <li>Удаление спойлеров из <code>RELATION_SYSTEM</code> и примеров; дополнительный прогон <code>blind_holdout_v1</code> без единой правки <code>risk_methodology.py</code> и <code>pipeline.py</code>.</li>
         <li>Реализация <code>tools_veto</code>, раннего выхода <code>NONSENSE</code>, карантина плохих рёбер в графе и честное исключение R&amp;D <code>gemini-decision-1</code> (1/4 точных категорий) из UI/API.</li>
       </ul>
@@ -1342,9 +1349,9 @@ if(secs[0])setNav(secs[0].id);
     </div>
     <div class="card">
       <div class="bar" style="background:var(--red)"></div>
-      <h4>3. Отказ на <code>cloudru_marketplace_terms</code> и пропуск <code>1420500</code></h4>
-      <p class="small"><span class="lab fact">Факт</span>Функция <code>locate_evidence</code> (которая уже ищет внутри <code>block["text"]</code>) на <code>pdf_extracted</code> выдаёт общую ошибку <code>Цитата не найдена однозначно.</code> как при ≥2 совпадениях, так и при 0 совпадений после сжатия пробелов; диагностический фрагмент не сохраняется. В Case A LLM также пропустила 7-значный индекс <code>1420500</code>.</p>
-      <p class="small" style="margin:0"><b>Вывод:</b> в Этапе 4 разделяем коды ошибок <code>not_found</code> / <code>ambiguous</code> и выносим проверки индексов/ИНН/ОГРН в Python-валидатор.</p>
+      <h4>3. Чередование колонок <code>timeweb_cloud_consent.pdf</code>, отказ <code>cloudru_marketplace_terms</code> и пропуск <code>1420500</code></h4>
+      <p class="small"><span class="lab fact">Факт</span>В демонстрационном 2-колоночном PDF <code>timeweb_cloud_consent.pdf</code> (<code>pypdf_layout</code>) строки левой и правой колонок всё ещё чередуются (строки 20–21 и 50–52: <i>«Как отозвать согласие на Направить в адрес…»</i>). Кроме того, <code>locate_evidence</code> (внутри <code>block["text"]</code>) на <code>cloudru_marketplace_terms</code> объединяет <code>not_found</code> и <code>ambiguous</code>, а LLM пропустила индекс <code>1420500</code> (Case A) и <code>«либо»</code> в п. 2.3 (Case C).</p>
+      <p class="small" style="margin:0"><b>Вывод:</b> в Этапе 4 переходим на координатное чтение 2-колоночных PDF (с обновлением смещений), разделяем коды <code>locate_evidence</code> и добавляем Python-валидаторы реквизитов.</p>
     </div>
     <div class="card">
       <div class="bar" style="background:var(--red)"></div>
@@ -1369,7 +1376,7 @@ if(secs[0])setNav(secs[0].id);
   <p class="take"><b>Вывод:</b> 6 проверяемых задач, закрывающих все обнаруженные дыры перед запуском модульного конструктора.</p>
   <ul class="chklist">
     <li><input type="checkbox" aria-label="Шаг 1"><div><b>1. Согласовать 4-шаговую архитектуру ИИ-пайплайна с преподавателем.</b><br><span class="small muted"><b>Как:</b> передать схемы из раздела 4 и 4 Mermaid-диаграммы на ревью при сдаче этапа. <b>Почему:</b> пункт прямо запрошен в отзыве от 13.11 перед реализацией генерации и замены блоков.</span></div></li>
-    <li><input type="checkbox" aria-label="Шаг 2"><div><b>2. Разделить диагностику <code>locate_evidence</code> (<code>not_found</code> vs <code>ambiguous</code>) и починить <code>cloudru_marketplace_terms</code>.</b><br><span class="small muted"><b>Как:</b> внутри существующего поиска по <code>block["text"]</code> выдавать отдельные коды и логировать проблемный блок + цитату, а затем донастроить PDF-нормализацию. <b>Почему:</b> сейчас единое сообщение «Цитата не найдена однозначно» скрывает причину отказа на длинной оферте.</span></div></li>
+    <li><input type="checkbox" aria-label="Шаг 2"><div><b>2. Исправить порядок чтения 2-колоночных PDF, разделить <code>locate_evidence</code> (<code>not_found</code> vs <code>ambiguous</code>) и починить <code>cloudru_marketplace_terms</code>.</b><br><span class="small muted"><b>Как:</b> внедрить координатное извлечение колонок PDF (для табличных согласий уровня <code>timeweb_cloud_consent</code>) с пересчётом зависимых оффсетов и разделением кодов <code>not_found</code> / <code>ambiguous</code> внутри <code>block["text"]</code>. <b>Почему:</b> закроет чередование строк в <code>timeweb_cloud_consent.pdf</code> и отказ на длинной оферте.</span></div></li>
     <li><input type="checkbox" aria-label="Шаг 3"><div><b>3. Добавить детерминированные Python-валидаторы реквизитов, сроков и межблочной реконструкции.</b><br><span class="small muted"><b>Как:</b> реализовать проверки 6-значного индекса, 10/12-значного ИНН, 13-значного ОГРН, сроков 10/30 дней (ч. 5 и ч. 5.1 ст. 21 152-ФЗ) + тест точного восстановления строки по координатам <code>start/end</code>. <b>Почему:</b> закроет пропуск <code>1420500</code> (Case A) и гарантирует посимвольный экспорт в конструкторе.</span></div></li>
     <li><input type="checkbox" aria-label="Шаг 4"><div><b>4. Проверить перенос на действительно новых компаниях (вне корпуса 42 документов), провести абляцию <code>v6</code> и снизить лишние <code>open_questions</code>.</b><br><span class="small muted"><b>Как:</b> собрать выборку ≥30–40 кейсов из компаний, которых не было ни в одном прежнем наборе; отдельно замерить вклад <code>decision_checks</code>, <code>Judge</code> и <code>max_repairs</code>; откалибровать <code>open_questions</code> (сейчас __BLIND_FALSE_OQ__ на <code>blind_v1</code> и 3/7 на <code>unseen_v2</code>). <b>Почему:</b> закроет перекрытие источников и отделит вклад каждого модуля.</span></div></li>
     <li><input type="checkbox" aria-label="Шаг 5"><div><b>5. Поддержка документов >120 000 симв., параллелизация графа и полная разметка рёбер.</b><br><span class="small muted"><b>Как:</b> добавить секционное чанкование для 120К+ документов (<code>hh_terms</code>), распараллелить <code>review_relations</code> и полностью разметить истинность всех рёбер графа. <b>Почему:</b> позволит замерять не только полноту (3/4), но и точность (Precision) графа.</span></div></li>

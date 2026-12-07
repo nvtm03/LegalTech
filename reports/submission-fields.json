@@ -53,9 +53,12 @@
     "clean_corpus_docs": 42,
     "clean_corpus_companies": 22,
     "clean_corpus_exceeds_120k_limit": ["hh_terms"],
+    "pdf_two_column_table_interleaving_open_defect": "timeweb_cloud_consent.pdf",
     "competitor_case_a_recall": 0.5,
+    "competitor_case_a_protocol_aligned_recall": 0.6667,
     "competitor_case_b_recall": 1.0,
     "competitor_case_c_overflags": 0,
+    "competitor_case_c_clause_2_3_disputed": true,
     "decision_pilot_binary_f1": 1.0,
     "decision_pilot_exact_category_precision": 0.25,
     "decision_pilot_false_needs_context": "2/7"

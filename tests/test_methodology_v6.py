@@ -189,12 +189,20 @@ class MethodologyV6Tests(unittest.TestCase):
             r"0 в unseen_v2",
             r"в unseen_v2 — 0",
             r"полные ответы и оценки сохранены",
+            r"деколонизац",
+            r"44\.8 п\.п\.",
+            r"клик по ребру",
+            r"склейка колонок PDF",
             r"(?<!от )(?<!из )\b22 компаний\b",
             "3 рисков",
             "4 явных пересрабатываний",
             "32 кейсов",
         ):
             self.assertEqual(re.findall(forbidden, html), [], f"Unexpected token in HTML: {forbidden}")
+        tldr_match = re.search(r'<div class="tldr">(.*?)</div>', html, re.S)
+        self.assertIsNotNone(tldr_match)
+        tldr_words = re.sub(r"<[^>]+>", " ", tldr_match.group(1)).split()
+        self.assertLessEqual(len(tldr_words), 120, f"TL;DR too long: {len(tldr_words)} words")
         repo_root = Path(__file__).resolve().parent.parent
         ignored_dirs = {"node_modules", ".git", ".venv", "derived", "raw", "runtime", "private", "sites", "site-materials"}
         known_jsons = {p.name for p in repo_root.rglob("*.json") if not (ignored_dirs & set(p.relative_to(repo_root).parts))}
@@ -202,6 +210,13 @@ class MethodologyV6Tests(unittest.TestCase):
             self.assertIn(ref, known_jsons, f"Missing referenced JSON file: {ref}")
         ann_proto = (repo_root / "docs" / "annotation_protocol.md").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"юрист", ann_proto, flags=re.I), [])
+        self.assertIn("Оговорка фактического состояния Этапа 3", ann_proto)
+        comp_cases = json.loads((repo_root / "data" / "evaluation" / "competitor_benchmark_cases_v2.json").read_text(encoding="utf-8"))
+        case_a = next(c for c in comp_cases["cases"] if c["case_id"] == "case_a_timeweb_consent")
+        case_a_bio = next(f for f in case_a["expected_findings"] if f["id"] == "indefinite_term_with_biometrics")
+        self.assertNotEqual(case_a_bio["category"], "retention")
+        case_c = next(c for c in comp_cases["cases"] if c["case_id"] == "case_c_clean_control")
+        self.assertNotEqual(case_c["expected_verdict"], "clean")
         comp_audit = (repo_root / "docs" / "competitor_audit.md").read_text(encoding="utf-8")
         self.assertNotIn("file://", comp_audit)
         self.assertIn("ч. 5.1 ст. 21", comp_audit)
@@ -209,6 +224,8 @@ class MethodologyV6Tests(unittest.TestCase):
         self.assertNotIn("/Users/", comp_res)
         kit = (repo_root / "docs" / "portal_submission_kit.md").read_text(encoding="utf-8")
         self.assertNotIn("Judge -->|CORRECT| Out", kit)
+        for bad_kit_phrase in ("деколонизац", "клик по ребру", "ребро в графе", "исправленный 2-колоночный PDF"):
+            self.assertNotIn(bad_kit_phrase, kit)
         for mermaid in re.findall(r"```mermaid\n(.*?)```", kit, re.S):
             self.assertNotIn("&", mermaid)
 
