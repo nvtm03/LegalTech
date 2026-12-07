@@ -197,7 +197,7 @@ class MethodologyV6Tests(unittest.TestCase):
             self.assertEqual(re.findall(forbidden, html), [], f"Unexpected token in HTML: {forbidden}")
         repo_root = Path(__file__).resolve().parent.parent
         ignored_dirs = {"node_modules", ".git", ".venv", "derived", "raw", "runtime", "private", "sites", "site-materials"}
-        known_jsons = {p.name for p in repo_root.rglob("*.json") if not (ignored_dirs & set(p.parts))}
+        known_jsons = {p.name for p in repo_root.rglob("*.json") if not (ignored_dirs & set(p.relative_to(repo_root).parts))}
         for ref in set(re.findall(r"[a-zA-Z0-9_.-]+\.json", html)):
             self.assertIn(ref, known_jsons, f"Missing referenced JSON file: {ref}")
         ann_proto = (repo_root / "docs" / "annotation_protocol.md").read_text(encoding="utf-8")
