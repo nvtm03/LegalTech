@@ -278,7 +278,7 @@ def build_report() -> str:
         {
             "approach": "Сравнение продуктов с конкурентами (3 стандартизированных кейса)",
             "what": "AI Lawyer и Яндекс Нейроюрист получили единый нейтральный промпт, LegalTech v6 — штатный конвейер с известным doc_type (сравнение пользовательских результатов).",
-            "result": "Case A (4 цели): AI Lawyer 100%, Нейроюрист 75%, LegalTech 50%; Case B: все 3/3; Case C: LegalTech и Нейроюрист 0 явных ложных флагов, AI Lawyer 4/8.",
+            "result": "Case A (исх. 4 / согл. 3): AI Lawyer 100%/100%, Нейроюрист 75%/67%, LegalTech 50%/67% (+ биометрия в open_q); Case B: все 3/3; Case C: п. 2.3 («либо» ст. 12) спорен и пропущен v6, у AI Lawyer 2 однозначно спорных из 8 в резюме.",
             "conclusion": "У LegalTech уникальная блочная структура и граф, но опечатку индекса 1420500 поймал только AI Lawyer; у Нейроюриста исправлена ссылка на ч. 5.1 ст. 21.",
             "status": "part",
             "status_rank": 2,
@@ -287,7 +287,7 @@ def build_report() -> str:
             "approach": "Матрица 7 моделей (model-comparison-v5)",
             "what": "8 коротких кейсов (segmentation='paragraphs', check_relations=False) + полный bad_skillbox_consent на Gemini 3.1–3.8, 4-Hydrogen и Gemma 4 31B.",
             "result": "7/7 набрали 100% на 8-кейсовом срезе (выборка насыщена); на полном тексте разброс связей от 0 (3.5/3.6) до 14 (3.1), время 189–1 686 с.",
-            "conclusion": "Срез не различает модели и не проверяет полный конвейер; для прогона по умолчанию оставлена самая быстрая и стабильная по графу gemini-3.1-flash-lite.",
+            "conclusion": "Срез не различает модели и не проверяет полный конвейер; для прогона по умолчанию выбрана самая быстрая модель с ненулевым графом в одиночном прогоне — gemini-3.1-flash-lite (стабильность требует серии повторов в Этапе 4).",
             "status": "part",
             "status_rank": 2,
         },
@@ -417,27 +417,48 @@ def build_report() -> str:
         cb = cases_d.get("case_b_subtle_contradiction", {})
         cc = cases_d.get("case_c_clean_control", {})
         if skey == own_key:
-            ca_rub = ca.get("rubric") or {}
-            cb_rub = cb.get("rubric") or {}
-            cc_rub = cc.get("rubric") or {}
-            ca_missed = ", ".join(ca_rub.get("expected_findings_missed") or []) or "нет"
-            ca_3_pct = round(100 * (ca_rub.get("protocol_aligned_3_hard_targets_recall") or 0))
+            ca_rub = ca.get("rubric")
+            cb_rub = cb.get("rubric")
+            cc_rub = cc.get("rubric")
+            if isinstance(ca_rub, dict) and ca_rub.get("recall") is not None:
+                ca_missed = ", ".join(ca_rub.get("expected_findings_missed") or []) or "нет"
+                ca_3_pct = round(100 * (ca_rub.get("protocol_aligned_3_hard_targets_recall") or 0))
+                a_str = f"{round(100*ca_rub['recall'])}% исх. (4) / {ca_3_pct}% по протоколу (3) + биометрия в open_q ({_ru_plural(ca.get('risks_count',0), 'риск', 'риска', 'рисков')}, пропущено: {ca_missed})"
+            else:
+                a_str = "не оценено (ответ обновился, нужна ручная разметка)"
+            if isinstance(cb_rub, dict) and cb_rub.get("recall") is not None:
+                b_str = f"{round(100*cb_rub['recall'])}% по 3 целям ({_ru_plural(cb.get('risks_count',0), 'риск', 'риска', 'рисков')} + {_ru_plural(cb.get('relations_count',0), 'связь', 'связи', 'связей')}, b002↔b005)"
+            else:
+                b_str = "не оценено (ответ обновился, нужна ручная разметка)"
+            if isinstance(cc_rub, dict) and "clean_control_overflags" in cc_rub:
+                c_str = f"{_ru_plural(cc_rub.get('clean_control_overflags') or 0, 'ложный риск', 'ложных риска', 'ложных рисков')} на корректных норм.; пропустила спорный п. 2.3 «либо» ст. 12 ({cc.get('open_questions_count',0)} open_q)"
+            else:
+                c_str = "не оценено (ответ обновился, нужна ручная разметка)"
             comp_rows.append({
                 "sys": sname,
-                "a": f"{round(100*(ca_rub.get('recall') or 0))}% исх. (4) / {ca_3_pct}% по протоколу (3) + биометрия в open_q ({_ru_plural(ca.get('risks_count',0), 'риск', 'риска', 'рисков')}, пропущено: {ca_missed})",
-                "b": f"{round(100*(cb_rub.get('recall') or 0))}% по 3 целям ({_ru_plural(cb.get('risks_count',0), 'риск', 'риска', 'рисков')} + {_ru_plural(cb.get('relations_count',0), 'связь', 'связи', 'связей')}, b002↔b005)",
-                "c": f"{_ru_plural(cc_rub.get('clean_control_overflags') or 0, 'ложный риск', 'ложных риска', 'ложных рисков')} на корректных норм.; пропустила спорный п. 2.3 «либо» ст. 12 ({cc.get('open_questions_count',0)} open_q)",
+                "a": a_str,
+                "b": b_str,
+                "c": c_str,
                 "struct": f"Да ({len(ALL_BLOCK_TYPES)} типов block_type + offsets + SVG-граф + JSON)",
             })
         else:
             ca_rub = ca.get("rubric") or {}
+            cb_rub = cb.get("rubric") or {}
             cc_rub = cc.get("rubric") or {}
-            ca_missed = ca_rub.get("expected_findings_missed") or []
-            ca_note = "все цели + индекс 1420500" if not ca_missed else "пропустил " + ", ".join(ca_missed)
-            ca_cnt = _ru_plural(ca.get("findings_count", 0), "замечание", "замечания", "замечаний")
-            ca_3_pct = round(100 * (ca_rub.get("protocol_aligned_3_hard_targets_recall") or 0))
-            cb_cnt = _ru_plural(cb.get("findings_count", 0), "замечание", "замечания", "замечаний")
-            cb_note = "противоречие п. 2.2 ↔ 5.1 (не назвал лимит 30 дн.)" if skey == "ai_lawyer" else "противоречия найдены; неточно сослался на ч. 1 вместо ч. 5.1 ст. 21 для 10 р. дн."
+            if ca_rub.get("recall") is None:
+                a_ext = "не оценено"
+            else:
+                ca_missed = ca_rub.get("expected_findings_missed") or []
+                ca_note = "все цели + индекс 1420500" if not ca_missed else "пропустил " + ", ".join(ca_missed)
+                ca_cnt = _ru_plural(ca.get("findings_count", 0), "замечание", "замечания", "замечаний")
+                ca_3_pct = round(100 * (ca_rub.get("protocol_aligned_3_hard_targets_recall") or 0))
+                a_ext = f"{round(100*ca_rub['recall'])}% (4) / {ca_3_pct}% (3) ({ca_cnt}; {ca_note})"
+            if cb_rub.get("recall") is None:
+                b_ext = "не оценено"
+            else:
+                cb_cnt = _ru_plural(cb.get("findings_count", 0), "замечание", "замечания", "замечаний")
+                cb_note = "противоречие п. 2.2 ↔ 5.1 (не назвал лимит 30 дн.)" if skey == "ai_lawyer" else "противоречия найдены; неточно сослался на ч. 1 вместо ч. 5.1 ст. 21 для 10 р. дн."
+                b_ext = f"{round(100*cb_rub['recall'])}% по 3 целям ({cb_cnt}; {cb_note})"
             cc_tot = _ru_plural(cc.get("findings_count", 0), "замечание", "замечания", "замечаний")
             if skey == "ai_lawyer":
                 clear_over = cc_rub.get("verifiable_clear_overflags_in_summary", 2)
@@ -446,8 +467,8 @@ def build_report() -> str:
                 cc_str = f"0 ложных на контроле + B2C-нюанс п. 4.1 и напряжение п. 2.2/2.3 ({cc_tot} всего)"
             comp_rows.append({
                 "sys": sname,
-                "a": f"{round(100*(ca_rub.get('recall') or 0))}% (4) / {ca_3_pct}% (3) ({ca_cnt}; {ca_note})",
-                "b": f"{round(100*(cb.get('rubric',{}).get('recall') or 0))}% по 3 целям ({cb_cnt}; {cb_note})",
+                "a": a_ext,
+                "b": b_ext,
                 "c": cc_str,
                 "struct": "Нет (чат-проза" + (" + таблица/Гарант)" if skey == "yandex_neurolegal" else ")"),
             })
@@ -929,8 +950,8 @@ const ARCH={
      desc:'Модель заполняет 5 булевых проверок до выставления severity. Если критерий не подтверждён дословно или зависит от внешнего документа — он переводится в open_questions[].'},
     {id:'s3',tag:'ШАГ 3',t:'Harness §07: Tools → (Judge → Fixer)',sub:'CORRECT=выход | NONSENSE=стоп',ok:'Judge только при FIXABLE',col:'#E6F4F1',bd:'#1F8A7A',tc:'#155F54',
      desc:'Tools=CORRECT (0 ошибок) принимается сразу; Tools=NONSENSE завершает этап до Judge; только при FIXABLE запускается LLM Judge (где CORRECT при активных ошибках Tools принудительно даёт tools_veto -> FIXABLE -> Fixer).'},
-    {id:'s4',tag:'ШАГ 4',t:'Гибридный граф связей',sub:'<=11К байт сразу | иначе 10 пар',ok:'ст. 6 / ч. 2 ст. 9 -> exception',col:'#EBEEF4',bd:'#3D4B63',tc:'#3D4B63',
-     desc:'Короткие документы (<= 11 тыс. байт; 3.5 тыс. для Gemma) проверяются за 1 проход; длинные — через 10 канонических пар + LLM-кандидаты (max_pairs=8). Бракованные рёбра отбрасываются с сохранением валидных.'}
+    {id:'s4',tag:'ШАГ 4',t:'Гибридный граф связей',sub:'JSON блоков<=11К байт | 10 пар',ok:'ст. 6 / ч. 2 ст. 9 -> exception',col:'#EBEEF4',bd:'#3D4B63',tc:'#3D4B63',
+     desc:'Если UTF-8 размер сериализованного JSON массива blocks (с метаданными) <= 11 000 байт (3 500 для Gemma) — 1 проход целиком; иначе 10 канонических пар + LLM-кандидаты (max_pairs=8). Бракованные рёбра отбрасываются с сохранением валидных.'}
   ],
   seg:[
     {id:'g1',tag:'ВХОД',t:'Текст + абзацы',sub:'_coalesce_stream_lines()',ok:'Поток privacy OK (табл. PDF в Этап 4)',col:'#F6F4EF',bd:'#E4E0D6',tc:'#7A5208',desc:'Собирает разорванные текстовые потоки PDF (timeweb_cloud_privacy.pdf) и режет на абзацы; табличный 2-колоночный timeweb_cloud_consent.pdf пока чередует колонки (лимит: 120 000 симв.).'},
@@ -945,7 +966,7 @@ const ARCH={
     {id:'r4',tag:'FIXER',t:'Точечное исправление',sub:'max_repairs = 2',ok:'Только проблемные поля',col:'#EBEEF4',bd:'#3D4B63',tc:'#3D4B63',desc:'Чинит конкретные issues от Judge и переводит недоказанные гипотезы в open_questions.'}
   ],
   rels:[
-    {id:'l1',tag:'ВЕТВЛЕНИЕ',t:'Короткие (1 шаг) vs Длинные',sub:'<=11К байт: без префильтра',ok:'Длинные: 10 пар + LLM (<=8)',col:'#F6F4EF',bd:'#E4E0D6',tc:'#7A5208',desc:'Документы <= 11 тыс. байт (3.5 тыс. для Gemma) проходят целиком за 1 вызов; длинные — через 10 канонических пар + LLM-отбор (max_pairs=8).'},
+    {id:'l1',tag:'ВЕТВЛЕНИЕ',t:'1 шаг vs 10 пар + LLM',sub:'JSON blocks <= 11К байт',ok:'Иначе: 10 пар + LLM (<=8)',col:'#F6F4EF',bd:'#E4E0D6',tc:'#7A5208',desc:'Если сериализованный JSON массива blocks с метаданными (UTF-8) <= 11 000 байт (3 500 для Gemma) — весь граф за 1 вызов; иначе 10 канонических пар + LLM-отбор (max_pairs=8).'},
     {id:'l2',tag:'СВЕРКА',t:'RELATION_SYSTEM',sub:'contradiction/exception/dep',ok:'Правило ст. 6 и 9(2) 152-ФЗ',col:'#FCF3E1',bd:'#E2A12B',tc:'#7A5208',desc:'Отделяет прямое нарушение гарантии от законного исключения (exception) и перекрёстной ссылки (dependency).'},
     {id:'l3',tag:'КАРАНТИН',t:'GROUNDING & дубли',sub:'_validate_relation_edges',ok:'Отсев плохих с сохр. прочих',col:'#E6F4F1',bd:'#1F8A7A',tc:'#155F54',desc:'Некорректные или дублирующие рёбра отбрасываются в карантин при сохранении остальных валидных связей.'},
     {id:'l4',tag:'ВЫХОД',t:'Граф связей (JSON)',sub:'UI-подсветка и переходы',ok:'7 contradiction из 36 связей',col:'#EBEEF4',bd:'#3D4B63',tc:'#3D4B63',desc:'На bad_full число рёбер contradiction снизилось с 23 до 7 (−70%; всего связей всех типов — 36).'}
@@ -1355,7 +1376,7 @@ if(secs[0])setNav(secs[0].id);
     </div>
     <div class="card">
       <div class="bar" style="background:var(--red)"></div>
-      <h4>4. Шум старого префильтра графа и насыщенный срез моделей</h4>
+      <h4>4. Большое число рёбер старого префильтра графа и насыщенный срез моделей</h4>
       <p class="small"><span class="lab fact">Факт</span>Матрица из 21 пары выдавала 23 ребра <code>contradiction</code> (сокращено до 7, всего связей 36; истинность всех 7 рёбер не размечена). Срез 8 кейсов для 7 моделей (без графа) дал потолок 100.0% у всех участников.</p>
       <p class="small" style="margin:0"><b>Вывод:</b> в Этапе 4 необходимы единый многодокументный граф-бенчмарк с полной разметкой рёбер и отбор моделей на длинных текстах.</p>
     </div>

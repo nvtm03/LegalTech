@@ -338,25 +338,26 @@ def _locate_block_id(needle: str, doc_text: str, blocks: list[dict]) -> str | No
 
 
 def _match_relation(rel: dict, expected: dict, doc_text: str = "", blocks: list[dict] | None = None) -> dict:
-    combined = (rel.get("left_quote", "") + " " + rel.get("right_quote", "")).lower()
+    expected_kind = expected.get("kind") or expected.get("relation_type") or "contradiction"
+    kind_ok = rel.get("kind") == expected_kind
+    lq = (rel.get("left_quote") or "").lower()
+    rq = (rel.get("right_quote") or "").lower()
+    combined = (lq + " " + rq).strip()
     l_prefix = expected["left_needle"].lower()[:25]
     r_prefix = expected["right_needle"].lower()[:25]
-    l_ok = l_prefix in combined
-    r_ok = r_prefix in combined
-    verbatim_hit = l_ok and r_ok
+    same_order = (l_prefix in lq) and (r_prefix in rq)
+    swapped_order = (l_prefix in rq) and (r_prefix in lq)
+    verbatim_hit = kind_ok and (same_order or swapped_order)
     block_pair_hit = False
     if blocks and doc_text:
-        expected_kind = expected.get("kind") or expected.get("relation_type") or "contradiction"
         lb = _locate_block_id(expected["left_needle"], doc_text, blocks)
         rb = _locate_block_id(expected["right_needle"], doc_text, blocks)
         exp_low = (rel.get("explanation") or "").lower()
         duplicate_note = ("дублиру" in exp_low) or ("подтвержда" in exp_low and "противореч" not in exp_low)
-        lq = (rel.get("left_quote") or "").lower()
-        rq = (rel.get("right_quote") or "").lower()
         not_same_side = (lq[:40] != rq[:40]) and (
             expected["left_needle"].lower()[:20] in combined or expected["right_needle"].lower()[:20] in combined
         )
-        if lb and rb and rel.get("kind") == expected_kind and not duplicate_note and not_same_side:
+        if lb and rb and kind_ok and not duplicate_note and not_same_side:
             block_pair_hit = {rel.get("left_id"), rel.get("right_id")} == {lb, rb}
     return {
         "verbatim_hit": verbatim_hit,
@@ -473,10 +474,20 @@ def run_bad_full_docs_e2e(provider: str, model: str):
     print("Saved results/bad-full-docs-e2e-v3.json:", summary)
 
 
+def _competitor_output_fingerprint(case_obj: dict) -> str:
+    payload = {
+        "risks": case_obj.get("risks", []),
+        "open_questions": case_obj.get("open_questions", []),
+        "relations": case_obj.get("relations", []),
+    }
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
 def run_competitor_v6_cases(provider: str, model: str):
     comp_path = ROOT / "results/competitor-comparison-v2.json"
     cases_data = json.loads((ROOT / "data/evaluation/competitor_benchmark_cases_v2.json").read_text(encoding="utf-8"))
     comp = json.loads(comp_path.read_text(encoding="utf-8"))
+    prev_cases = (comp.get("systems", {}).get("legaltech_v6") or {}).get("cases", {})
     v6_cases = {}
     for c in cases_data["cases"]:
         t0 = time.monotonic()
@@ -493,7 +504,7 @@ def run_competitor_v6_cases(provider: str, model: str):
             enable_llm_judge=True,
         )
         elapsed = round(time.monotonic() - t0, 2)
-        v6_cases[c["case_id"]] = {
+        entry = {
             "latency_s": elapsed,
             "blocks_count": len(res["blocks"]),
             "block_types": [b.get("block_type") for b in res["blocks"]],
@@ -514,6 +525,17 @@ def run_competitor_v6_cases(provider: str, model: str):
             "open_questions": res.get("open_questions", []),
             "relations": res.get("relations", []),
         }
+        fp = _competitor_output_fingerprint(entry)
+        prev = prev_cases.get(c["case_id"]) or {}
+        prev_fp = prev.get("rubric_output_sha256") or (_competitor_output_fingerprint(prev) if prev else "")
+        if prev.get("rubric") is not None and prev_fp == fp:
+            entry["rubric"] = prev["rubric"]
+            entry["rubric_output_sha256"] = fp
+        else:
+            entry["rubric"] = None
+            entry["rubric_output_sha256"] = fp
+            entry["rubric_status"] = "needs_re_evaluation"
+        v6_cases[c["case_id"]] = entry
         print(
             f"[comp-v6] {c['case_id']:28s} | blocks={len(res['blocks'])} risks={len(res['risks'])} "
             f"oq={len(res.get('open_questions', []))} rels={len(res.get('relations', []))} | {elapsed}s"

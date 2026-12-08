@@ -193,6 +193,9 @@ class MethodologyV6Tests(unittest.TestCase):
             r"44\.8 п\.п\.",
             r"клик по ребру",
             r"склейка колонок PDF",
+            "стабильная по графу",
+            "AI Lawyer 4/8",
+            "на чистом Кейсе C",
             r"(?<!от )(?<!из )\b22 компаний\b",
             "3 рисков",
             "4 явных пересрабатываний",
@@ -220,10 +223,17 @@ class MethodologyV6Tests(unittest.TestCase):
         comp_audit = (repo_root / "docs" / "competitor_audit.md").read_text(encoding="utf-8")
         self.assertNotIn("file://", comp_audit)
         self.assertIn("ч. 5.1 ст. 21", comp_audit)
+        self.assertNotIn("на чистом Кейсе C", comp_audit)
         comp_res = (repo_root / "results" / "competitor-comparison-v2.json").read_text(encoding="utf-8")
         self.assertNotIn("/Users/", comp_res)
+        demo_examples = json.loads((repo_root / "demo" / "src" / "data.json").read_text(encoding="utf-8"))
+        demo_c = next(ex for ex in demo_examples if ex["id"] == "terms")
+        self.assertIn("п. 2.3", demo_c.get("author_review_note", ""))
+        self.assertNotIn("чистый контроль", demo_c.get("source_label", ""))
         kit = (repo_root / "docs" / "portal_submission_kit.md").read_text(encoding="utf-8")
         self.assertNotIn("Judge -->|CORRECT| Out", kit)
+        self.assertIn("Подключение → Google напрямую", kit)
+        self.assertIn("JSON массива blocks <= 11 000 байт", kit)
         for bad_kit_phrase in ("деколонизац", "клик по ребру", "ребро в графе", "исправленный 2-колоночный PDF"):
             self.assertNotIn(bad_kit_phrase, kit)
         for mermaid in re.findall(r"```mermaid\n(.*?)```", kit, re.S):
@@ -277,6 +287,118 @@ class MethodologyV6Tests(unittest.TestCase):
         unseen_res = json.loads((repo_root / "results" / "unseen-honest-v2-ab.json").read_text(encoding="utf-8"))
         unseen_v6_judge = sum(c.get("llm_judge_calls", 0) for c in unseen_res["variants"]["risk-methodology-v6"]["cases"])
         self.assertEqual(unseen_v6_judge, 3)
+
+    def test_match_relation_rejects_wrong_kind_and_same_side_quotes(self):
+        from evaluate_phase4 import _match_relation
+
+        expected = {
+            "kind": "contradiction",
+            "left_needle": "4.1.4. Отказаться от использования",
+            "right_needle": "остаток аванса удерживается полностью",
+        }
+        wrong_kind = {
+            "kind": "dependency",
+            "left_quote": "4.1.4. Отказаться от использования Программного продукта",
+            "right_quote": "остаток аванса удерживается полностью.",
+        }
+        self.assertEqual(_match_relation(wrong_kind, expected), {"verbatim_hit": False, "block_pair_hit": False, "hit": False})
+
+        same_side = {
+            "kind": "contradiction",
+            "left_quote": "4.1.4. Отказаться от использования Программного продукта ... и остаток аванса удерживается полностью",
+            "right_quote": "Посторонний пункт о сроках уведомления и порядке оплаты.",
+        }
+        self.assertEqual(_match_relation(same_side, expected), {"verbatim_hit": False, "block_pair_hit": False, "hit": False})
+
+        valid_swapped = {
+            "kind": "contradiction",
+            "left_quote": "остаток аванса удерживается полностью.",
+            "right_quote": "4.1.4. Отказаться от использования Программного продукта.",
+        }
+        self.assertEqual(_match_relation(valid_swapped, expected), {"verbatim_hit": True, "block_pair_hit": False, "hit": True})
+
+        repo_root = Path(__file__).resolve().parent.parent
+        bad_src = {
+            d["id"]: d
+            for d in json.loads((repo_root / "data" / "evaluation" / "bad_full_docs_v1.json").read_text(encoding="utf-8"))["docs"]
+        }
+        bad_res = json.loads((repo_root / "results" / "bad-full-docs-e2e-v3.json").read_text(encoding="utf-8"))["docs"]
+        verbatim_hits, pair_hits = [], []
+        for doc in bad_res:
+            src = bad_src[doc["id"]]
+            exp = src["expected_relations"][0]
+            matches = [_match_relation(rel, exp, src["text"], doc["blocks"]) for rel in doc["relations"]]
+            if any(m["verbatim_hit"] for m in matches):
+                verbatim_hits.append(doc["id"])
+            if any(m["block_pair_hit"] for m in matches):
+                pair_hits.append(doc["id"])
+        self.assertEqual(verbatim_hits, ["bad_cloudru_terms"])
+        self.assertEqual(len(pair_hits), 3)
+
+    def test_comp_v6_preserves_rubric_on_unchanged_outputs_and_marks_unscored_on_change(self):
+        import shutil
+        from unittest import mock
+        import evaluate_phase4
+        import generate_stage3_revision_report
+
+        repo_root = Path(__file__).resolve().parent.parent
+        orig_comp = json.loads((repo_root / "results" / "competitor-comparison-v2.json").read_text(encoding="utf-8"))
+        saved_v6 = orig_comp["systems"]["legaltech_v6"]["cases"]
+        cases_meta = json.loads((repo_root / "data" / "evaluation" / "competitor_benchmark_cases_v2.json").read_text(encoding="utf-8"))["cases"]
+        by_text = {c["text"]: c["case_id"] for c in cases_meta}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            for name in ("data", "docs", "tests", "risk_methodology.py", "pipeline.py"):
+                (tmp_root / name).symlink_to(repo_root / name)
+            shutil.copytree(repo_root / "results", tmp_root / "results")
+
+            def fake_analyze(text, **kwargs):
+                cid = by_text[text]
+                src = saved_v6[cid]
+                return {
+                    "blocks": src["blocks"],
+                    "risks": src["risks"],
+                    "open_questions": src["open_questions"],
+                    "relations": src["relations"],
+                    "verification_summary": src["verification_summary"],
+                }
+
+            with mock.patch.object(evaluate_phase4, "ROOT", tmp_root), mock.patch.object(
+                evaluate_phase4, "analyze_document", side_effect=fake_analyze
+            ):
+                evaluate_phase4.run_competitor_v6_cases("google", "gemini-3.1-flash-lite")
+
+            after_same = json.loads((tmp_root / "results" / "competitor-comparison-v2.json").read_text(encoding="utf-8"))
+            for cid, prev_case in saved_v6.items():
+                self.assertEqual(after_same["systems"]["legaltech_v6"]["cases"][cid]["rubric"], prev_case["rubric"])
+
+            def fake_changed(text, **kwargs):
+                res = fake_analyze(text, **kwargs)
+                if by_text[text] == "case_b_subtle_contradiction":
+                    res = dict(res, risks=[])
+                return res
+
+            with mock.patch.object(evaluate_phase4, "ROOT", tmp_root), mock.patch.object(
+                evaluate_phase4, "analyze_document", side_effect=fake_changed
+            ):
+                evaluate_phase4.run_competitor_v6_cases("google", "gemini-3.1-flash-lite")
+
+            after_chg = json.loads((tmp_root / "results" / "competitor-comparison-v2.json").read_text(encoding="utf-8"))
+            chg_cases = after_chg["systems"]["legaltech_v6"]["cases"]
+            self.assertEqual(chg_cases["case_a_timeweb_consent"]["rubric"], saved_v6["case_a_timeweb_consent"]["rubric"])
+            self.assertIsNone(chg_cases["case_b_subtle_contradiction"]["rubric"])
+            self.assertEqual(chg_cases["case_b_subtle_contradiction"]["rubric_status"], "needs_re_evaluation")
+
+            with mock.patch.object(generate_stage3_revision_report, "ROOT", tmp_root), mock.patch.object(
+                generate_stage3_revision_report.unittest.defaultTestLoader,
+                "discover",
+                return_value=mock.Mock(countTestCases=lambda: 93),
+            ):
+                html = generate_stage3_revision_report.build_report()
+            self.assertIn("не оценено (ответ обновился, нужна ручная разметка)", html)
+            self.assertNotIn('"0% по 3 целям', html)
+            self.assertNotIn('"0% исх. (4)', html)
 
 
 if __name__ == "__main__":

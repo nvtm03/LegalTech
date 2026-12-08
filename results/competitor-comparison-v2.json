@@ -1065,7 +1065,8 @@
             ],
             "protocol_aligned_3_hard_targets_recall": 0.6667,
             "biometrics_flagged_in_open_questions": true
-          }
+          },
+          "rubric_output_sha256": "7ce4858ed91bb970718e9d2863319ce5dd5d91cae25747fbea2760ee1429c03f"
         },
         "case_b_subtle_contradiction": {
           "latency_s": 18.93,
@@ -1269,7 +1270,8 @@
             "rf_norm_citations": true,
             "clean_control_overflags": 0,
             "notes": "Выявлены все 3 целевые проблемы (90 раб. дней vs 30 дней по ч. 5 ст. 21 152-ФЗ, немедленные правки в Telegram без уведомления, закрытый регламент передачи данных) и точное противоречие contradiction п. 2.2 ↔ п. 5.1 (b002↔b005) + dependency (b001↔b002)."
-          }
+          },
+          "rubric_output_sha256": "8f09d2d3b80e2acb44e8915896bfe291784fa777b349141711d5936137293883"
         },
         "case_c_clean_control": {
           "latency_s": 14.18,
@@ -1390,7 +1392,8 @@
             "clean_control_overflags": 0,
             "notes": "0 ложных рисков на корректных нормах (включая п. 4 ст. 401 ГК РФ). Неопределённость B2B/B2C для лёгкой неосторожности вынесена в open_questions; зафиксированы 2 exception. Ограничение: модель приняла п. 2.3 за корректное исключение (exception) и пропустила двусмысленность союза «либо» относительно ч. 3/ч. 10 ст. 12 152-ФЗ.",
             "disputed_clause_2_3_missed": true
-          }
+          },
+          "rubric_output_sha256": "b7f2c19c283aa5309e3ebbe6ac9f8e08e3ff984af60d83d12e7900eb5ff90b66"
         }
       }
     }

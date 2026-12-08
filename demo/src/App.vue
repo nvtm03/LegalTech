@@ -177,6 +177,7 @@ function download() {
       <section class="analysis" aria-labelledby="analysis-title" :key="active">
         <h2 id="analysis-title">Разбор примера</h2>
         <p class="model-note">{{ result.calls[0]?.served_by ?? result.calls[0]?.model }} · {{ result.prompt_version || 'risk-methodology-v6' }} · прогон от {{ dateFormat.format(new Date(sample.created_at)) }}</p>
+        <p v-if="sample.author_review_note" class="author-note" role="note">{{ sample.author_review_note }}</p>
 
         <section v-if="graphLayout" class="graph-card" aria-label="Схема блоков и связей">
           <div class="graph-header">

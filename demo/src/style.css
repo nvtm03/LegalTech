@@ -62,6 +62,16 @@ button:hover { background: #eaf1e9; }
 }
 .source { scroll-margin: 1rem; }
 .model-note { margin-top: .25rem; }
+.author-note {
+  margin-top: .65rem;
+  padding: .65rem .8rem;
+  border-left: 3px solid #9a6c16;
+  border-radius: .35rem;
+  background: #fdf6e7;
+  color: #553c0d;
+  font-size: .875rem;
+  font-weight: 500;
+}
 .count { margin-left: .25rem; color: #526358; font-weight: 500; }
 .finding { border-top: 1px solid #d2ded3; margin-top: .65rem; padding-top: .75rem; }
 .finding > p, .finding > button { margin-top: .6rem; }
