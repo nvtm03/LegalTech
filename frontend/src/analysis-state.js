@@ -1,7 +1,7 @@
-export function sameInput(snapshot, draft) {
+export function sameDocument(snapshot, text, origin) {
   return Boolean(snapshot)
-    && ['text','doc_type','model','provider'].every(key=>snapshot[key]===draft[key])
-    && (snapshot.variant ?? 'methodology') === (draft.variant ?? 'methodology')
+    && snapshot.text === text
+    && (snapshot.input_origin || 'text') === origin
 }
 
 export function decodeText(bytes) {
