@@ -196,10 +196,6 @@ async function loadFile(event) {
     text.value=extracted.text; inputOrigin.value=extracted.origin || 'text'; error.value=''
   } catch (e) {error.value=e.message || 'Не удалось извлечь текст из файла.'}
 }
-function download() {
-  const blob=new Blob([JSON.stringify(result.value,null,2)],{type:'application/json'})
-  const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download='legaltech-analysis.json'; a.click(); URL.revokeObjectURL(url)
-}
 async function removeAnalysis() {
   if (!job.value?.id || busy.value || !window.confirm('Удалить анализ и исходный текст из истории приложения?')) return
   try {
@@ -246,7 +242,6 @@ async function removeAnalysis() {
         <div v-if="!result" class="empty"><h3>{{busy ? 'Готовим разбор' : 'Здесь появится разбор'}}</h3></div>
         <template v-else>
           <div class="metrics"><div><strong>{{result.blocks.length}}</strong><span>Смысловые блоки</span></div><div><strong>{{result.risks.length}}</strong><span>Возможные риски</span></div><div><strong>{{result.open_questions?.length || 0}}</strong><span>Вопросы для уточнения</span></div></div>
-          <p class="notice">Автоматический разбор помогает найти формулировки для проверки. Отсутствие замечаний не гарантирует, что в документе всё в порядке.</p>
           <p v-if="result.partial" class="notice">Анализ блоков готов. Проверку связей можно продолжить.</p>
           <p v-if="result.relation_review?.status==='no_candidates'" class="notice">Проверка связей между разделами не выполнена: не удалось выбрать пары условий для сравнения.</p>
           <details v-if="graphLayout" class="graph-card">
@@ -305,11 +300,6 @@ async function removeAnalysis() {
           <details v-for="b in result.blocks.filter(b=>!selected || b.id===selected)" :key="b.id" class="block">
             <summary>{{blockTitles[b.id]}}</summary><p>{{b.summary}}</p>
             <pre><template v-for="(seg, idx) in blockSegments(b)" :key="idx"><mark v-if="seg.hit" :class="'mark-' + seg.level">{{seg.text}}</mark><span v-else>{{seg.text}}</span></template></pre>
-          </details>
-          <details class="limitations">
-            <summary>Ограничения и выгрузка результата</summary>
-            <ul v-if="result.limitations?.length"><li v-for="item in result.limitations" :key="item">{{item}}</li></ul>
-            <button class="text-button" @click="download">Скачать результат в JSON</button>
           </details>
         </template>
       </section>
