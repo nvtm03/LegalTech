@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import base64
 import binascii
+import hmac
 import io
 import json
 import logging
@@ -14,15 +15,16 @@ import hashlib
 import secrets
 import re
 from threading import Lock
+from time import time
 from typing import Literal
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 from functools import partial
 import xml.etree.ElementTree as ET
 import zipfile
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -33,6 +35,31 @@ from pipeline import analyze_document
 from prepare_clean_corpus import clean_pdf
 
 ROOT = Path(__file__).resolve().parent
+AUTH_COOKIE = "__Host-legaltech-auth"
+SESSION_AGE = 7 * 24 * 60 * 60
+LOGIN_PAGE = """<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход в LegalTech</title>
+<style>
+body{margin:0;padding:24px;min-height:100vh;box-sizing:border-box;display:grid;place-items:center;background:#f5f5ee;color:#1c2926;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,400px);background:#fff;border:1px solid #d9dfd4;border-radius:12px;padding:28px;box-sizing:border-box}
+h1{margin:0 0 18px;font-size:26px}label{display:block;margin:12px 0 4px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:10px;border:1px solid #d7ddcf;border-radius:6px}
+button{margin-top:20px;background:#d5e971;border-color:#ccdf67;font-weight:700;cursor:pointer}[role=alert]{color:#9b432d}
+</style>
+<main>
+  <h1>Вход в LegalTech</h1>
+  __LOGIN_ERROR__
+  <form method="post" action="/login">
+    <label for="username">Логин</label>
+    <input id="username" name="username" value="demo" autocomplete="username" required>
+    <label for="password">Пароль</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Войти</button>
+  </form>
+</main>
+</html>"""
 ROUTER_MODELS = [
     "gemini-3.1-flash-lite",
     "gemini-3.5-flash-lite",
@@ -189,7 +216,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
     if hosted != bool(demo_password):
         raise ValueError("Для размещения укажите HTTPS-адреса и пароль доступа.")
     allowed_hosts = ["127.0.0.1", "localhost", "[::1]"]
-    expected_credentials = b""
+    password_bytes = b""
     if hosted:
         allowed_hosts = []
         for origin in public_origins:
@@ -204,7 +231,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             allowed_hosts.append(parts.hostname)
         if len(demo_password) < 16:
             raise ValueError("Пароль для размещения должен содержать не менее 16 символов.")
-        expected_credentials = f"demo:{demo_password}".encode("utf-8")
+        password_bytes = demo_password.encode("utf-8")
 
     @asynccontextmanager
     async def lifespan(app):
@@ -221,6 +248,8 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             if column not in columns:
                 app.state.db.execute(f'ALTER TABLE jobs ADD COLUMN {column} TEXT')
         app.state.db.execute('CREATE TABLE IF NOT EXISTS model_calls (analysis_id TEXT, call_key TEXT, job_json TEXT, PRIMARY KEY(analysis_id,call_key))')
+        if hosted:
+            app.state.db.execute("CREATE TABLE IF NOT EXISTS auth_sessions (token_hash TEXT PRIMARY KEY, owner TEXT NOT NULL, expires_at INTEGER NOT NULL)")
         app.state.db.execute("UPDATE jobs SET status='failed', error='Приложение было перезапущено. Запустите анализ снова.' WHERE status IN ('queued','running')")
         app.state.db.commit()
         app.state.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="analysis")
@@ -247,31 +276,82 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
     def service_health():
         return {"ok": True}
 
+    def auth_token_hash(token):
+        return hmac.digest(password_bytes, token.encode("ascii"), "sha256").hex()
+
+    def signed_in(request):
+        token = request.cookies.get(AUTH_COOKIE, "")
+        if not re.fullmatch("[0-9a-f]{64}", token):
+            return False
+        with lock:
+            return app.state.db.execute(
+                "SELECT 1 FROM auth_sessions WHERE token_hash=? AND owner=? AND expires_at>?",
+                (auth_token_hash(token), request.state.owner, int(time())),
+            ).fetchone() is not None
+
+    if hosted:
+        def login_page(invalid=False):
+            message = '<p role="alert">Проверьте логин и пароль.</p>' if invalid else ''
+            return HTMLResponse(
+                LOGIN_PAGE.replace('__LOGIN_ERROR__', message),
+                status_code=401 if invalid else 200,
+                headers={"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"},
+            )
+
+        @app.get("/login", include_in_schema=False)
+        def login(request: Request):
+            return RedirectResponse("/", status_code=303) if signed_in(request) else login_page()
+
+        @app.post("/login", include_in_schema=False)
+        async def sign_in(request: Request):
+            if request.headers.get("content-type", "").split(";", 1)[0] != "application/x-www-form-urlencoded":
+                return login_page(invalid=True)
+            try:
+                form = parse_qs((await request.body()).decode("utf-8"), max_num_fields=4)
+            except ValueError:
+                return login_page(invalid=True)
+            if form.get("username") != ["demo"] or not secrets.compare_digest(form.get("password", [""])[0].encode("utf-8"), password_bytes):
+                return login_page(invalid=True)
+            token = secrets.token_hex(32)
+            now = int(time())
+            with lock:
+                app.state.db.execute("DELETE FROM auth_sessions WHERE expires_at<=? OR owner=?", (now, request.state.owner))
+                app.state.db.execute("INSERT INTO auth_sessions VALUES (?, ?, ?)", (auth_token_hash(token), request.state.owner, now + SESSION_AGE))
+                app.state.db.commit()
+            response = RedirectResponse("/", status_code=303)
+            response.set_cookie(AUTH_COOKIE, token, httponly=True, secure=True, samesite="strict", max_age=SESSION_AGE)
+            return response
+
+        @app.post("/logout", include_in_schema=False)
+        def sign_out(request: Request):
+            token = request.cookies.get(AUTH_COOKIE, "")
+            if re.fullmatch("[0-9a-f]{64}", token):
+                with lock:
+                    app.state.db.execute("DELETE FROM auth_sessions WHERE token_hash=? AND owner=?", (auth_token_hash(token), request.state.owner))
+                    app.state.db.commit()
+            response = RedirectResponse("/login", status_code=303)
+            response.delete_cookie(AUTH_COOKIE, httponly=True, secure=True, samesite="strict")
+            return response
+
     @app.middleware("http")
     async def same_origin(request: Request, call_next):
         if request.method == "GET" and request.url.path == "/healthz":
             return await call_next(request)
-        if hosted:
-            scheme, _, encoded = request.headers.get("authorization", "").partition(" ")
-            try:
-                supplied = base64.b64decode(encoded, validate=True) if scheme.lower() == "basic" else b""
-            except (binascii.Error, ValueError):
-                supplied = b""
-            if not secrets.compare_digest(supplied, expected_credentials):
-                return JSONResponse(
-                    {"detail": "Введите имя demo и пароль доступа."},
-                    status_code=401,
-                    headers={"WWW-Authenticate": 'Basic realm="LegalTech", charset="UTF-8"', "Cache-Control": "no-store"},
-                )
-            if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("origin") not in public_origins:
-                return JSONResponse({"detail": "Откройте анализатор на его HTTPS-адресе."}, status_code=403)
-        if request.url.path.startswith("/api/analyses"):
-            purge_expired()
+        origin = request.headers.get("origin")
+        if hosted and request.method not in ("GET", "HEAD", "OPTIONS") and origin not in public_origins:
+            return JSONResponse({"detail": "Откройте анализатор на его HTTPS-адресе."}, status_code=403)
         session=request.cookies.get('legaltech-session','')
         if not re.fullmatch('[0-9a-f]{64}',session):
             session=secrets.token_hex(32)
         request.state.owner=hashlib.sha256(session.encode()).hexdigest()
-        origin = request.headers.get("origin")
+        access_form = (request.method, request.url.path) in {("GET", "/login"), ("POST", "/login"), ("POST", "/logout")}
+        if hosted and not access_form and not signed_in(request):
+            headers = {"Cache-Control": "no-store"}
+            if request.url.path == "/" and request.method in ("GET", "HEAD"):
+                return RedirectResponse("/login", status_code=303, headers=headers)
+            return JSONResponse({"detail": "Войдите в LegalTech."}, status_code=401, headers=headers)
+        if request.url.path.startswith("/api/analyses"):
+            purge_expired()
         if not hosted and origin and request.method not in ("GET", "HEAD", "OPTIONS"):
             allowed = {f"http://{request.headers.get('host')}", "http://localhost:5173", "http://127.0.0.1:5173"}
             if origin not in allowed:
@@ -285,7 +365,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             return JSONResponse({"detail": "Документ слишком большой."}, status_code=413)
         response = await call_next(request)
         if request.cookies.get('legaltech-session') != session:
-            response.set_cookie('legaltech-session',session,httponly=True,samesite='strict',max_age=604800,secure=hosted)
+            response.set_cookie('legaltech-session',session,httponly=True,samesite='strict',max_age=SESSION_AGE,secure=hosted)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Cache-Control"] = "no-store"
         return response
@@ -353,6 +433,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
     def health():
         return {
             "ok": True,
+            "hosted": hosted,
             "router_configured": bool(os.getenv("ROUTER_API_KEY")),
             "google_configured": bool(os.getenv("GEMINI_API_KEY")),
             "models": MODELS,

@@ -114,14 +114,22 @@ function blockSegments(b) {
   }
   return out
 }
+function refreshRestoredPage(event) {
+  if (event.persisted && health.value?.hosted) window.location.reload()
+}
 onMounted(async () => {
+  window.addEventListener('pageshow', refreshRestoredPage)
   try {
     health.value = await request('/api/health')
     const saved = new URLSearchParams(window.location.search).get('analysis') || localStorage.getItem('legaltech-last-analysis')
     if (saved) {busy.value = true; await poll(saved,true)}
   } catch {error.value='Приложение временно недоступно. Обновите страницу через минуту.'}
 })
-onBeforeUnmount(() => { disposed = true; clearTimeout(timer) })
+onBeforeUnmount(() => {
+  disposed = true
+  clearTimeout(timer)
+  window.removeEventListener('pageshow', refreshRestoredPage)
+})
 async function poll(id, restore=false) {
   try {
     const next = await request('/api/analyses/' + id)
@@ -211,7 +219,9 @@ async function removeAnalysis() {
   <main>
     <header>
       <a class="brand" href="/">LegalTech</a>
-      <a class="text-button" href="/report-draft" target="_blank" rel="noopener">Отчёт этапа 3 ↗</a>
+      <form v-if="health?.hosted" method="post" action="/logout">
+        <button class="text-button" type="submit">Выйти</button>
+      </form>
     </header>
     <section class="intro">
       <h1>Анализ документов</h1>
