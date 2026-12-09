@@ -1,9 +1,10 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
-import { sameDocument, decodeText, request } from './analysis-state.js'
+import { sameDocument, decodeText, evidenceContext, request } from './analysis-state.js'
 const text = ref(''), inputOrigin = ref('text')
 const historyItems = ref([])
 const health = ref(null), error = ref(''), job = ref(null), busy = ref(false), selected = ref(null)
+const loadingFile = ref(false)
 let timer, disposed = false
 const labels = { purpose_and_scope:'Цели и объём данных', retention:'Срок хранения', third_parties:'Третьи лица', cross_border:'Трансграничная передача', withdrawal:'Отзыв согласия', unilateral_changes:'Изменение условий', liability:'Ответственность', other:'Другой риск' }
 const severity = {low:'Низкий', medium:'Средний', high:'Высокий', critical:'Критический'}
@@ -81,26 +82,32 @@ function arrayBufferToBase64(buffer) {
 }
 const stale = computed(() => Boolean(job.value?.result) && !sameDocument(job.value.input, text.value, inputOrigin.value))
 const result = computed(() => stale.value ? null : job.value?.result)
-const visibleRisks = computed(() => (result.value?.risks || []).filter(r => !selected.value || r.block_id === selected.value))
+const visibleRisks = computed(() => (result.value?.risks || [])
+  .filter(r => !selected.value || r.block_id === selected.value)
+  .map(r => ({
+    ...r,
+    excerpt: r.context && evidenceContext(r.context, r.context_start, r.quote_start, r.quote_end),
+  })))
 const visibleOpenQuestions = computed(() => (result.value?.open_questions || []).filter(q => !selected.value || q.block_id === selected.value))
 const visibleRelations = computed(() => (result.value?.relations || []).filter(e => !selected.value || e.left_id === selected.value || e.right_id === selected.value))
 function blockSegments(b) {
   const txt = b?.text || ''
+  const chars = Array.from(txt)
   const base = b?.start ?? 0
   const rank = { critical: 4, high: 3, medium: 2, low: 1, oq: 0 }
   const spans = []
   for (const r of result.value?.risks || []) {
     if (r.block_id === b.id && r.quote_start != null && r.quote_end != null) {
-      spans.push([Math.max(0, r.quote_start - base), Math.min(txt.length, r.quote_end - base), r.severity || 'medium'])
+      spans.push([Math.max(0, r.quote_start - base), Math.min(chars.length, r.quote_end - base), r.severity || 'medium'])
     }
   }
   for (const q of result.value?.open_questions || []) {
     if (q.block_id === b.id && q.quote_start != null && q.quote_end != null) {
-      spans.push([Math.max(0, q.quote_start - base), Math.min(txt.length, q.quote_end - base), 'oq'])
+      spans.push([Math.max(0, q.quote_start - base), Math.min(chars.length, q.quote_end - base), 'oq'])
     }
   }
   if (!spans.length) return txt ? [{ text: txt, hit: false }] : []
-  const pts = [...new Set([0, txt.length, ...spans.flatMap(([s, e]) => [s, e])])].sort((a, c) => a - c)
+  const pts = [...new Set([0, chars.length, ...spans.flatMap(([s, e]) => [s, e])])].sort((a, c) => a - c)
   const out = []
   for (let i = 0; i < pts.length - 1; i++) {
     const s = pts[i], e = pts[i + 1]
@@ -109,8 +116,9 @@ function blockSegments(b) {
     for (const [ss, ee, lvl] of spans) {
       if (ss <= s && ee >= e && (!best || (rank[lvl] ?? -1) > (rank[best] ?? -1))) best = lvl
     }
-    if (best) out.push({ text: txt.slice(s, e), hit: true, level: best })
-    else out.push({ text: txt.slice(s, e), hit: false })
+    const segmentText = chars.slice(s, e).join('')
+    if (best) out.push({ text: segmentText, hit: true, level: best })
+    else out.push({ text: segmentText, hit: false })
   }
   return out
 }
@@ -154,7 +162,7 @@ async function poll(id, restore=false) {
   }
 }
 async function analyze() {
-  if (busy.value || !provider.value) return
+  if (busy.value || loadingFile.value || !provider.value) return
   error.value=''; selected.value=null; busy.value=true; job.value=null
   try {
     const started = await request('/api/analyses', {
@@ -166,7 +174,7 @@ async function analyze() {
   } catch (e) {error.value=e.message; busy.value=false}
 }
 async function resume(action="resume") {
-  if (!job.value?.id || busy.value) return
+  if (!job.value?.id || busy.value || loadingFile.value) return
   if (action==='retry' && !window.confirm('Повторить незавершённый шаг анализа?')) return
   busy.value=true;error.value=''
   try {await request('/api/analyses/'+job.value.id+'/'+action,{method:'POST'});await poll(job.value.id)}
@@ -177,7 +185,7 @@ async function loadHistory() {
   catch(e){error.value=e.message}
 }
 async function openHistory(id) {
-  if (busy.value) return
+  if (busy.value || loadingFile.value) return
   busy.value = true
   selected.value = null
   localStorage.setItem('legaltech-last-analysis',id)
@@ -186,26 +194,36 @@ async function openHistory(id) {
 }
 async function loadFile(event) {
   const file=event.target.files?.[0]
-  if (!file) return
+  event.target.value = ''
+  if (!file || busy.value || loadingFile.value) return
   const ext=(file.name.split('.').pop() || '').toLowerCase()
-  if (ext==='txt' || file.type==='text/plain') {
-    if (file.size>500000) {error.value='Выберите текстовый файл до 500 КБ.'; return}
-    let value
-    try {value=decodeText(await file.arrayBuffer())} catch {error.value='Файл не в UTF-8. Сохраните его в UTF-8 и загрузите снова.';return}
-    if (value.length>120000) {error.value='Текст должен быть короче 120 000 символов.'; return}
-    text.value=value; inputOrigin.value='text'; error.value=''
-    return
-  }
-  if (!['pdf','docx'].includes(ext)) {error.value='Поддерживаются только файлы .txt, .pdf и .docx.'; return}
-  if (file.size>5000000) {error.value='Выберите файл .pdf или .docx до 5 МБ.'; return}
+  const isText = ext === 'txt' || file.type === 'text/plain'
+  if (!isText && !['pdf','docx'].includes(ext)) {error.value='Поддерживаются только файлы .txt, .pdf и .docx.'; return}
+  if (isText && file.size > 500000) {error.value='Выберите текстовый файл до 500 КБ.'; return}
+  if (!isText && file.size > 5000000) {error.value='Выберите файл .pdf или .docx до 5 МБ.'; return}
+  loadingFile.value = true
+  error.value = ''
   try {
-    const content_base64=arrayBufferToBase64(await file.arrayBuffer())
+    const bytes = await file.arrayBuffer()
+    if (isText) {
+      let value
+      try { value = decodeText(bytes) } catch {
+        error.value = 'Файл не в UTF-8. Сохраните его в UTF-8 и загрузите снова.'
+        return
+      }
+      if (value.length > 120000) {error.value='Текст должен содержать не более 120 000 символов.'; return}
+      text.value = value
+      inputOrigin.value = 'text'
+      return
+    }
+    const content_base64 = arrayBufferToBase64(bytes)
     const extracted=await request('/api/extract-file',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file.name,content_base64})})
-    text.value=extracted.text; inputOrigin.value=extracted.origin || 'text'; error.value=''
+    text.value=extracted.text; inputOrigin.value=extracted.origin || 'text'
   } catch (e) {error.value=e.message || 'Не удалось извлечь текст из файла.'}
+  finally {loadingFile.value = false}
 }
 async function removeAnalysis() {
-  if (!job.value?.id || busy.value || !window.confirm('Удалить анализ и исходный текст из истории приложения?')) return
+  if (!job.value?.id || busy.value || loadingFile.value || !window.confirm('Удалить анализ и исходный текст из истории приложения?')) return
   try {
     await request('/api/analyses/'+job.value.id,{method:'DELETE'})
     job.value=null;text.value='';selected.value=null;error.value=''
@@ -231,19 +249,20 @@ async function removeAnalysis() {
       <section class="input-panel">
         <div class="section-heading"><h2>Документ</h2></div>
         <label class="text-label" for="document">Текст документа <span>{{text.length.toLocaleString('ru-RU')}} / 120 000</span></label>
-        <textarea id="document" v-model="text" :disabled="busy" maxlength="120000" placeholder="Вставьте текст или загрузите файл .txt, .pdf, .docx…" @input="inputOrigin='text'"></textarea>
-        <label class="file-input">Загрузить .txt / .pdf / .docx<input type="file" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" :disabled="busy" @change="loadFile"></label>
+        <textarea id="document" v-model="text" :disabled="busy || loadingFile" maxlength="120000" placeholder="Вставьте текст или загрузите файл .txt, .pdf, .docx…" @input="inputOrigin='text'"></textarea>
+        <label class="file-input">Загрузить .txt / .pdf / .docx<input type="file" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" :disabled="busy || loadingFile" @change="loadFile"></label>
         <p class="privacy">При запуске текст передаётся сервису ИИ. Используйте публичные или учебные документы.</p>
         <p v-if="health && !provider" class="error" role="alert">Анализ пока недоступен. Владелец приложения должен настроить подключение к ИИ.</p>
-        <button class="primary" :disabled="busy || text.trim().length<20 || !provider" @click="analyze">{{busy ? 'Анализируем документ…' : 'Проанализировать документ'}}</button>
+        <button class="primary" :disabled="busy || loadingFile || text.trim().length<20 || !provider" @click="analyze">{{busy ? 'Анализируем документ…' : 'Проанализировать документ'}}</button>
+        <p v-if="loadingFile" class="muted" role="status">Извлекаем текст из файла…</p>
         <p v-if="busy" class="muted" role="status">{{({segmentation:'Выделяем смысловые блоки.',risk_analysis:'Проверяем формулировки.',relations:'Проверяем связи между разделами.'})[job?.progress?.stage] || 'Подготавливаем анализ.'}} Это может занять несколько минут.</p>
         <p v-if="error" class="error" role="alert">{{error}}</p>
-        <button v-if="['failed','partial'].includes(job?.status) && !busy" class="text-button" @click="resume(job.retry_action)">Продолжить анализ</button>
-        <details v-if="!busy" class="limitations" @toggle="loadHistory">
+        <button v-if="['failed','partial'].includes(job?.status) && !busy" class="text-button" :disabled="loadingFile" @click="resume(job.retry_action)">Продолжить анализ</button>
+        <details v-if="!busy" class="limitations" @toggle="$event.currentTarget.open && loadHistory()">
           <summary>История анализов</summary>
-          <p v-for="item in historyItems" :key="item.id"><button class="text-button" @click="openHistory(item.id)">{{new Date(item.created_at).toLocaleString('ru-RU')}}</button></p>
+          <p v-for="item in historyItems" :key="item.id"><button class="text-button" :disabled="loadingFile" @click="openHistory(item.id)">{{new Date(item.created_at).toLocaleString('ru-RU')}}</button></p>
           <p class="muted">История доступна в этой сессии браузера до 7 дней.</p>
-          <button v-if="job" class="text-button" @click="removeAnalysis">Удалить текущий анализ</button>
+          <button v-if="job" class="text-button" :disabled="loadingFile" @click="removeAnalysis">Удалить текущий анализ</button>
         </details>
       </section>
       <section class="output-panel" aria-live="polite">
@@ -277,7 +296,7 @@ async function removeAnalysis() {
           <p v-if="!visibleRisks.length" class="muted">{{selected ? 'В этом разделе замечаний нет.' : 'В этом документе модель не отметила рисков.'}}</p>
           <article v-for="(r,i) in visibleRisks" :key="i" class="risk">
             <div class="risk-heading"><span>{{labels[r.category] || 'Замечание к формулировке'}}</span><span class="badge" :class="r.severity">{{severity[r.severity]}}</span></div>
-            <blockquote v-if="r.context">{{r.context.slice(0,r.quote_start-r.context_start)}}<mark>{{r.quote}}</mark>{{r.context.slice(r.quote_end-r.context_start)}}</blockquote>
+            <blockquote v-if="r.excerpt">{{r.excerpt.before}}<mark>{{r.quote}}</mark>{{r.excerpt.after}}</blockquote>
             <blockquote v-else>{{r.quote}}</blockquote>
             <p>{{r.reason}}</p>
             <p v-if="r.legal_source" class="muted">Норма для сверки: {{r.legal_source}}</p>

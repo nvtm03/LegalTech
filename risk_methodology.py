@@ -152,17 +152,24 @@ CRITERIA_SPECS = (
         "category": "withdrawal",
         "doc_types": ("consent", "privacy", "terms"),
         "title_ru": "Запрет, затягивание (>30 дней) или несоразмерный барьер отзыва согласия",
-        "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1 — 10 раб. дней, ч. 5 — 30 дней)",
+        "legal_source": "152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 5 — отзыв согласия, ч. 5.1 — требование прекратить обработку)",
         "prompt_rule": (
-            "withdrawal_blocked_or_penalized (category=withdrawal | legal_source='152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 1, 5)'): "
+            "withdrawal_blocked_or_penalized (category=withdrawal | legal_source='152-ФЗ, ст. 9 (ч. 2), ст. 21 (ч. 5, 5.1)'): "
             "Trigger if text: (a) forbids or penalizes consent withdrawal, (b) imposes disproportionate procedural formalities compared to how online consent was obtained "
             "(e.g. requiring in-person visits, notarization, or heightened electronic signatures for simple web consent), "
-            "(c) sets termination/destruction timelines exceeding statutory limits (>30 calendar days under Art. 21(5) or >10 business days under Art. 21(1), or open-ended delays), "
-            "or (d) continues marketing/partner processing after withdrawal without independent Art. 6(1)(2-11) statutory grounds. "
-            "Exception: simple email/account withdrawal within <=30 days, limiting post-withdrawal processing strictly to statutory Art. 6/21(5) grounds. "
+            "(c) exceeds the deadline that applies to the actual request. Under Art. 21(5), after withdrawal of consent, processing must cease and data must be destroyed "
+            "when retention is no longer needed, within 30 calendar days, subject to statutory and applicable agreement exceptions. "
+            "Under Art. 21(5.1), a request to stop processing generally has a 10-business-day deadline from receipt, with a possible extension of up to 5 business days "
+            "upon reasoned notice and the statutory exceptions in that provision. Identify the request before applying a deadline. "
+            "Also flag (d) continued marketing/partner processing after withdrawal without independent Art. 6(1)(2-11) statutory grounds. "
+            "Exception: a proportionate email/account withdrawal procedure and a post-withdrawal clause that respects the applicable deadline and preserves only lawful grounds. "
             "Insufficient context -> open_questions: withdrawal right mentioned without explaining channel or post-withdrawal scope."
         ),
-        "compact_rule": "withdrawal_blocked_or_penalized (withdrawal, 152-ФЗ ст. 9/21): withdrawal barred/penalized, disproportionate signature/in-person/notary barrier, >30d/10bd delay, or post-withdrawal marketing.",
+        "compact_rule": (
+            "withdrawal_blocked_or_penalized (withdrawal, 152-ФЗ ст. 9/21): withdrawal barred/penalized, disproportionate signature/in-person/notary barrier, or post-withdrawal marketing without a lawful ground. "
+            "Apply Art. 21(5) to consent withdrawal (30 days, statutory/agreement exceptions and no continued retention need for destruction). "
+            "Apply Art. 21(5.1) to a request to cease processing (10 business days, up to 5 more upon reasoned notice, statutory exceptions)."
+        ),
         "insufficient_context_ru": "Порядок или последствия отзыва согласия вынесены в другой документ или не раскрыты в фрагменте.",
     },
     {
@@ -398,7 +405,7 @@ def risk_instructions(doc_type: str) -> str:
         "Separate distinct signals strictly:\n"
         "1. changes_no_notice != changes_no_exit. Notice alone without mentioning exit in a short excerpt is NEVER changes_no_exit; put it in open_questions if unclear.\n"
         "2. third_parties_unrestricted != purpose/analytics recital. Mentioning partners in analytical goals WITHOUT an explicit personal-data disclosure clause is NOT third_parties_unrestricted.\n"
-        "3. withdrawal_blocked_or_penalized covers disproportionate procedural barriers, statutory delays exceeding Art. 21 152-FZ limits (30 calendar / 10 business days), and post-withdrawal non-statutory processing.\n"
+        "3. withdrawal_blocked_or_penalized covers disproportionate procedural barriers, delays exceeding the deadline for the actual request under Art. 21(5) or 21(5.1) 152-FZ, and post-withdrawal processing without a lawful ground.\n"
         "4. retention_indefinite != consent validity term unless retention is detached from purpose/law or biometrics lack bounded duration.\n"
         "5. consumer_unfair_terms covers forced exclusive jurisdiction, advance forfeiture, defect/ordinary-fault waivers in B2C terms, and bundled ads.\n"
         "6. WRONG quote: short noun phrase missing verb/action. CORRECT quote: complete self-contained clause/sentence showing both action/subject and risk trigger.\n"

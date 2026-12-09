@@ -8,6 +8,14 @@ export function decodeText(bytes) {
   return new TextDecoder('utf-8',{fatal:true}).decode(bytes)
 }
 
+export function evidenceContext(context, contextStart, quoteStart, quoteEnd) {
+  const chars = Array.from(context)
+  return {
+    before: chars.slice(0, quoteStart - contextStart).join(''),
+    after: chars.slice(quoteEnd - contextStart).join(''),
+  }
+}
+
 export async function request(url, options) {
   const response = await fetch(url, options)
   if (response.status === 204 && response.ok) return null
