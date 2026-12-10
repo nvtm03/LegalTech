@@ -194,6 +194,8 @@ class MethodologyV6Tests(unittest.TestCase):
             r"клик по ребру",
             r"склейка колонок PDF",
             "стабильная по графу",
+            "На согласовании",
+            "формальное согласование",
             "AI Lawyer 4/8",
             "на чистом Кейсе C",
             r"(?<!от )(?<!из )\b22 компаний\b",
@@ -232,7 +234,7 @@ class MethodologyV6Tests(unittest.TestCase):
         self.assertNotIn("чистый контроль", demo_c.get("source_label", ""))
         kit = (repo_root / "docs" / "portal_submission_kit.md").read_text(encoding="utf-8")
         self.assertNotIn("Judge -->|CORRECT| Out", kit)
-        self.assertIn("Подключение → Google напрямую", kit)
+        self.assertIn("Если заданы оба ключа, приложение использует Router ANTEI.", kit)
         self.assertIn("JSON массива blocks <= 11 000 байт", kit)
         for bad_kit_phrase in ("деколонизац", "клик по ребру", "ребро в графе", "исправленный 2-колоночный PDF"):
             self.assertNotIn(bad_kit_phrase, kit)
@@ -390,11 +392,7 @@ class MethodologyV6Tests(unittest.TestCase):
             self.assertIsNone(chg_cases["case_b_subtle_contradiction"]["rubric"])
             self.assertEqual(chg_cases["case_b_subtle_contradiction"]["rubric_status"], "needs_re_evaluation")
 
-            with mock.patch.object(generate_stage3_revision_report, "ROOT", tmp_root), mock.patch.object(
-                generate_stage3_revision_report.unittest.defaultTestLoader,
-                "discover",
-                return_value=mock.Mock(countTestCases=lambda: 93),
-            ):
+            with mock.patch.object(generate_stage3_revision_report, "ROOT", tmp_root):
                 html = generate_stage3_revision_report.build_report()
             self.assertIn("не оценено (ответ обновился, нужна ручная разметка)", html)
             self.assertNotIn('"0% по 3 целям', html)

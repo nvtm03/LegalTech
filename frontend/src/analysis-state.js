@@ -1,11 +1,19 @@
-export function sameInput(snapshot, draft) {
+export function sameDocument(snapshot, text, origin) {
   return Boolean(snapshot)
-    && ['text','doc_type','model','provider'].every(key=>snapshot[key]===draft[key])
-    && (snapshot.variant ?? 'methodology') === (draft.variant ?? 'methodology')
+    && snapshot.text === text
+    && (snapshot.input_origin || 'text') === origin
 }
 
 export function decodeText(bytes) {
   return new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+}
+
+export function evidenceContext(context, contextStart, quoteStart, quoteEnd) {
+  const chars = Array.from(context)
+  return {
+    before: chars.slice(0, quoteStart - contextStart).join(''),
+    after: chars.slice(quoteEnd - contextStart).join(''),
+  }
 }
 
 export async function request(url, options) {

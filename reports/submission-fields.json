@@ -4,7 +4,7 @@
   "default_model": "google/gemini-3.1-flash-lite",
   "primary_metrics": [
     {
-      "name": "F1 на 6 дополнительных парах с зафиксированной версией v6 (blind_holdout_v1)",
+      "name": "F1 на 6 дополнительных парах из ранее использованных источников",
       "unit": "%",
       "value": 100.0,
       "baseline_checklist": 85.71,
@@ -22,13 +22,14 @@
       "non_whitespace_preserved_ratio": 1.0
     },
     {
-      "name": "Полнота выявления межпунктовых противоречий на полных проблемных документах (bad_full_docs_v1)",
+      "name": "Полнота выявления противоречий с обеими целевыми цитатами (bad_full_docs_v1)",
       "unit": "%",
-      "value": 75,
+      "value": 25,
       "relations_hit_block_pair": "3/4",
       "relations_hit_strict_quotes": "1/4"
     }
   ],
+  "benchmark_scope": "Тип документа в сохранённых прогонах задан заранее. В веб-интерфейсе анализ запускается с doc_type=unknown. Уточнение сроков по ст. 21 152-ФЗ внесено после сохранённых экспериментов.",
   "secondary_metrics": {
     "blind_holdout_v1_specificity_v6": 1.0,
     "blind_holdout_v1_abstention_v6": "1/1",
@@ -46,6 +47,12 @@
     "bad_full_docs_unannotated_extra_risk_flags": 11,
     "bad_full_docs_total_contradiction_edges": 7,
     "bad_full_docs_total_relations": 36,
+    "bad_full_docs_comparison": {
+      "historical_commit": "072ddcd",
+      "historical_contradiction_edges": 23,
+      "historical_reviewed_pairs": 46,
+      "current_reviewed_pairs": 31
+    },
     "clean_full_docs_ok": "5/6",
     "clean_full_docs_relations": 34,
     "clean_full_docs_risks": 10,
@@ -64,7 +71,12 @@
     "decision_pilot_false_needs_context": "2/7"
   },
   "access": {
-    "primary": "Hosted static demo (sites/legaltech-demo/ -> deploy URL)",
+    "primary": "Живой анализатор на Render. Логин demo. Действующий пароль демо указывается в поле доступа для профессора на портале.",
+    "url": "https://legaltech-contract-analyzer.onrender.com/",
+    "username": "demo",
+    "repository_url": "https://github.com/nvtm03/LegalTech/tree/main",
+    "local_branch": "main",
+    "saved_examples_url": "https://legaltech-contract-lab.bestmaxim1.chatgpt.site",
     "local_cmd": ".venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000"
   },
   "report_upload_path": "reports/LegalTech-stage3-revision.html",

@@ -1,3 +1,4 @@
+import base64
 import os
 from pathlib import Path
 import tempfile
@@ -6,10 +7,75 @@ import json
 import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-from app import create_app
+from app import AUTH_COOKIE, create_app
 
 
 class AppTests(unittest.TestCase):
+    def test_hosted_demo_requires_login_and_matching_origin(self):
+        origin = "https://demo.example.com"
+        password = "test-demo-password"
+        with tempfile.TemporaryDirectory() as directory:
+            app = create_app(
+                Path(directory) / "hosted.db",
+                public_origins=(origin,),
+                demo_password=password,
+            )
+            same_site = {"Origin": origin}
+            credentials = {"username": "demo", "password": password}
+            with TestClient(app, base_url=origin, follow_redirects=False) as client:
+                self.assertEqual(client.get("/healthz").status_code, 200)
+                entry = client.get("/")
+                self.assertEqual(entry.status_code, 303)
+                self.assertEqual(entry.headers["location"], "/login")
+                self.assertIn("Вход в LegalTech", client.get("/login").text)
+                self.assertEqual(client.get("/api/health").status_code, 401)
+                self.assertEqual(client.post("/login", data=credentials).status_code, 403)
+                invalid = client.post("/login", data={**credentials, "password": "wrong"}, headers=same_site)
+                self.assertEqual(invalid.status_code, 401)
+                self.assertNotIn(AUTH_COOKIE, client.cookies)
+                signed_in = client.post("/login", data=credentials, headers=same_site)
+                self.assertEqual(signed_in.status_code, 303)
+                self.assertEqual(signed_in.headers["location"], "/")
+                cookie = next(value for value in signed_in.headers.get_list("set-cookie") if value.startswith(AUTH_COOKIE))
+                for flag in ("Secure", "HttpOnly", "SameSite=strict", "Path=/"):
+                    self.assertIn(flag, cookie)
+                self.assertTrue(client.get("/api/health").json()["hosted"])
+                text = "Тестовое соглашение о хранении данных."
+                payload = {
+                    "filename": "demo.txt",
+                    "content_base64": base64.b64encode(text.encode()).decode("ascii"),
+                }
+                self.assertEqual(
+                    client.post("/api/extract-file", json=payload).status_code, 403
+                )
+                self.assertEqual(
+                    client.post(
+                        "/api/extract-file",
+                        json=payload,
+                        headers={"Origin": "https://other.example.com"},
+                    ).status_code,
+                    403,
+                )
+                response = client.post(
+                    "/api/extract-file", json=payload, headers=same_site
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["text"], text)
+
+                old_cookies = dict(client.cookies)
+                self.assertEqual(client.post("/logout", headers={"Origin": "https://other.example.com"}).status_code, 403)
+                self.assertEqual(client.get("/api/health").status_code, 200)
+                signed_out = client.post("/logout", headers=same_site)
+                self.assertEqual(signed_out.status_code, 303)
+                self.assertEqual(signed_out.headers["location"], "/login")
+                self.assertNotIn(AUTH_COOKIE, client.cookies)
+                replay = "; ".join(f"{name}={value}" for name, value in old_cookies.items())
+                self.assertEqual(client.get("/api/health", headers={"Cookie": replay}).status_code, 401)
+
+                self.assertEqual(client.post("/login", data=credentials, headers=same_site).status_code, 303)
+                self.assertEqual(client.cookies["legaltech-session"], old_cookies["legaltech-session"])
+                self.assertEqual(client.get("/api/health").status_code, 200)
+
     @patch('model_client.time.sleep')
     @patch('model_client._request')
     def test_resume_after_restart_reuses_persisted_remote_job(self,remote,sleep):
@@ -72,7 +138,7 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(client.post('/api/analyses',json={'text':'Документ для проверки ограничения полей','extra':'value'}).status_code,422)
 
     def test_api_lifecycle_and_private_configuration(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"ROUTER_API_KEY":"secret-test-value"}), patch("app.analyze_document", return_value={"blocks":[],"risks":[]}):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"ROUTER_API_KEY":"secret-test-value"}), patch("app.analyze_document", return_value={"blocks":[],"risks":[]}) as analyze:
             app = create_app(Path(directory) / 'test.sqlite3')
             with TestClient(app, base_url='http://localhost') as client:
                 health = client.get('/api/health')
@@ -88,6 +154,12 @@ class AppTests(unittest.TestCase):
                     if result['status'] == 'done': break
                     time.sleep(.01)
                 self.assertEqual(result['status'], 'done')
+                self.assertEqual(analyze.call_args.args[1], 'unknown')
+                self.assertEqual(analyze.call_args.kwargs['variant'], 'methodology')
+                client_config = analyze.call_args.kwargs['client'].keywords
+                self.assertTrue(client_config['router_fallback'])
+                self.assertGreater(client_config['retries'], 0)
+                self.assertIn('gemini-3.5-flash-lite', client_config['fallback_models'])
                 self.assertEqual(client.get('/api/analyses/missing').status_code, 404)
             with TestClient(create_app(Path(directory) / 'test.sqlite3'), base_url='http://localhost',cookies=client.cookies) as client:
                 self.assertEqual(client.get('/api/analyses/' + response.json()['id']).json()['status'], 'done')
