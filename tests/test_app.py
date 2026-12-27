@@ -156,6 +156,7 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(result['status'], 'done')
                 self.assertEqual(analyze.call_args.args[1], 'unknown')
                 self.assertEqual(analyze.call_args.kwargs['variant'], 'methodology')
+                self.assertTrue(analyze.call_args.kwargs['semantic_review'])
                 client_config = analyze.call_args.kwargs['client'].keywords
                 self.assertTrue(client_config['router_fallback'])
                 self.assertGreater(client_config['retries'], 0)

@@ -23,7 +23,7 @@ def _methodology_answer(blocks, *, risks=None, open_questions=None):
 
 class MethodologyV3Tests(unittest.TestCase):
     def test_prompt_and_schema_have_harness_guide_properties(self):
-        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v6")
+        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v8")
         self.assertIn("propertyOrdering", METHODOLOGY_SCHEMA)
         self.assertEqual(METHODOLOGY_SCHEMA["propertyOrdering"], ["blocks", "open_questions", "risks"])
         risk_props = METHODOLOGY_SCHEMA["properties"]["risks"]["items"]["propertyOrdering"]
@@ -112,6 +112,21 @@ class MethodologyV3Tests(unittest.TestCase):
                 ],
             ), {"served_by": "fixture", "latency_s": 0.1}
 
+        result = analyze_document(text, "privacy", variant="methodology", segmentation="paragraphs",
+                                  enable_llm_judge=False, client=broken_client, max_repairs=2)
+        self.assertEqual(calls, 3)
+        self.assertEqual(result["risks"], [])
+        self.assertIn("quote_too_fragmentary", result["verification_summary"]["dropped_issue_codes"])
+
+    def test_lost_block_still_fails_after_max_repairs(self):
+        text = "Сервис передаёт сведения и определяет условия обработки в приложении."
+        calls = 0
+
+        def broken_client(prompt, schema, **kwargs):
+            nonlocal calls
+            calls += 1
+            return {"blocks": [], "risks": [], "open_questions": []}, {"served_by": "fixture"}
+
         with self.assertRaises(ModelError):
             analyze_document(text, "privacy", variant="methodology", segmentation="paragraphs", enable_llm_judge=False, client=broken_client, max_repairs=2)
         self.assertEqual(calls, 3)
@@ -185,7 +200,7 @@ class MethodologyV3Tests(unittest.TestCase):
         from generate_stage3_revision_report import build_report
 
         html = build_report()
-        self.assertIn(METHODOLOGY_VERSION, html)
+        self.assertIn("risk-methodology-v6", html)
         self.assertIn("heldout-hard-v1", html)
         self.assertNotIn("fonts.googleapis.com", html)
         self.assertNotIn("<script src=", html)

@@ -1,0 +1,58 @@
+{
+  "provider": "google",
+  "batches": [
+    {
+      "day": "2026-12-27",
+      "phase": "v7",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 100,
+      "served_by": {
+        "gemini-3.5-flash-lite": 82
+      },
+      "without_response": 18
+    },
+    {
+      "day": "2026-12-27",
+      "phase": "v7",
+      "model": "gemini-3.1-flash-lite",
+      "attempts": 5,
+      "served_by": {
+        "gemini-3.1-flash-lite": 5
+      },
+      "without_response": 0
+    },
+    {
+      "day": "2026-12-27",
+      "phase": "S",
+      "model": "gemini-3.1-flash-lite",
+      "attempts": 19,
+      "served_by": {
+        "gemini-3.1-flash-lite": 17
+      },
+      "without_response": 2
+    },
+    {
+      "day": "2026-12-27",
+      "phase": "blind-v7",
+      "model": "gemini-3.1-flash-lite",
+      "attempts": 45,
+      "served_by": {
+        "gemini-3.1-flash-lite": 42
+      },
+      "without_response": 3
+    },
+    {
+      "day": "2026-12-27",
+      "phase": "D-dev",
+      "model": "gemini-3.1-flash-lite",
+      "attempts": 12,
+      "served_by": {
+        "gemini-3.1-flash-lite": 12
+      },
+      "without_response": 0
+    }
+  ],
+  "limit_per_model": 100,
+  "attempts": 181,
+  "responses": 158
+}

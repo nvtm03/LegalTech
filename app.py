@@ -1,5 +1,5 @@
 """Contract analysis workbench with local and password-protected hosted modes."""
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import base64
@@ -23,15 +23,16 @@ from functools import partial
 import xml.etree.ElementTree as ET
 import zipfile
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from docx_exporter import export_annotated_docx, export_clean_docx
 from llm_layer import load_env
 from model_client import ModelError, generate_json
-from pipeline import analyze_document
+from pipeline import MAX_DOCUMENT_CHARS, analyze_document, edit_block_and_recheck, rewrite_block_safely, suggest_block
 from prepare_clean_corpus import clean_pdf
 
 ROOT = Path(__file__).resolve().parent
@@ -83,10 +84,98 @@ GOOGLE_FALLBACK_CHAIN = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.
 log = logging.getLogger("legaltech")
 
 
+DEMO_SAMPLES = [
+    {
+        "id": "sample_service_contract",
+        "doc_type": "service_contract",
+        "title": "Договор услуг (ст. 782, автоприёмка, индекс)",
+        "description": "Договор возмездного оказания ИТ-услуг с опечаткой индекса, автоприёмкой за 1 день, запретом отказа и дисбалансом неустойки.",
+        "text": (
+            "ДОГОВОР ВОЗМЕЗДНОГО ОКАЗАНИЯ ИТ-УСЛУГ № 14/2026\n\n"
+            "1. Стороны и предмет договора.\n"
+            "ООО «Вектор-Сервис» (Оператор, ИНН 7707083893, адрес: 420500, Республика Татарстан, г. Иннополис, ул. Университетская, д. 7), "
+            "именуемое «Исполнитель», обязуется оказывать ООО «Заказчик» услуги по технической поддержке и настройке облачной платформы, "
+            "а Заказчик обязуется принимать и оплачивать оказанные услуги.\n\n"
+            "2. Порядок сдачи и приёмки услуг.\n"
+            "2.1. Исполнитель направляет Акт оказанных услуг по электронной почте. Если Заказчик не направил мотивированный отказ в течение "
+            "1 (одного) рабочего дня с момента отправки письма, услуги считаются принятыми в полном объёме без замечаний. "
+            "После автоматической приёмки Заказчик не вправе заявлять претензии по качеству, включая скрытые недостатки.\n\n"
+            "3. Стоимость, оплата и ответственность.\n"
+            "3.1. Заказчик не вправе приостанавливать исполнение обязательств при задержке встречных обязанностей Исполнителя. "
+            "При просрочке оплаты Заказчик уплачивает неустойку 1% от суммы долга за каждый день просрочки; "
+            "ответственность Исполнителя ограничена суммой 0,01% за день и исключается за любые убытки, включая умышленное нарушение договора.\n\n"
+            "4. Прекращение договора и контакты.\n"
+            "4.1. Заказчик не вправе отказаться от настоящего Договора в одностороннем порядке до окончания оплаченного периода; "
+            "при досрочном прекращении уплаченный аванс возврату не подлежит независимо от объёма фактически оказанных услуг.\n"
+            "4.2. Почтовый адрес Исполнителя для претензий: 1420500, Республика Татарстан, г. Иннополис, ул. Университетская, д. 7."
+        ),
+    },
+    {
+        "id": "sample_consent",
+        "doc_type": "consent",
+        "title": "Согласие ПДн (45 дней, ст. 12, РКН)",
+        "description": "Согласие на обработку ПДн с нарушением срока отзыва (45 дней по ч. 5 ст. 21), трансграничной передачей после уведомления и бессрочным хранением.",
+        "text": (
+            "СОГЛАСИЕ НА ОБРАБОТКУ ПЕРСОНАЛЬНЫХ ДАННЫХ\n\n"
+            "1. Оператор и субъект.\n"
+            "Я свободно, своей волей и в своём интересе даю согласие ООО «Альфа-Технологии» (ИНН 7707083893, адрес: 119002, г. Москва, ул. Арбат, д. 10) "
+            "на обработку моих персональных данных: ФИО, телефон, адрес электронной почты, cookie-файлы.\n\n"
+            "2. Цели и передача данных.\n"
+            "2.1. Персональные данные обрабатываются исключительно для оказания консультационной поддержки по заявке.\n"
+            "2.2. Оператор вправе передавать персональные данные любым партнёрам по закрытому внутреннему реестру в целях продвижения товаров и услуг "
+            "своих и третьих лиц без отдельного согласия на рекламу.\n"
+            "2.3. Трансграничная передача данных осуществляется до либо после направления уведомления в Роскомнадзор.\n\n"
+            "3. Срок хранения и отзыв согласия.\n"
+            "3.1. Данные хранятся неопределённый срок по собственному усмотрению Оператора независимо от достижения цели обработки.\n"
+            "3.2. Отзыв согласия оформляется заявлением, подписанным усиленной квалифицированной электронной подписью. "
+            "Оператор прекращает обработку и уничтожает данные в течение 45 календарных дней с даты получения отзыва."
+        ),
+    },
+    {
+        "id": "sample_privacy",
+        "doc_type": "privacy",
+        "title": "Политика ПДн (ст. 21 ч. 5.1, противоречие)",
+        "description": "Политика конфиденциальности с внутренним противоречием по срокам удаления и нарушением срока прекращения обработки (20 рабочих дней).",
+        "text": (
+            "ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ И ОБРАБОТКИ ПЕРСОНАЛЬНЫХ ДАННЫХ\n\n"
+            "1. Общие положения.\n"
+            "1.1. Настоящая Политика определяет порядок обработки персональных данных пользователей сервиса ООО «Север-Аналитика» (152-ФЗ).\n"
+            "1.2. Оператор обеспечивает локализацию баз данных граждан РФ на территории Российской Федерации.\n\n"
+            "2. Цели и сроки хранения.\n"
+            "2.1. Персональные данные обрабатываются строго для целей предоставления сервиса и удаляются сразу после прекращения договора.\n"
+            "2.2. Несмотря на п. 2.1, архивные копии всех персональных данных хранятся бессрочно и могут использоваться для внутренних коммерческих исследований.\n\n"
+            "3. Права субъектов и обновление Политики.\n"
+            "3.1. Требование субъекта о прекращении обработки персональных данных рассматривается Оператором в течение 20 рабочих дней с момента получения "
+            "(без права на уведомление о продлении).\n"
+            "3.2. Оператор вправе изменять настоящую Политику в одностороннем порядке; изменения вступают в силу немедленно в момент публикации без уведомления пользователей."
+        ),
+    },
+    {
+        "id": "sample_terms",
+        "doc_type": "terms",
+        "title": "Оферта / ПС (ЗоЗПП, ст. 401 ч. 4 ГК РФ)",
+        "description": "Пользовательское соглашение с изменением тарифов без уведомления, исключением ответственности за умысел и невозвратом аванса.",
+        "text": (
+            "ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ (ПУБЛИЧНАЯ ОФЕРТА)\n\n"
+            "1. Предмет соглашения и акцепт.\n"
+            "1.1. Настоящее Пользовательское соглашение регулирует использование онлайн-сервиса для физических лиц (потребителей) и организаций.\n"
+            "1.2. Компания гарантирует пользователям возможность отказаться от платной подписки с возвратом неиспользованной части оплаты.\n\n"
+            "2. Изменение условий и тарифы.\n"
+            "2.1. Компания вправе в любой момент в одностороннем порядке изменять тарифы и существенные условия Соглашения без предварительного уведомления пользователей; "
+            "новые условия вступают в силу немедленно после публикации.\n"
+            "2.2. При несогласии с изменениями и отказе от подписки уплаченная предоплата за будущие периоды не возвращается.\n\n"
+            "3. Ответственность и споры.\n"
+            "3.1. Компания не несёт никакой ответственности за любые прямые или косвенные убытки пользователя, включая убытки вследствие умышленного нарушения обязательств.\n"
+            "3.2. Все споры с участием потребителей подлежат рассмотрению исключительно в суде по месту нахождения Компании."
+        ),
+    },
+]
+
+
 class AnalysisRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    text: str = Field(min_length=20, max_length=120000)
-    doc_type: Literal["consent", "terms", "privacy", "unknown"] = "unknown"
+    text: str = Field(min_length=20, max_length=MAX_DOCUMENT_CHARS)
+    doc_type: Literal["consent", "terms", "privacy", "service_contract", "unknown"] = "unknown"
     input_origin: Literal["text", "pdf_extracted", "docx_extracted"] | None = None
     model: str = "gemini-3.1-flash-lite"
     provider: Literal["router", "google"] = "router"
@@ -113,6 +202,18 @@ class AnalysisRequest(BaseModel):
         if len(value.strip()) < 20:
             raise ValueError("Добавьте хотя бы 20 символов текста.")
         return value
+
+
+class EditBlockRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    block_id: str = Field(min_length=1, max_length=64)
+    new_text: str = Field(min_length=1, max_length=MAX_DOCUMENT_CHARS)
+
+
+class RewriteBlockRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    block_id: str = Field(min_length=1, max_length=64)
+    instruction: str | None = Field(default=None, max_length=2000)
 
 
 class ExtractFileRequest(BaseModel):
@@ -177,13 +278,13 @@ def _extract_file_text(filename: str, raw_bytes: bytes) -> tuple[str, str]:
     text = text.strip()
     if len(text) < 20:
         raise HTTPException(400, "Из файла не удалось извлечь достаточный текст (минимум 20 символов).")
-    if len(text) > 120_000:
-        raise HTTPException(413, "Извлечённый текст длиннее 120 000 символов.")
+    if len(text) > MAX_DOCUMENT_CHARS:
+        raise HTTPException(413, f"Извлечённый текст длиннее {MAX_DOCUMENT_CHARS:,} символов.".replace(",", " "))
     return text, origin
 
 
 class BodyLimitMiddleware:
-    def __init__(self, app, limit=1000000):
+    def __init__(self, app, limit=1_000_000):
         self.app, self.limit = app, limit
 
     async def __call__(self, scope, receive, send):
@@ -212,6 +313,7 @@ class BodyLimitMiddleware:
 
 def create_app(db_path=None, *, public_origins=(), demo_password=None):
     lock = Lock()
+    editing_jobs: set[str] = set()  # Access only under lock, together with the SQLite status.
     hosted = bool(public_origins)
     if hosted != bool(demo_password):
         raise ValueError("Для размещения укажите HTTPS-адреса и пароль доступа.")
@@ -370,14 +472,19 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    def update(job_id, **values):
-        with lock:
+    def work(job_id, payload, expected_input, edit_history=None):
+        def update(*, expected_status="running", **values):
+            # Compare the exact input snapshot queued for this worker in the same SQL write.
             columns = ", ".join(f"{k}=?" for k in values)
-            app.state.db.execute(f"UPDATE jobs SET {columns} WHERE id=?", [*values.values(), job_id])
-            app.state.db.commit()
+            with lock, app.state.db as db:
+                cur = db.execute(
+                    f"UPDATE jobs SET {columns} WHERE id=? AND status=? AND input=?",
+                    [*values.values(), job_id, expected_status, expected_input],
+                )
+                return cur.rowcount == 1
 
-    def work(job_id, payload):
-        update(job_id, status="running")
+        if not update(expected_status="queued", status="running"):
+            return
         last_call_key = None
         def checkpoint(key,value=None):
             nonlocal last_call_key
@@ -407,27 +514,35 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 input_origin=payload.input_origin or "text",
                 check_relations=True,
                 enable_llm_judge=(variant == "methodology"),
+                semantic_review=(variant == "methodology"),
                 client=partial(
                     generate_json,
                     checkpoint=checkpoint,
                     retries=2 if use_fallback else 0,
                     router_fallback=use_fallback,
                     fallback_models=fallback_chain,
+                    cross_provider_fallback=use_fallback,
                 ),
                 stage_progress=lambda stage, done, total: update(
-                    job_id, progress=json.dumps({"stage": stage, "done": done, "total": total})
+                    progress=json.dumps({"stage": stage, "done": done, "total": total})
                 ),
             )
+            if edit_history:
+                result["edit_history"] = edit_history
             is_partial = result.get('partial', False)
             review = result.get('relation_review', {})
-            update(job_id, status='partial' if is_partial else 'done', result=json.dumps(result, ensure_ascii=False),
+            update(status='partial' if is_partial else 'done', result=json.dumps(result, ensure_ascii=False),
                    retry_action=review.get('retry_action', 'retry') if is_partial else None,
                    failed_call_key=last_call_key if is_partial else None)
         except (ModelError, ValueError) as exc:
-            update(job_id, status="failed", error=str(exc), retry_action=getattr(exc,"retry_action","retry"), failed_call_key=last_call_key)
+            update(status="failed", error=str(exc), retry_action=getattr(exc,"retry_action","retry"), failed_call_key=last_call_key)
         except Exception:
             log.exception("Analysis failed: %s", job_id)
-            update(job_id, status="failed", error="Не удалось обработать документ. Повторите анализ или проверьте журнал приложения.")
+            update(status="failed", error="Не удалось обработать документ. Повторите анализ или проверьте журнал приложения.")
+
+    @app.get("/api/samples")
+    def list_samples():
+        return {"samples": DEMO_SAMPLES}
 
     @app.get("/api/health")
     def health():
@@ -436,6 +551,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             "hosted": hosted,
             "router_configured": bool(os.getenv("ROUTER_API_KEY")),
             "google_configured": bool(os.getenv("GEMINI_API_KEY")),
+            "max_document_chars": MAX_DOCUMENT_CHARS,
             "models": MODELS,
             "models_by_provider": {"router": ROUTER_MODELS, "google": GOOGLE_MODELS},
         }
@@ -461,14 +577,15 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         if not os.getenv(key):
             raise HTTPException(503, "Сначала настройте ключ выбранного провайдера в .env.")
         job_id = uuid4().hex
+        saved_input = payload.model_dump_json(exclude_none=True)
         with lock:
             active = app.state.db.execute("SELECT COUNT(*) FROM jobs WHERE status IN ('queued','running')").fetchone()[0]
             if active >= 2:
                 raise HTTPException(429, "Дождитесь завершения текущих анализов.")
             app.state.db.execute("INSERT INTO jobs (id,status,created_at,progress,owner,input) VALUES (?, 'queued', ?, ?, ?, ?)",
-                                 (job_id, datetime.now(timezone.utc).isoformat(), '{"done":0,"total":0}',request.state.owner,payload.model_dump_json(exclude_none=True)))
+                                 (job_id, datetime.now(timezone.utc).isoformat(), '{"done":0,"total":0}',request.state.owner,saved_input))
             app.state.db.commit()
-        app.state.pool.submit(work, job_id, payload)
+        app.state.pool.submit(work, job_id, payload, saved_input)
         return {"id": job_id, "status": "queued"}
 
     @app.get('/api/analyses')
@@ -489,18 +606,21 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
 
     @app.delete('/api/analyses/{job_id}',status_code=204)
     def delete_analysis(job_id: str, request: Request):
-        with lock:
-            row=app.state.db.execute('SELECT status FROM jobs WHERE id=? AND owner=?',(job_id,request.state.owner)).fetchone()
-            if not row:raise HTTPException(404,'Анализ не найден.')
-            if row['status'] in ('queued','running'):raise HTTPException(409,'Сначала дождитесь завершения анализа.')
-            app.state.db.execute('DELETE FROM jobs WHERE id=? AND owner=?',(job_id,request.state.owner))
-            app.state.db.execute('DELETE FROM model_calls WHERE analysis_id=?',(job_id,))
-            app.state.db.commit()
+        with lock, app.state.db as db:
+            row = db.execute("SELECT status FROM jobs WHERE id=? AND owner=?", (job_id, request.state.owner)).fetchone()
+            if not row:
+                raise HTTPException(404, "Анализ не найден.")
+            _ensure_not_editing(job_id)
+            if row["status"] in ("queued", "running"):
+                raise HTTPException(409, "Сначала дождитесь завершения анализа.")
+            db.execute("DELETE FROM jobs WHERE id=? AND owner=?", (job_id, request.state.owner))
+            db.execute("DELETE FROM model_calls WHERE analysis_id=?", (job_id,))
 
     def restart_analysis(job_id, request, action):
         with lock:
             row=app.state.db.execute('SELECT * FROM jobs WHERE id=? AND owner=?',(job_id,request.state.owner)).fetchone()
             if not row:raise HTTPException(404,'Анализ не найден.')
+            _ensure_not_editing(job_id)
             if row['status'] in ('queued','running','done'):
                 return {'id':job_id,'status':row['status']}
             if action=='resume' and row['retry_action']=='retry':
@@ -510,11 +630,12 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             active=app.state.db.execute("SELECT COUNT(*) FROM jobs WHERE status IN ('queued','running')").fetchone()[0]
             if active>=2:raise HTTPException(429,'Дождитесь завершения текущих анализов.')
             payload=AnalysisRequest.model_validate_json(row['input'])
+            edit_history = json.loads(row["result"]).get("edit_history") if row["result"] else None
             if action=='retry' and row['failed_call_key']:
                 app.state.db.execute('DELETE FROM model_calls WHERE analysis_id=? AND call_key=?',(job_id,row['failed_call_key']))
             app.state.db.execute("UPDATE jobs SET status='queued',error=NULL,retry_action=NULL,failed_call_key=NULL WHERE id=?",(job_id,))
             app.state.db.commit()
-        app.state.pool.submit(work,job_id,payload)
+        app.state.pool.submit(work, job_id, payload, row["input"], edit_history)
         return {'id':job_id,'status':'queued'}
 
     @app.post('/api/analyses/{job_id}/resume', status_code=202)
@@ -524,6 +645,161 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
     @app.post('/api/analyses/{job_id}/retry', status_code=202)
     def retry_analysis(job_id: str, request: Request):
         return restart_analysis(job_id, request, 'retry')
+
+    def _ensure_not_editing(job_id):
+        if job_id in editing_jobs:
+            raise HTTPException(409, "Блок этого анализа уже редактируется. Дождитесь завершения текущего запроса.")
+
+    @contextmanager
+    def _editing_job(job_id, owner):
+        # Reserve the job before releasing the DB lock. Model calls can then run
+        # without blocking unrelated jobs or holding a SQLite transaction open.
+        with lock:
+            row = app.state.db.execute("SELECT * FROM jobs WHERE id=? AND owner=?", (job_id, owner)).fetchone()
+            if not row:
+                raise HTTPException(404, "Анализ не найден.")
+            _ensure_not_editing(job_id)
+            if row["status"] not in ("done", "partial") or not row["result"]:
+                raise HTTPException(409, "Дождитесь завершения анализа перед редактированием блоков.")
+            editing_jobs.add(job_id)
+        try:
+            yield row
+        finally:
+            with lock:
+                editing_jobs.remove(job_id)
+
+    def _save_edit(row, saved_input, updated_res, updated_text, edit_entry):
+        saved_input["text"] = updated_text
+        status = "partial" if updated_res.get("partial") else "done"
+        with lock, app.state.db as db:
+            cur = db.execute(
+                "UPDATE jobs SET input=?, result=?, status=? WHERE id=? AND owner=? AND status=? AND input=?",
+                (json.dumps(saved_input, ensure_ascii=False), json.dumps(updated_res, ensure_ascii=False),
+                 status, row["id"], row["owner"], row["status"], row["input"]),
+            )
+            if not cur.rowcount:
+                if not db.execute("SELECT 1 FROM jobs WHERE id=? AND owner=?", (row["id"], row["owner"])).fetchone():
+                    raise HTTPException(404, "Анализ был удалён во время редактирования.")
+                raise HTTPException(409, "Документ изменился. Откройте актуальную версию.")
+        return {"id": row["id"], "status": status, "input": saved_input, "result": updated_res,
+                "retry_action": row["retry_action"] or "resume", "edit": edit_entry}
+
+    def _resolve_job_client_args(saved_input):
+        provider = saved_input.get("provider", "router")
+        model = saved_input.get("model", "gemini-3.1-flash-lite")
+        use_fallback = True if saved_input.get("fallback") is None else bool(saved_input["fallback"])
+        if use_fallback:
+            if provider == "router" and not os.getenv("ROUTER_API_KEY") and os.getenv("GEMINI_API_KEY"):
+                provider = "google"
+                model = "gemini-3.1-flash-lite"
+            elif provider == "google" and not os.getenv("GEMINI_API_KEY") and os.getenv("ROUTER_API_KEY"):
+                provider = "router"
+                model = "gemini-3.1-flash-lite"
+        key = "ROUTER_API_KEY" if provider == "router" else "GEMINI_API_KEY"
+        if not os.getenv(key):
+            raise HTTPException(503, "Сначала настройте ключ выбранного провайдера в .env.")
+        if use_fallback:
+            fallback_chain = [m for m in (FALLBACK_CHAIN if provider == "router" else GOOGLE_FALLBACK_CHAIN) if m != model]
+            return provider, model, partial(
+                generate_json,
+                retries=2,
+                router_fallback=True,
+                fallback_models=fallback_chain,
+                cross_provider_fallback=True,
+            )
+        return provider, model, partial(
+            generate_json,
+            retries=2,
+            router_fallback=False,
+            fallback_models=None,
+            cross_provider_fallback=False,
+        )
+
+    @app.post("/api/analyses/{job_id}/edit-block")
+    def edit_block(job_id: str, payload: EditBlockRequest, request: Request):
+        with _editing_job(job_id, request.state.owner) as row:
+            saved_input = json.loads(row["input"]) if row["input"] else {}
+            saved_result = json.loads(row["result"])
+            provider, model, client = _resolve_job_client_args(saved_input)
+            try:
+                updated_res, updated_text, edit_entry = edit_block_and_recheck(
+                    saved_result,
+                    saved_input.get("text", ""),
+                    payload.block_id,
+                    payload.new_text,
+                    client=client,
+                    provider=provider,
+                    model=model,
+                    max_repairs=1,
+                    enable_llm_judge=False,
+                )
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
+            except ModelError as exc:
+                raise HTTPException(502, str(exc)) from exc
+            return _save_edit(row, saved_input, updated_res, updated_text, edit_entry)
+
+    @app.post("/api/analyses/{job_id}/suggest-block")
+    def suggest_edit(job_id: str, payload: RewriteBlockRequest, request: Request):
+        with _editing_job(job_id, request.state.owner) as row:
+            provider, model, client = _resolve_job_client_args(json.loads(row["input"]))
+            try:
+                draft, _ = suggest_block(
+                    json.loads(row["result"]), payload.block_id, payload.instruction,
+                    client=client, provider=provider, model=model,
+                )
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
+            except ModelError as exc:
+                raise HTTPException(502, str(exc)) from exc
+            return {"new_text": draft["new_text"], "changes_summary": draft.get("changes_summary", "")}
+
+    @app.post("/api/analyses/{job_id}/rewrite-block")
+    def rewrite_block(job_id: str, payload: RewriteBlockRequest, request: Request):
+        with _editing_job(job_id, request.state.owner) as row:
+            saved_input = json.loads(row["input"]) if row["input"] else {}
+            saved_result = json.loads(row["result"])
+            provider, model, client = _resolve_job_client_args(saved_input)
+            try:
+                updated_res, updated_text, edit_entry, changes_summary = rewrite_block_safely(
+                    saved_result,
+                    saved_input.get("text", ""),
+                    payload.block_id,
+                    payload.instruction,
+                    client=client,
+                    provider=provider,
+                    model=model,
+                    max_repairs=1,
+                    enable_llm_judge=False,
+                )
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
+            except ModelError as exc:
+                raise HTTPException(502, str(exc)) from exc
+            response = _save_edit(row, saved_input, updated_res, updated_text, edit_entry)
+            return {**response, "changes_summary": changes_summary}
+
+    @app.get("/api/analyses/{job_id}/export.docx")
+    def export_docx(job_id: str, request: Request, mode: Literal["clean", "annotated"] = Query("clean")):
+        with lock:
+            row = app.state.db.execute("SELECT * FROM jobs WHERE id=? AND owner=?", (job_id, request.state.owner)).fetchone()
+        if not row:
+            raise HTTPException(404, "Анализ не найден.")
+        if not row["result"]:
+            raise HTTPException(409, "Анализ ещё не завершён.")
+        saved_result = json.loads(row["result"])
+        safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", job_id)[:12] or "contract"
+        if mode == "annotated":
+            content = export_annotated_docx(saved_result, title="Отчёт анализа договора — LegalTech")
+            filename = f"legaltech-report-{safe_id}.docx"
+        else:
+            content = export_clean_docx(saved_result, title="Договор — LegalTech")
+            filename = f"legaltech-contract-{safe_id}.docx"
+        return Response(
+            content=content,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
 
     dist = ROOT / "frontend/dist"
     if (dist / "assets").exists():
@@ -537,6 +813,9 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
 
     @app.get("/report-draft")
     def draft_report():
+        s4_path = ROOT / "reports/LegalTech-stage4.html"
+        if s4_path.exists():
+            return FileResponse(s4_path)
         rev_path = ROOT / "reports/LegalTech-stage3-revision.html"
         if rev_path.exists():
             return FileResponse(rev_path)

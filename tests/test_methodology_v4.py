@@ -18,7 +18,7 @@ from risk_methodology import ALL_BLOCK_TYPES, BLOCK_TYPES_BY_DOC_TYPE, METHODOLO
 
 class MethodologyV4Tests(unittest.TestCase):
     def test_v4_criteria_and_canonical_block_types(self):
-        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v6")
+        self.assertEqual(METHODOLOGY_VERSION, "risk-methodology-v8")
         self.assertIn("consumer_unfair_terms", CRITERION_IDS)
         self.assertEqual(
             set(METHODOLOGY_GROUP_SCHEMA["properties"]["groups"]["items"]["properties"]["block_type"]["enum"]),
@@ -251,8 +251,8 @@ class MethodologyV4Tests(unittest.TestCase):
             check_relations=True,
             client=fake_client,
         )
-        self.assertEqual(res["prompt_version"], "risk-methodology-v6")
-        self.assertEqual(res["segmentation_version"], "semantic-typed-v2")
+        self.assertEqual(res["prompt_version"], "risk-methodology-v7")
+        self.assertEqual(res["segmentation_version"], "semantic-typed-v3")
         self.assertEqual(res["blocks"][0]["block_type"], "changes_and_termination")
         self.assertTrue(all(j["verdict"] == "CORRECT" for j in res["verification_summary"]["judge_verdicts"]))
         self.assertEqual(len(res["risks"]), 1)

@@ -8,11 +8,13 @@ node_modules/
 frontend/dist/
 data/runtime/
 data/corpus/raw/
+data/corpus/service_raw/
 data/corpus/derived/
 results/private/
 .DS_Store
 /sites/
 /reports/*
 !/reports/LegalTech-stage3-revision.html
+!/reports/LegalTech-stage4.html
 !/reports/submission-comment.txt
 !/reports/submission-fields.json

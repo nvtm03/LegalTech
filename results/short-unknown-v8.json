@@ -1,0 +1,73 @@
+{
+  "phase": "S",
+  "frozen": "c7af15699cc3b3976eecc79b04069fdd00b8baac8d5b3b016f5a2588da8ab0b6",
+  "matrix": {
+    "tn": 21,
+    "tp": 18,
+    "fp": 1
+  },
+  "strict": {
+    "precision": 0.9473684210526315,
+    "recall": 1.0,
+    "f1": 0.972972972972973
+  },
+  "summary": {
+    "n_total": 44,
+    "n_scored": 40,
+    "error_count": 0,
+    "tp": 18,
+    "fp": 0,
+    "fn": 0,
+    "tn": 22,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "clean_originals": 22,
+    "clean_originals_any_risk_fp": 1,
+    "clean_originals_with_open_questions": 4,
+    "abstention_total": 4,
+    "abstention_oq_hit": 4,
+    "abstention_no_target_false_risk": 4,
+    "by_doc_type": {
+      "consent": {
+        "n": 10,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "privacy": {
+        "n": 9,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "service_contract": {
+        "n": 10,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "terms": {
+        "n": 11,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "served_by": [
+    "gemini-3.1-flash-lite"
+  ]
+}

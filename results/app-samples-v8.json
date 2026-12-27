@@ -1,0 +1,75 @@
+{
+  "model": "gemini-3.6-flash",
+  "samples": [
+    {
+      "sample_id": "sample_service_contract",
+      "requested": "unknown",
+      "detected": "service_contract",
+      "version": "risk-methodology-v8",
+      "blocks": 4,
+      "risks": 5,
+      "edges": 1,
+      "contradictions": 1,
+      "postal_edge": true,
+      "editable_4_1": [
+        "b004"
+      ],
+      "clean_roundtrip": true,
+      "annotated_readable": true,
+      "served_by": {
+        "gemini-3.6-flash": 3
+      }
+    },
+    {
+      "sample_id": "sample_consent",
+      "requested": "consent",
+      "detected": "consent",
+      "version": "risk-methodology-v8",
+      "blocks": 3,
+      "risks": 5,
+      "edges": 1,
+      "contradictions": 1,
+      "postal_edge": false,
+      "editable_4_1": [],
+      "clean_roundtrip": true,
+      "annotated_readable": true,
+      "served_by": {
+        "gemini-3.6-flash": 4
+      }
+    },
+    {
+      "sample_id": "sample_privacy",
+      "requested": "privacy",
+      "detected": "privacy",
+      "version": "risk-methodology-v8",
+      "blocks": 3,
+      "risks": 3,
+      "edges": 2,
+      "contradictions": 1,
+      "postal_edge": false,
+      "editable_4_1": [],
+      "clean_roundtrip": true,
+      "annotated_readable": true,
+      "served_by": {
+        "gemini-3.6-flash": 4
+      }
+    },
+    {
+      "sample_id": "sample_terms",
+      "requested": "terms",
+      "detected": "terms",
+      "version": "risk-methodology-v8",
+      "blocks": 3,
+      "risks": 4,
+      "edges": 1,
+      "contradictions": 1,
+      "postal_edge": false,
+      "editable_4_1": [],
+      "clean_roundtrip": true,
+      "annotated_readable": true,
+      "served_by": {
+        "gemini-3.6-flash": 4
+      }
+    }
+  ]
+}

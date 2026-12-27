@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from model_client import ModelError, generate_json
-from pipeline import analyze_document, split_blocks, validate_answer
+from pipeline import MAX_DOCUMENT_CHARS, analyze_document, split_blocks, validate_answer
 from evaluate import score
 
 
@@ -24,7 +24,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(sum(len(b["text"]) for b in blocks), 10000)
 
     def test_empty_and_oversized_rejected(self):
-        for value in ("   ", "x" * 120001):
+        for value in ("   ", "x" * (MAX_DOCUMENT_CHARS + 1)):
             with self.assertRaises(ValueError): split_blocks(value)
 
     def test_invented_quote_is_rejected(self):

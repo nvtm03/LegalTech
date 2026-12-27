@@ -1,0 +1,10 @@
+{
+  "first_boundary_f1": 0.6879,
+  "first_boundary_source": "Antigravity, task-175.log, среднее шести значений F1 из stage4-notes-v8.json",
+  "provenance": {"source": "provenance_full.py", "sentences": 120, "matches": 51, "whole_matches": 0, "originals": 22},
+  "addresses": {"source": "tool_fp_blocks.py, paragraph, b999ffb → e85b2b7", "docs": 57, "before": 277, "after": 1, "typo": "1420500"},
+  "edit_example": {"source": "sample_consent, повтор сохранённого ответа", "block": "b009", "deadline_before": 45, "deadline_after": 30},
+  "quote_prefix_chars": 25,
+  "quote_prefix_source": "evaluate_phase4._match_relation",
+  "max_chars": 250000
+}

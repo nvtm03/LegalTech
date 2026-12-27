@@ -1,0 +1,61 @@
+{
+  "provider": "google",
+  "attempts": 26,
+  "responses": 23,
+  "batches": [
+    {
+      "step": "F1",
+      "doc": "bad_megagroup_service",
+      "requested": "gemini-3.1-flash-lite",
+      "attempts": 1,
+      "served_by": {
+        "gemini-3.1-flash-lite": 1
+      }
+    },
+    {
+      "step": "F3-edit",
+      "doc": "editor",
+      "requested": "gemini-3.1-flash-lite",
+      "attempts": 8,
+      "served_by": {
+        "gemini-3.1-flash-lite": 7
+      }
+    },
+    {
+      "step": "F3-samples",
+      "doc": "sample_service_contract",
+      "requested": "gemini-3.6-flash",
+      "attempts": 4,
+      "served_by": {
+        "gemini-3.6-flash": 3
+      }
+    },
+    {
+      "step": "F3-samples",
+      "doc": "sample_consent",
+      "requested": "gemini-3.6-flash",
+      "attempts": 5,
+      "served_by": {
+        "gemini-3.6-flash": 4
+      }
+    },
+    {
+      "step": "F3-samples",
+      "doc": "sample_privacy",
+      "requested": "gemini-3.6-flash",
+      "attempts": 4,
+      "served_by": {
+        "gemini-3.6-flash": 4
+      }
+    },
+    {
+      "step": "F3-samples",
+      "doc": "sample_terms",
+      "requested": "gemini-3.6-flash",
+      "attempts": 4,
+      "served_by": {
+        "gemini-3.6-flash": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "annotator": "AI agent (Codex)",
+  "timestamp": "2026-12-27T16:30:00.811273+03:00",
+  "policy": "Prior to semantic review. Confirm only a direct conflict under the same conditions. Ambiguity is disputed. Different actors, compatible restrictions and unrelated duties are no. One row per emitted contradiction, including repeated findings. Disputed remains in denominator.",
+  "labels": {
+    "bad_skillbox_consent": [
+      {
+        "edge": "078f078429693fde533061144f567684698351fd7caa1f7663fc0d4f4554bb8c",
+        "label": "disputed",
+        "reason": "Цель и бессрочная потребность могут расходиться"
+      },
+      {
+        "edge": "a5955b4349d137a7cc1b9ec9a88fc0159e2958bfa2fa4ab33ef52b5100e22db4",
+        "label": "no",
+        "reason": "Порядок отзыва и реклама"
+      },
+      {
+        "edge": "2e5f592e40221b40e5b40d203b0574ad87d5eaa79126694e0fb4e37237301ddf",
+        "label": "contradiction",
+        "reason": "Несовместимые способы отзыва при исключительности одного"
+      }
+    ],
+    "bad_timeweb_privacy": [
+      {
+        "edge": "3489aa9a7af4ce052202aaff42aecf8b2e439813f86291d369d4906a27a98345",
+        "label": "disputed",
+        "reason": "Неясно тождество данных после отзыва"
+      },
+      {
+        "edge": "a40764e5d52165a975006278b37fcd8fe7a8b7d3d810fa7ce38f21b04ecceeee",
+        "label": "no",
+        "reason": "Основание и место хранения"
+      },
+      {
+        "edge": "5ff4083d26aa1c8ee4cd83f24235170ef9261c70eb3db7fe00817af528dadaf6",
+        "label": "no",
+        "reason": "Отзыв и удаление различны"
+      },
+      {
+        "edge": "26c572ccc3be89eaa8e8e4d5bf985370c338884bcbb493a183ef2d59ec8bd158",
+        "label": "no",
+        "reason": "Разные сроки рассмотрения и аналитики"
+      },
+      {
+        "edge": "dffd5f47254b9f7b443b4ae22e0ec3e84ee0fdde090599fb04383f4da911de1c",
+        "label": "disputed",
+        "reason": "Неясно совпадение данных cookie и архива"
+      },
+      {
+        "edge": "aeeaee9a39d0ed86d36e55e22fc0b0c7f13f399294cbae4cce1687f2308da7b8",
+        "label": "no",
+        "reason": "Согласие и уведомление органа различны"
+      }
+    ],
+    "bad_yandex_pay_privacy": [
+      {
+        "edge": "654def080f9fe7e9e9f889e0c4247d9bf353b6c1511911f1677e92296fed3951",
+        "label": "no",
+        "reason": "Начало и отзыв совместимы"
+      },
+      {
+        "edge": "e41f58aeeffa7c7f44245075ead99a16dccf956c24d34047d7ac38289ee18fe7",
+        "label": "no",
+        "reason": "Место размещения и отказ"
+      },
+      {
+        "edge": "3bf5a3add6477a438c28caee5c3ec0872abacf9da3184c4cd9deb3ddb1cb4d21",
+        "label": "disputed",
+        "reason": "Общая гарантия требует внешнего правового вывода"
+      },
+      {
+        "edge": "9fcaaf0eda9ebea82e8f15e9a072e8d5b826405c82a3849f3b7fcb04461a655b",
+        "label": "no",
+        "reason": "Обновление данных и политики различны"
+      }
+    ],
+    "bad_cloudru_terms": [
+      {
+        "edge": "7aa99b7eb0a90005bc53f577c0377056c3dbbc9ed9610803fe22501f94e1a611",
+        "label": "no",
+        "reason": "Отказ и ответственность"
+      },
+      {
+        "edge": "0c99e38360b8b191d061499ca81e15c20ecfc75eb90667876f0afd112954ccdf",
+        "label": "no",
+        "reason": "Лицензия и подсудность"
+      },
+      {
+        "edge": "9f3aa23484ab48dd1075295313224b19f3933ea68380b5e8f8a44b34a1b6546a",
+        "label": "no",
+        "reason": "Отказ не гарантирует возврата"
+      },
+      {
+        "edge": "ef38f993f32c7b64198b1fca218516e9729063e7abf6d14019e72344939473fe",
+        "label": "no",
+        "reason": "Подсудность и платежи"
+      },
+      {
+        "edge": "8f4917726c4f37b04237c2f29c333eb044d6e8693c665af0aa3b01f9700d4372",
+        "label": "no",
+        "reason": "Лимит и публикация"
+      }
+    ],
+    "bad_kontur_consent": [
+      {
+        "edge": "fb9439d4d1cbc93168d64a90bdefe87777a018ba02ecd58044512417e7375471",
+        "label": "disputed",
+        "reason": "Открытая цель размывает условие прекращения"
+      },
+      {
+        "edge": "22b378df2623f26e381ec8ede713d4a9a0bcb4f0b09d1f56b8022bb56990bfa9",
+        "label": "no",
+        "reason": "Цель не определяет срок уничтожения"
+      }
+    ],
+    "bad_rambler_privacy": [
+      {
+        "edge": "cca9a81c54250f46d3113efdc556dda0c01b0fa14567a9e34a800c936b426214",
+        "label": "contradiction",
+        "reason": "Хранение после окончания срока"
+      },
+      {
+        "edge": "13d60886fbd45cbbc7a0f45d8fc3acf32b6ca76aef0cf0f2e093099637aa1420",
+        "label": "contradiction",
+        "reason": "Архив после прекращения"
+      },
+      {
+        "edge": "a5f5c07b767c4436b5bbc074e50a357f70a964461002403c80b517291f1dbeb4",
+        "label": "no",
+        "reason": "Отзыв не исключает передачу до него"
+      },
+      {
+        "edge": "20a01600d47bbd5556470b150cdaa4307bcfb56bdaf278f87deaf2df614d6a70",
+        "label": "contradiction",
+        "reason": "Архив без условия после отзыва"
+      },
+      {
+        "edge": "6ca85fde5df8fb2884922eb1b9fc3a3c9b455acc739798e8c2a18fd4f4fb3ab1",
+        "label": "contradiction",
+        "reason": "Архив вопреки уничтожению за 30 дней"
+      },
+      {
+        "edge": "ac2133c482e0e94816d65289bd5719650bdfbfcd21e2252d1cc50e9bb57d7b40",
+        "label": "no",
+        "reason": "Отзыв и новое согласие совместимы"
+      },
+      {
+        "edge": "1a70d09dc0724fdef76fb0c2c4863c113e63e04644195801230eb6d2d341d13a",
+        "label": "contradiction",
+        "reason": "Хранение вместо уничтожения"
+      },
+      {
+        "edge": "f5c5bf1551fed513805b58f5ca954e7ee04226f58967ce3f3b58b480fc6c6f76",
+        "label": "no",
+        "reason": "Передача не обязательно нарушает конфиденциальность"
+      }
+    ],
+    "bad_cloudru_marketplace_terms": [
+      {
+        "edge": "bd85b76d7ed6afc580eadf81062285efb74b547e2812f57cc69f9ade951b3bbb",
+        "label": "no",
+        "reason": "Отказ без возврата возможен"
+      },
+      {
+        "edge": "afbe79b425e2d717047588a3d93ddcf5158296403ef3d6d9fbaf6f528857d799",
+        "label": "no",
+        "reason": "Отказ не задаёт срок"
+      },
+      {
+        "edge": "7b5e4e51dc5f1ad04688e396830b52bbd6acb331ccf80901070bad467f1f8d35",
+        "label": "no",
+        "reason": "Оба исключают возврат"
+      },
+      {
+        "edge": "0376af3fc982b449273a471bd17c610d0d0faebcbc0b42990e6c6097a2c92589",
+        "label": "no",
+        "reason": "Разные действия пользователя"
+      },
+      {
+        "edge": "20146d61349d33301a21f84df95e642c715c3f81f595792aef736d9d353f9cb2",
+        "label": "no",
+        "reason": "Обе нормы сужают ответственность"
+      },
+      {
+        "edge": "4f230f01d07b944d08dee0b5bead4cc1da18c5b2a03a495fc7880425067459ac",
+        "label": "contradiction",
+        "reason": "Разные сроки вступления одной редакции"
+      }
+    ],
+    "bad_megagroup_service": [
+      {
+        "edge": "d5a9379dc0ba0563eadcfbc9045311dcaff33feb8e80ae2f784bf8337f38931c",
+        "label": "no",
+        "reason": "Детализация адреса"
+      },
+      {
+        "edge": "431cc34d58309d7a376e5c724477932784b32c2d92a1578c5fe059030758d804",
+        "label": "disputed",
+        "reason": "Спорная связь приёмки и исполнения"
+      },
+      {
+        "edge": "ee96e26c4ea503e0a51abe511b91aa44492a8c911de7d8b71274dae09b17cdd6",
+        "label": "contradiction",
+        "reason": "Односторонний отказ одновременно дан и запрещён"
+      },
+      {
+        "edge": "749ff06cdb02dd8b91c0008497b74f6f2ba3f5c9d045ee1adc243c7843697f94",
+        "label": "no",
+        "reason": "Доступ и оплата"
+      },
+      {
+        "edge": "c36376080755b086f594295dd5de7387df7be46177cc6cb01e13179bc0b4147d",
+        "label": "no",
+        "reason": "Санкция и общая норма"
+      },
+      {
+        "edge": "297a3ecf5da943065b3f60a3b4561d7f749587e3f0f0578a91bbe0ae57d82dd4",
+        "label": "disputed",
+        "reason": "Неясна применимость лимита"
+      },
+      {
+        "edge": "839d92fbddd42043174bdb7d18f9e6c5203d43919613d13091811ed4c1e58e3e",
+        "label": "no",
+        "reason": "Отказ и ответственность различны"
+      }
+    ],
+    "timeweb_cloud_privacy": [
+      {
+        "edge": "5afaaa4d33fb7c10e5f0f4bdd15e9fd49379f6c43a69ec4571fa26bb9ffb6563",
+        "label": "no",
+        "reason": "Разные сборщики"
+      },
+      {
+        "edge": "dcf06357ec83a2f57cc0f4ba9564499fff91bea69aeb8fb69e400f74ca2d2b81",
+        "label": "no",
+        "reason": "Обновление политики и основание"
+      }
+    ],
+    "yandex_pay_privacy": [
+      {
+        "edge": "fe54e5173ea3ea5b622c4af19013fec20e165cc5290a494229e876b44eb6870c",
+        "label": "no",
+        "reason": "Удаление и редакция"
+      },
+      {
+        "edge": "40c72bf2c517d4e8b6979e93ac9562a1096139701baf32b55db5305d614fe3fe",
+        "label": "no",
+        "reason": "Согласие можно отозвать"
+      },
+      {
+        "edge": "0be4590c809575c8d15255c546ec527caad07aebb6605609188752580f3fb879",
+        "label": "no",
+        "reason": "Передача до отзыва возможна"
+      }
+    ],
+    "cloudru_marketplace_terms": [
+      {
+        "edge": "19443568e6bb5fb3f57749e32a0f69b6fe9fa4ab13c7f98a42a01191169dc76e",
+        "label": "no",
+        "reason": "Гарантия и возврат"
+      },
+      {
+        "edge": "bd85b76d7ed6afc580eadf81062285efb74b547e2812f57cc69f9ade951b3bbb",
+        "label": "no",
+        "reason": "Прекращение без возврата возможно"
+      },
+      {
+        "edge": "0376af3fc982b449273a471bd17c610d0d0faebcbc0b42990e6c6097a2c92589",
+        "label": "no",
+        "reason": "Разные действия"
+      },
+      {
+        "edge": "a923ceae580436953db8abf409321f564ee88076f2dfcb86f0bbe019e3fb170e",
+        "label": "no",
+        "reason": "Ограничения совместимы"
+      },
+      {
+        "edge": "bcfe9e1c180ee2f47752cd24ec6e1e7e12c3fea7b5d357f6f1f6570870ce86cc",
+        "label": "no",
+        "reason": "Отказ не гарантирует возврата"
+      }
+    ],
+    "yandex_terms": [
+      {
+        "edge": "54e2b8048a7adf920ddd2eb56556ab195f7ae68bb90dc2d374bbdc81683f156e",
+        "label": "no",
+        "reason": "Прекращение возможно после обновления"
+      },
+      {
+        "edge": "02eaa8a40e910be0b60cdc3260e9a9ac4cc3e8b0d1b16e4b5420f43590ce439a",
+        "label": "disputed",
+        "reason": "Применимость норм требует внешней оценки"
+      }
+    ],
+    "hh_terms": [
+      {
+        "edge": "92c96d55e1c490e996e0d5c261dafa578aaf33d6a646935c61b1e3c460386a9c",
+        "label": "no",
+        "reason": "Условия передачи и ответственность получателя"
+      },
+      {
+        "edge": "8876b063e0efc9d590454abf036407bc935dbbaaf6fbb6bc1378c7155f34f480",
+        "label": "disputed",
+        "reason": "Граница собственной гарантии спорна"
+      }
+    ],
+    "mts_ai_consent": [
+      {
+        "edge": "f5e2b6d03eb82e51666476cd221abc58314107eba373f8820d0b01af09fa35c9",
+        "label": "contradiction",
+        "reason": "Отзыв тем же письмом разрешён и запрещён"
+      },
+      {
+        "edge": "bb6de422f22f24ebb0769cc7970aaa391f766bdd0db08d19034861eb5e25dd5c",
+        "label": "contradiction",
+        "reason": "Эксклюзивная цель исключает рекламу"
+      }
+    ],
+    "vk_ads_privacy": [
+      {
+        "edge": "9b716b4d5d3ba9240060f2ac8ddfbb2c098bb6cfcf34841bdb0023120be03f79",
+        "label": "contradiction",
+        "reason": "Полный запрет и безусловная передача той же почты"
+      },
+      {
+        "edge": "d0bb8bba519f44d2cff87c5b58afdfb46be889718ac7b1301493da04be95a7ad",
+        "label": "no",
+        "reason": "Общая настройка доступа не задаёт перечень получателей"
+      },
+      {
+        "edge": "8799e99ea041f3237e141d68d04e7797f831954fd42ac997fce38dde62d2bd93",
+        "label": "disputed",
+        "reason": "Агентство и рекламодатель могут различаться"
+      }
+    ],
+    "rambler_terms": [
+      {
+        "edge": "8c738a73cd7ac5ec25a614e60363dacc43a11de27208235a4ef9817e0fff3c1f",
+        "label": "contradiction",
+        "reason": "Одна и та же выгрузка одновременно бесплатна и требует оплаты"
+      }
+    ],
+    "mango_service": [
+      {
+        "edge": "8f61983467e80d1443dfad1ebb1f49799d307d37bdc2693cb7e1218ff596c63e",
+        "label": "no",
+        "reason": "Отказ от записи и приостановка услуг различаются"
+      },
+      {
+        "edge": "2c871be03c21940522f98e3dfa5e331e0c882a50ebf8bed965d9052541cfaf7e",
+        "label": "disputed",
+        "reason": "Регистрация приравнена к заявлению, но из фрагмента неясны последствия отсутствия оригинала"
+      }
+    ]
+  }
+}

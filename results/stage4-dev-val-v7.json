@@ -1,0 +1,275 @@
+{
+  "benchmark": "stage4_dev_val",
+  "methodology_version": "risk-methodology-v7",
+  "provider": "google",
+  "model": "gemini-3.1-flash-lite",
+  "summary": {
+    "n": 12,
+    "tp": 6,
+    "fp": 1,
+    "fn": 0,
+    "tn": 5,
+    "precision": 0.8571,
+    "recall": 1.0,
+    "f1": 0.9231
+  },
+  "cases": [
+    {
+      "id": "sweb_s4_refusal_original",
+      "pair_id": "sweb_s4_refusal",
+      "doc_type": "service_contract",
+      "origin": "real_clean_slice",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "target_category": "unilateral_changes",
+      "target_criterion_id": "service_refusal_blocked_782",
+      "hit": false,
+      "detected_target_risk": false,
+      "risk_count": 0,
+      "tool_risk_count": 0,
+      "open_questions_count": 1,
+      "latency_s": 0.0,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": []
+    },
+    {
+      "id": "sweb_s4_refusal_mutation",
+      "pair_id": "sweb_s4_refusal",
+      "doc_type": "service_contract",
+      "origin": "controlled_mutation",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "target_category": "unilateral_changes",
+      "target_criterion_id": "service_refusal_blocked_782",
+      "hit": true,
+      "detected_target_risk": true,
+      "risk_count": 1,
+      "tool_risk_count": 0,
+      "open_questions_count": 1,
+      "latency_s": 0.0,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": [
+        "service_refusal_blocked_782"
+      ]
+    },
+    {
+      "id": "adminvps_s4_acceptance_original",
+      "pair_id": "adminvps_s4_acceptance",
+      "doc_type": "service_contract",
+      "origin": "real_clean_slice",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "target_category": "acceptance_and_quality",
+      "target_criterion_id": "service_acceptance_trap",
+      "hit": true,
+      "detected_target_risk": false,
+      "risk_count": 1,
+      "tool_risk_count": 0,
+      "open_questions_count": 0,
+      "latency_s": 0.0,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": [
+        "service_refusal_blocked_782"
+      ]
+    },
+    {
+      "id": "adminvps_s4_acceptance_mutation",
+      "pair_id": "adminvps_s4_acceptance",
+      "doc_type": "service_contract",
+      "origin": "controlled_mutation",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "target_category": "acceptance_and_quality",
+      "target_criterion_id": "service_acceptance_trap",
+      "hit": true,
+      "detected_target_risk": true,
+      "risk_count": 2,
+      "tool_risk_count": 0,
+      "open_questions_count": 0,
+      "latency_s": 0.0,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": [
+        "service_refusal_blocked_782",
+        "service_acceptance_trap"
+      ]
+    },
+    {
+      "id": "dashamail_s4_payment_penalty_original",
+      "pair_id": "dashamail_s4_payment_penalty",
+      "doc_type": "service_contract",
+      "origin": "real_clean_slice",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "target_category": "payment_and_penalties",
+      "target_criterion_id": "service_payment_penalty_imbalance",
+      "hit": false,
+      "detected_target_risk": false,
+      "risk_count": 0,
+      "tool_risk_count": 0,
+      "open_questions_count": 1,
+      "latency_s": 2.65,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": []
+    },
+    {
+      "id": "dashamail_s4_payment_penalty_mutation",
+      "pair_id": "dashamail_s4_payment_penalty",
+      "doc_type": "service_contract",
+      "origin": "controlled_mutation",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "target_category": "payment_and_penalties",
+      "target_criterion_id": "service_payment_penalty_imbalance",
+      "hit": true,
+      "detected_target_risk": true,
+      "risk_count": 1,
+      "tool_risk_count": 0,
+      "open_questions_count": 0,
+      "latency_s": 5.53,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": [
+        "service_payment_penalty_imbalance"
+      ]
+    },
+    {
+      "id": "callibri_s4_requisites_postal_original",
+      "pair_id": "callibri_s4_requisites_postal",
+      "doc_type": "service_contract",
+      "origin": "real_clean_slice",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "target_category": "other",
+      "target_criterion_id": "requisites_or_postal_defect",
+      "hit": false,
+      "detected_target_risk": false,
+      "risk_count": 0,
+      "tool_risk_count": 0,
+      "open_questions_count": 0,
+      "latency_s": 2.2,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": []
+    },
+    {
+      "id": "callibri_s4_requisites_postal_mutation",
+      "pair_id": "callibri_s4_requisites_postal",
+      "doc_type": "service_contract",
+      "origin": "controlled_mutation",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "target_category": "other",
+      "target_criterion_id": "requisites_or_postal_defect",
+      "hit": true,
+      "detected_target_risk": true,
+      "risk_count": 1,
+      "tool_risk_count": 1,
+      "open_questions_count": 0,
+      "latency_s": 2.26,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": [
+        "requisites_or_postal_defect"
+      ]
+    },
+    {
+      "id": "adminvps_s4_art21_deadline_original",
+      "pair_id": "adminvps_s4_art21_deadline",
+      "doc_type": "privacy",
+      "origin": "real_clean_slice",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "target_category": "withdrawal",
+      "target_criterion_id": "withdrawal_blocked_or_penalized",
+      "hit": true,
+      "detected_target_risk": true,
+      "risk_count": 1,
+      "tool_risk_count": 0,
+      "open_questions_count": 0,
+      "latency_s": 4.05,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": [
+        "withdrawal_blocked_or_penalized"
+      ]
+    },
+    {
+      "id": "adminvps_s4_art21_deadline_mutation",
+      "pair_id": "adminvps_s4_art21_deadline",
+      "doc_type": "privacy",
+      "origin": "controlled_mutation",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "target_category": "withdrawal",
+      "target_criterion_id": "withdrawal_blocked_or_penalized",
+      "hit": true,
+      "detected_target_risk": true,
+      "risk_count": 1,
+      "tool_risk_count": 1,
+      "open_questions_count": 0,
+      "latency_s": 3.13,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": [
+        "withdrawal_blocked_or_penalized"
+      ]
+    },
+    {
+      "id": "dashamail_s4_art12_cross_border_original",
+      "pair_id": "dashamail_s4_art12_cross_border",
+      "doc_type": "consent",
+      "origin": "real_clean_slice",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "target_category": "cross_border",
+      "target_criterion_id": "cross_border_unbounded",
+      "hit": false,
+      "detected_target_risk": false,
+      "risk_count": 0,
+      "tool_risk_count": 0,
+      "open_questions_count": 3,
+      "latency_s": 6.77,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": []
+    },
+    {
+      "id": "dashamail_s4_art12_cross_border_mutation",
+      "pair_id": "dashamail_s4_art12_cross_border",
+      "doc_type": "consent",
+      "origin": "controlled_mutation",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "target_category": "cross_border",
+      "target_criterion_id": "cross_border_unbounded",
+      "hit": true,
+      "detected_target_risk": true,
+      "risk_count": 1,
+      "tool_risk_count": 1,
+      "open_questions_count": 0,
+      "latency_s": 4.64,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "emitted_criteria": [
+        "cross_border_unbounded"
+      ]
+    }
+  ]
+}

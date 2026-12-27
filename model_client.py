@@ -19,12 +19,13 @@ _FENCE_RE = re.compile(r"^```(?:json)?\s*\n?(.*?)\n?```$", re.DOTALL | re.IGNORE
 class ModelError(RuntimeError):
     """Safe error with an explicit, quota-aware recovery action."""
 
-    def __init__(self, message, *, retry_action="retry", http_status=None, transient=False, early_exit_nonsense=False):
+    def __init__(self, message, *, retry_action="retry", http_status=None, transient=False, early_exit_nonsense=False, error_code=None):
         super().__init__(message)
         self.retry_action = retry_action
         self.http_status = http_status
         self.transient = transient
         self.early_exit_nonsense = early_exit_nonsense
+        self.error_code = error_code
 
 
 def _parse_json_response(raw):
@@ -231,6 +232,7 @@ def generate_json(
     retries=0,
     fallback_models=None,
     thinking_level=None,
+    cross_provider_fallback=False,
 ):
     load_env()
     provider = provider or os.getenv("LLM_PROVIDER", "router")
@@ -266,9 +268,28 @@ def generate_json(
             return parsed, meta
         except ModelError as exc:
             last_error = exc
-            trace.append({"model": candidate, "error": str(exc)})
-            if idx + 1 >= len(candidates) or (exc.retry_action == "resume" and checkpoint is not None):
+            trace.append({"provider": provider, "model": candidate, "error": str(exc)})
+            if exc.retry_action == "resume" and checkpoint is not None:
                 raise
+            if idx + 1 >= len(candidates):
+                break
+    if cross_provider_fallback and provider == "router" and last_error is not None and last_error.transient and os.getenv("GEMINI_API_KEY"):
+        fallback_google_model = "gemini-3.1-flash-lite"
+        parsed, meta = _call_single_model(
+            prompt,
+            schema,
+            provider="google",
+            model=fallback_google_model,
+            timeout=timeout,
+            system=system,
+            checkpoint=None,
+            router_fallback=False,
+            retries=retries,
+            thinking_level=thinking_level,
+        )
+        meta["served_by"] = f"google/{fallback_google_model}"
+        meta["fallback_trace"] = trace
+        return parsed, meta
     raise last_error
 
 

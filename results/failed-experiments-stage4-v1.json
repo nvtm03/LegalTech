@@ -1,0 +1,188 @@
+{
+  "benchmark": "failed-experiments-stage4-v1",
+  "methodology_version": "risk-methodology-v7",
+  "generated_at": "2026-12-21T06:46:34.810518+00:00",
+  "experiments": [
+    {
+      "id": "aggressive_keyword_prefilter",
+      "title": "Агрессивный keyword-префильтр до LLM",
+      "hypothesis": "Отсекать фрагменты без явных триггерных слов до вызова LLM для экономии 60–70% токенов и задержки.",
+      "n_positive_cases": 18,
+      "passed_filter": 3,
+      "missed_veiled_cases": 15,
+      "prefilter_recall_ceiling": 0.1667,
+      "v7_llm_plus_tools_recall": 1.0,
+      "sample_missed_ids": [
+        "beget_s4_refusal_mutation",
+        "firstvds_s4_acceptance_mutation",
+        "ruvds_s4_payment_penalty_mutation",
+        "mindbox_s4_liability_mutation",
+        "marquiz_s4_purpose_mutation",
+        "hexlet_s4_withdrawal_deadline_mutation",
+        "kwork_s4_third_parties_mutation",
+        "unisender_s4_cross_border_mutation"
+      ],
+      "conclusion": "Отвергнуто: лексический префильтр отсекает завуалированные юридические риски ещё до анализа моделью, обрушивая потолок Recall."
+    },
+    {
+      "id": "unanchored_expanded_graph_max25",
+      "title": "Неанкерованный расширенный граф связей (max_pairs=25) без якорей рисков",
+      "hypothesis": "Увеличить перебор пар блоков до 25 без приоритизации рисков и перекрёстных ссылок, чтобы повысить полноту противоречий.",
+      "results": [
+        {
+          "doc_id": "bad_timeweb_privacy",
+          "config": "risk_anchored_max10",
+          "max_pairs": 10,
+          "risk_anchored": true,
+          "pairs_reviewed": 10,
+          "relations_emitted": 5,
+          "contradictions_emitted": 5,
+          "target_verbatim_hit": false,
+          "target_block_pair_hit": true,
+          "latency_s": 67.51,
+          "llm_calls": 16,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "doc_id": "bad_timeweb_privacy",
+          "config": "unanchored_max25",
+          "max_pairs": 25,
+          "risk_anchored": false,
+          "pairs_reviewed": null,
+          "relations_emitted": 1,
+          "contradictions_emitted": 1,
+          "target_verbatim_hit": false,
+          "target_block_pair_hit": false,
+          "latency_s": 102.31,
+          "llm_calls": 4,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "doc_id": "bad_rambler_privacy",
+          "config": "risk_anchored_max10",
+          "max_pairs": 10,
+          "risk_anchored": true,
+          "pairs_reviewed": 10,
+          "relations_emitted": 5,
+          "contradictions_emitted": 3,
+          "target_verbatim_hit": true,
+          "target_block_pair_hit": true,
+          "latency_s": 62.98,
+          "llm_calls": 17,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "doc_id": "bad_rambler_privacy",
+          "config": "unanchored_max25",
+          "max_pairs": 25,
+          "risk_anchored": false,
+          "pairs_reviewed": 17,
+          "relations_emitted": 8,
+          "contradictions_emitted": 3,
+          "target_verbatim_hit": true,
+          "target_block_pair_hit": true,
+          "latency_s": 59.39,
+          "llm_calls": 24,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ]
+        }
+      ],
+      "conclusion": "В исходном прогоне завершено одно парное сравнение из двух. На Rambler число вызовов выросло без прироста строгих попаданий. Сравнение времени и попаданий на Timeweb исключено.",
+      "compared_docs": [
+        "bad_rambler_privacy"
+      ]
+    }
+  ],
+  "comparison": {
+    "description": "Original observations above. Both configurations replayed after the validators changed. Latencies sum recorded call times and are not wall-clock times.",
+    "replay": {
+      "generated_at": "2026-12-26T18:36:15.901899+00:00",
+      "results": [
+        {
+          "doc_id": "bad_timeweb_privacy",
+          "config": "risk_anchored_max10",
+          "max_pairs": 10,
+          "risk_anchored": true,
+          "status": "ok",
+          "pairs_reviewed": 10,
+          "relations_emitted": 3,
+          "contradictions_emitted": 3,
+          "target_verbatim_hit": false,
+          "target_block_pair_hit": true,
+          "latency_s": 30.65,
+          "llm_calls": 15,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "live_responses": 5
+        },
+        {
+          "doc_id": "bad_timeweb_privacy",
+          "config": "unanchored_max25",
+          "max_pairs": 25,
+          "risk_anchored": false,
+          "status": "ok",
+          "pairs_reviewed": 25,
+          "relations_emitted": 9,
+          "contradictions_emitted": 3,
+          "target_verbatim_hit": false,
+          "target_block_pair_hit": false,
+          "latency_s": 84.9,
+          "llm_calls": 32,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "live_responses": 6
+        },
+        {
+          "doc_id": "bad_rambler_privacy",
+          "config": "risk_anchored_max10",
+          "max_pairs": 10,
+          "risk_anchored": true,
+          "status": "ok",
+          "pairs_reviewed": 10,
+          "relations_emitted": 5,
+          "contradictions_emitted": 3,
+          "target_verbatim_hit": true,
+          "target_block_pair_hit": true,
+          "latency_s": 62.86,
+          "llm_calls": 17,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "live_responses": 0
+        },
+        {
+          "doc_id": "bad_rambler_privacy",
+          "config": "unanchored_max25",
+          "max_pairs": 25,
+          "risk_anchored": false,
+          "status": "ok",
+          "pairs_reviewed": 17,
+          "relations_emitted": 8,
+          "contradictions_emitted": 3,
+          "target_verbatim_hit": true,
+          "target_block_pair_hit": true,
+          "latency_s": 65.18,
+          "llm_calls": 24,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "live_responses": 0
+        }
+      ],
+      "compared_docs": [
+        "bad_rambler_privacy",
+        "bad_timeweb_privacy"
+      ],
+      "conclusion": "Завершённых парных сравнений — 2. Неполные прогоны исключены."
+    }
+  }
+}

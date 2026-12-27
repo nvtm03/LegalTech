@@ -1,0 +1,333 @@
+{
+  "benchmark": "clean-real-full-docs-e2e-v5",
+  "methodology_version": "risk-methodology-v7",
+  "provider": "google",
+  "model": "gemini-3.1-flash-lite",
+  "generated_at": "2026-12-21T02:29:58.665827+00:00",
+  "summary": {
+    "orig6_completed": 6,
+    "orig6_total": 6,
+    "orig6_completion_rate": 1.0,
+    "total_completed": 7,
+    "total_docs": 7,
+    "hh_terms_ok": true,
+    "hh_terms_chars": 127945,
+    "hh_terms_model": "gemini-3.5-flash-lite"
+  },
+  "docs": [
+    {
+      "doc_id": "skillbox_consent",
+      "doc_type": "consent",
+      "input_origin": "pdf_extracted",
+      "chars": 3965,
+      "status": "ok",
+      "lossless": true,
+      "blocks_count": 7,
+      "risks_count": 2,
+      "tool_risks_count": 0,
+      "open_questions_count": 0,
+      "relations_count": 2,
+      "contradictions_count": 0,
+      "latency_s": 20.21,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "model": "gemini-3.1-flash-lite",
+      "tool_contradictions_count": 0,
+      "post_t01": {
+        "graph_replay": "exact_cache_hit",
+        "live_responses": 0,
+        "fixed_graph": {
+          "risks_count": 2,
+          "tool_risks_count": 0,
+          "contradictions_count": 0,
+          "tool_contradictions_count": 0
+        },
+        "replay": {
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 22.78,
+          "relations_count": 2,
+          "contradictions_count": 0,
+          "risks_count": 2,
+          "tool_risks_count": 0,
+          "tool_contradictions_count": 0
+        }
+      }
+    },
+    {
+      "doc_id": "cloudru_consent",
+      "doc_type": "consent",
+      "input_origin": "pdf_extracted",
+      "chars": 6109,
+      "status": "ok",
+      "lossless": true,
+      "blocks_count": 8,
+      "risks_count": 1,
+      "tool_risks_count": 0,
+      "open_questions_count": 2,
+      "relations_count": 20,
+      "contradictions_count": 9,
+      "latency_s": 75.62,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "model": "gemini-3.1-flash-lite",
+      "tool_contradictions_count": 9,
+      "post_t01": {
+        "graph_replay": "exact_cache_hit",
+        "live_responses": 0,
+        "fixed_graph": {
+          "risks_count": 1,
+          "tool_risks_count": 0,
+          "contradictions_count": 0,
+          "tool_contradictions_count": 0
+        },
+        "replay": {
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 75.52,
+          "relations_count": 11,
+          "contradictions_count": 0,
+          "risks_count": 1,
+          "tool_risks_count": 0,
+          "tool_contradictions_count": 0
+        }
+      }
+    },
+    {
+      "doc_id": "timeweb_cloud_privacy",
+      "doc_type": "privacy",
+      "input_origin": "pdf_extracted",
+      "chars": 8766,
+      "status": "ok",
+      "lossless": true,
+      "blocks_count": 11,
+      "risks_count": 4,
+      "tool_risks_count": 1,
+      "open_questions_count": 1,
+      "relations_count": 9,
+      "contradictions_count": 3,
+      "latency_s": 65.1,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "model": "gemini-3.1-flash-lite",
+      "tool_contradictions_count": 1,
+      "post_t01": {
+        "graph_replay": "cache_and_live",
+        "live_responses": 8,
+        "fixed_graph": {
+          "risks_count": 3,
+          "tool_risks_count": 0,
+          "contradictions_count": 2,
+          "tool_contradictions_count": 0
+        },
+        "replay": {
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 95.99,
+          "relations_count": 8,
+          "contradictions_count": 2,
+          "risks_count": 3,
+          "tool_risks_count": 0,
+          "tool_contradictions_count": 0
+        }
+      }
+    },
+    {
+      "doc_id": "yandex_pay_privacy",
+      "doc_type": "privacy",
+      "input_origin": "text",
+      "chars": 13875,
+      "status": "ok",
+      "lossless": true,
+      "blocks_count": 8,
+      "risks_count": 3,
+      "tool_risks_count": 0,
+      "open_questions_count": 4,
+      "relations_count": 9,
+      "contradictions_count": 3,
+      "latency_s": 51.68,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "model": "gemini-3.1-flash-lite",
+      "tool_contradictions_count": 0,
+      "post_t01": {
+        "graph_replay": "exact_cache_hit",
+        "live_responses": 0,
+        "fixed_graph": {
+          "risks_count": 3,
+          "tool_risks_count": 0,
+          "contradictions_count": 3,
+          "tool_contradictions_count": 0
+        },
+        "replay": {
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 83.43,
+          "relations_count": 9,
+          "contradictions_count": 3,
+          "risks_count": 3,
+          "tool_risks_count": 0,
+          "tool_contradictions_count": 0
+        }
+      }
+    },
+    {
+      "doc_id": "cloudru_marketplace_terms",
+      "doc_type": "terms",
+      "input_origin": "pdf_extracted",
+      "chars": 12798,
+      "status": "ok",
+      "lossless": true,
+      "blocks_count": 7,
+      "risks_count": 5,
+      "tool_risks_count": 0,
+      "open_questions_count": 3,
+      "relations_count": 10,
+      "contradictions_count": 5,
+      "latency_s": 44.86,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "model": "gemini-3.1-flash-lite",
+      "tool_contradictions_count": 0,
+      "post_t01": {
+        "graph_replay": "exact_cache_hit",
+        "live_responses": 0,
+        "fixed_graph": {
+          "risks_count": 5,
+          "tool_risks_count": 0,
+          "contradictions_count": 5,
+          "tool_contradictions_count": 0
+        },
+        "replay": {
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 82.67,
+          "relations_count": 10,
+          "contradictions_count": 5,
+          "risks_count": 5,
+          "tool_risks_count": 0,
+          "tool_contradictions_count": 0
+        }
+      }
+    },
+    {
+      "doc_id": "yandex_terms",
+      "doc_type": "terms",
+      "input_origin": "text",
+      "chars": 28248,
+      "status": "ok",
+      "lossless": true,
+      "blocks_count": 12,
+      "risks_count": 5,
+      "tool_risks_count": 0,
+      "open_questions_count": 7,
+      "relations_count": 12,
+      "contradictions_count": 2,
+      "latency_s": 318.61,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "model": "gemini-3.1-flash-lite",
+      "tool_contradictions_count": 0,
+      "post_t01": {
+        "graph_replay": "exact_cache_hit",
+        "live_responses": 0,
+        "fixed_graph": {
+          "risks_count": 5,
+          "tool_risks_count": 0,
+          "contradictions_count": 2,
+          "tool_contradictions_count": 0
+        },
+        "replay": {
+          "status": "ok",
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "latency_s": 170.41,
+          "relations_count": 12,
+          "contradictions_count": 2,
+          "risks_count": 5,
+          "tool_risks_count": 0,
+          "tool_contradictions_count": 0
+        }
+      }
+    },
+    {
+      "doc_id": "hh_terms",
+      "doc_type": "terms",
+      "input_origin": "text",
+      "chars": 127945,
+      "status": "ok",
+      "lossless": true,
+      "model": "gemini-3.5-flash-lite",
+      "blocks_count": 37,
+      "risks_count": 3,
+      "tool_risks_count": 0,
+      "open_questions_count": 4,
+      "relations_count": 6,
+      "contradictions_count": 2,
+      "latency_s": 221.63,
+      "served_by": [
+        "gemini-3.5-flash-lite"
+      ],
+      "tool_contradictions_count": 0,
+      "post_t01": {
+        "graph_replay": "exact_cache_hit",
+        "live_responses": 0,
+        "fixed_graph": {
+          "risks_count": 3,
+          "tool_risks_count": 0,
+          "contradictions_count": 2,
+          "tool_contradictions_count": 0
+        },
+        "replay": {
+          "status": "ok",
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "latency_s": 221.15,
+          "relations_count": 6,
+          "contradictions_count": 2,
+          "risks_count": 3,
+          "tool_risks_count": 0,
+          "tool_contradictions_count": 0
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "baseline_revision": "b999ffb",
+    "description": "Original rows and timings retained. fixed_graph changes only the validators. replay reruns the full set with exact cache hits and new responses for changed requests. Latencies sum recorded call times. Unchanged fields in post_t01.replay are inherited from the original document.",
+    "fixed_graph": {
+      "orig6_contradictions": 12
+    },
+    "replay": {
+      "generated_at": "2026-12-26T18:36:15.807373+00:00",
+      "summary": {
+        "orig6_completed": 6,
+        "orig6_total": 6,
+        "orig6_completion_rate": 1.0,
+        "total_completed": 7,
+        "total_docs": 7,
+        "hh_terms_ok": true,
+        "hh_terms_model": "gemini-3.5-flash-lite",
+        "hh_terms_chars": 127945
+      }
+    }
+  }
+}

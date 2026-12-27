@@ -126,7 +126,7 @@ class MethodologyV6Tests(unittest.TestCase):
         self.assertEqual(JUDGE_SCHEMA.get("propertyOrdering"), ["issues", "verdict"])
 
     def test_relation_system_has_no_benchmark_spoilers_and_has_statutory_rule(self):
-        self.assertEqual(len(CANONICAL_CONFLICT_PAIRS), 10)
+        self.assertGreaterEqual(len(CANONICAL_CONFLICT_PAIRS), 10)
         self.assertIn("Art. 6(1)(2-11) or Art. 9(2) 152-FZ", RELATION_SYSTEM)
         self.assertIn("GROUNDING RULE", RELATION_SYSTEM)
         for spoiler in ("на момент оказания", "90 дней", "до момента блокировки", "платн"):

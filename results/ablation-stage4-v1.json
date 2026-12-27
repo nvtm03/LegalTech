@@ -1,0 +1,3495 @@
+{
+  "benchmark": "ablation-stage4-v1",
+  "methodology_version": "risk-methodology-v7",
+  "provider": "google",
+  "model": "gemini-3.1-flash-lite",
+  "generated_at": "2026-12-21T01:04:58.962154+00:00",
+  "dev_val_count": 12,
+  "frozen_slice_count": 16,
+  "steps": [
+    {
+      "label": "1_checklist",
+      "variant": "checklist",
+      "doc_type_mode": "given",
+      "enable_validators": false,
+      "enable_judge": false,
+      "summary": {
+        "n_total": 28,
+        "n_scored": 27,
+        "error_count": 1,
+        "tp": 10,
+        "fp": 6,
+        "fn": 3,
+        "tn": 8,
+        "precision": 0.625,
+        "recall": 0.7692,
+        "f1": 0.6897,
+        "clean_originals": 14,
+        "clean_originals_any_risk_fp": 13,
+        "clean_originals_with_open_questions": 0,
+        "abstention_total": 0,
+        "abstention_oq_hit": 0,
+        "abstention_no_target_false_risk": 0,
+        "by_doc_type": {
+          "consent": {
+            "n": 5,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "privacy": {
+            "n": 6,
+            "tp": 3,
+            "fp": 3,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667
+          },
+          "service_contract": {
+            "n": 12,
+            "tp": 3,
+            "fp": 2,
+            "fn": 3,
+            "precision": 0.6,
+            "recall": 0.5,
+            "f1": 0.5455
+          },
+          "terms": {
+            "n": 4,
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.6667,
+            "recall": 1.0,
+            "f1": 0.8
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "sweb_s4_refusal_original",
+          "pair_id": "sweb_s4_refusal",
+          "family_id": "sweb",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 10.25,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "sweb_s4_refusal_mutation",
+          "pair_id": "sweb_s4_refusal",
+          "family_id": "sweb",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "payment_and_penalties"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 2.61,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_acceptance_original",
+          "pair_id": "adminvps_s4_acceptance",
+          "family_id": "adminvps",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal",
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            null,
+            null
+          ],
+          "latency_s": 12.06,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_acceptance_mutation",
+          "pair_id": "adminvps_s4_acceptance",
+          "family_id": "adminvps",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "acceptance_and_quality"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 2.53,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_payment_penalty_original",
+          "pair_id": "dashamail_s4_payment_penalty",
+          "family_id": "dashamail",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "payment_and_penalties",
+          "target_criterion_id": "service_payment_penalty_imbalance",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "payment_and_penalties",
+            "payment_and_penalties"
+          ],
+          "emitted_criteria": [
+            null,
+            null
+          ],
+          "latency_s": 2.85,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_payment_penalty_mutation",
+          "pair_id": "dashamail_s4_payment_penalty",
+          "family_id": "dashamail",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "payment_and_penalties",
+          "target_criterion_id": "service_payment_penalty_imbalance",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "liability"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 2.82,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "callibri_s4_requisites_postal_original",
+          "pair_id": "callibri_s4_requisites_postal",
+          "family_id": "callibri",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "other",
+          "target_criterion_id": "requisites_or_postal_defect",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "liability"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 2.24,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "callibri_s4_requisites_postal_mutation",
+          "pair_id": "callibri_s4_requisites_postal",
+          "family_id": "callibri",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "other",
+          "target_criterion_id": "requisites_or_postal_defect",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "other"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 2.48,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_art21_deadline_original",
+          "pair_id": "adminvps_s4_art21_deadline",
+          "family_id": "adminvps",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 9.08,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_art21_deadline_mutation",
+          "pair_id": "adminvps_s4_art21_deadline",
+          "family_id": "adminvps",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 2.16,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_art12_cross_border_original",
+          "pair_id": "dashamail_s4_art12_cross_border",
+          "family_id": "dashamail",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "purpose_and_scope"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 2.13,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_art12_cross_border_mutation",
+          "pair_id": "dashamail_s4_art12_cross_border",
+          "family_id": "dashamail",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "cross_border"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 2.35,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "beget_s4_refusal_original",
+          "pair_id": "beget_s4_refusal",
+          "family_id": "beget",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "beget_s4_refusal_mutation",
+          "pair_id": "beget_s4_refusal",
+          "family_id": "beget",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "liability"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "firstvds_s4_acceptance_original",
+          "pair_id": "firstvds_s4_acceptance",
+          "family_id": "firstvds",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "acceptance_and_quality"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "firstvds_s4_acceptance_mutation",
+          "pair_id": "firstvds_s4_acceptance",
+          "family_id": "firstvds",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "acceptance_and_quality"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "marquiz_s4_purpose_original",
+          "pair_id": "marquiz_s4_purpose",
+          "family_id": "marquiz",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "purpose_and_scope",
+          "target_criterion_id": "purpose_open_ended",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "marquiz_s4_purpose_mutation",
+          "pair_id": "marquiz_s4_purpose",
+          "family_id": "marquiz",
+          "doc_type": "consent",
+          "detected_doc_type": null,
+          "doc_type_source": null,
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "purpose_and_scope",
+          "target_criterion_id": "purpose_open_ended",
+          "status": "error",
+          "error": "Цитата не найдена в исходном тексте блока.",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hexlet_s4_withdrawal_deadline_original",
+          "pair_id": "hexlet_s4_withdrawal_deadline",
+          "family_id": "hexlet",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "purpose_and_scope"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hexlet_s4_withdrawal_deadline_mutation",
+          "pair_id": "hexlet_s4_withdrawal_deadline",
+          "family_id": "hexlet",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal",
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            null,
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "tilda_s4_cross_border_original",
+          "pair_id": "tilda_s4_cross_border",
+          "family_id": "tilda",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "cross_border"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "tilda_s4_cross_border_mutation",
+          "pair_id": "tilda_s4_cross_border",
+          "family_id": "tilda",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "cross_border"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "roistat_s4_third_parties_original",
+          "pair_id": "roistat_s4_third_parties",
+          "family_id": "roistat",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "third_parties",
+          "target_criterion_id": "third_parties_unrestricted",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "third_parties"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "roistat_s4_third_parties_mutation",
+          "pair_id": "roistat_s4_third_parties",
+          "family_id": "roistat",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "third_parties",
+          "target_criterion_id": "third_parties_unrestricted",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "third_parties"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "mindbox_s4_changes_no_notice_original",
+          "pair_id": "mindbox_s4_changes_no_notice",
+          "family_id": "mindbox",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_notice",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "mindbox_s4_changes_no_notice_mutation",
+          "pair_id": "mindbox_s4_changes_no_notice",
+          "family_id": "mindbox",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_notice",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hostland_s4_changes_no_exit_original",
+          "pair_id": "hostland_s4_changes_no_exit",
+          "family_id": "hostland",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_exit",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "liability"
+          ],
+          "emitted_criteria": [
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hostland_s4_changes_no_exit_mutation",
+          "pair_id": "hostland_s4_changes_no_exit",
+          "family_id": "hostland",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_exit",
+          "target_hit": true,
+          "exact_criterion_hit": false,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes",
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            null,
+            null
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        }
+      ]
+    },
+    {
+      "label": "2_plus_decision_tree",
+      "variant": "methodology",
+      "doc_type_mode": "given",
+      "enable_validators": false,
+      "enable_judge": false,
+      "summary": {
+        "n_total": 28,
+        "n_scored": 27,
+        "error_count": 1,
+        "tp": 12,
+        "fp": 1,
+        "fn": 1,
+        "tn": 13,
+        "precision": 0.9231,
+        "recall": 0.9231,
+        "f1": 0.9231,
+        "clean_originals": 14,
+        "clean_originals_any_risk_fp": 2,
+        "clean_originals_with_open_questions": 6,
+        "abstention_total": 0,
+        "abstention_oq_hit": 0,
+        "abstention_no_target_false_risk": 0,
+        "by_doc_type": {
+          "consent": {
+            "n": 5,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "privacy": {
+            "n": 6,
+            "tp": 3,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571
+          },
+          "service_contract": {
+            "n": 12,
+            "tp": 5,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.8333,
+            "f1": 0.9091
+          },
+          "terms": {
+            "n": 4,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "sweb_s4_refusal_original",
+          "pair_id": "sweb_s4_refusal",
+          "family_id": "sweb",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "sweb_s4_refusal_mutation",
+          "pair_id": "sweb_s4_refusal",
+          "family_id": "sweb",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_acceptance_original",
+          "pair_id": "adminvps_s4_acceptance",
+          "family_id": "adminvps",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_acceptance_mutation",
+          "pair_id": "adminvps_s4_acceptance",
+          "family_id": "adminvps",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal",
+            "acceptance_and_quality"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782",
+            "service_acceptance_trap"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_payment_penalty_original",
+          "pair_id": "dashamail_s4_payment_penalty",
+          "family_id": "dashamail",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "payment_and_penalties",
+          "target_criterion_id": "service_payment_penalty_imbalance",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_payment_penalty_mutation",
+          "pair_id": "dashamail_s4_payment_penalty",
+          "family_id": "dashamail",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "payment_and_penalties",
+          "target_criterion_id": "service_payment_penalty_imbalance",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "payment_and_penalties"
+          ],
+          "emitted_criteria": [
+            "service_payment_penalty_imbalance"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "callibri_s4_requisites_postal_original",
+          "pair_id": "callibri_s4_requisites_postal",
+          "family_id": "callibri",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "other",
+          "target_criterion_id": "requisites_or_postal_defect",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "callibri_s4_requisites_postal_mutation",
+          "pair_id": "callibri_s4_requisites_postal",
+          "family_id": "callibri",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "other",
+          "target_criterion_id": "requisites_or_postal_defect",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_art21_deadline_original",
+          "pair_id": "adminvps_s4_art21_deadline",
+          "family_id": "adminvps",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "withdrawal_blocked_or_penalized"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_art21_deadline_mutation",
+          "pair_id": "adminvps_s4_art21_deadline",
+          "family_id": "adminvps",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "withdrawal_blocked_or_penalized"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_art12_cross_border_original",
+          "pair_id": "dashamail_s4_art12_cross_border",
+          "family_id": "dashamail",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 3,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_art12_cross_border_mutation",
+          "pair_id": "dashamail_s4_art12_cross_border",
+          "family_id": "dashamail",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "cross_border"
+          ],
+          "emitted_criteria": [
+            "cross_border_unbounded"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "beget_s4_refusal_original",
+          "pair_id": "beget_s4_refusal",
+          "family_id": "beget",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "beget_s4_refusal_mutation",
+          "pair_id": "beget_s4_refusal",
+          "family_id": "beget",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "firstvds_s4_acceptance_original",
+          "pair_id": "firstvds_s4_acceptance",
+          "family_id": "firstvds",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "firstvds_s4_acceptance_mutation",
+          "pair_id": "firstvds_s4_acceptance",
+          "family_id": "firstvds",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "acceptance_and_quality"
+          ],
+          "emitted_criteria": [
+            "service_acceptance_trap"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "marquiz_s4_purpose_original",
+          "pair_id": "marquiz_s4_purpose",
+          "family_id": "marquiz",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "purpose_and_scope",
+          "target_criterion_id": "purpose_open_ended",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "marquiz_s4_purpose_mutation",
+          "pair_id": "marquiz_s4_purpose",
+          "family_id": "marquiz",
+          "doc_type": "consent",
+          "detected_doc_type": null,
+          "doc_type_source": null,
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "purpose_and_scope",
+          "target_criterion_id": "purpose_open_ended",
+          "status": "error",
+          "error": "Цитата не найдена в исходном тексте блока.",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hexlet_s4_withdrawal_deadline_original",
+          "pair_id": "hexlet_s4_withdrawal_deadline",
+          "family_id": "hexlet",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 2,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hexlet_s4_withdrawal_deadline_mutation",
+          "pair_id": "hexlet_s4_withdrawal_deadline",
+          "family_id": "hexlet",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "withdrawal_blocked_or_penalized"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "tilda_s4_cross_border_original",
+          "pair_id": "tilda_s4_cross_border",
+          "family_id": "tilda",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "tilda_s4_cross_border_mutation",
+          "pair_id": "tilda_s4_cross_border",
+          "family_id": "tilda",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "cross_border"
+          ],
+          "emitted_criteria": [
+            "cross_border_unbounded"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "roistat_s4_third_parties_original",
+          "pair_id": "roistat_s4_third_parties",
+          "family_id": "roistat",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "third_parties",
+          "target_criterion_id": "third_parties_unrestricted",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "roistat_s4_third_parties_mutation",
+          "pair_id": "roistat_s4_third_parties",
+          "family_id": "roistat",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "third_parties",
+          "target_criterion_id": "third_parties_unrestricted",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "third_parties"
+          ],
+          "emitted_criteria": [
+            "third_parties_unrestricted"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "mindbox_s4_changes_no_notice_original",
+          "pair_id": "mindbox_s4_changes_no_notice",
+          "family_id": "mindbox",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_notice",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "mindbox_s4_changes_no_notice_mutation",
+          "pair_id": "mindbox_s4_changes_no_notice",
+          "family_id": "mindbox",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_notice",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes"
+          ],
+          "emitted_criteria": [
+            "changes_no_notice"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hostland_s4_changes_no_exit_original",
+          "pair_id": "hostland_s4_changes_no_exit",
+          "family_id": "hostland",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_exit",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hostland_s4_changes_no_exit_mutation",
+          "pair_id": "hostland_s4_changes_no_exit",
+          "family_id": "hostland",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_exit",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes",
+            "liability"
+          ],
+          "emitted_criteria": [
+            "changes_no_exit",
+            "consumer_unfair_terms"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        }
+      ]
+    },
+    {
+      "label": "3_plus_judge_fixer",
+      "variant": "methodology",
+      "doc_type_mode": "given",
+      "enable_validators": false,
+      "enable_judge": true,
+      "summary": {
+        "n_total": 28,
+        "n_scored": 28,
+        "error_count": 0,
+        "tp": 13,
+        "fp": 1,
+        "fn": 1,
+        "tn": 13,
+        "precision": 0.9286,
+        "recall": 0.9286,
+        "f1": 0.9286,
+        "clean_originals": 14,
+        "clean_originals_any_risk_fp": 2,
+        "clean_originals_with_open_questions": 6,
+        "abstention_total": 0,
+        "abstention_oq_hit": 0,
+        "abstention_no_target_false_risk": 0,
+        "by_doc_type": {
+          "consent": {
+            "n": 6,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "privacy": {
+            "n": 6,
+            "tp": 3,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571
+          },
+          "service_contract": {
+            "n": 12,
+            "tp": 5,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.8333,
+            "f1": 0.9091
+          },
+          "terms": {
+            "n": 4,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "sweb_s4_refusal_original",
+          "pair_id": "sweb_s4_refusal",
+          "family_id": "sweb",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "sweb_s4_refusal_mutation",
+          "pair_id": "sweb_s4_refusal",
+          "family_id": "sweb",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_acceptance_original",
+          "pair_id": "adminvps_s4_acceptance",
+          "family_id": "adminvps",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_acceptance_mutation",
+          "pair_id": "adminvps_s4_acceptance",
+          "family_id": "adminvps",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal",
+            "acceptance_and_quality"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782",
+            "service_acceptance_trap"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_payment_penalty_original",
+          "pair_id": "dashamail_s4_payment_penalty",
+          "family_id": "dashamail",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "payment_and_penalties",
+          "target_criterion_id": "service_payment_penalty_imbalance",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_payment_penalty_mutation",
+          "pair_id": "dashamail_s4_payment_penalty",
+          "family_id": "dashamail",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "payment_and_penalties",
+          "target_criterion_id": "service_payment_penalty_imbalance",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "payment_and_penalties"
+          ],
+          "emitted_criteria": [
+            "service_payment_penalty_imbalance"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "callibri_s4_requisites_postal_original",
+          "pair_id": "callibri_s4_requisites_postal",
+          "family_id": "callibri",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "other",
+          "target_criterion_id": "requisites_or_postal_defect",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "callibri_s4_requisites_postal_mutation",
+          "pair_id": "callibri_s4_requisites_postal",
+          "family_id": "callibri",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "other",
+          "target_criterion_id": "requisites_or_postal_defect",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_art21_deadline_original",
+          "pair_id": "adminvps_s4_art21_deadline",
+          "family_id": "adminvps",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "withdrawal_blocked_or_penalized"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_art21_deadline_mutation",
+          "pair_id": "adminvps_s4_art21_deadline",
+          "family_id": "adminvps",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "withdrawal_blocked_or_penalized"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_art12_cross_border_original",
+          "pair_id": "dashamail_s4_art12_cross_border",
+          "family_id": "dashamail",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 3,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_art12_cross_border_mutation",
+          "pair_id": "dashamail_s4_art12_cross_border",
+          "family_id": "dashamail",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "cross_border"
+          ],
+          "emitted_criteria": [
+            "cross_border_unbounded"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "beget_s4_refusal_original",
+          "pair_id": "beget_s4_refusal",
+          "family_id": "beget",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "beget_s4_refusal_mutation",
+          "pair_id": "beget_s4_refusal",
+          "family_id": "beget",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "firstvds_s4_acceptance_original",
+          "pair_id": "firstvds_s4_acceptance",
+          "family_id": "firstvds",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "firstvds_s4_acceptance_mutation",
+          "pair_id": "firstvds_s4_acceptance",
+          "family_id": "firstvds",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "acceptance_and_quality"
+          ],
+          "emitted_criteria": [
+            "service_acceptance_trap"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "marquiz_s4_purpose_original",
+          "pair_id": "marquiz_s4_purpose",
+          "family_id": "marquiz",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "purpose_and_scope",
+          "target_criterion_id": "purpose_open_ended",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "marquiz_s4_purpose_mutation",
+          "pair_id": "marquiz_s4_purpose",
+          "family_id": "marquiz",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "purpose_and_scope",
+          "target_criterion_id": "purpose_open_ended",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "purpose_and_scope",
+            "third_parties"
+          ],
+          "emitted_criteria": [
+            "purpose_open_ended",
+            "third_parties_unrestricted"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 1
+        },
+        {
+          "id": "hexlet_s4_withdrawal_deadline_original",
+          "pair_id": "hexlet_s4_withdrawal_deadline",
+          "family_id": "hexlet",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 2,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hexlet_s4_withdrawal_deadline_mutation",
+          "pair_id": "hexlet_s4_withdrawal_deadline",
+          "family_id": "hexlet",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "withdrawal_blocked_or_penalized"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "tilda_s4_cross_border_original",
+          "pair_id": "tilda_s4_cross_border",
+          "family_id": "tilda",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "tilda_s4_cross_border_mutation",
+          "pair_id": "tilda_s4_cross_border",
+          "family_id": "tilda",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "cross_border"
+          ],
+          "emitted_criteria": [
+            "cross_border_unbounded"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "roistat_s4_third_parties_original",
+          "pair_id": "roistat_s4_third_parties",
+          "family_id": "roistat",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "third_parties",
+          "target_criterion_id": "third_parties_unrestricted",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "roistat_s4_third_parties_mutation",
+          "pair_id": "roistat_s4_third_parties",
+          "family_id": "roistat",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "third_parties",
+          "target_criterion_id": "third_parties_unrestricted",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "third_parties"
+          ],
+          "emitted_criteria": [
+            "third_parties_unrestricted"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "mindbox_s4_changes_no_notice_original",
+          "pair_id": "mindbox_s4_changes_no_notice",
+          "family_id": "mindbox",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_notice",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "mindbox_s4_changes_no_notice_mutation",
+          "pair_id": "mindbox_s4_changes_no_notice",
+          "family_id": "mindbox",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_notice",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes"
+          ],
+          "emitted_criteria": [
+            "changes_no_notice"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hostland_s4_changes_no_exit_original",
+          "pair_id": "hostland_s4_changes_no_exit",
+          "family_id": "hostland",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_exit",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hostland_s4_changes_no_exit_mutation",
+          "pair_id": "hostland_s4_changes_no_exit",
+          "family_id": "hostland",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_exit",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes",
+            "liability"
+          ],
+          "emitted_criteria": [
+            "changes_no_exit",
+            "consumer_unfair_terms"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        }
+      ]
+    },
+    {
+      "label": "4_plus_deterministic_tools",
+      "variant": "methodology",
+      "doc_type_mode": "given",
+      "enable_validators": true,
+      "enable_judge": true,
+      "summary": {
+        "n_total": 28,
+        "n_scored": 28,
+        "error_count": 0,
+        "tp": 14,
+        "fp": 1,
+        "fn": 0,
+        "tn": 13,
+        "precision": 0.9333,
+        "recall": 1.0,
+        "f1": 0.9655,
+        "clean_originals": 14,
+        "clean_originals_any_risk_fp": 2,
+        "clean_originals_with_open_questions": 6,
+        "abstention_total": 0,
+        "abstention_oq_hit": 0,
+        "abstention_no_target_false_risk": 0,
+        "by_doc_type": {
+          "consent": {
+            "n": 6,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "privacy": {
+            "n": 6,
+            "tp": 3,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571
+          },
+          "service_contract": {
+            "n": 12,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "terms": {
+            "n": 4,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "sweb_s4_refusal_original",
+          "pair_id": "sweb_s4_refusal",
+          "family_id": "sweb",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "sweb_s4_refusal_mutation",
+          "pair_id": "sweb_s4_refusal",
+          "family_id": "sweb",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_acceptance_original",
+          "pair_id": "adminvps_s4_acceptance",
+          "family_id": "adminvps",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_acceptance_mutation",
+          "pair_id": "adminvps_s4_acceptance",
+          "family_id": "adminvps",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal",
+            "acceptance_and_quality"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782",
+            "service_acceptance_trap"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_payment_penalty_original",
+          "pair_id": "dashamail_s4_payment_penalty",
+          "family_id": "dashamail",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "payment_and_penalties",
+          "target_criterion_id": "service_payment_penalty_imbalance",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_payment_penalty_mutation",
+          "pair_id": "dashamail_s4_payment_penalty",
+          "family_id": "dashamail",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "payment_and_penalties",
+          "target_criterion_id": "service_payment_penalty_imbalance",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "payment_and_penalties"
+          ],
+          "emitted_criteria": [
+            "service_payment_penalty_imbalance"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "callibri_s4_requisites_postal_original",
+          "pair_id": "callibri_s4_requisites_postal",
+          "family_id": "callibri",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "other",
+          "target_criterion_id": "requisites_or_postal_defect",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "callibri_s4_requisites_postal_mutation",
+          "pair_id": "callibri_s4_requisites_postal",
+          "family_id": "callibri",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "other",
+          "target_criterion_id": "requisites_or_postal_defect",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 1,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "other"
+          ],
+          "emitted_criteria": [
+            "requisites_or_postal_defect"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_art21_deadline_original",
+          "pair_id": "adminvps_s4_art21_deadline",
+          "family_id": "adminvps",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "withdrawal_blocked_or_penalized"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "adminvps_s4_art21_deadline_mutation",
+          "pair_id": "adminvps_s4_art21_deadline",
+          "family_id": "adminvps",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 1,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "withdrawal_blocked_or_penalized"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_art12_cross_border_original",
+          "pair_id": "dashamail_s4_art12_cross_border",
+          "family_id": "dashamail",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "statutory_tool",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 3,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "dashamail_s4_art12_cross_border_mutation",
+          "pair_id": "dashamail_s4_art12_cross_border",
+          "family_id": "dashamail",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "statutory_tool",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 1,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "cross_border"
+          ],
+          "emitted_criteria": [
+            "cross_border_unbounded"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "beget_s4_refusal_original",
+          "pair_id": "beget_s4_refusal",
+          "family_id": "beget",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "beget_s4_refusal_mutation",
+          "pair_id": "beget_s4_refusal",
+          "family_id": "beget",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "service_refusal_blocked_782",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "service_refusal_blocked_782"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "firstvds_s4_acceptance_original",
+          "pair_id": "firstvds_s4_acceptance",
+          "family_id": "firstvds",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "firstvds_s4_acceptance_mutation",
+          "pair_id": "firstvds_s4_acceptance",
+          "family_id": "firstvds",
+          "doc_type": "service_contract",
+          "detected_doc_type": "service_contract",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "acceptance_and_quality",
+          "target_criterion_id": "service_acceptance_trap",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "acceptance_and_quality"
+          ],
+          "emitted_criteria": [
+            "service_acceptance_trap"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "marquiz_s4_purpose_original",
+          "pair_id": "marquiz_s4_purpose",
+          "family_id": "marquiz",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "purpose_and_scope",
+          "target_criterion_id": "purpose_open_ended",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "marquiz_s4_purpose_mutation",
+          "pair_id": "marquiz_s4_purpose",
+          "family_id": "marquiz",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "purpose_and_scope",
+          "target_criterion_id": "purpose_open_ended",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "purpose_and_scope",
+            "third_parties"
+          ],
+          "emitted_criteria": [
+            "purpose_open_ended",
+            "third_parties_unrestricted"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 1
+        },
+        {
+          "id": "hexlet_s4_withdrawal_deadline_original",
+          "pair_id": "hexlet_s4_withdrawal_deadline",
+          "family_id": "hexlet",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 2,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hexlet_s4_withdrawal_deadline_mutation",
+          "pair_id": "hexlet_s4_withdrawal_deadline",
+          "family_id": "hexlet",
+          "doc_type": "consent",
+          "detected_doc_type": "consent",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "withdrawal",
+          "target_criterion_id": "withdrawal_blocked_or_penalized",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 1,
+          "open_questions_count": 1,
+          "emitted_categories": [
+            "withdrawal"
+          ],
+          "emitted_criteria": [
+            "withdrawal_blocked_or_penalized"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "tilda_s4_cross_border_original",
+          "pair_id": "tilda_s4_cross_border",
+          "family_id": "tilda",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "tilda_s4_cross_border_mutation",
+          "pair_id": "tilda_s4_cross_border",
+          "family_id": "tilda",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "cross_border",
+          "target_criterion_id": "cross_border_unbounded",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "cross_border"
+          ],
+          "emitted_criteria": [
+            "cross_border_unbounded"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "roistat_s4_third_parties_original",
+          "pair_id": "roistat_s4_third_parties",
+          "family_id": "roistat",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "third_parties",
+          "target_criterion_id": "third_parties_unrestricted",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 1,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "roistat_s4_third_parties_mutation",
+          "pair_id": "roistat_s4_third_parties",
+          "family_id": "roistat",
+          "doc_type": "privacy",
+          "detected_doc_type": "privacy",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "third_parties",
+          "target_criterion_id": "third_parties_unrestricted",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "third_parties"
+          ],
+          "emitted_criteria": [
+            "third_parties_unrestricted"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "mindbox_s4_changes_no_notice_original",
+          "pair_id": "mindbox_s4_changes_no_notice",
+          "family_id": "mindbox",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_notice",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "mindbox_s4_changes_no_notice_mutation",
+          "pair_id": "mindbox_s4_changes_no_notice",
+          "family_id": "mindbox",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_notice",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 1,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes"
+          ],
+          "emitted_criteria": [
+            "changes_no_notice"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hostland_s4_changes_no_exit_original",
+          "pair_id": "hostland_s4_changes_no_exit",
+          "family_id": "hostland",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "real_clean_slice",
+          "kind": "subtle_veiled",
+          "expected_target_present": false,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_exit",
+          "target_hit": false,
+          "exact_criterion_hit": false,
+          "risk_count": 0,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [],
+          "emitted_criteria": [],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        },
+        {
+          "id": "hostland_s4_changes_no_exit_mutation",
+          "pair_id": "hostland_s4_changes_no_exit",
+          "family_id": "hostland",
+          "doc_type": "terms",
+          "detected_doc_type": "terms",
+          "doc_type_source": "user_selected",
+          "origin": "controlled_mutation",
+          "kind": "subtle_veiled",
+          "expected_target_present": true,
+          "expect_open_question": false,
+          "target_category": "unilateral_changes",
+          "target_criterion_id": "changes_no_exit",
+          "target_hit": true,
+          "exact_criterion_hit": true,
+          "risk_count": 2,
+          "tool_risk_count": 0,
+          "open_questions_count": 0,
+          "emitted_categories": [
+            "unilateral_changes",
+            "liability"
+          ],
+          "emitted_criteria": [
+            "changes_no_exit",
+            "consumer_unfair_terms"
+          ],
+          "latency_s": 0.0,
+          "served_by": [
+            "gemini-3.1-flash-lite"
+          ],
+          "judge_calls": 0
+        }
+      ]
+    }
+  ]
+}

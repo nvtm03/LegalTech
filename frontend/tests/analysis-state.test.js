@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sameDocument, decodeText, evidenceContext } from '../src/analysis-state.js'
+import {
+  MAX_DOCUMENT_CHARS,
+  DOC_TYPE_LABELS,
+  sameDocument,
+  decodeText,
+  evidenceContext,
+  computeLineDiff,
+} from '../src/analysis-state.js'
 
 test('historical analysis matches the document text and how it was loaded',()=>{
   const oldInput = {text: 'Документ A', doc_type: 'terms', variant: 'checklist'}
@@ -21,4 +28,24 @@ test('evidence context uses the same Unicode code point offsets as the Python ba
     before: '😀 ',
     after: '.',
   })
+})
+
+test('stage 4 limit, doc type labels, and block line diff helper', () => {
+  assert.equal(MAX_DOCUMENT_CHARS, 250000)
+  assert.equal(DOC_TYPE_LABELS.service_contract, 'Договор услуг')
+  const diff = computeLineDiff('Срок 45 дней.\nКонец.', 'Срок 30 дней.\nКонец.')
+  assert.deepEqual(diff, [
+    { type: 'removed', text: 'Срок 45 дней.' },
+    { type: 'added', text: 'Срок 30 дней.' },
+    { type: 'same', text: 'Конец.' },
+  ])
+})
+
+test('draft guards catch placeholders and unsaved rewrites', async () => {
+  const { hasPlaceholder, hasDraft } = await import('../src/analysis-state.js')
+  assert.equal(hasPlaceholder('Оплата до [дата].'), true)
+  assert.equal(hasPlaceholder('За 10 дней.'), false)
+  assert.equal(hasDraft({text: 'было'}, 'стало'), true)
+  assert.equal(hasDraft({text: 'было'}, 'было'), false)
+  assert.equal(hasDraft({text: 'было'}, ''), true)
 })

@@ -1,0 +1,108 @@
+{
+  "matrix": {
+    "tn": 6,
+    "tp": 6
+  },
+  "n": 12,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "rows": [
+    {
+      "id": "sweb_s4_refusal_original",
+      "expected_target_present": false,
+      "target_hit": false,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "sweb_s4_refusal_mutation",
+      "expected_target_present": true,
+      "target_hit": true,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "adminvps_s4_acceptance_original",
+      "expected_target_present": false,
+      "target_hit": false,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "adminvps_s4_acceptance_mutation",
+      "expected_target_present": true,
+      "target_hit": true,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "dashamail_s4_payment_penalty_original",
+      "expected_target_present": false,
+      "target_hit": false,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "dashamail_s4_payment_penalty_mutation",
+      "expected_target_present": true,
+      "target_hit": true,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "callibri_s4_requisites_postal_original",
+      "expected_target_present": false,
+      "target_hit": false,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "callibri_s4_requisites_postal_mutation",
+      "expected_target_present": true,
+      "target_hit": true,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "adminvps_s4_art21_deadline_original",
+      "expected_target_present": false,
+      "target_hit": false,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "adminvps_s4_art21_deadline_mutation",
+      "expected_target_present": true,
+      "target_hit": true,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "dashamail_s4_art12_cross_border_original",
+      "expected_target_present": false,
+      "target_hit": false,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    },
+    {
+      "id": "dashamail_s4_art12_cross_border_mutation",
+      "expected_target_present": true,
+      "target_hit": true,
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ]
+    }
+  ]
+}

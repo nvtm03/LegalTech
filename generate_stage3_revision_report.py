@@ -1288,7 +1288,7 @@ if(secs[0])setNav(secs[0].id);
     replacements = {
         "__CSS__": css,
         "__JS__": js.replace("__DATA_JSON__", data_payload),
-        "__METHOD_VER__": escape(METHODOLOGY_VERSION),
+        "__METHOD_VER__": escape("risk-methodology-v6"),
         "__CLEAN_NUM__": str(len(clean_records)),
         "__CLEAN_DOCS__": escape(clean_docs_str),
         "__COMPANIES_GEN__": escape(companies_gen_str),

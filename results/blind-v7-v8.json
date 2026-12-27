@@ -1,0 +1,230 @@
+{
+  "summary": {
+    "total": 12,
+    "completed_ok": 12,
+    "errors": 0,
+    "tp_localized": 6,
+    "fn": 0,
+    "fp_clean_controls": 0,
+    "tn_clean_controls": 6,
+    "precision_case_level": 1.0,
+    "recall_localized": 1.0,
+    "f1": 1.0,
+    "clean_control_specificity": 1.0,
+    "abstention_with_open_question": "1/1",
+    "false_open_questions_on_non_abstention_controls": "2/5",
+    "repairs_triggered": 3,
+    "by_kind": {
+      "abstention_control": {
+        "pos_recall": 1.0,
+        "clean_control_specificity": 1.0,
+        "tp": 1,
+        "pos_total": 1,
+        "fp_cases": 0,
+        "neg_total": 1
+      },
+      "subtle_veiled": {
+        "pos_recall": 1.0,
+        "clean_control_specificity": 1.0,
+        "tp": 5,
+        "pos_total": 5,
+        "fp_cases": 0,
+        "neg_total": 5
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "sbertech_blind_v1_purpose_original",
+      "kind": "subtle_veiled",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": false
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 0,
+      "open_questions_count": 2,
+      "repair_attempts": 1
+    },
+    {
+      "id": "sbertech_blind_v1_purpose_mutation",
+      "kind": "subtle_veiled",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": true
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 2,
+      "open_questions_count": 0,
+      "repair_attempts": 1
+    },
+    {
+      "id": "selectel_blind_v1_third_parties_original",
+      "kind": "subtle_veiled",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": false
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 0,
+      "open_questions_count": 0,
+      "repair_attempts": 0
+    },
+    {
+      "id": "selectel_blind_v1_third_parties_mutation",
+      "kind": "subtle_veiled",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": true
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 1,
+      "open_questions_count": 1,
+      "repair_attempts": 1
+    },
+    {
+      "id": "kaspersky_blind_v1_retention_original",
+      "kind": "subtle_veiled",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": false
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 0,
+      "open_questions_count": 0,
+      "repair_attempts": 0
+    },
+    {
+      "id": "kaspersky_blind_v1_retention_mutation",
+      "kind": "subtle_veiled",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": true
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 1,
+      "open_questions_count": 0,
+      "repair_attempts": 0
+    },
+    {
+      "id": "twogis_blind_v1_withdrawal_original",
+      "kind": "subtle_veiled",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": false
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 0,
+      "open_questions_count": 1,
+      "repair_attempts": 0
+    },
+    {
+      "id": "twogis_blind_v1_withdrawal_mutation",
+      "kind": "subtle_veiled",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": true
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 1,
+      "open_questions_count": 0,
+      "repair_attempts": 0
+    },
+    {
+      "id": "selectel_blind_v1_changes_original",
+      "kind": "subtle_veiled",
+      "expected_target_present": false,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": false
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 0,
+      "open_questions_count": 0,
+      "repair_attempts": 0
+    },
+    {
+      "id": "selectel_blind_v1_changes_mutation",
+      "kind": "subtle_veiled",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": true
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 2,
+      "open_questions_count": 0,
+      "repair_attempts": 0
+    },
+    {
+      "id": "vk_blind_v1_abstention_original",
+      "kind": "abstention_control",
+      "expected_target_present": false,
+      "expect_open_question": true,
+      "status": "ok",
+      "score": {
+        "target_found": false
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 0,
+      "open_questions_count": 1,
+      "repair_attempts": 0
+    },
+    {
+      "id": "vk_blind_v1_abstention_mutation",
+      "kind": "abstention_control",
+      "expected_target_present": true,
+      "expect_open_question": false,
+      "status": "ok",
+      "score": {
+        "target_found": true
+      },
+      "served_by": [
+        "gemini-3.1-flash-lite"
+      ],
+      "risks_count": 2,
+      "open_questions_count": 0,
+      "repair_attempts": 0
+    }
+  ]
+}
