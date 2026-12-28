@@ -20,7 +20,7 @@ from risk_methodology import (
     risk_instructions_compact,
     segmentation_instructions,
 )
-from product_review import find_conflicts, review_risk_context
+from product_review import find_conflicts, patch_lines, review_risk_context
 from validators import extract_cross_references, run_deterministic_validators
 
 PROMPT_VERSION = "risk-checklist-v1"
@@ -2144,12 +2144,17 @@ def edit_block_and_recheck(
     return res, updated_text, edit_entry
 
 
-def suggest_block(result, block_id, instruction=None, *, client, provider=None, model=None):
+def suggest_block(result, block_id, instruction=None, *, client, provider=None, model=None, product_review=True):
     """Return a draft without editing or rechecking the saved document."""
     blocks = result.get("blocks", [])
     target = next((b for b in blocks if b["id"] == block_id), None)
     if target is None:
         raise ValueError(f"Блок {block_id} не найден.")
+    if product_review and (result.get("product_version") == "v9" or
+                           re.search(r"\n\s*\d+(?:\.\d+)+[.)]?\s", target["text"])):
+        risks = [r for r in result.get("risks", []) if r["block_id"] == block_id]
+        return patch_lines(target, risks, instruction, REWRITE_BLOCK_SCHEMA,
+                           client=client, provider=provider, model=model)
     blk_risks = [
         {
             "criterion_id": r.get("criterion_id"),
@@ -2199,7 +2204,8 @@ def rewrite_block_safely(
     product_review=True,
 ):
     """Generate a legally safer rewrite of one block using its risks/relations, then stress-test incrementally."""
-    ans, meta = suggest_block(result, block_id, instruction, client=client, provider=provider, model=model)
+    ans, meta = suggest_block(result, block_id, instruction, client=client, provider=provider, model=model,
+                              product_review=product_review)
     updated_res, updated_text, edit_entry = edit_block_and_recheck(
         result,
         full_text,

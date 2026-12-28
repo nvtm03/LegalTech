@@ -109,3 +109,26 @@ class ConflictSearchTests(unittest.TestCase):
                                        incompatible=True, reason="Различие") for i in [-1, 1, 2]]}, {}
         pl.find_conflicts(r, client=check)
         self.assertEqual(r["relations"], [])
+
+
+class TargetedRewriteTests(unittest.TestCase):
+    def test_patch_only_risky_subclause(self):
+        old = "4. Порядок.\n4.1. Условие спорно.\n\n4.2. Канал связи не меняется."
+        r = dict(blocks=[dict(id="b001", text=old, start=0)],
+                 risks=[dict(block_id="b001", quote="Условие спорно.")], product_version="v9")
+        def rewrite(prompt, schema, **kw):
+            return dict(new_text="4.1. Условие уточнено.", changes_summary="Правка"), {}
+        draft, _ = pl.suggest_block(r, "b001", client=rewrite)
+        self.assertEqual(draft["new_text"], old.replace("спорно", "уточнено"))
+        with self.assertRaises(pl.ModelError):
+            pl.suggest_block(r, "b001", client=lambda *a, **k: (
+                dict(new_text="4.1. Поправка. 4.2. Посторонний текст.", changes_summary="Правка"), {}))
+
+    def test_merged_revisions_split_only_on_known_labels(self):
+        old = "8.1. Цена.\n8.2. Мир.\n8.3. Срок."
+        r = dict(blocks=[dict(id="b001", text=old, start=0)], product_version="v9",
+                 risks=[dict(block_id="b001", quote=q) for q in ["Цена.", "Срок."]])
+        def client(*args, **kw):
+            return dict(new_text="8.1. Стоимость. 8.3. Дата.", changes_summary="Правка"), {}
+        draft, _ = pl.suggest_block(r, "b001", client=client)
+        self.assertEqual(draft["new_text"], "8.1. Стоимость.\n8.2. Мир.\n8.3. Дата.")
