@@ -21,7 +21,7 @@ from risk_methodology import (
     segmentation_instructions,
 )
 from product_review import find_conflicts, patch_lines, review_risk_context
-from validators import extract_cross_references, run_deterministic_validators
+from validators import drafting_errors, extract_cross_references, run_deterministic_validators
 
 PROMPT_VERSION = "risk-checklist-v1"
 # Variant D is opt-in. The v7 and S requests must retain byte-identical schemas.
@@ -1650,6 +1650,7 @@ def analyze_document(
         unsupported = detected_doc_type == "unsupported"
         findings = run_deterministic_validators(blocks, doc_type="unknown")
         return {
+            "drafting_errors": drafting_errors(text),
             "product_version": "v9", "rules_only": True, "doc_type": doc_type,
             "detected_doc_type": "unsupported" if unsupported else "unknown",
             "doc_type_source": doc_type_source, "input_origin": input_origin,
@@ -1872,6 +1873,7 @@ def analyze_document(
     result["verification_summary"]["resolved_by_repair"] = any(j.get("repaired") for j in judge_log)
     if product_review:
         result["product_version"] = "v9"
+        result["drafting_errors"] = drafting_errors(text)
         if check_relations:
             find_conflicts(result, client=client, provider=provider, model=model)
         review_risk_context(result, client=client, provider=provider, model=model)
@@ -2086,6 +2088,7 @@ def edit_block_and_recheck(
     inc_calls.extend(rel_calls)
     if product_review:
         res["product_version"] = "v9"
+        res["drafting_errors"] = drafting_errors(updated_text)
         res["relation_review"] = rel_meta
         if whole:
             kept_llm_relations = []

@@ -908,3 +908,82 @@ def run_deterministic_validators(blocks, doc_type: str = "unknown") -> dict:
         "relations": req_relations,
         "cross_references": cross_references,
     }
+
+
+# v9 drafting checks run on the original text, independently of model risk metrics.
+_RU_UNITS = dict(zip("ноль один два три четыре пять шесть семь восемь девять десять одиннадцать "
+                     "двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать "
+                     "восемнадцать девятнадцать".split(), range(20)))
+_RU_UNITS.update(одна=1, одно=1, две=2)
+_RU_UNITS.update(zip("двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто".split(),
+                     range(20, 100, 10)))
+_RU_UNITS.update(zip("сто двести триста четыреста пятьсот шестьсот семьсот восемьсот девятьсот".split(),
+                     range(100, 1000, 100)))
+
+
+def _written_amount(value):
+    total = part = 0
+    for word in value.casefold().split():
+        if word in _RU_UNITS:
+            part += _RU_UNITS[word]
+        elif re.fullmatch(r"тысяч[аи]?|миллион(?:а|ов)?|миллиард(?:а|ов)?", word):
+            scale = 1000 if word.startswith("тысяч") else 10**6 if word.startswith("миллион") else 10**9
+            total += (part or 1) * scale
+            part = 0
+        else:
+            return None
+    return total + part
+
+
+def drafting_errors(text):
+    from datetime import datetime
+    errors = []
+
+    def add(m, kind, reason):
+        errors.append(dict(kind=kind, quote=m[0], start=m.start(), end=m.end(), reason=reason))
+
+    clauses = set(re.findall(r"(?m)^[ \t]*(\d+(?:\.\d+)*)(?:[.)](?=\s|[А-ЯЁ])|(?<=\d\.\d)(?=\s))", text))
+    sections = {m[2] for m in _SECTION_HEADING_RE.finditer(text)}
+    annexes = {m[2] for m in _ANNEX_HEADING_RE.finditer(text)}
+    if len(clauses | sections) >= 2:
+        for m in _INTERNAL_REF_RE.finditer(text):
+            prefix, n = m[1].lower(), m[2]
+            after = text[m.end():m.end()+70]
+            before = text[max(0, m.start()-60):m.start()]
+            if ("\n" in m[0] or re.match(r"[а-яёА-ЯЁA-Za-z]", after)
+                    or re.match(r"\.?\s*(?:приказ|условий оказания|федерального закона)", after, re.I)):
+                continue
+            # PDF tables can put the number between two parts of a heading.
+            if n.isdigit() and re.search(r"(?m)^[А-ЯЁ][а-яё ]{2,40} " + n + r"\. [А-ЯЁ][а-яё ]{2,40}$", text):
+                continue
+            if (_EXTERNAL_STATUTE_AFTER_RE.search(after) or _EXTERNAL_STATUTE_BEFORE_RE.search(before)
+                    or re.match(r"\s*(?:стать|правил|положения|политики|регламента|кодекса|закона)", after, re.I)):
+                continue
+            if prefix.startswith("приложени"):
+                found = n in annexes
+            elif prefix.startswith("раздел"):
+                found = n in sections | clauses
+            else:
+                found = n in clauses
+            if not found:
+                add(m, "reference", "В переданном тексте не найден адресат ссылки. Проверьте комплектность документа.")
+
+    for m in re.finditer(r"(?<![\d.,])(\d[\d \u00a0\u202f]*)\s*\(([а-яёА-ЯЁ ]+)\)\s*руб", text, re.I):
+        words = _written_amount(m[2])
+        if words is not None and words != int("".join(m[1].split())):
+            add(m, "amount", "Суммы цифрами и прописью различаются.")
+    for m in re.finditer(r"\bс\s+(\d\d?\.\d\d?\.\d{4})\s+(?:до|по)\s+(\d\d?\.\d\d?\.\d{4})\b", text, re.I):
+        try:
+            begin, end = [datetime.strptime(s, "%d.%m.%Y") for s in m.groups()]
+        except ValueError:
+            continue
+        if begin > end:
+            add(m, "dates", "Дата окончания раньше даты начала.")
+    for m in re.finditer(r"\b(?:адрес|индекс)\s*:\s*\d{7,8},\s*(?:г\.|город)\s*[А-ЯЁ][а-яё-]+", text, re.I):
+        add(m, "postal", "Сверьте индекс. Для адреса в РФ требуется шесть цифр.")
+    for m in re.finditer(r"\bданные[^.!?\n]{0,100}до (?:момента )?отзыва согласия\.\s+"
+                         r"(?:после этого\s+)?оператор (?:удаляет|уничтожает) их в течение "
+                         r"(\d{1,4}) (?:календарных )?дней", text, re.I):
+        if int(m[1]) > 30:
+            add(m, "deadline", "Срок удаления после отзыва больше 30 дней. Проверьте основания хранения.")
+    return sorted(errors, key=lambda e: e["start"])

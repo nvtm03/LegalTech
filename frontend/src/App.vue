@@ -538,6 +538,12 @@ async function removeAnalysis() {
         <div v-if="!result" class="empty"><h3>{{ busy ? 'Готовим разбор' : 'Здесь появится разбор' }}</h3></div>
         <template v-else>
           <p v-if="result.rules_only" class="notice" role="status">{{ result.scope_notice }} Выполнена только проверка правил кодом. Юридический анализ ИИ не проводился.</p>
+          <template v-if="result.drafting_errors?.length">
+            <h3>Ошибки оформления и сроков</h3>
+            <article v-for="e in result.drafting_errors" :key="e.start" class="risk">
+              <blockquote>{{ e.quote }}</blockquote><p>{{ e.reason }}</p>
+            </article>
+          </template>
           <div class="metrics">
             <div><strong>{{ result.blocks.length }}</strong><span>Смысловые блоки</span></div>
             <div><strong>{{ result.risks.length }}</strong><span>Возможные риски</span></div>
@@ -598,7 +604,7 @@ async function removeAnalysis() {
           <p v-if="result.topic_review === 'unchecked'" class="notice">Дополнительная проверка противоречий не завершена.</p>
           <h3>Что стоит проверить <button v-if="selected" class="text-button" @click="selected=null">Показать все разделы</button></h3>
           <p v-if="!visibleRisks.length" class="muted">Проверены реквизиты и индексы. <template v-if="!result.rules_only">Также проверены формулировки по критериям выбранного типа и связи в отобранных пунктах.</template></p>
-          <p v-if="!result.rules_only && !visibleRisks.length" class="muted">{{ selected ? 'В этом разделе замечаний нет.' : 'В этом документе замечаний не найдено.' }}</p>
+          <p v-if="!result.rules_only && !visibleRisks.length" class="muted">{{ selected ? 'В этом разделе замечаний нет.' : 'В проверенных формулировках риски не найдены.' }}</p>
           <article v-for="(r,i) in visibleRisks" :key="i" class="risk">
             <div class="risk-heading">
               <span>{{ labels[r.category] || 'Замечание к формулировке' }}</span>
