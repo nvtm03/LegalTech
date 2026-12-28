@@ -14,6 +14,7 @@ import {
 } from './analysis-state.js'
 
 const text = ref(''), inputOrigin = ref('text'), selectedDocType = ref('unknown')
+const importWarnings = ref([])
 const samples = ref([])
 const historyItems = ref([])
 const loginRequired = ref(false)
@@ -438,6 +439,7 @@ async function loadFile(event) {
   if (isText && file.size > 1000000) { error.value = 'Выберите текстовый файл до 1 МБ.'; return }
   if (!isText && file.size > 5000000) { error.value = 'Выберите файл .pdf или .docx до 5 МБ.'; return }
   editingBlockId.value = null
+  importWarnings.value = []
   loadingFile.value = true
   error.value = ''
   try {
@@ -455,6 +457,7 @@ async function loadFile(event) {
     }
     const content_base64 = arrayBufferToBase64(bytes)
     const extracted = await request('/api/extract-file', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename: file.name, content_base64 }) })
+    importWarnings.value = extracted.warnings || []
     text.value = extracted.text; inputOrigin.value = extracted.origin || 'text'
   } catch (e) { error.value = e.message || 'Не удалось извлечь текст из файла.' }
   finally { loadingFile.value = false }
@@ -505,6 +508,7 @@ async function removeAnalysis() {
           </select>
         </label>
         <label class="text-label" for="document">Текст документа <span>{{ text.length.toLocaleString('ru-RU') }} / {{ MAX_DOCUMENT_CHARS.toLocaleString('ru-RU') }}</span></label>
+        <p v-for="warning in importWarnings" :key="warning" role="alert">{{ warning }}</p>
         <textarea id="document" v-model="text" :disabled="actionsDisabled || draftChanged" :maxlength="MAX_DOCUMENT_CHARS" placeholder="Вставьте текст или загрузите файл .txt, .pdf, .docx…" @input="inputOrigin='text'"></textarea>
         <label class="file-input">Загрузить .txt / .pdf / .docx<input type="file" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" :disabled="actionsDisabled" @change="loadFile"></label>
         <p class="privacy">При запуске текст передаётся сервису ИИ. Используйте публичные или учебные документы.</p>

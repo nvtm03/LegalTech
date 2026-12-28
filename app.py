@@ -222,39 +222,15 @@ class ExtractFileRequest(BaseModel):
     content_base64: str = Field(min_length=1)
 
 
-def _extract_docx_bytes(raw_bytes: bytes) -> str:
-    """Extract paragraph text cleanly from a DOCX container using stdlib zipfile + XML."""
+def _extract_docx_bytes(raw_bytes: bytes, warnings=None) -> str:
+    from docx_importer import extract
     try:
-        with zipfile.ZipFile(io.BytesIO(raw_bytes)) as archive:
-            xml_bytes = archive.read("word/document.xml")
-    except (zipfile.BadZipFile, KeyError) as exc:
-        raise HTTPException(400, "Не удалось прочитать DOCX-файл: проверьте целостность документа.") from exc
-    try:
-        root = ET.fromstring(xml_bytes)
-    except ET.ParseError as exc:
-        raise HTTPException(400, "Некорректная XML-структура DOCX-файла.") from exc
-    paragraphs = []
-    for p_node in root.iter():
-        if p_node.tag.endswith("}p") or p_node.tag == "p":
-            parts = []
-            for node in p_node.iter():
-                tag = node.tag
-                if tag.endswith("}t") or tag == "t":
-                    if node.text:
-                        parts.append(node.text)
-                elif tag.endswith("}tab") or tag == "tab":
-                    parts.append(" ")
-                elif tag.endswith("}br") or tag == "br" or tag.endswith("}cr") or tag == "cr":
-                    parts.append("\n")
-            raw_line = "".join(parts)
-            cleaned_lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in raw_line.splitlines()]
-            line = "\n".join(ln for ln in cleaned_lines if ln)
-            if line:
-                paragraphs.append(line)
-    return "\n\n".join(paragraphs)
+        return extract(raw_bytes, warnings if warnings is not None else [])
+    except (zipfile.BadZipFile, KeyError, ET.ParseError, TypeError, ValueError, RecursionError, RuntimeError) as exc:
+        raise HTTPException(400, "Не удалось прочитать DOCX. Проверьте структуру, размер и защиту файла.") from exc
 
 
-def _extract_file_text(filename: str, raw_bytes: bytes) -> tuple[str, str]:
+def _extract_file_text(filename: str, raw_bytes: bytes, warnings=None) -> tuple[str, str]:
     if len(raw_bytes) > 5_000_000:
         raise HTTPException(413, "Файл слишком большой (максимум 5 МБ).")
     ext = Path(filename).suffix.lower()
@@ -271,13 +247,13 @@ def _extract_file_text(filename: str, raw_bytes: bytes) -> tuple[str, str]:
             raise HTTPException(400, "Не удалось извлечь текст из PDF-файла.") from exc
         origin = "pdf_extracted"
     elif ext == ".docx":
-        text = _extract_docx_bytes(raw_bytes)
+        text = _extract_docx_bytes(raw_bytes, warnings)
         origin = "docx_extracted"
     else:
         raise HTTPException(400, "Поддерживаются только файлы .txt, .pdf и .docx.")
     text = text.strip()
     if len(text) < 20:
-        raise HTTPException(400, "Из файла не удалось извлечь достаточный текст (минимум 20 символов).")
+        raise HTTPException(400, "Из файла не удалось извлечь достаточный текст (минимум 20 символов). Если это скан, сначала распознайте текст.")
     if len(text) > MAX_DOCUMENT_CHARS:
         raise HTTPException(413, f"Извлечённый текст длиннее {MAX_DOCUMENT_CHARS:,} символов.".replace(",", " "))
     return text, origin
@@ -562,13 +538,15 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             raw_bytes = base64.b64decode(payload.content_base64, validate=True)
         except (binascii.Error, ValueError) as exc:
             raise HTTPException(400, "Некорректные данные загружаемого файла.") from exc
-        extracted_text, origin = _extract_file_text(payload.filename, raw_bytes)
+        warnings = []
+        extracted_text, origin = _extract_file_text(payload.filename, raw_bytes, warnings)
         safe_name = Path(payload.filename).name
         return {
             "text": extracted_text,
             "filename": safe_name,
             "origin": origin,
             "chars": len(extracted_text),
+            "warnings": warnings,
         }
 
     @app.post("/api/analyses", status_code=202)
