@@ -942,7 +942,8 @@ def drafting_errors(text):
     def add(m, kind, reason):
         errors.append(dict(kind=kind, quote=m[0], start=m.start(), end=m.end(), reason=reason))
 
-    clauses = set(re.findall(r"(?m)^[ \t]*(\d+(?:\.\d+)*)(?:[.)](?=\s|[А-ЯЁ])|(?<=\d\.\d)(?=\s))", text))
+    clauses = set(re.findall(r"(?m)^[ \t]*(\d+(?:\.\d+)*)[.)](?=\s|[А-ЯЁ])", text))
+    clauses.update(re.findall(r"(?m)^[ \t]*(\d+(?:\.\d+)+)(?=\s)", text))
     sections = {m[2] for m in _SECTION_HEADING_RE.finditer(text)}
     annexes = {m[2] for m in _ANNEX_HEADING_RE.finditer(text)}
     if len(clauses | sections) >= 2:
@@ -968,11 +969,13 @@ def drafting_errors(text):
             if not found:
                 add(m, "reference", "В переданном тексте не найден адресат ссылки. Проверьте комплектность документа.")
 
-    for m in re.finditer(r"(?<![\d.,])(\d[\d \u00a0\u202f]*)\s*\(([а-яёА-ЯЁ ]+)\)\s*руб", text, re.I):
+    # Compare the ruble part. Kopecks are not spelled out in this pattern.
+    for m in re.finditer(r"(?<![\d.,])(\d[\d \u00a0\u202f]*)(?:[.,]\d{1,2})?\s*\(([а-яёА-ЯЁ ]+)\)\s*руб", text, re.I):
         words = _written_amount(m[2])
         if words is not None and words != int("".join(m[1].split())):
             add(m, "amount", "Суммы цифрами и прописью различаются.")
-    for m in re.finditer(r"\bс\s+(\d\d?\.\d\d?\.\d{4})\s+(?:до|по)\s+(\d\d?\.\d\d?\.\d{4})\b", text, re.I):
+    date = r"(\d\d?\.\d\d?\.\d{4})(?:\s*(?:г\.|года\b))?"
+    for m in re.finditer(rf"\bс\s+{date}\s+(?:до|по)\s+{date}(?!\w)", text, re.I):
         try:
             begin, end = [datetime.strptime(s, "%d.%m.%Y") for s in m.groups()]
         except ValueError:
