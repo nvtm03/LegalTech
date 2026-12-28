@@ -27,18 +27,31 @@ _SCOPE = re.compile(r"потребител|личн\w+ нужд|применя\w
                     r"расторж|отказ|прекращ|за исключением|не применяется|вправе вернуть", re.I)
 
 
+_NUMBER = r"\d+(?:\.\d+)*"
+_HEADING = re.compile(rf"^\s*(?:(раздел|приложение)\s*№?\s*)?({_NUMBER})(?=[.)\s]|$)", re.I)
+_REFERENCE = re.compile(rf"\b(пп?\.|пункт[а-яё]*|раздел[а-яё]*|приложени[а-яё]*)\s*№?\s*({_NUMBER})\b", re.I)
+
+
 def _context(blocks, batch):
     text = "\n".join(b["text"] for b in blocks)
     if len(text) <= 9800:
         return text
-    parts = re.split(r"\n(?=\s*\d+(?:\.\d+)*[.)]?\s)|\n\n+", text)
+    parts = re.split(r"\n(?=\s*(?:\d+(?:\.\d+)*[.)]?\s|(?:раздел|приложение)\s))|\n\n+", text, flags=re.I)
     local = [p for p in parts if any(r["quote"] in p for r in batch)]
-    refs = set(re.findall(r"\b\d+(?:\.\d+)+\b", "\n".join(local + [r["quote"] for r in batch])))
+    refs, annexes = set(), set()
+    for prefix, number in _REFERENCE.findall("\n".join(local + [r["quote"] for r in batch])):
+        (annexes if prefix.lower().startswith("приложени") else refs).add(number)
     selected = []
     for part in parts:
-        number = re.match(r"\s*(\d+(?:\.\d+)+)\b", part)
-        rank = 0 if number and number[1] in refs else 1 if part in local else 2 if _SCOPE.search(part) else 3
-        if rank < 3:
+        heading = _HEADING.match(part)
+        rank = 0 if part in local else 3 if _SCOPE.search(part) else 4
+        if heading:
+            numbers = annexes if (heading[1] or "").lower() == "приложение" else refs
+            if heading[2] in numbers:
+                rank = min(rank, 1)
+            elif any(heading[2].startswith(n + ".") for n in numbers):
+                rank = min(rank, 2)
+        if rank < 4:
             selected.append((rank, part))
     return "\n".join(p[:1400] for _, p in sorted(selected, key=lambda x: x[0]))[:9800]
 
@@ -47,8 +60,10 @@ def _merge_repeats(items):
     unique = []
     for r in items:
         tokens = re.findall(r"\w+", r["quote"].casefold())
-        if len(tokens) >= 12 and r["source"] != "deterministic_tool":
+        if len(tokens) >= 12 and r["source"] != "deterministic_tool" and r.get("context_review") != "unchecked":
             for old in unique:
+                if old.get("context_review") == "unchecked":
+                    continue
                 if old["criterion_id"] != r["criterion_id"] or old["source"] != r["source"]:
                     continue
                 other = re.findall(r"\w+", old["quote"].casefold())
@@ -78,7 +93,7 @@ def review_risk_context(result, *, client, provider=None, model=None):
         if r.get("source") == "deterministic_tool":
             kept.append(r)
             continue
-        key = (r["criterion_id"], " ".join(r["quote"].casefold().split()))
+        key = (r["block_id"], r.get("quote_start"), r["criterion_id"], " ".join(r["quote"].casefold().split()))
         if key not in seen:
             pending.append(r)
             seen.add(key)

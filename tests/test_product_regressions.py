@@ -55,3 +55,22 @@ class ContractTitleTests(unittest.TestCase):
     def test_contract_mentioned_in_body_does_not_change_type(self):
         self.assertFalse(pl.unsupported_title("Договор № 12 оказания услуг\nДоговор аренды не заключается."))
         self.assertFalse(pl.unsupported_title("Согласие на обработку данных\nТрудовой договор № 3"))
+
+
+class ContextEvidenceTests(unittest.TestCase):
+    def test_explicit_references_have_priority_over_general_termination_terms(self):
+        from product_review import _context
+        quote = "Условия определены пунктом 8 и разделом 12."
+        text = ("1.1. " + quote + "\n" + "2. Расторжение договора.\n" * 550
+                + "8. Клиент разрешает действие.\nРАЗДЕЛ 12. Порядок расчётов\n12.1. Выплата не производится.")
+        context = _context([{"text": text}], [{"quote": quote}])
+        for item in (quote, "Клиент разрешает действие", "Порядок расчётов", "Выплата не производится"):
+            self.assertIn(item, context[:9800], item)
+
+    def test_same_quote_in_two_blocks_survives_failure(self):
+        from tests.test_recheck_context import Q1, risk, run
+        r = run(fake([risk(Q1)], []))
+        r["risks"].append(dict(r["risks"][0], block_id="b003"))
+        pl.review_risk_context(r, client=lambda *a, **k: ({}, {}))
+        self.assertEqual([x["block_id"] for x in r["risks"]], ["b001", "b003"])
+        self.assertTrue(all(x["context_review"] == "unchecked" for x in r["risks"]))
