@@ -38,3 +38,20 @@ class PaymentConflictTests(unittest.TestCase):
         self.assertEqual(seen, [left])
         saved = result["relations"][0]
         self.assertEqual(updated[saved["left_start"]:saved["left_end"]], left)
+
+
+class ContractTitleTests(unittest.TestCase):
+    def test_title_variants_preempt_consent_in_body(self):
+        for heading in ("Проект\nТРУДОВОЙ ДОГОВОР", "Договор № 7 аренды офиса",
+                        "ДОГОВОР № 5-А/27\nпоставки оборудования", "ПРОЕКТ: Договор подряда",
+                        "Договор найма жилого помещения", "Договор №42 купли-продажи"):
+            with self.subTest(heading=heading):
+                r = pl.analyze_document(heading + "\nРаботник даёт согласие на обработку персональных данных.",
+                                        variant="methodology", product_review=True,
+                                        client=lambda *a, **k: self.fail("unsupported document sent to model"))
+                self.assertEqual(r["detected_doc_type"], "unsupported")
+                self.assertEqual(r["calls"], [])
+
+    def test_contract_mentioned_in_body_does_not_change_type(self):
+        self.assertFalse(pl.unsupported_title("Договор № 12 оказания услуг\nДоговор аренды не заключается."))
+        self.assertFalse(pl.unsupported_title("Согласие на обработку данных\nТрудовой договор № 3"))

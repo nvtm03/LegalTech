@@ -533,11 +533,15 @@ _CLASSIFY_SCHEMA = {
 _UNSUPPORTED_TITLE = re.compile(
     r"^(?:публичный\s+)?(?:трудовой\s+договор|агентский\s+договор|nda|non[- ]disclosure agreement|"
     r"(?:соглашение|договор)\s+(?:(?:о|об)\s+)?(?:неразглашении|конфиденциальности|"
-    r"(?:суб)?аренды|поставки|купли\s*[-–— ]\s*продажи|(?:строительного\s+)?подряда|займа|заёма))\b", re.I)
+    r"(?:суб)?аренды|найма|поставки|купли\s*[-–— ]\s*продажи|(?:строительного\s+)?подряда|займа|заёма))\b", re.I)
 
 
 def unsupported_title(text):
     title = re.sub(r"\s+", " ", text[:400].lstrip("\ufeff #«\"\n\t"))
+    # Only normalize the prefix. Contracts mentioned later may be references.
+    title = re.sub(r"^\(?проект\b\)?[ :.—–-]*", "", title, flags=re.I)
+    title = re.sub(r"^((?:публичный )?(?:договор|соглашение)) (?:№|N|#)\s*[\w./–-]+\s+",
+                   r"\1 ", title, flags=re.I)
     return bool(_UNSUPPORTED_TITLE.match(title))
 
 
