@@ -780,8 +780,19 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
     def _save_edit(row, saved_input, updated_res, updated_text, edit_entry):
         saved_input["text"] = updated_text
         status = "partial" if updated_res.get("partial") else "done"
-        updated_res.pop("_retry_call_keys", None)
-        updated_res.pop("_pending_call_keys", None)
+        retry_keys = updated_res.pop("_retry_call_keys", None)
+        pending_keys = updated_res.pop("_pending_call_keys", {})
+        for record in updated_res.get("calls", []):
+            record.pop("_checkpoint_key", None)
+        prior = _failure_state(row["failed_call_key"], row["retry_action"])
+        if status == "partial" and (retry_keys is not None or pending_keys):
+            state = _next_failure_state(prior, retry_keys, pending_keys)
+        elif status == "partial":
+            # A partial incremental edit can retain an earlier document-wide
+            # unfinished review, which was not rechecked by this operation.
+            state = prior
+        else:
+            state = _failure_state(None)
         retry_action = ((updated_res.get("relation_review") or {}).get("retry_action") or row["retry_action"] or "resume"
                         if status == "partial" else None)
         input_json = json.dumps(saved_input, ensure_ascii=False)
@@ -791,7 +802,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 "UPDATE jobs SET input=?, result=?, status=?, retry_action=?, failed_call_key=?, error=NULL "
                 "WHERE id=? AND owner=? AND status=? AND input=?",
                 (input_json, result_json,
-                 status, retry_action, row["failed_call_key"] if status == "partial" else None,
+                 status, retry_action, _encode_failure_state(state),
                  row["id"], row["owner"], row["status"], row["input"]),
             )
             if not cur.rowcount:
@@ -800,9 +811,67 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 raise HTTPException(409, "Документ изменился. Откройте актуальную версию.")
         return {"id": row["id"], "status": status, "input": saved_input, "result": updated_res,
                 "edit_version": edit_version(input_json, result_json),
-                "retry_action": retry_action or "resume", "edit": edit_entry}
+                "retry_action": retry_action or "resume", "edit": edit_entry, **_recovery_info(state)}
 
-    def _resolve_job_client_args(saved_input):
+    def _editor_model_client(job_id, **config):
+        # The same analysis ID and exact provider/prompt/schema fingerprint
+        # are used as in the main worker. Retrying an unchanged edit can poll
+        # a known job, never silently resubmit an ambiguous POST.
+        def checkpoint(key, value=None):
+            client.last_key = key
+            with lock, app.state.db as db:
+                if value is not None:
+                    db.execute("INSERT INTO model_calls VALUES (?,?,?) ON CONFLICT(analysis_id,call_key) DO UPDATE SET job_json=excluded.job_json",
+                               (job_id, key, json.dumps(value, ensure_ascii=False)))
+                record = db.execute("SELECT job_json FROM model_calls WHERE analysis_id=? AND call_key=?",
+                                    (job_id, key)).fetchone()
+            return json.loads(record["job_json"]) if record else None
+
+        def client(prompt, schema, **options):
+            client.last_key = None
+            try:
+                answer, meta = generate_json(prompt, schema, **{**config, **options, "checkpoint": checkpoint})
+            except (ModelError, TimeoutError, OSError) as exc:
+                exc.checkpoint_key = client.last_key
+                raise
+            if client.last_key:
+                meta = dict(meta, _checkpoint_key=client.last_key)
+            return answer, meta
+        client.last_key = None
+        return client
+
+    def _discard_editor_terminal(job_id, client):
+        # A completed invalid answer can be explicitly retried. Never remove
+        # pending or unknown-submission records, even if an exception is
+        # incorrectly presented as a definite failure.
+        if not client.last_key:
+            return
+        with lock, app.state.db as db:
+            row = db.execute("SELECT job_json FROM model_calls WHERE analysis_id=? AND call_key=?",
+                             (job_id, client.last_key)).fetchone()
+            if row:
+                cached = json.loads(row["job_json"])
+                if isinstance(cached, dict) and (cached.get("status") in
+                    ("done", "failed", "cancelled", "canceled", "error", "submission_rejected") or
+                    ("parsed" in cached and "meta" in cached and "status" not in cached)):
+                    db.execute("DELETE FROM model_calls WHERE analysis_id=? AND call_key=?",
+                               (job_id, client.last_key))
+
+    def _editor_failure(job_id, client, exc):
+        detail = str(exc)
+        if exc.retry_action == "retry" and not exc.transient:
+            _discard_editor_terminal(job_id, client)
+        elif exc.error_code == "router_submission_unknown":
+            detail = "Router не подтвердил отправку. Повтор того же действия не отправит новую заявку. " \
+                     "Можно отказаться от правки без новых запросов."
+        elif exc.error_code == "router_job_not_found":
+            detail = "Router не находит сохранённую задачу; её выполнение и расход квоты неизвестны. " \
+                     "Повтор того же действия не отправит новую заявку. Можно отказаться от правки."
+        elif getattr(exc, "router_job_known", False):
+            detail = "Router не завершил сохранённую задачу. Повторите это же действие, чтобы продолжить ожидание без нового запроса."
+        raise HTTPException(502, detail) from exc
+
+    def _resolve_job_client_args(saved_input, job_id):
         provider = saved_input.get("provider", "router")
         model = saved_input.get("model", "gemini-3.1-flash-lite")
         use_fallback = True if saved_input.get("fallback") is None else bool(saved_input["fallback"])
@@ -818,15 +887,15 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             raise HTTPException(503, "Сначала настройте ключ выбранного провайдера в .env.")
         if use_fallback:
             fallback_chain = [m for m in (FALLBACK_CHAIN if provider == "router" else GOOGLE_FALLBACK_CHAIN) if m != model]
-            return provider, model, partial(
-                generate_json,
+            return provider, model, _editor_model_client(
+                job_id,
                 retries=2,
                 router_fallback=True,
                 fallback_models=fallback_chain,
                 cross_provider_fallback=True,
             )
-        return provider, model, partial(
-            generate_json,
+        return provider, model, _editor_model_client(
+            job_id,
             retries=2,
             router_fallback=False,
             fallback_models=None,
@@ -838,7 +907,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         with _editing_job(job_id, request.state.owner, payload.expected_version) as row:
             saved_input = json.loads(row["input"]) if row["input"] else {}
             saved_result = json.loads(row["result"])
-            provider, model, client = _resolve_job_client_args(saved_input)
+            provider, model, client = _resolve_job_client_args(saved_input, job_id)
             try:
                 updated_res, updated_text, edit_entry = edit_block_and_recheck(
                     saved_result,
@@ -854,13 +923,13 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
             except ModelError as exc:
-                raise HTTPException(502, str(exc)) from exc
+                _editor_failure(job_id, client, exc)
             return _save_edit(row, saved_input, updated_res, updated_text, edit_entry)
 
     @app.post("/api/analyses/{job_id}/suggest-block")
     def suggest_edit(job_id: str, payload: RewriteBlockRequest, request: Request):
         with _editing_job(job_id, request.state.owner, payload.expected_version) as row:
-            provider, model, client = _resolve_job_client_args(json.loads(row["input"]))
+            provider, model, client = _resolve_job_client_args(json.loads(row["input"]), job_id)
             try:
                 draft, _ = suggest_block(
                     json.loads(row["result"]), payload.block_id, payload.instruction,
@@ -869,7 +938,10 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
             except ModelError as exc:
-                raise HTTPException(502, str(exc)) from exc
+                _editor_failure(job_id, client, exc)
+            # A successful proposal is complete. A subsequent deliberate
+            # click may request another alternative, rather than a cached draft.
+            _discard_editor_terminal(job_id, client)
             return {"new_text": draft["new_text"], "changes_summary": draft.get("changes_summary", ""),
                     "edit_version": edit_version(row["input"], row["result"])}
 
@@ -878,7 +950,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         with _editing_job(job_id, request.state.owner, payload.expected_version) as row:
             saved_input = json.loads(row["input"]) if row["input"] else {}
             saved_result = json.loads(row["result"])
-            provider, model, client = _resolve_job_client_args(saved_input)
+            provider, model, client = _resolve_job_client_args(saved_input, job_id)
             try:
                 updated_res, updated_text, edit_entry, changes_summary = rewrite_block_safely(
                     saved_result,
@@ -894,7 +966,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
             except ModelError as exc:
-                raise HTTPException(502, str(exc)) from exc
+                _editor_failure(job_id, client, exc)
             response = _save_edit(row, saved_input, updated_res, updated_text, edit_entry)
             return {**response, "changes_summary": changes_summary}
 
