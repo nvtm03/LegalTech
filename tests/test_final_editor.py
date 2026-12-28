@@ -1,0 +1,74 @@
+"""Offline regressions for the independent Stage 4 review."""
+import io
+import json
+import unittest
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+import pipeline as pl
+from docx_exporter import export_clean_docx
+from tests.test_recheck_context import fake
+
+
+class InlineScopeTests(unittest.TestCase):
+    @staticmethod
+    def record(text, quote):
+        return dict(product_version="v9", blocks=[dict(id="b001", start=0, end=len(text), text=text)],
+                    risks=[dict(block_id="b001", quote=quote)], relations=[], calls=[], open_questions=[])
+
+    def test_preview_apply_and_docx_preserve_unpunctuated_neighbours(self):
+        old = "4.1 Неустойка 5%  4.2 Срок оплаты 90 дней.  4.3 Уведомить  за  месяц."
+        expected = old.replace("5%", "1%")
+        result = self.record(old, "Неустойка 5%")
+        sent = []
+
+        def client(prompt, schema, **options):
+            if "new_text" in schema["properties"]:
+                sent.append(json.loads(prompt)["lines"])
+                return dict(new_text="4.1 Неустойка 1%", changes_summary="Ставка"), {}
+            return fake([], [])(prompt, schema, **options)
+
+        saved, updated, edit, _ = pl.rewrite_block_safely(result, old, "b001", client=client)
+        self.assertEqual(sent, [["4.1 Неустойка 5%"]])
+        self.assertEqual(result["blocks"][0]["text"], old)
+        self.assertEqual((updated, edit["new_text"]), (expected, expected))
+        with ZipFile(io.BytesIO(export_clean_docx(saved))) as archive:
+            root = ET.fromstring(archive.read("word/document.xml"))
+            # Inspect the actual exported text; the PDF/DOCX importer normalises whitespace.
+            self.assertEqual("".join(t.text or "" for t in root.findall(".//{*}t")).encode(), expected.encode())
+
+    def test_target_in_middle_preserves_original_separators(self):
+        old = "4.1 Запись  без изменений\t4.2 Неустойка 5%  4.3 Оплата позже."
+        result = self.record(old, "Неустойка 5%")
+        draft, _ = pl.suggest_block(result, "b001", client=lambda *a, **k: (
+            dict(new_text="4.2 Неустойка 1%", changes_summary="Ставка"), {}))
+        self.assertEqual(draft["new_text"].encode(), old.replace("5%", "1%").encode())
+
+    def test_ambiguous_embedded_label_refuses_before_model_call(self):
+        old = "4.1 Неустойка 5% 4.7 по договору перечисляется оплата."
+        with self.assertRaises(pl.ModelError):
+            pl.suggest_block(self.record(old, "Неустойка 5%"), "b001",
+                             client=lambda *a, **k: self.fail("ambiguous neighbour sent to model"))
+
+    def test_decimal_and_cross_references_are_not_headings(self):
+        old = "4.1 Штраф 4.2 рубля по пп. 4.2 и 4.3 настоящего договора."
+
+        def client(prompt, schema, **options):
+            self.assertEqual(json.loads(prompt)["lines"], [old])
+            return dict(new_text=old.replace("Штраф", "Платёж"), changes_summary="Уточнение"), {}
+        draft, _ = pl.suggest_block(self.record(old, "Штраф"), "b001", client=client)
+        self.assertEqual(draft["new_text"], old.replace("Штраф", "Платёж"))
+
+    def test_older_saved_result_does_not_bypass_inline_scope(self):
+        old = "4.1 Неустойка 5%  4.2 Срок оплаты 90 дней."
+        result = self.record(old, "Неустойка 5%")
+        del result["product_version"]
+        draft, _ = pl.suggest_block(result, "b001", client=lambda *a, **k: (
+            dict(new_text="4.1 Неустойка 1%", changes_summary="Ставка"), {}))
+        self.assertEqual(draft["new_text"], old.replace("5%", "1%"))
+
+    def test_number_with_both_quantity_and_heading_cues_is_not_rewritten(self):
+        old = "4.1 Неустойка 5%  4.2 процента начисляются отдельно."
+        with self.assertRaises(pl.ModelError):
+            pl.suggest_block(self.record(old, "Неустойка 5%"), "b001",
+                             client=lambda *a, **k: self.fail("ambiguous quantity/heading sent to model"))

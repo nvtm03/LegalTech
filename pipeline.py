@@ -20,7 +20,7 @@ from risk_methodology import (
     risk_instructions_compact,
     segmentation_instructions,
 )
-from product_review import find_conflicts, patch_lines, review_risk_context
+from product_review import find_conflicts, has_inline_clauses, patch_lines, review_risk_context
 from validators import drafting_errors, extract_cross_references, run_deterministic_validators
 
 PROMPT_VERSION = "risk-checklist-v1"
@@ -2193,7 +2193,8 @@ def suggest_block(result, block_id, instruction=None, *, client, provider=None, 
     if target is None:
         raise ValueError(f"Блок {block_id} не найден.")
     if product_review and (result.get("product_version") == "v9" or
-                           re.search(r"\n\s*\d+(?:\.\d+)+[.)]?\s", target["text"])):
+                           re.search(r"\n\s*\d+(?:\.\d+)+[.)]?\s", target["text"]) or
+                           has_inline_clauses(target["text"])):
         risks = [r for r in result.get("risks", []) if r["block_id"] == block_id]
         return patch_lines(target, risks, instruction, REWRITE_BLOCK_SCHEMA,
                            client=client, provider=provider, model=model)
