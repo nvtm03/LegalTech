@@ -1547,11 +1547,11 @@ def _semantic_key(edge):
 
 
 def review_contradictions(edges, *, client, calls, provider=None, model=None, previous=(), changed=None,
-                          current_blocks=None, product_result=None):
+                          current_blocks=None, product_result=None, invalidate_changed=True):
     """Review model contradictions only. Tool findings take precedence over past reviews."""
     records = {_semantic_key(r): r for r in previous
                if r["source"] != "deterministic_tool" and r["decision"] != "unchecked"
-               and changed not in (r["left_id"], r["right_id"])}
+               and (not invalidate_changed or changed not in (r["left_id"], r["right_id"]))}
     pending = [e for e in edges if e["kind"] == "contradiction" and e["source"] != "deterministic_tool"
                and _semantic_key(e) not in records]
     for start in range(0, len(pending), 10):
@@ -1897,6 +1897,11 @@ def analyze_document(
             "Связи проверяются отдельным проходом; на длинных документах приоритизируются блоки с рисками и ссылками. "
             "Полнота не доказана; нормативная база не подключена."
         )
+        # Collect both relation extraction and v9 topic candidates before
+        # semantic verification; a later extraction must not reintroduce
+        # an edge which the semantic judge rejected or could not verify.
+        if product_review and result["relation_review"].get("status") != "failed":
+            find_conflicts(result, client=client, provider=provider, model=model)
         if semantic_review:
             result["relations"], result["verification_summary"]["semantic_reviews"] = review_contradictions(
                 result["relations"], client=client, calls=result["calls"], provider=provider, model=model,
@@ -1918,8 +1923,6 @@ def analyze_document(
         result["product_version"] = "v9"
         result["drafting_errors"] = drafting_errors(text)
         if (result.get("relation_review") or {}).get("status") != "failed":
-            if check_relations:
-                find_conflicts(result, client=client, provider=provider, model=model)
             review_risk_context(result, client=client, provider=provider, model=model)
         else:
             result["risk_candidates"] = copy.deepcopy(result["risks"])
@@ -2196,6 +2199,10 @@ def edit_block_and_recheck(
         summary["llm_judge_calls"] = summary.get("llm_judge_calls", 0) + sum(
             c.get("stage") == "semantic_judge" for c in inc_calls
         )
+        if product_review and any(f.get("stage") == "semantic_judge" for f in res.get("review_failures", [])):
+            res["semantic_review_edit_block"] = block_id
+        else:
+            res.pop("semantic_review_edit_block", None)
     res["blocks"] = blocks
     res["risks"] = combined_risks
     res["open_questions"] = combined_questions
@@ -2233,6 +2240,75 @@ def edit_block_and_recheck(
     }
     res.setdefault("edit_history", []).append(edit_entry)
     return res, updated_text, edit_entry
+
+
+def resume_edited_semantic(result, *, client, provider=None, model=None):
+    """Continue failed edited-context batches using the saved graph, not new extraction."""
+    res = copy.deepcopy(result)
+    changed = res["semantic_review_edit_block"]
+    previous = res["verification_summary"]["semantic_reviews"]
+    # Previous successful decisions are from this same edited edition. Do
+    # not invalidate those again merely because their block was edited.
+    failures = res.get("review_failures", [])
+    others = [failure for failure in failures if failure.get("stage") != "semantic_judge"]
+    graph_incomplete = (res.get("relation_review") or {}).get("status") in ("failed", "partial")
+    res["review_failures"] = others
+    review = res.setdefault("relation_review", {})
+    if others or graph_incomplete:
+        res["partial"] = True
+        if not graph_incomplete:
+            review["retry_action"] = "retry" if any(f.get("retry_action") == "retry" for f in others) else "resume"
+    else:
+        res.pop("partial", None)
+        review.pop("retry_action", None)
+    if not any(edge.get("semantic_status") == "unchecked" for edge in res["relations"]):
+        # A corrupt/legacy ledger cannot be promoted to a complete review.
+        res["review_failures"] = failures
+        res["partial"] = True
+        review["retry_action"] = "resume"
+        return res
+    before = len(res["calls"])
+    res["relations"], res["verification_summary"]["semantic_reviews"] = review_contradictions(
+        res["relations"], client=client, calls=res["calls"], provider=provider, model=model,
+        previous=previous, changed=changed, current_blocks=res["blocks"],
+        product_result=res, invalidate_changed=False,
+    )
+    summary = res["verification_summary"]
+    summary["llm_judge_calls"] = summary.get("llm_judge_calls", 0) + len(res["calls"]) - before
+    if not any(failure.get("stage") == "semantic_judge" for failure in res["review_failures"]):
+        res.pop("semantic_review_edit_block", None)
+    if not res["review_failures"]:
+        res.pop("review_failures", None)
+    _refresh_risk_context(res["risks"], res["relations"])
+    return res
+
+
+def resume_edited_context(result, *, client, provider=None, model=None):
+    """Retry the saved context/exception packets without rebuilding the edited graph."""
+    res = copy.deepcopy(result)
+    context_stages = {"context_review", "exception_review"}
+    others = [failure for failure in res.get("review_failures", []) if failure.get("stage") not in context_stages]
+    res["review_failures"] = others
+    review = res.setdefault("relation_review", {})
+    if others or review.get("status") in ("failed", "partial"):
+        res["partial"] = True
+    else:
+        res.pop("partial", None)
+        review.pop("retry_action", None)
+    before = len(res["calls"])
+    review_risk_context(res, client=client, provider=provider, model=model)
+    # A cached successful packet is not an additional completed remote call.
+    # An awaited Router job which just finished has a new job ID and stays.
+    seen_jobs = {c.get("job_id") for c in res["calls"][:before] if c.get("job_id")}
+    res["calls"] = res["calls"][:before] + [
+        c for c in res["calls"][before:]
+        if not (c.get("resumed") and (c.get("job_id") in seen_jobs or
+                                    (not c.get("job_id") and c.get("provider") == "google")))
+    ]
+    if not res["review_failures"]:
+        res.pop("review_failures", None)
+    _refresh_risk_context(res["risks"], res["relations"])
+    return res
 
 
 def suggest_block(result, block_id, instruction=None, *, client, provider=None, model=None, product_review=True):

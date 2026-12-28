@@ -32,7 +32,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from docx_exporter import export_annotated_docx, export_clean_docx
 from llm_layer import load_env
 from model_client import ModelError, generate_json, model_error_details
-from pipeline import MAX_DOCUMENT_CHARS, analyze_document, edit_block_and_recheck, rewrite_block_safely, suggest_block
+from pipeline import MAX_DOCUMENT_CHARS, analyze_document, edit_block_and_recheck, resume_edited_context, resume_edited_semantic, rewrite_block_safely, suggest_block
 from prepare_clean_corpus import clean_pdf
 from risk_methodology import unsupported_title
 
@@ -506,7 +506,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    def work(job_id, payload, expected_input, edit_history=None):
+    def work(job_id, payload, expected_input, edit_history=None, resume_result=None):
         def update(*, expected_status="running", **values):
             # Compare the exact input snapshot queued for this worker in the same SQL write.
             columns = ", ".join(f"{k}=?" for k in values)
@@ -559,23 +559,37 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                     meta = dict(meta, _checkpoint_key=last_call_key)
                 return answer, meta
 
-            result = analyze_document(
-                payload.text,
-                payload.doc_type,
-                model=payload.model,
-                provider=payload.provider,
-                variant=variant,
-                input_origin=payload.input_origin or "text",
-                check_relations=True,
-                enable_llm_judge=(variant == "methodology"),
-                semantic_review=(variant == "methodology"),
-                product_review=True,
-                client=partial(
-                    job_client, checkpoint=checkpoint, retries=2 if use_fallback else 0,
-                    router_fallback=use_fallback, fallback_models=fallback_chain, cross_provider_fallback=use_fallback,
-                ),
-                stage_progress=progress,
+            client = partial(
+                job_client, checkpoint=checkpoint, retries=2 if use_fallback else 0,
+                router_fallback=use_fallback, fallback_models=fallback_chain, cross_provider_fallback=use_fallback,
             )
+            failure_stages = {f.get("stage") for f in (resume_result or {}).get("review_failures", [])}
+            targeted_stages = set()
+            if resume_result and resume_result.get("semantic_review_edit_block") and "semantic_judge" in failure_stages:
+                targeted_stages = {"semantic_judge"}
+                progress("semantic_judge", 0, 1)
+                result = resume_edited_semantic(resume_result, client=client, provider=payload.provider, model=payload.model)
+            elif (resume_result and edit_history and failure_stages
+                  and failure_stages <= {"context_review", "exception_review"} and "risk_candidates" in resume_result
+                  and (resume_result.get("relation_review") or {}).get("status") not in ("failed", "partial")):
+                targeted_stages = {"context_review", "exception_review"}
+                progress("context_review", 0, 1)
+                result = resume_edited_context(resume_result, client=client, provider=payload.provider, model=payload.model)
+            else:
+                result = analyze_document(
+                    payload.text,
+                    payload.doc_type,
+                    model=payload.model,
+                    provider=payload.provider,
+                    variant=variant,
+                    input_origin=payload.input_origin or "text",
+                    check_relations=True,
+                    enable_llm_judge=(variant == "methodology"),
+                    semantic_review=(variant == "methodology"),
+                    product_review=True,
+                    client=client,
+                    stage_progress=progress,
+                )
             if edit_history:
                 result["edit_history"] = edit_history
             is_partial = result.get('partial', False)
@@ -590,6 +604,13 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             if retry_keys is None and not pending_keys and action == "retry" and last_call_key and not result.get("review_failures"):
                 retry_keys = [last_call_key]  # legacy definite failed stage
             state = _next_failure_state(prior, retry_keys, pending_keys)
+            if targeted_stages and is_partial:
+                # A targeted continuation did not attempt other unfinished
+                # stages. Preserve their keys and wait counts.
+                for key, failure in prior["pending"].items():
+                    if failure.get("stage") not in targeted_stages or (not pending_keys and result.get("semantic_review_edit_block")):
+                        state["pending"].setdefault(key, failure)
+                state["retry"] = list(dict.fromkeys(state["retry"] + prior["retry"]))
             update(status='partial' if is_partial else 'done', result=json.dumps(result, ensure_ascii=False),
                    retry_action=action if is_partial else None,
                    failed_call_key=_encode_failure_state(state) if is_partial else None)
@@ -711,7 +732,8 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             active=app.state.db.execute("SELECT COUNT(*) FROM jobs WHERE status IN ('queued','running')").fetchone()[0]
             if active>=2:raise HTTPException(429,'Дождитесь завершения текущих анализов.')
             payload=AnalysisRequest.model_validate_json(row['input'])
-            edit_history = json.loads(row["result"]).get("edit_history") if row["result"] else None
+            saved_result = json.loads(row["result"]) if row["result"] else None
+            edit_history = saved_result.get("edit_history") if saved_result else None
             if action == "retry":
                 # Ordinary retries remove only definitively failed keys. A
                 # warned, confirmed new request may also replace eligible
@@ -738,7 +760,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             app.state.db.execute("UPDATE jobs SET status='queued',error=NULL,retry_action=NULL,failed_call_key=? WHERE id=?",
                                  (_encode_failure_state(state),job_id))
             app.state.db.commit()
-        app.state.pool.submit(work, job_id, payload, row["input"], edit_history)
+        app.state.pool.submit(work, job_id, payload, row["input"], edit_history, saved_result)
         return {'id':job_id,'status':'queued'}
 
     @app.post('/api/analyses/{job_id}/resume', status_code=202)
