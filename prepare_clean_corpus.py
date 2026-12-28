@@ -13,6 +13,7 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parent
 RAW_DIR = ROOT / "data/corpus/raw"
 CLEAN_DIR = ROOT / "data/corpus/clean"
+CLEAN_V2_DIR = ROOT / "data/corpus/clean_v2"
 MANIFEST_PATH = ROOT / "data/corpus/manifest.json"
 
 HTML_NOISE_PREFIXES = (
@@ -121,38 +122,343 @@ def _has_two_column_interleaving(layout_text: str) -> bool:
     )
 
 
-def clean_pdf(source: Path | str | object) -> tuple[str, list[dict]]:
-    """Extract PDF text cleanly, handling both single-column layout and 2-column sidebar PDFs."""
+def _extract_page_rows_xy(page) -> list[tuple[float, list[tuple[float, float, str]]]]:
+    """Extract positioned text spans grouped into visual rows using true page matrix (cm × tm)."""
+    spans: list[tuple[float, float, float, str]] = []
+
+    def visitor(text, cm, tm, font_dict, font_size):
+        raw = (text or "").replace("\u00a0", " ").replace("\u2009", " ").replace("\u202f", " ")
+        stripped = re.sub(r"[ \t]+", " ", raw).strip()
+        if not stripped:
+            return
+        px = cm[0] * tm[4] + cm[2] * tm[5] + cm[4]
+        py = cm[1] * tm[4] + cm[3] * tm[5] + cm[5]
+        fs = float(font_size) if font_size else 10.0
+        scale = abs(tm[0]) if tm and abs(tm[0]) > 0.01 else 1.0
+        width_est = max(4.0, len(stripped) * min(max(fs * scale, 6.0), 18.0) * 0.48)
+        spans.append((px, px + width_est, py, stripped))
+
+    page.extract_text(visitor_text=visitor)
+    if not spans:
+        return []
+    spans.sort(key=lambda s: (-s[2], s[0]))
+    rows: list[tuple[float, list[tuple[float, float, str]]]] = []
+    for x0, x1, y, txt in spans:
+        if rows and abs(rows[-1][0] - y) <= 3.5:
+            rows[-1][1].append((x0, x1, txt))
+        else:
+            rows.append((y, [(x0, x1, txt)]))
+    out: list[tuple[float, list[tuple[float, float, str]]]] = []
+    for y, items in rows:
+        items.sort(key=lambda s: s[0])
+        out.append((y, items))
+    return out
+
+
+def _row_has_gutter(items: list[tuple[float, float, str]], split_x: float, half_pad: float = 12.0) -> bool:
+    """Return True if no span starts in [split_x - half_pad, split_x + half_pad] and left/right don't run together."""
+    lo, hi = split_x - half_pad, split_x + half_pad
+    left = [it for it in items if it[0] < lo]
+    mid = [it for it in items if lo <= it[0] <= hi]
+    right = [it for it in items if it[0] > hi]
+    if mid:
+        return False
+    if left and right:
+        # Check whether the last left token visually touches the first right token (normal prose)
+        left_end = max(it[1] for it in left)
+        right_start = min(it[0] for it in right)
+        if right_start - left_end < 14.0:
+            return False
+    return bool(left or right)
+
+
+def _detect_two_column_split_x(all_page_rows: list[list[tuple[float, list[tuple[float, float, str]]]]]) -> float | None:
+    """Detect a stable 2-column table gutter split_x across pages via bimodal x-distribution and aligned right column."""
+    flat_rows = [items for page_rows in all_page_rows for _, items in page_rows if items]
+    if len(flat_rows) < 6:
+        return None
+    best_x = None
+    best_score = -1.0
+    for cand in range(155, 365, 5):
+        lo, hi = cand - 12.0, cand + 12.0
+        gutter_ok = 0
+        both_sides = 0
+        left_only = 0
+        right_only = 0
+        right_starts: list[float] = []
+        for items in flat_rows:
+            if not _row_has_gutter(items, float(cand)):
+                continue
+            gutter_ok += 1
+            has_l = any(it[0] < lo for it in items)
+            r_items = [it for it in items if it[0] > hi]
+            has_r = bool(r_items)
+            if has_l and has_r:
+                both_sides += 1
+                right_starts.append(min(it[0] for it in r_items))
+            elif has_l:
+                left_only += 1
+            elif has_r:
+                right_only += 1
+                right_starts.append(min(it[0] for it in r_items))
+        frac = gutter_ok / len(flat_rows)
+        # Require a true 2-column table: >=80% clean gutter rows, right column carries the body,
+        # and right-column left margins are tightly aligned (p80 - p20 <= 45 pt).
+        if (
+            frac < 0.80
+            or both_sides < 3
+            or (both_sides + right_only) < max(5, left_only)
+            or (both_sides + left_only) < 3
+            or len(right_starts) < 5
+        ):
+            continue
+        rs = sorted(right_starts)
+        p20 = rs[int(0.20 * (len(rs) - 1))]
+        p80 = rs[int(0.80 * (len(rs) - 1))]
+        if (p80 - p20) > 45.0:
+            continue
+        score = frac * 2.0 + 0.05 * both_sides - 0.005 * (p80 - p20)
+        if score > best_score:
+            best_score = score
+            best_x = float(cand)
+    return best_x
+
+
+def _join_cell_lines(lines: list[str]) -> str:
+    """Join wrapped lines inside a table cell while preserving bullets and numbered items."""
+    cleaned = [re.sub(r"[ \t]+", " ", ln).strip() for ln in lines if ln and ln.strip()]
+    if not cleaned:
+        return ""
+    out: list[str] = []
+    cur = cleaned[0]
+    for ln in cleaned[1:]:
+        is_bullet = bool(re.match(r"^(?:[●•◦▪■\-–—]\s|\d+(?:\.\d+)*[.)]\s)", ln))
+        prev_ends_colon = cur.endswith(":")
+        prev_ends_sent = bool(re.search(r"[.!?»)]$", cur)) and len(cur) > 70
+        if is_bullet or prev_ends_colon or (prev_ends_sent and bool(re.match(r"^[А-ЯЁA-Z]", ln))):
+            out.append(cur)
+            cur = ln
+        else:
+            cur = f"{cur} {ln}"
+    out.append(cur)
+    return "\n".join(out)
+
+
+def _format_two_column_pdf_pages(
+    all_page_rows: list[list[tuple[float, list[tuple[float, float, str]]]]],
+    split_x: float,
+) -> list[str]:
+    """Emit full-width preamble lines followed by table sections grouped by left-column heading blocks."""
+    lo, hi = split_x - 12.0, split_x + 12.0
+    page_blocks: list[list[str]] = [[] for _ in all_page_rows]
+    active_left: list[str] = []
+    active_right: list[str] = []
+    active_page: int | None = None
+    in_table = False
+    prev_left_y: float | None = None
+    prev_right_y: float | None = None
+
+    def flush():
+        nonlocal active_left, active_right, active_page, prev_left_y, prev_right_y
+        if active_left or active_right:
+            target_page = active_page if active_page is not None else 0
+            parts = []
+            left_text = _join_cell_lines(active_left)
+            right_text = _join_cell_lines(active_right)
+            if left_text:
+                parts.append(left_text)
+            if right_text:
+                parts.append(right_text)
+            page_blocks[target_page].append("\n".join(parts))
+        active_left = []
+        active_right = []
+        active_page = None
+        prev_left_y = None
+        prev_right_y = None
+
+    for p_idx, page_rows in enumerate(all_page_rows):
+        prose_buf: list[str] = []
+        # Reset per-page vertical tracking while keeping the active cell open for cross-page continuation
+        page_prev_left_y: float | None = None
+        page_prev_right_y: float | None = None
+        for y, items in page_rows:
+            has_gutter = _row_has_gutter(items, split_x)
+            left_items = [it for it in items if it[0] < lo]
+            right_items = [it for it in items if it[0] > hi]
+            full_line = " ".join(it[2] for it in items).strip()
+
+            if re.fullmatch(r"\d{1,3}", full_line):
+                continue
+
+            if not has_gutter:
+                if in_table:
+                    flush()
+                    in_table = False
+                prose_buf.append(full_line)
+                continue
+
+            if not in_table and left_items and not right_items:
+                prose_buf.append(full_line)
+                continue
+
+            if prose_buf:
+                page_blocks[p_idx].append(_join_cell_lines(prose_buf))
+                prose_buf = []
+            in_table = True
+
+            left_line = " ".join(it[2] for it in left_items).strip()
+            right_line = " ".join(it[2] for it in right_items).strip()
+
+            if left_line:
+                left_gap = (page_prev_left_y - y) if (page_prev_left_y is not None and y < page_prev_left_y) else 999.0
+                # Start a new table section only when the left column jumps to a new cell (gap > 20 pt)
+                if active_left and (left_gap > 20.0):
+                    flush()
+                    active_page = p_idx
+                elif active_page is None:
+                    active_page = p_idx
+                active_left.append(left_line)
+                page_prev_left_y = y
+                prev_left_y = y
+
+            if right_line:
+                if active_page is None:
+                    active_page = p_idx
+                active_right.append(right_line)
+                page_prev_right_y = y
+                prev_right_y = y
+
+        if prose_buf:
+            page_blocks[p_idx].append(_join_cell_lines(prose_buf))
+
+    flush()
+    return ["\n\n".join(b for b in blocks if b).strip() for blocks in page_blocks]
+
+
+def _normalize_header_footer_key(line: str) -> str:
+    low = re.sub(r"[ \t\u00a0\u2009\u202f]+", " ", line).strip().lower()
+    low = re.sub(r"страница\s+\d+\s+из\s+\d+", "страница # из #", low)
+    low = re.sub(r"стр\.?\s*\d+\s*(?:из|/)\s*\d+", "стр # из #", low)
+    return low
+
+
+def _strip_repeated_headers_footers(pages: list[str]) -> tuple[list[str], list[str]]:
+    """Strip repeating top/bottom margin lines on multi-page PDFs (>= 3 pages)."""
+    if len(pages) < 3:
+        return pages, []
+    page_lines = [p.splitlines() for p in pages]
+    top_counts: dict[str, int] = {}
+    bot_counts: dict[str, int] = {}
+    for lines in page_lines:
+        nonempty = [ln for ln in lines if ln.strip()]
+        top_keys = {_normalize_header_footer_key(ln) for ln in nonempty[:2]}
+        bot_keys = {_normalize_header_footer_key(ln) for ln in nonempty[-2:]}
+        for k in top_keys:
+            if k:
+                top_counts[k] = top_counts.get(k, 0) + 1
+        for k in bot_keys:
+            if k:
+                bot_counts[k] = bot_counts.get(k, 0) + 1
+
+    threshold = max(2, int(len(pages) * 0.5 + 0.4999))
+    drop_top = {k for k, c in top_counts.items() if c >= threshold}
+    drop_bot = {k for k, c in bot_counts.items() if c >= threshold}
+    # Always treat standalone "Страница N из M" counters at edges as noise
+    page_counter_re = re.compile(r"^(?:страница|стр\.?)\s*\d+\s*(?:из|/)\s*\d+$|^\d{1,3}$", re.IGNORECASE)
+
+    removed_samples: list[str] = []
+    cleaned_pages: list[str] = []
+    for lines in page_lines:
+        # Identify indices of top 2 and bottom 2 non-empty lines
+        ne_idxs = [i for i, ln in enumerate(lines) if ln.strip()]
+        edge_top = set(ne_idxs[:2])
+        edge_bot = set(ne_idxs[-2:])
+        kept: list[str] = []
+        for idx, ln in enumerate(lines):
+            stripped = ln.strip()
+            key = _normalize_header_footer_key(ln)
+            is_top_drop = idx in edge_top and (key in drop_top or bool(page_counter_re.fullmatch(stripped)))
+            is_bot_drop = idx in edge_bot and (key in drop_bot or bool(page_counter_re.fullmatch(stripped)))
+            if stripped and (is_top_drop or is_bot_drop):
+                if stripped not in removed_samples:
+                    removed_samples.append(stripped)
+                continue
+            kept.append(ln)
+        # Collapse extra blank lines
+        out_lines: list[str] = []
+        blank_run = 0
+        for ln in kept:
+            if not ln.strip():
+                blank_run += 1
+                if blank_run == 1 and out_lines:
+                    out_lines.append("")
+                continue
+            blank_run = 0
+            out_lines.append(ln)
+        cleaned_pages.append("\n".join(out_lines).strip())
+    return cleaned_pages, removed_samples
+
+
+def clean_pdf(source: Path | str | object, *, return_meta: bool = False):
+    """Extract PDF text cleanly, handling single-column layout, 2-column sidebars, and 2-column tables via cm×tm."""
     reader = PdfReader(str(source) if isinstance(source, (str, Path)) else source)
     first_layout = reader.pages[0].extract_text(extraction_mode="layout") or "" if reader.pages else ""
     use_stream_coalesce = _has_two_column_interleaving(first_layout)
 
-    pages = []
+    method = "pypdf_layout"
+    pages: list[str] = []
+    removed_hf: list[str] = []
+
+    if use_stream_coalesce:
+        method = "pypdf_stream_coalesced"
+        for page in reader.pages:
+            pages.append(_coalesce_stream_lines(page.extract_text() or ""))
+    else:
+        all_page_rows: list[list[tuple[float, list[tuple[float, float, str]]]]] = []
+        split_x = None
+        if len(reader.pages) <= 8:
+            try:
+                all_page_rows = [_extract_page_rows_xy(page) for page in reader.pages]
+                split_x = _detect_two_column_split_x(all_page_rows)
+            except Exception:
+                split_x = None
+        if split_x is not None:
+            method = f"pypdf_table_2col_x{int(split_x)}"
+            pages = _format_two_column_pdf_pages(all_page_rows, split_x)
+        else:
+            for page in reader.pages:
+                raw_page = page.extract_text(extraction_mode="layout") or page.extract_text() or ""
+                lines = []
+                blank_run = 0
+                for raw_line in raw_page.splitlines():
+                    compact = re.sub(r"[ \t\u00a0\u2009\u202f]{2,}", " ", raw_line).strip()
+                    if not compact:
+                        blank_run += 1
+                        if blank_run == 1 and lines:
+                            lines.append("")
+                        continue
+                    blank_run = 0
+                    if re.fullmatch(r"\d{1,3}", compact):
+                        continue
+                    lines.append(compact)
+                pages.append("\n".join(lines).strip())
+
+    pages, removed_hf = _strip_repeated_headers_footers(pages)
+
     page_map = []
     cursor = 0
-    for idx, page in enumerate(reader.pages, 1):
-        if use_stream_coalesce:
-            text_page = _coalesce_stream_lines(page.extract_text() or "")
+    nonempty_pages = []
+    for idx, text_page in enumerate(pages, 1):
+        if text_page:
+            page_map.append({"page": idx, "start": cursor, "end": cursor + len(text_page)})
+            nonempty_pages.append(text_page)
+            cursor += len(text_page) + 2
         else:
-            raw_page = page.extract_text(extraction_mode="layout") or page.extract_text() or ""
-            lines = []
-            blank_run = 0
-            for raw_line in raw_page.splitlines():
-                compact = re.sub(r"[ \t\u00a0\u2009\u202f]{2,}", " ", raw_line).strip()
-                if not compact:
-                    blank_run += 1
-                    if blank_run == 1 and lines:
-                        lines.append("")
-                    continue
-                blank_run = 0
-                if re.fullmatch(r"\d{1,3}", compact):
-                    continue
-                lines.append(compact)
-            text_page = "\n".join(lines).strip()
-        page_map.append({"page": idx, "start": cursor, "end": cursor + len(text_page)})
-        pages.append(text_page)
-        cursor += len(text_page) + 2
-    return "\n\n".join(p for p in pages if p).strip(), page_map
+            page_map.append({"page": idx, "start": cursor, "end": cursor})
+    full_text = "\n\n".join(nonempty_pages).strip()
+    if return_meta:
+        return full_text, page_map, {"method": method, "removed_headers_footers": removed_hf}
+    return full_text, page_map
 
 
 def _normalize_line(line: str) -> str:
@@ -315,8 +621,80 @@ def build_clean_corpus() -> list[dict]:
     return clean_records
 
 
+def build_clean_corpus_v2() -> list[dict]:
+    """Build Stage 4 clean corpus into data/corpus/clean_v2/ without modifying data/corpus/clean/."""
+    CLEAN_V2_DIR.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    clean_records = []
+    for entry in manifest:
+        if entry.get("status") != "downloaded":
+            continue
+        doc_id = entry["id"]
+        fmt = entry.get("format", "html")
+        pdf_path = RAW_DIR / f"{doc_id}.pdf"
+        html_path = RAW_DIR / f"{doc_id}.html"
+        txt_path = RAW_DIR / f"{doc_id}.txt"
+        removed_notes: list[str] = []
+        page_map = None
+
+        if fmt == "pdf" and pdf_path.exists():
+            cleaned, page_map, meta = clean_pdf(pdf_path, return_meta=True)
+            method = meta["method"]
+            removed_notes = [f"hf:{ln}" for ln in meta.get("removed_headers_footers", [])]
+        elif html_path.exists():
+            cleaned, removed_notes = clean_html_document(html_path.read_text(encoding="utf-8", errors="replace"))
+            method = "bs4_dom_cleanup"
+        elif txt_path.exists():
+            cleaned, removed_notes = clean_html_text(txt_path.read_text(encoding="utf-8"))
+            method = "html_text_cleanup"
+        else:
+            continue
+
+        out_path = CLEAN_V2_DIR / f"{doc_id}.txt"
+        out_path.write_text(cleaned, encoding="utf-8")
+        lines = [l for l in cleaned.splitlines() if l.strip()]
+        avg_line = round(sum(len(l) for l in lines) / max(1, len(lines)), 1)
+        clean_records.append(
+            {
+                "id": doc_id,
+                "doc_type": entry["doc_type"],
+                "company": entry["company"],
+                "format": fmt,
+                "method": method,
+                "characters": len(cleaned),
+                "lines": len(lines),
+                "avg_line_len": avg_line,
+                "text_sha256": hashlib.sha256(cleaned.encode("utf-8")).hexdigest(),
+                "removed_noise": removed_notes,
+                **({"pages": len(page_map)} if page_map is not None else {}),
+            }
+        )
+
+    out_manifest = CLEAN_V2_DIR / "clean_manifest.json"
+    out_manifest.write_text(
+        json.dumps(
+            {
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "count": len(clean_records),
+                "records": clean_records,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return clean_records
+
+
 if __name__ == "__main__":
-    recs = build_clean_corpus()
-    print(f"Built {len(recs)} clean documents into {CLEAN_DIR}")
+    import sys
+    if "--v2" in sys.argv:
+        recs = build_clean_corpus_v2()
+        target = CLEAN_V2_DIR
+    else:
+        recs = build_clean_corpus()
+        target = CLEAN_DIR
+    print(f"Built {len(recs)} clean documents into {target}")
     for r in recs:
         print(f"  {r['id']:26s} | {r['doc_type']:7s} | {r['method']:23s} | {r['characters']:6d} ch | avg_line={r['avg_line_len']:5.1f} | removed={len(r['removed_noise'])}")

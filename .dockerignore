@@ -17,3 +17,7 @@
 !frontend/src/**
 !reports/
 !reports/LegalTech-stage3-revision.html
+!validators.py
+!docx_exporter.py
+!docx_importer.py
+!product_review.py
