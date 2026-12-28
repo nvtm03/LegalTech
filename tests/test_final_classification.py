@@ -93,3 +93,52 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(calls[0], "classification")
         self.assertIn("analysis", calls)
         self.assertFalse(result.get("rules_only", False))
+
+    def test_out_of_scope_titles_are_detected_after_front_matter(self):
+        titles = (
+            "Договор на поставку оборудования", "Договор комиссии", "Кредитный договор",
+            "Договор поручения", "Лицензионный договор", "Договор страхования",
+            "Договор перевозки груза", "Договор хранения", "Агентское соглашение",
+            "Договор безвозмездного пользования", "Договор субподряда", "Рамочный договор поставки",
+            "Договор лизинга", "Договор об аренде", "Генеральный договор поставки",
+            "Договор краткосрочной аренды", "Договор долевого участия",
+            "Дополнительное соглашение к договору аренды",
+            "УТВЕРЖДАЮ\nДОГОВОР АРЕНДЫ", "Приложение № 1 к приказу\nДОГОВОР АРЕНДЫ",
+            "ООО «Ромашка»\nДОГОВОР ПОСТАВКИ", "Устав общества", "Доверенность",
+            "Договор денежного займа", "Контракт на поставку",
+        )
+        for title in titles:
+            with self.subTest(title=title):
+                result = pl.analyze_document(title + "\nСтороны согласовали порядок обработки персональных данных.",
+                                             variant="methodology", product_review=True,
+                                             client=lambda *a, **k: self.fail("unsupported heading sent to model"))
+                self.assertEqual(result["detected_doc_type"], "unsupported")
+                self.assertTrue(result["rules_only"])
+
+    def test_v9_classifier_can_return_other_without_changing_v8_enum(self):
+        def client(prompt, schema, **options):
+            self.assertIn("other", schema["properties"]["doc_type"]["enum"])
+            return dict(doc_type="other", confidence=.95, reasoning="Не поддерживается"), {}
+
+        result = pl.analyze_document("Стороны определяют дальнейший порядок работы.", variant="methodology",
+                                     product_review=True, client=client)
+        self.assertEqual(result["detected_doc_type"], "unsupported")
+        self.assertTrue(result["rules_only"])
+
+        def legacy_client(prompt, schema, **options):
+            self.assertNotIn("other", schema["properties"]["doc_type"]["enum"])
+            return dict(doc_type="terms", confidence=.9), {}
+
+        self.assertEqual(classify_doc_type("Стороны определяют порядок работы.", client=legacy_client,
+                                          product_review=False)["detected_doc_type"], "terms")
+
+    def test_explicit_user_choice_is_respected_with_scope_warning(self):
+        text = ("Соглашение о конфиденциальности\n\n"
+                "Настоящая политика обработки персональных данных. Оператор обрабатывает данные.")
+        result = pl.analyze_document(text, "privacy", variant="methodology", segmentation="paragraphs",
+                                     product_review=True, client=fake([], []), enable_llm_judge=False)
+        self.assertEqual(result["detected_doc_type"], "privacy")
+        self.assertEqual(result["doc_type_source"], "user_selected")
+        self.assertFalse(result.get("rules_only", False))
+        self.assertIn("scope_notice", result)
+        self.assertTrue(result["calls"])

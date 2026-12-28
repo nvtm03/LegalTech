@@ -555,7 +555,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
     @app.post("/api/analyses", status_code=202)
     def create_analysis(payload: AnalysisRequest, request: Request):
         key = "ROUTER_API_KEY" if payload.provider == "router" else "GEMINI_API_KEY"
-        if not os.getenv(key) and not unsupported_title(payload.text):
+        if not os.getenv(key) and not (payload.doc_type == "unknown" and unsupported_title(payload.text)):
             raise HTTPException(503, "Сначала настройте ключ выбранного провайдера в .env.")
         job_id = uuid4().hex
         saved_input = payload.model_dump_json(exclude_none=True)

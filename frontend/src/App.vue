@@ -541,6 +541,7 @@ async function removeAnalysis() {
         <div v-if="!result" class="empty"><h3>{{ busy ? 'Готовим разбор' : 'Здесь появится разбор' }}</h3></div>
         <template v-else>
           <p v-if="result.rules_only" class="notice" role="status">{{ result.scope_notice }} Выполнена только проверка правил кодом. Юридический анализ ИИ не проводился.</p>
+          <p v-else-if="result.scope_notice" class="notice" role="status">{{ result.scope_notice }}</p>
           <template v-if="result.drafting_errors?.length">
             <h3>Ошибки оформления и сроков</h3>
             <article v-for="e in result.drafting_errors" :key="e.start" class="risk">

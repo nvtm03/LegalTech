@@ -1642,7 +1642,8 @@ def analyze_document(
     use_validators = (variant == "methodology") if enable_deterministic_validators is None else bool(enable_deterministic_validators)
 
     cls_info = {}
-    if product_review and unsupported_title(text):
+    outside_scope = product_review and unsupported_title(text)
+    if outside_scope and doc_type == "unknown":
         detected_doc_type, doc_type_source, doc_type_confidence = "unsupported", "title", 1.0
         effective_doc_type = "unknown"
     elif doc_type == "unknown" and auto_classify and variant == "methodology":
@@ -1740,6 +1741,9 @@ def analyze_document(
             "Связи проверяются только внутри одной группы блоков; нормативная база не подключена.",
         ],
     }
+
+    if outside_scope:
+        result["scope_notice"] = "Заголовок похож на неподдерживаемый тип договора. Анализ использует выбранный вами тип; проверьте его соответствие документу."
 
     for index, batch in enumerate(batches):
         if stage_progress:
