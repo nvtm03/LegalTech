@@ -291,7 +291,9 @@ def find_conflicts(result, *, client, provider=None, model=None):
     parents = _parent_texts(result["blocks"])
     scope_checks = 0
     for pair in answer["conflicts"]:
-        i, j = pair["left"], pair["right"]
+        # JSON Schema integers include numbers such as 0.0. Convert only after
+        # validation so booleans and fractional values never select a passage.
+        i, j = int(pair["left"]), int(pair["right"])
         if not (0 <= i < len(passages) and 0 <= j < len(passages) and i != j and pair["reason"].strip()
                 and pair["same_scope"] and pair["no_exception"] and pair["incompatible"]):
             continue
