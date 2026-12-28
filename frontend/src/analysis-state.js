@@ -76,6 +76,7 @@ export function hasDraft(block, text) {
 
 
 const REVIEW_STAGE_LABELS = {
+  relations: 'Проверка связей',
   semantic_judge: 'Смысловая проверка противоречий',
   context_review: 'Проверка оговорок',
   exception_review: 'Проверка исключения',
@@ -96,6 +97,9 @@ export function reviewFailureLabel(failure = {}) {
       router_job_pending: 'Router не завершил задачу за время ожидания. Продолжение использует сохранённый вызов, если он ещё доступен.',
       router_job_failed: 'Router сообщил, что задача не выполнена.',
       router_job_id_missing: 'Router не вернул идентификатор задачи.',
+      router_submission_unknown: 'Router не подтвердил отправку. Задача могла быть принята; новый запрос может дублировать её.',
+      router_job_not_found: 'Router больше не находит сохранённую задачу; её выполнение и расход квоты неизвестны.',
+      router_status_unknown: 'Router не подтвердил статус сохранённой задачи. Новый запрос автоматически не отправлен.',
       provider_timeout: 'истекло время ожидания ответа API.',
       provider_connection: 'сервис не ответил по сети.',
       provider_invalid_response: 'сервис вернул некорректный ответ.',
@@ -110,4 +114,8 @@ export function reviewFailureLabel(failure = {}) {
     }[failure.kind] || 'причина сбоя не уточнена.'
   }
   return stage + ': ' + explanation
+}
+
+export function recoveryRequest(confirmNewRequest = false) {
+  return confirmNewRequest ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm_new_request: true})} : {method: "POST"}
 }

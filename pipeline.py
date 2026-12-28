@@ -1891,6 +1891,8 @@ def analyze_document(
             result["partial"] = True
             result["relations"] = _merge_deterministic_relations([], tool_findings["relations"])
             result["relation_review"] = {"status": "failed", "error": str(exc), "retry_action": exc.retry_action, "exhaustive": False}
+            if product_review:
+                mark_review_incomplete(result, exc, stage="relations")
         result["limitations"][-1] = (
             "Связи проверяются отдельным проходом; на длинных документах приоритизируются блоки с рисками и ссылками. "
             "Полнота не доказана; нормативная база не подключена."
@@ -2159,6 +2161,7 @@ def edit_block_and_recheck(
             if whole or previous_review.get("status") not in ("failed", "partial"):
                 res.pop("partial", None)
                 res.pop("_retry_call_keys", None)
+                res.pop("_pending_call_keys", None)
             elif res.get("partial"):
                 rel_meta.update(status="partial", retry_action=previous_review.get("retry_action", "retry"))
         res["relation_review"] = rel_meta

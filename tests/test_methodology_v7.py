@@ -239,14 +239,14 @@ class MethodologyV7Tests(unittest.TestCase):
         self.assertEqual(new_full[b3_risk["quote_start"] : b3_risk["quote_end"]], "ИНН 7707083893")
         self.assertEqual(len(updated["edit_history"]), 1)
 
-    def test_cross_provider_fallback_router_to_google(self):
+    def test_cross_provider_fallback_after_confirmed_router_failure(self):
         with patch.dict("os.environ", {"ROUTER_API_KEY": "r", "GEMINI_API_KEY": "g"}, clear=False):
             calls = []
 
             def fake_single(prompt, schema, *, provider, model, **kwargs):
                 calls.append((provider, model))
                 if provider == "router":
-                    raise ModelError("Истекло время ожидания Router.", retry_action="resume", transient=True)
+                    raise ModelError("Router завершил задачу отказом.", error_code="router_job_failed")
                 return {"ok": True}, {"provider": "google", "model": model, "served_by": model, "latency_s": 0.1}
 
             with patch("model_client._call_single_model", side_effect=fake_single):

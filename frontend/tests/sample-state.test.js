@@ -33,3 +33,30 @@ test('replacing a Word document with a sample clears its warnings only after acc
   assert.equal(cancelled.text.value, 'Старый документ')
   assert.deepEqual(cancelled.importWarnings.value, ['В Word есть примечания'])
 })
+
+test('new pending request needs separate, explicit warning acceptance', async () => {
+  const source = fs.readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8')
+  const start = source.indexOf('async function resume(')
+  const end = source.indexOf('async function loadHistory()', start)
+  const { recoveryRequest } = await import('../src/analysis-state.js')
+  const sent = [], warnings = []
+  const refs = { job: {value: {id:'fixture', restart_available:true}}, actionsDisabled:{value:false}, busy:{value:false}, error:{value:''} }
+  let accept = false
+  const run = new Function(...Object.keys(refs), 'request','poll','window','canDiscard','recoveryRequest',
+    source.slice(start,end) + '\nreturn resume(\'retry\', true)')
+  async function click() { await run(...Object.values(refs), async (url, opts) => sent.push([url,opts]), async () => {},
+      {confirm: message => { warnings.push(message); return accept }}, () => true, recoveryRequest) }
+  await click()
+  assert.equal(sent.length,0)
+  assert.match(warnings[0], /квот/i)
+  assert.match(warnings[0], /дубликат|дублиров/i)
+  accept = true
+  await click()
+  assert.equal(sent.length,1)
+  assert.equal(sent[0][0], '/api/analyses/fixture/retry')
+  assert.deepEqual(JSON.parse(sent[0][1].body), {confirm_new_request: true})
+  assert.match(source, /job\.restart_available/)
+  refs.job.value.restart_available = false
+  await click()
+  assert.equal(sent.length,1)
+})

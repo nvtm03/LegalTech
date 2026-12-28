@@ -103,6 +103,8 @@ def mark_review_incomplete(result, exc=None, meta=None, *, stage="review", kind=
     if attempts:
         failure["attempts"] = attempts
     result.setdefault("review_failures", []).append(failure)
+    if action == "resume" and key and (failure.get("known_router_job") or failure["kind"] == "router_submission_unknown"):
+        result.setdefault("_pending_call_keys", {})[key] = {"kind": failure["kind"], "stage": stage}
     if action == "retry":
         keys = result.setdefault("_retry_call_keys", [])
         if key and key not in keys:

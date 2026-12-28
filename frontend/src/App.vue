@@ -11,6 +11,7 @@ import {
   hasDraft,
   hasPlaceholder,
   reviewFailureLabel,
+  recoveryRequest,
   request as apiRequest,
 } from './analysis-state.js'
 
@@ -413,12 +414,15 @@ async function analyze() {
   } catch (e) { error.value = e.message; busy.value = false }
 }
 
-async function resume(action = 'resume') {
+async function resume(action = 'resume', confirmNewRequest = false) {
   if (!canDiscard()) return
   if (!job.value?.id || actionsDisabled.value) return
-  if (action === 'retry' && !window.confirm('Повторить незавершённый шаг анализа?')) return
+  if (confirmNewRequest) {
+    if (!job.value.restart_available || action !== 'retry') return
+    if (!window.confirm('Предыдущая задача Router могла быть принята и ещё выполняться. Новый запрос может продублировать работу и дополнительно израсходовать квоту API. Он не отменяет прежнюю задачу. Отправить новый запрос?')) return
+  } else if (action === 'retry' && !window.confirm('Повторить незавершённый шаг анализа?')) return
   busy.value = true; error.value = ''
-  try { await request('/api/analyses/' + job.value.id + '/' + action, { method: 'POST' }); await poll(job.value.id) }
+  try { await request('/api/analyses/' + job.value.id + '/' + action, recoveryRequest(confirmNewRequest)); await poll(job.value.id) }
   catch (e) { error.value = e.message; busy.value = false }
 }
 
@@ -529,6 +533,10 @@ async function removeAnalysis() {
         <p v-if="blockBusy" class="muted" role="status">{{ proposing ? 'Готовим предложение без сохранения…' : 'Перепроверяем изменённый блок и связанные условия…' }}</p>
         <p v-if="error" class="error" role="alert">{{ error }} <a v-if="loginRequired" href="/login">Войти снова</a></p>
         <button v-if="['failed','partial'].includes(job?.status) && !busy" class="text-button" :disabled="actionsDisabled" @click="resume(job.retry_action)">Продолжить анализ</button>
+        <template v-if="['failed','partial'].includes(job?.status) && !busy && job.restart_available">
+          <button class="text-button" :disabled="actionsDisabled" @click="resume('retry', true)">Отправить новый запрос…</button>
+          <p class="muted" role="status">Предыдущая задача могла остаться активной. Можно оставить текущий результат без новых запросов.</p>
+        </template>
         <details v-if="!busy" class="limitations" @toggle="$event.currentTarget.open && loadHistory()">
           <summary>История анализов</summary>
           <p v-for="item in historyItems" :key="item.id"><button class="text-button" :disabled="actionsDisabled" @click="openHistory(item.id)">{{ new Date(item.created_at).toLocaleString('ru-RU') }}</button></p>

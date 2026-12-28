@@ -33,6 +33,7 @@ class ModelError(RuntimeError):
 _SAFE_FAILURE_CODES = frozenset({
     "provider_timeout", "provider_connection", "provider_invalid_response",
     "router_job_pending", "router_job_failed", "router_job_id_missing",
+    "router_submission_unknown", "router_job_not_found", "router_status_unknown",
     "model_output_incomplete", "invalid_model_json", "request_too_large",
     "invalid_review_response", "incomplete_review", "insufficient_evidence",
     "provider_not_configured",
@@ -43,11 +44,11 @@ def model_error_details(exc):
     if exc is None:
         return {"kind": "incomplete_review", "transient": False}
     http_status = getattr(exc, "http_status", None)
-    if type(http_status) is int and 100 <= http_status <= 599:
-        return {"kind": "provider_http_error", "http_status": http_status,
-                "transient": bool(getattr(exc, "transient", False))}
+    has_http = type(http_status) is int and 100 <= http_status <= 599
     code = getattr(exc, "error_code", None)
-    if isinstance(code, str) and code in _SAFE_FAILURE_CODES:
+    if has_http and code not in ("router_submission_unknown", "router_job_not_found", "router_status_unknown"):
+        kind = "provider_http_error"
+    elif isinstance(code, str) and code in _SAFE_FAILURE_CODES:
         kind = code
     elif isinstance(exc, TimeoutError):
         kind = "provider_timeout"
@@ -55,8 +56,16 @@ def model_error_details(exc):
         kind = "provider_connection"
     else:
         kind = "provider_temporary" if getattr(exc, "transient", False) else "provider_error"
-    return {"kind": kind, "transient": bool(
+    result = {"kind": kind, "transient": bool(
         getattr(exc, "transient", False) or isinstance(exc, (TimeoutError, OSError)))}
+    if has_http:
+        result["http_status"] = http_status
+    if getattr(exc, "router_job_known", False):
+        result["known_router_job"] = True
+    status = getattr(exc, "job_status", None)
+    if status in ("queued", "running", "unknown", "submission_unknown"):
+        result["job_status"] = status
+    return result
 
 
 def _failed_model_attempt(provider, model, exc):
@@ -179,27 +188,71 @@ def _call_single_model(
             payload["systemInstruction"] = instruction
         cache_key = hashlib.sha256(json.dumps({"provider": provider, **payload}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         job = checkpoint(cache_key) if checkpoint else None
-        cache_hit = bool(job)
-        if not job:
-            for attempt in range(retries + 1):
-                try:
-                    job = _request(base, key, payload, timeout=min(30, timeout))
-                    break
-                except ModelError as exc:
-                    remaining = timeout - (time.monotonic() - started)
-                    if not exc.transient or attempt >= retries or remaining <= 12:
-                        raise
-                    time.sleep(min(10, 3 * (attempt + 1), max(1.0, remaining - 12)))
+        rejected = isinstance(job, dict) and job.get("status") == "submission_rejected"
+        cache_hit = bool(job) and not rejected
+
+        def submission_unknown(http_status=None):
+            # Persist an ambiguity marker before a possible repeat. A lost
+            # response is not evidence that the remote job was never accepted.
+            marker = {"status": "submission_unknown"}
+            if type(http_status) is int:
+                marker["http_status"] = http_status
+            if checkpoint:
+                checkpoint(cache_key, marker)
+            exc = ModelError("Не удалось подтвердить отправку Router. Повторный запрос может создать дубликат.",
+                             retry_action="resume", transient=True, http_status=http_status,
+                             error_code="router_submission_unknown")
+            exc.job_status = "submission_unknown"
+            raise exc
+
+        if isinstance(job, dict) and job.get("status") == "submission_unknown":
+            submission_unknown(job.get("http_status"))
+        if not job or rejected:
+            # Write ahead of POST so a broken connection or interrupted worker
+            # cannot silently submit the same unconfirmed request twice.
+            if checkpoint:
+                checkpoint(cache_key, {"status": "submission_unknown"})
+            try:
+                job = _request(base, key, payload, timeout=min(30, timeout))
+            except (ModelError, TimeoutError, OSError) as exc:
+                status = getattr(exc, "http_status", None)
+                if status in (400, 401, 403, 404, 405, 413, 415, 422, 429):
+                    # An explicit rejection has no accepted job ID. In
+                    # particular, do not hammer another model on HTTP 429.
+                    if checkpoint:
+                        checkpoint(cache_key, {"status": "submission_rejected"})
+                    if status == 429:
+                        exc.retry_action = "resume"
+                    raise
+                submission_unknown(status)
+            if not isinstance(job, dict) or not isinstance(job.get("id"), str) or not job["id"].startswith("job_"):
+                submission_unknown()
             if checkpoint:
                 checkpoint(cache_key, job)
-        job_id = job.get("id")
-        if not isinstance(job_id, str) or not job_id.startswith("job_"):
-            raise ModelError("Router не вернул идентификатор задачи.", error_code="router_job_id_missing")
+        if not isinstance(job, dict) or not isinstance(job.get("id"), str) or not job["id"].startswith("job_"):
+            submission_unknown()
+        job_id = job["id"]
+        completed = {"done", "failed", "cancelled", "canceled", "error"}
+
+        def pending_error(exc, previous):
+            if not isinstance(exc, ModelError):
+                details = model_error_details(exc)
+                exc = ModelError("Не удалось проверить сохранённую задачу Router.",
+                                 transient=True, error_code=details["kind"])
+            exc.retry_action = "resume"
+            if exc.http_status == 404:
+                # Not found does not establish that the job never consumed
+                # quota. Require a deliberate new submission instead.
+                exc.error_code = "router_job_not_found"
+            exc.router_job_known = True
+            exc.job_status = previous if previous in ("queued", "running") else "unknown"
+            return exc
+
         poll_failures = 0
-        while job.get("status") in ("queued", "running"):
+        while not isinstance(job.get("status"), str) or job["status"] not in completed:
             remaining = timeout - (time.monotonic() - started)
             if remaining <= 10:
-                raise ModelError(
+                exc = ModelError(
                     "Истекло время ожидания Router. Возобновите тот же анализ."
                     if checkpoint
                     else "Истекло время ожидания Router. Повторный запуск создаст новый запрос.",
@@ -207,19 +260,30 @@ def _call_single_model(
                     transient=True,
                     error_code="router_job_pending",
                 )
+                raise pending_error(exc, job.get("status"))
             time.sleep(10)
             try:
-                job = _request(f"{base}/{quote(job_id, safe='')}", key, timeout=min(30, max(5, remaining - 10)))
+                observed = _request(f"{base}/{quote(job_id, safe='')}", key,
+                                    timeout=min(30, max(5, remaining - 10)))
+                if (not isinstance(observed, dict) or observed.get("id", job_id) != job_id
+                        or not isinstance(observed.get("status"), str)
+                        or observed["status"] not in completed | {"queued", "running"}):
+                    raise ModelError("Router не подтвердил статус сохранённой задачи.", retry_action="resume",
+                                     transient=True, error_code="router_status_unknown")
+                # The GET is already scoped to this ID; some statuses may omit
+                # the ID, but the checkpoint must continue to identify it.
+                job = dict(observed, id=job_id)
                 poll_failures = 0
-            except ModelError as exc:
+            except (ModelError, TimeoutError, OSError) as exc:
                 poll_failures += 1
-                if not exc.transient or poll_failures > retries:
-                    raise
+                if not getattr(exc, "transient", True) or poll_failures > retries:
+                    raise pending_error(exc, job.get("status"))
                 continue
             if checkpoint:
                 checkpoint(cache_key, job)
         if job.get("status") != "done":
-            raise ModelError("Router не выполнил задачу. Проверьте её статус в Monitoring.", error_code="router_job_failed")
+            raise ModelError("Router не выполнил задачу. Проверьте её статус в Monitoring.",
+                             error_code="router_job_failed")
         result = job.get("result") or {}
         if result.get("finishReason") not in (None, "STOP"):
             raise ModelError("Модель вернула незавершённый ответ. Уменьшите размер документа.", error_code="model_output_incomplete")
@@ -326,11 +390,12 @@ def generate_json(
             trace.append({"provider": provider, "model": candidate, "error": str(exc)})
             failed_attempts.append(_failed_model_attempt(provider, candidate, exc))
             exc.model_attempts = failed_attempts.copy()
-            if exc.retry_action == "resume" and checkpoint is not None:
+            if exc.retry_action == "resume" and (checkpoint is not None or provider == "router"):
                 raise
             if idx + 1 >= len(candidates):
                 break
-    if cross_provider_fallback and provider == "router" and last_error is not None and last_error.transient and os.getenv("GEMINI_API_KEY"):
+    if (cross_provider_fallback and provider == "router" and last_error is not None
+            and (last_error.transient or last_error.error_code == "router_job_failed") and os.getenv("GEMINI_API_KEY")):
         fallback_google_model = "gemini-3.1-flash-lite"
         try:
             parsed, meta = _call_single_model(

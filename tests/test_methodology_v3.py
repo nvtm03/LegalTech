@@ -152,10 +152,9 @@ class MethodologyV3Tests(unittest.TestCase):
     @patch.dict("os.environ", {"ROUTER_API_KEY": "test-key"})
     @patch("model_client.time.sleep")
     @patch("model_client._request")
-    def test_transient_retry_and_fallback_models(self, remote, sleep):
+    def test_terminal_failure_and_fallback_models(self, remote, sleep):
         remote.side_effect = [
-            ModelError("API: достигнут лимит запросов (HTTP 429)", http_status=429, transient=True),
-            ModelError("API: достигнут лимит запросов (HTTP 429)", http_status=429, transient=True),
+            {"id": "job_failed", "status": "failed"},
             {"id": "job_backup", "status": "done", "result": {"text": '{"ok":true}', "finishReason": "STOP"}},
         ]
         res, meta = generate_json(
@@ -169,6 +168,7 @@ class MethodologyV3Tests(unittest.TestCase):
         self.assertTrue(res["ok"])
         self.assertEqual(meta["served_by"], "gemini-3.6-flash")
         self.assertEqual(len(meta["fallback_trace"]), 1)
+        self.assertEqual(remote.call_count, 2)
 
     def test_app_defaults_to_methodology_variant(self):
         seen = {}
