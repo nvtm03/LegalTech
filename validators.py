@@ -947,6 +947,8 @@ def drafting_errors(text):
     sections = {m[2] for m in _SECTION_HEADING_RE.finditer(text)}
     annexes = {m[2] for m in _ANNEX_HEADING_RE.finditer(text)}
     if len(clauses | sections) >= 2:
+        # Index PDF-split headings once instead of rescanning the entire document per reference.
+        split_heading_numbers = set(re.findall(r"(?m)^[А-ЯЁ][а-яё ]{2,40} (\d+)\. [А-ЯЁ][а-яё ]{2,40}$", text))
         for m in _INTERNAL_REF_RE.finditer(text):
             prefix, n = m[1].lower(), m[2]
             after = text[m.end():m.end()+70]
@@ -955,7 +957,7 @@ def drafting_errors(text):
                     or re.match(r"\.?\s*(?:приказ|условий оказания|федерального закона)", after, re.I)):
                 continue
             # PDF tables can put the number between two parts of a heading.
-            if n.isdigit() and re.search(r"(?m)^[А-ЯЁ][а-яё ]{2,40} " + n + r"\. [А-ЯЁ][а-яё ]{2,40}$", text):
+            if n in split_heading_numbers:
                 continue
             if (_EXTERNAL_STATUTE_AFTER_RE.search(after) or _EXTERNAL_STATUTE_BEFORE_RE.search(before)
                     or re.match(r"\s*(?:стать|правил|положения|политики|регламента|кодекса|закона)", after, re.I)):
@@ -969,8 +971,10 @@ def drafting_errors(text):
             if not found:
                 add(m, "reference", "В переданном тексте не найден адресат ссылки. Проверьте комплектность документа.")
 
-    # Compare the ruble part. Kopecks are not spelled out in this pattern.
-    for m in re.finditer(r"(?<![\d.,])(\d[\d \u00a0\u202f]*)(?:[.,]\d{1,2})?\s*\(([а-яёА-ЯЁ ]+)\)\s*руб", text, re.I):
+    # Compare the ruble part. Bound the digit/space run, and never restart
+    # inside it: malformed input can otherwise cause quadratic backtracking.
+    # Kopecks are not spelled out in this pattern.
+    for m in re.finditer(r"(?<![\d.,])(?<!\d[ \u00a0\u202f])(\d[\d \u00a0\u202f]{0,39})(?:[.,]\d{1,2})?\s*\(([а-яёА-ЯЁ ]+)\)\s*руб", text, re.I):
         words = _written_amount(m[2])
         if words is not None and words != int("".join(m[1].split())):
             add(m, "amount", "Суммы цифрами и прописью различаются.")
