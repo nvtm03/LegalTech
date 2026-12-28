@@ -1546,7 +1546,8 @@ def _semantic_key(edge):
     return tuple(edge[k] for k in ("left_id", "right_id", "left_quote", "right_quote", "source"))
 
 
-def review_contradictions(edges, *, client, calls, provider=None, model=None, previous=(), changed=None):
+def review_contradictions(edges, *, client, calls, provider=None, model=None, previous=(), changed=None,
+                          current_blocks=None):
     """Review model contradictions only. Tool findings take precedence over past reviews."""
     records = {_semantic_key(r): r for r in previous
                if r["source"] != "deterministic_tool" and r["decision"] != "unchecked"
@@ -1556,9 +1557,22 @@ def review_contradictions(edges, *, client, calls, provider=None, model=None, pr
     for start in range(0, len(pending), 10):
         batch = pending[start:start + 10]
         payload = [{k: e[k] for k in ("id", "left_quote", "right_quote")} for e in batch]
+        system = SEMANTIC_SYSTEM
+        if current_blocks is not None:
+            current = {b["id"]: b["text"] for b in current_blocks}
+            for item, edge in zip(payload, batch):
+                for side in ("left", "right"):
+                    if edge[side + "_id"] == changed:
+                        item[side + "_context"] = current[changed]
+            if any("left_context" in item or "right_context" in item for item in payload):
+                system = SEMANTIC_SYSTEM.replace(
+                    "Use only the two supplied quotes.",
+                    "Use the supplied quotes and any current clause context. Check new qualifications and "
+                    "exceptions in the context before confirming a conflict; ignore unrelated text."
+                )
         try:
             answer, meta = client(json.dumps(payload, ensure_ascii=False), SEMANTIC_SCHEMA,
-                                  provider=provider, model=model, system=SEMANTIC_SYSTEM)
+                                  provider=provider, model=model, system=system)
             calls.append({**meta, "stage": "semantic_judge"})
             if not Draft202012Validator(SEMANTIC_SCHEMA).is_valid(answer):
                 raise ModelError("Invalid semantic response")
@@ -2139,12 +2153,26 @@ def edit_block_and_recheck(
     combined_relations = _merge_deterministic_relations(
         kept_llm_relations + inc_llm_rels, tool_findings["relations"], exact_spans=product_review)
 
+    res["blocks"] = blocks
+    res["relations"] = combined_relations
+    res.setdefault("calls", []).extend(inc_calls)
+    if product_review and "risk_candidates" in res:
+        # Topic extraction may rediscover an old pair. Review all candidates
+        # together so an independently extracted pair cannot undo the decision
+        # made using the current edited context.
+        before_topic = len(res["calls"])
+        find_conflicts(res, client=client, provider=provider, model=model)
+        inc_calls.extend(res["calls"][before_topic:])
+
     summary = res.get("verification_summary", {})
     if "semantic_reviews" in summary:
+        before_judge = len(res["calls"])
         combined_relations, summary["semantic_reviews"] = review_contradictions(
-            combined_relations, client=client, calls=inc_calls, provider=provider, model=model,
+            combined_relations, client=client, calls=res["calls"], provider=provider, model=model,
             previous=summary["semantic_reviews"], changed=block_id,
+            current_blocks=blocks if product_review else None,
         )
+        inc_calls.extend(res["calls"][before_judge:])
         summary["llm_judge_calls"] = summary.get("llm_judge_calls", 0) + sum(
             c.get("stage") == "semantic_judge" for c in inc_calls
         )
@@ -2161,12 +2189,9 @@ def edit_block_and_recheck(
         "tool_contradictions": len(tool_findings["relations"]),
         "cross_references": len(tool_findings["cross_references"]),
     }
-    res.setdefault("calls", []).extend(inc_calls)
-
     if product_review and "risk_candidates" in res:
         res["risk_candidates"] = combined_risks
         old_calls = len(res["calls"])
-        find_conflicts(res, client=client, provider=provider, model=model)
         review_risk_context(res, client=client, provider=provider, model=model)
         inc_calls.extend(res["calls"][old_calls:])
         combined_risks = res["risks"]
