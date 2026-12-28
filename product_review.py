@@ -5,7 +5,7 @@ import re
 
 from jsonschema import Draft202012Validator
 
-from model_client import ModelError
+from model_client import ModelError, model_error_details
 from risk_methodology import CRITERIA_SPECS
 
 _RULES = {r["criterion_id"]: r["prompt_rule"] for r in CRITERIA_SPECS}
@@ -85,7 +85,7 @@ def _merge_repeats(items):
     return unique
 
 
-def mark_review_incomplete(result, exc=None, meta=None):
+def mark_review_incomplete(result, exc=None, meta=None, *, stage="review", kind=None):
     """Distinguish a resumable transport failure from a response needing a new call."""
     action = ("resume" if exc is not None and
               (not isinstance(exc, ModelError) or exc.transient or exc.retry_action == "resume") else "retry")
@@ -94,6 +94,17 @@ def mark_review_incomplete(result, exc=None, meta=None):
     if action == "retry" or review.get("retry_action") != "retry":
         review["retry_action"] = action
     key = (meta or {}).get("_checkpoint_key") or getattr(exc, "checkpoint_key", None)
+    failure = dict(stage=stage, **model_error_details(exc), retry_action=action)
+    if kind is not None:
+        failure["kind"] = kind
+    # Failed model selections are diagnostic only. They are not completed calls
+    # or a claim that the provider billed every attempt.
+    attempts = getattr(exc, "model_attempts", None)
+    if attempts:
+        failure["attempts"] = attempts
+    result.setdefault("review_failures", []).append(failure)
+    if action == "resume" and key and (failure.get("known_router_job") or failure["kind"] == "router_submission_unknown"):
+        result.setdefault("_pending_call_keys", {})[key] = {"kind": failure["kind"], "stage": stage}
     if action == "retry":
         keys = result.setdefault("_retry_call_keys", [])
         if key and key not in keys:
@@ -143,7 +154,7 @@ def review_risk_context(result, *, client, provider=None, model=None):
                 # Keep the full schema for generation, but a malformed row is not
                 # evidence against independent, well-formed rows in the same envelope.
                 if not isinstance(answer, dict) or not isinstance(answer.get("reviews"), list):
-                    raise ModelError("Неполная проверка оговорок")
+                    raise ModelError("Неполная проверка оговорок", error_code="invalid_review_response")
                 matched, seen_indices = {}, set()
                 for review in answer["reviews"]:
                     if not isinstance(review, dict) or not _REVIEW_ROW.is_type(review.get("index"), "integer"):
@@ -163,7 +174,7 @@ def review_risk_context(result, *, client, provider=None, model=None):
                 # Unique in-range verdicts still belong to their original risks.
                 return matched, meta, False
             except (ModelError, TimeoutError, OSError) as exc:
-                mark_review_incomplete(result, exc, meta)
+                mark_review_incomplete(result, exc, meta, stage="context_review")
                 return {}, meta, True
 
         rows, packet_meta, failed = request_rows(range(len(items)))
@@ -175,7 +186,7 @@ def review_risk_context(result, *, client, provider=None, model=None):
             rows.update(retried)
             row_meta.update({i: packet_meta for i in retried})
         if len(rows) < len(items) and not failed:
-            mark_review_incomplete(result, meta=packet_meta)
+            mark_review_incomplete(result, meta=packet_meta, stage="context_review")
         for i, r in enumerate(batch):
             row = rows.get(i, {})
             if (row.get("decision") == "keep" and row["evidence"] != r["quote"]
@@ -187,12 +198,12 @@ def review_risk_context(result, *, client, provider=None, model=None):
                                          system=_EXCEPTION_SYSTEM, provider=provider, model=model)
                     result["calls"].append(dict(meta, stage="exception_review"))
                     if not Draft202012Validator(_EXCEPTION_SCHEMA).is_valid(reply) or not reply["reason"].strip():
-                        raise ModelError("Неполная проверка исключения")
+                        raise ModelError("Неполная проверка исключения", error_code="invalid_review_response")
                     if reply["resolved"]:
                         row = dict(row, evidence=reply["evidence"], reason=reply["reason"], decision="remove")
                         row_meta[i] = meta
                 except (ModelError, TimeoutError, OSError) as exc:
-                    mark_review_incomplete(result, exc, meta)
+                    mark_review_incomplete(result, exc, meta, stage="exception_review")
                     row = dict(row, decision="unchecked")
             evidence = " ".join(row.get("evidence", "").split())
             evidence_words = " ".join(re.findall(r"\w+", evidence.casefold()))
@@ -203,7 +214,7 @@ def review_risk_context(result, *, client, provider=None, model=None):
                     or not evidence_words or f" {evidence_words} " in f" {quote_words} ")):
                 decision = "unchecked"
                 if i in row_meta and row.get("decision") != "unchecked":
-                    mark_review_incomplete(result, meta=row_meta[i])
+                    mark_review_incomplete(result, meta=row_meta[i], stage="context_review", kind="insufficient_evidence")
             records.append(dict(row, decision=decision, block_id=r["block_id"], quote=r["quote"],
                                 criterion_id=r["criterion_id"]))
             if decision == "ask":
@@ -312,9 +323,9 @@ def find_conflicts(result, *, client, provider=None, model=None):
         answer, meta = client(prompt, _CONFLICT_SCHEMA, system=_CONFLICT_SYSTEM, provider=provider, model=model)
         result["calls"].append(dict(meta, stage="topic_conflicts"))
         if not Draft202012Validator(_CONFLICT_SCHEMA).is_valid(answer):
-            raise ModelError("Неполная проверка связей")
+            raise ModelError("Неполная проверка связей", error_code="invalid_review_response")
     except (ModelError, TimeoutError, OSError) as exc:
-        mark_review_incomplete(result, exc, meta)
+        mark_review_incomplete(result, exc, meta, stage="topic_conflicts")
         result["topic_review"] = "unchecked"
         return
     result["topic_review"] = "completed"
@@ -350,9 +361,9 @@ def find_conflicts(result, *, client, provider=None, model=None):
                                      provider=provider, model=model, system=_SCOPE_SYSTEM)
                 result["calls"].append(dict(meta, stage="topic_scope"))
                 if not Draft202012Validator(_SCOPE_SCHEMA).is_valid(scope) or not scope["reason"].strip():
-                    raise ModelError("Неполная проверка области действия")
+                    raise ModelError("Неполная проверка области действия", error_code="invalid_review_response")
             except (ModelError, TimeoutError, OSError) as exc:
-                mark_review_incomplete(result, exc, meta)
+                mark_review_incomplete(result, exc, meta, stage="topic_scope")
                 result["topic_review"] = "unchecked"
                 continue
             result["topic_scope_reviews"].append(dict(

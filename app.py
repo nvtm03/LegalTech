@@ -31,8 +31,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from docx_exporter import export_annotated_docx, export_clean_docx
 from llm_layer import load_env
-from model_client import ModelError, generate_json
-from pipeline import MAX_DOCUMENT_CHARS, analyze_document, edit_block_and_recheck, rewrite_block_safely, suggest_block
+from model_client import ModelError, generate_json, model_error_details
+from pipeline import MAX_DOCUMENT_CHARS, analyze_document, edit_block_and_recheck, resume_edited_context, resume_edited_semantic, rewrite_block_safely, suggest_block
 from prepare_clean_corpus import clean_pdf
 from risk_methodology import unsupported_title
 
@@ -204,6 +204,60 @@ class AnalysisRequest(BaseModel):
         if len(value.strip()) < 20:
             raise ValueError("Добавьте хотя бы 20 символов текста.")
         return value
+
+
+def _failure_state(raw, action=None):
+    """Read durable recovery metadata, including databases from older releases."""
+    empty = {"retry": [], "pending": {}}
+    if not raw:
+        return empty
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        data = raw
+    if isinstance(data, dict):
+        retry = data.get("retry")
+        pending = data.get("pending")
+        if isinstance(retry, list):
+            empty["retry"] = [key for key in retry if isinstance(key, str)]
+        if isinstance(pending, dict):
+            empty["pending"] = {key: value for key, value in pending.items()
+                                if isinstance(key, str) and isinstance(value, dict)
+                                and type(value.get("count")) is int and value["count"] > 0}
+    elif action == "retry":
+        # Old resume records often identify the last *successful* call. They
+        # are not safe to evict, so only migrate legacy retry records.
+        if isinstance(data, str):
+            empty["retry"] = [data]
+        elif isinstance(data, list):
+            empty["retry"] = [key for key in data if isinstance(key, str)]
+    return empty
+
+
+def _next_failure_state(prior, retry_keys, pending_keys):
+    pending = {}
+    for key, failure in pending_keys.items():
+        pending[key] = {**failure, "count": prior["pending"].get(key, {}).get("count", 0) + 1}
+    return {"retry": list(dict.fromkeys(retry_keys or [])), "pending": pending}
+
+
+def _encode_failure_state(state):
+    return json.dumps(state, ensure_ascii=False) if state["retry"] or state["pending"] else None
+
+
+def _eligible_pending(state):
+    return [key for key, failure in state["pending"].items()
+            if failure["count"] >= 2 or failure.get("kind") in ("router_submission_unknown", "router_job_not_found")]
+
+
+def _recovery_info(state):
+    return {"pending_attempts": max((failure["count"] for failure in state["pending"].values()), default=0),
+            "restart_available": bool(_eligible_pending(state))}
+
+
+class RetryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    confirm_new_request: bool = Field(default=False, strict=True)
 
 
 class EditBlockRequest(BaseModel):
@@ -452,7 +506,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    def work(job_id, payload, expected_input, edit_history=None):
+    def work(job_id, payload, expected_input, edit_history=None, resume_result=None):
         def update(*, expected_status="running", **values):
             # Compare the exact input snapshot queued for this worker in the same SQL write.
             columns = ", ".join(f"{k}=?" for k in values)
@@ -465,7 +519,15 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
 
         if not update(expected_status="queued", status="running"):
             return
+        with lock:
+            record = app.state.db.execute("SELECT failed_call_key, retry_action FROM jobs WHERE id=?", (job_id,)).fetchone()
+        prior = _failure_state(record["failed_call_key"], record["retry_action"])
         last_call_key = None
+        current_stage = "analysis"
+        def progress(stage, done, total):
+            nonlocal current_stage
+            current_stage = stage
+            update(progress=json.dumps({"stage": stage, "done": done, "total": total}))
         def checkpoint(key,value=None):
             nonlocal last_call_key
             last_call_key = key
@@ -497,40 +559,73 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                     meta = dict(meta, _checkpoint_key=last_call_key)
                 return answer, meta
 
-            result = analyze_document(
-                payload.text,
-                payload.doc_type,
-                model=payload.model,
-                provider=payload.provider,
-                variant=variant,
-                input_origin=payload.input_origin or "text",
-                check_relations=True,
-                enable_llm_judge=(variant == "methodology"),
-                semantic_review=(variant == "methodology"),
-                product_review=True,
-                client=partial(
-                    job_client, checkpoint=checkpoint, retries=2 if use_fallback else 0,
-                    router_fallback=use_fallback, fallback_models=fallback_chain, cross_provider_fallback=use_fallback,
-                ),
-                stage_progress=lambda stage, done, total: update(
-                    progress=json.dumps({"stage": stage, "done": done, "total": total})
-                ),
+            client = partial(
+                job_client, checkpoint=checkpoint, retries=2 if use_fallback else 0,
+                router_fallback=use_fallback, fallback_models=fallback_chain, cross_provider_fallback=use_fallback,
             )
+            failure_stages = {f.get("stage") for f in (resume_result or {}).get("review_failures", [])}
+            targeted_stages = set()
+            if resume_result and resume_result.get("semantic_review_edit_block") and "semantic_judge" in failure_stages:
+                targeted_stages = {"semantic_judge"}
+                progress("semantic_judge", 0, 1)
+                result = resume_edited_semantic(resume_result, client=client, provider=payload.provider, model=payload.model)
+            elif (resume_result and edit_history and failure_stages
+                  and failure_stages <= {"context_review", "exception_review"} and "risk_candidates" in resume_result
+                  and (resume_result.get("relation_review") or {}).get("status") not in ("failed", "partial")):
+                targeted_stages = {"context_review", "exception_review"}
+                progress("context_review", 0, 1)
+                result = resume_edited_context(resume_result, client=client, provider=payload.provider, model=payload.model)
+            else:
+                result = analyze_document(
+                    payload.text,
+                    payload.doc_type,
+                    model=payload.model,
+                    provider=payload.provider,
+                    variant=variant,
+                    input_origin=payload.input_origin or "text",
+                    check_relations=True,
+                    enable_llm_judge=(variant == "methodology"),
+                    semantic_review=(variant == "methodology"),
+                    product_review=True,
+                    client=client,
+                    stage_progress=progress,
+                )
             if edit_history:
                 result["edit_history"] = edit_history
             is_partial = result.get('partial', False)
             review = result.get('relation_review', {})
             retry_keys = result.pop("_retry_call_keys", None)
+            pending_keys = result.pop("_pending_call_keys", {})
             for record in result.get("calls", []):
                 record.pop("_checkpoint_key", None)
-            # Do not evict the last successful call if an earlier optional call
-            # failed validation. Multiple failed calls can be retried together.
-            failed_key = json.dumps(retry_keys) if retry_keys is not None else last_call_key
+            action = review.get("retry_action", "retry")
+            # Do not evict a last successful stage for a partial optional
+            # review; only checkpoint keys named by the failure are eligible.
+            if retry_keys is None and not pending_keys and action == "retry" and last_call_key and not result.get("review_failures"):
+                retry_keys = [last_call_key]  # legacy definite failed stage
+            state = _next_failure_state(prior, retry_keys, pending_keys)
+            if targeted_stages and is_partial:
+                # A targeted continuation did not attempt other unfinished
+                # stages. Preserve their keys and wait counts.
+                for key, failure in prior["pending"].items():
+                    if failure.get("stage") not in targeted_stages or (not pending_keys and result.get("semantic_review_edit_block")):
+                        state["pending"].setdefault(key, failure)
+                state["retry"] = list(dict.fromkeys(state["retry"] + prior["retry"]))
             update(status='partial' if is_partial else 'done', result=json.dumps(result, ensure_ascii=False),
-                   retry_action=review.get('retry_action', 'retry') if is_partial else None,
-                   failed_call_key=failed_key if is_partial else None)
-        except (ModelError, ValueError) as exc:
-            update(status="failed", error=str(exc), retry_action=getattr(exc,"retry_action","retry"), failed_call_key=last_call_key)
+                   retry_action=action if is_partial else None,
+                   failed_call_key=_encode_failure_state(state) if is_partial else None)
+        except (ModelError, ValueError, TimeoutError, OSError) as exc:
+            action = getattr(exc, "retry_action", "resume" if isinstance(exc, (TimeoutError, OSError)) else "retry")
+            failure = model_error_details(exc)
+            key = getattr(exc, "checkpoint_key", None) or last_call_key
+            pending = {}
+            retry = []
+            if key and action == "resume" and (failure.get("known_router_job") or failure["kind"] == "router_submission_unknown"):
+                pending[key] = {"kind": failure["kind"], "stage": current_stage}
+            elif key and action == "retry":
+                retry = [key]
+            state = _next_failure_state(prior, retry, pending)
+            update(status="failed", error=str(exc), retry_action=action, failed_call_key=_encode_failure_state(state))
         except Exception:
             log.exception("Analysis failed: %s", job_id)
             update(status="failed", error="Не удалось обработать документ. Повторите анализ или проверьте журнал приложения.")
@@ -603,7 +698,9 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         return {"id": row["id"], "status": row["status"], "created_at": row["created_at"],
                 "edit_version": edit_version(row["input"], row["result"]),
                 "progress": json.loads(row["progress"]), "input":json.loads(row['input']) if row['input'] else None,
-                "result": json.loads(row["result"]) if row["result"] else None, "error": row["error"], "retry_action":row["retry_action"] or "resume"}
+                "result": json.loads(row["result"]) if row["result"] else None, "error": row["error"], "retry_action":row["retry_action"] or "resume",
+                **_recovery_info(_failure_state(row["failed_call_key"], row["retry_action"])
+                                 if row["status"] in ("failed", "partial") else _failure_state(None))}
 
     @app.delete('/api/analyses/{job_id}',status_code=204)
     def delete_analysis(job_id: str, request: Request):
@@ -617,7 +714,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             db.execute("DELETE FROM jobs WHERE id=? AND owner=?", (job_id, request.state.owner))
             db.execute("DELETE FROM model_calls WHERE analysis_id=?", (job_id,))
 
-    def restart_analysis(job_id, request, action):
+    def restart_analysis(job_id, request, action, confirm_new_request=False):
         with lock:
             row=app.state.db.execute('SELECT * FROM jobs WHERE id=? AND owner=?',(job_id,request.state.owner)).fetchone()
             if not row:raise HTTPException(404,'Анализ не найден.')
@@ -626,20 +723,44 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 return {'id':job_id,'status':row['status']}
             if action=='resume' and row['retry_action']=='retry':
                 raise HTTPException(409,'Этот шаг завершился отказом. Нужен явный повтор с новым запросом к модели.')
-            if action=='retry' and row['retry_action']!='retry':
+            state = _failure_state(row["failed_call_key"], row["retry_action"])
+            eligible = _eligible_pending(state)
+            if confirm_new_request and not eligible:
+                raise HTTPException(409, 'Пока нет сохранённого вызова для подтверждённой замены. Сначала продолжите ожидание.')
+            if action=='retry' and row['retry_action']!='retry' and not confirm_new_request:
                 raise HTTPException(409,'Сначала возобновите существующую задачу без нового запроса.')
             active=app.state.db.execute("SELECT COUNT(*) FROM jobs WHERE status IN ('queued','running')").fetchone()[0]
             if active>=2:raise HTTPException(429,'Дождитесь завершения текущих анализов.')
             payload=AnalysisRequest.model_validate_json(row['input'])
-            edit_history = json.loads(row["result"]).get("edit_history") if row["result"] else None
-            if action=='retry' and row['failed_call_key']:
-                stored = row['failed_call_key']
-                keys = json.loads(stored) if stored.startswith("[") else [stored]
+            saved_result = json.loads(row["result"]) if row["result"] else None
+            edit_history = saved_result.get("edit_history") if saved_result else None
+            if action == "retry":
+                # Ordinary retries remove only definitively failed keys. A
+                # warned, confirmed new request may also replace eligible
+                # unresolved jobs. The old remote job is NOT cancelled.
+                keys = set()
+                for key in set(state["retry"]) - set(state["pending"]):
+                    cached = app.state.db.execute("SELECT job_json FROM model_calls WHERE analysis_id=? AND call_key=?",
+                                                  (job_id, key)).fetchone()
+                    if cached:
+                        saved = json.loads(cached["job_json"])
+                        if isinstance(saved, dict) and (saved.get("status") in
+                            ("done", "failed", "cancelled", "canceled", "error", "submission_rejected") or
+                            ("parsed" in saved and "meta" in saved and "status" not in saved)):
+                            keys.add(key)
+                    # A queued/running/unknown checkpoint may be legacy data
+                    # mistakenly labelled retry. Do not lose its remote ID.
+                if confirm_new_request:
+                    keys.update(eligible)
+                    for key in eligible:
+                        del state["pending"][key]
                 app.state.db.executemany('DELETE FROM model_calls WHERE analysis_id=? AND call_key=?',
                                          [(job_id, key) for key in keys])
-            app.state.db.execute("UPDATE jobs SET status='queued',error=NULL,retry_action=NULL,failed_call_key=NULL WHERE id=?",(job_id,))
+                state["retry"] = []
+            app.state.db.execute("UPDATE jobs SET status='queued',error=NULL,retry_action=NULL,failed_call_key=? WHERE id=?",
+                                 (_encode_failure_state(state),job_id))
             app.state.db.commit()
-        app.state.pool.submit(work, job_id, payload, row["input"], edit_history)
+        app.state.pool.submit(work, job_id, payload, row["input"], edit_history, saved_result)
         return {'id':job_id,'status':'queued'}
 
     @app.post('/api/analyses/{job_id}/resume', status_code=202)
@@ -647,8 +768,8 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         return restart_analysis(job_id, request, 'resume')
 
     @app.post('/api/analyses/{job_id}/retry', status_code=202)
-    def retry_analysis(job_id: str, request: Request):
-        return restart_analysis(job_id, request, 'retry')
+    def retry_analysis(job_id: str, request: Request, payload: RetryRequest | None = None):
+        return restart_analysis(job_id, request, 'retry', bool(payload and payload.confirm_new_request))
 
     def _ensure_not_editing(job_id):
         if job_id in editing_jobs:
@@ -681,7 +802,19 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
     def _save_edit(row, saved_input, updated_res, updated_text, edit_entry):
         saved_input["text"] = updated_text
         status = "partial" if updated_res.get("partial") else "done"
-        updated_res.pop("_retry_call_keys", None)
+        retry_keys = updated_res.pop("_retry_call_keys", None)
+        pending_keys = updated_res.pop("_pending_call_keys", {})
+        for record in updated_res.get("calls", []):
+            record.pop("_checkpoint_key", None)
+        prior = _failure_state(row["failed_call_key"], row["retry_action"])
+        if status == "partial" and (retry_keys is not None or pending_keys):
+            state = _next_failure_state(prior, retry_keys, pending_keys)
+        elif status == "partial":
+            # A partial incremental edit can retain an earlier document-wide
+            # unfinished review, which was not rechecked by this operation.
+            state = prior
+        else:
+            state = _failure_state(None)
         retry_action = ((updated_res.get("relation_review") or {}).get("retry_action") or row["retry_action"] or "resume"
                         if status == "partial" else None)
         input_json = json.dumps(saved_input, ensure_ascii=False)
@@ -691,7 +824,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 "UPDATE jobs SET input=?, result=?, status=?, retry_action=?, failed_call_key=?, error=NULL "
                 "WHERE id=? AND owner=? AND status=? AND input=?",
                 (input_json, result_json,
-                 status, retry_action, row["failed_call_key"] if status == "partial" else None,
+                 status, retry_action, _encode_failure_state(state),
                  row["id"], row["owner"], row["status"], row["input"]),
             )
             if not cur.rowcount:
@@ -700,9 +833,67 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 raise HTTPException(409, "Документ изменился. Откройте актуальную версию.")
         return {"id": row["id"], "status": status, "input": saved_input, "result": updated_res,
                 "edit_version": edit_version(input_json, result_json),
-                "retry_action": retry_action or "resume", "edit": edit_entry}
+                "retry_action": retry_action or "resume", "edit": edit_entry, **_recovery_info(state)}
 
-    def _resolve_job_client_args(saved_input):
+    def _editor_model_client(job_id, **config):
+        # The same analysis ID and exact provider/prompt/schema fingerprint
+        # are used as in the main worker. Retrying an unchanged edit can poll
+        # a known job, never silently resubmit an ambiguous POST.
+        def checkpoint(key, value=None):
+            client.last_key = key
+            with lock, app.state.db as db:
+                if value is not None:
+                    db.execute("INSERT INTO model_calls VALUES (?,?,?) ON CONFLICT(analysis_id,call_key) DO UPDATE SET job_json=excluded.job_json",
+                               (job_id, key, json.dumps(value, ensure_ascii=False)))
+                record = db.execute("SELECT job_json FROM model_calls WHERE analysis_id=? AND call_key=?",
+                                    (job_id, key)).fetchone()
+            return json.loads(record["job_json"]) if record else None
+
+        def client(prompt, schema, **options):
+            client.last_key = None
+            try:
+                answer, meta = generate_json(prompt, schema, **{**config, **options, "checkpoint": checkpoint})
+            except (ModelError, TimeoutError, OSError) as exc:
+                exc.checkpoint_key = client.last_key
+                raise
+            if client.last_key:
+                meta = dict(meta, _checkpoint_key=client.last_key)
+            return answer, meta
+        client.last_key = None
+        return client
+
+    def _discard_editor_terminal(job_id, client):
+        # A completed invalid answer can be explicitly retried. Never remove
+        # pending or unknown-submission records, even if an exception is
+        # incorrectly presented as a definite failure.
+        if not client.last_key:
+            return
+        with lock, app.state.db as db:
+            row = db.execute("SELECT job_json FROM model_calls WHERE analysis_id=? AND call_key=?",
+                             (job_id, client.last_key)).fetchone()
+            if row:
+                cached = json.loads(row["job_json"])
+                if isinstance(cached, dict) and (cached.get("status") in
+                    ("done", "failed", "cancelled", "canceled", "error", "submission_rejected") or
+                    ("parsed" in cached and "meta" in cached and "status" not in cached)):
+                    db.execute("DELETE FROM model_calls WHERE analysis_id=? AND call_key=?",
+                               (job_id, client.last_key))
+
+    def _editor_failure(job_id, client, exc):
+        detail = str(exc)
+        if exc.retry_action == "retry" and not exc.transient:
+            _discard_editor_terminal(job_id, client)
+        elif exc.error_code == "router_submission_unknown":
+            detail = "Router не подтвердил отправку. Повтор того же действия не отправит новую заявку. " \
+                     "Можно отказаться от правки без новых запросов."
+        elif exc.error_code == "router_job_not_found":
+            detail = "Router не находит сохранённую задачу; её выполнение и расход квоты неизвестны. " \
+                     "Повтор того же действия не отправит новую заявку. Можно отказаться от правки."
+        elif getattr(exc, "router_job_known", False):
+            detail = "Router не завершил сохранённую задачу. Повторите это же действие, чтобы продолжить ожидание без нового запроса."
+        raise HTTPException(502, detail) from exc
+
+    def _resolve_job_client_args(saved_input, job_id):
         provider = saved_input.get("provider", "router")
         model = saved_input.get("model", "gemini-3.1-flash-lite")
         use_fallback = True if saved_input.get("fallback") is None else bool(saved_input["fallback"])
@@ -718,15 +909,15 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             raise HTTPException(503, "Сначала настройте ключ выбранного провайдера в .env.")
         if use_fallback:
             fallback_chain = [m for m in (FALLBACK_CHAIN if provider == "router" else GOOGLE_FALLBACK_CHAIN) if m != model]
-            return provider, model, partial(
-                generate_json,
+            return provider, model, _editor_model_client(
+                job_id,
                 retries=2,
                 router_fallback=True,
                 fallback_models=fallback_chain,
                 cross_provider_fallback=True,
             )
-        return provider, model, partial(
-            generate_json,
+        return provider, model, _editor_model_client(
+            job_id,
             retries=2,
             router_fallback=False,
             fallback_models=None,
@@ -738,7 +929,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         with _editing_job(job_id, request.state.owner, payload.expected_version) as row:
             saved_input = json.loads(row["input"]) if row["input"] else {}
             saved_result = json.loads(row["result"])
-            provider, model, client = _resolve_job_client_args(saved_input)
+            provider, model, client = _resolve_job_client_args(saved_input, job_id)
             try:
                 updated_res, updated_text, edit_entry = edit_block_and_recheck(
                     saved_result,
@@ -754,13 +945,13 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
             except ModelError as exc:
-                raise HTTPException(502, str(exc)) from exc
+                _editor_failure(job_id, client, exc)
             return _save_edit(row, saved_input, updated_res, updated_text, edit_entry)
 
     @app.post("/api/analyses/{job_id}/suggest-block")
     def suggest_edit(job_id: str, payload: RewriteBlockRequest, request: Request):
         with _editing_job(job_id, request.state.owner, payload.expected_version) as row:
-            provider, model, client = _resolve_job_client_args(json.loads(row["input"]))
+            provider, model, client = _resolve_job_client_args(json.loads(row["input"]), job_id)
             try:
                 draft, _ = suggest_block(
                     json.loads(row["result"]), payload.block_id, payload.instruction,
@@ -769,7 +960,10 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
             except ModelError as exc:
-                raise HTTPException(502, str(exc)) from exc
+                _editor_failure(job_id, client, exc)
+            # A successful proposal is complete. A subsequent deliberate
+            # click may request another alternative, rather than a cached draft.
+            _discard_editor_terminal(job_id, client)
             return {"new_text": draft["new_text"], "changes_summary": draft.get("changes_summary", ""),
                     "edit_version": edit_version(row["input"], row["result"])}
 
@@ -778,7 +972,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         with _editing_job(job_id, request.state.owner, payload.expected_version) as row:
             saved_input = json.loads(row["input"]) if row["input"] else {}
             saved_result = json.loads(row["result"])
-            provider, model, client = _resolve_job_client_args(saved_input)
+            provider, model, client = _resolve_job_client_args(saved_input, job_id)
             try:
                 updated_res, updated_text, edit_entry, changes_summary = rewrite_block_safely(
                     saved_result,
@@ -794,7 +988,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
             except ModelError as exc:
-                raise HTTPException(502, str(exc)) from exc
+                _editor_failure(job_id, client, exc)
             response = _save_edit(row, saved_input, updated_res, updated_text, edit_entry)
             return {**response, "changes_summary": changes_summary}
 
