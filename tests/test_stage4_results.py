@@ -95,3 +95,33 @@ class Stage4ResultsTests(unittest.TestCase):
 
         with patch("generate_stage4_report.load", side_effect=altered):
             self.assertIn("0 → 17 → 7 → 6", build_report())
+
+    def test_followup_distinguishes_fixed_cases_and_new_requests_from_baseline(self):
+        report = build_report()
+        self.assertIn("Повторная проверка после исправлений", report)
+        data = result("product-recheck-v9")
+        self.assertTrue(data["demo"]["semantic"]["complete"])
+        self.assertEqual(data["sweb"]["before"], 1)
+        self.assertEqual(data["sweb"]["after"], 0)
+        self.assertEqual(data["sweb"]["topic_review"], "completed")
+        self.assertEqual(sum(row["attempts"] for row in data["requests"]), data["attempts"])
+        self.assertEqual(sum(sum(row["served_by"].values()) for row in data["requests"]), data["responses"])
+        self.assertLessEqual(data["responses"], data["attempts"])
+        self.assertEqual(len(data["services"]), 15)
+        self.assertIn(f'подтверждено ответов модели — {data["responses"]}', report)
+        for word in ("job_id", "exam_v1", "/Users/", "/private/tmp/"):
+            self.assertNotIn(word, json.dumps(data))
+
+    def test_recovered_graph_and_edit_scenarios_have_distinct_outcomes(self):
+        data = result("product-recheck-v9")
+        graphs = [r for r in data["graph"] if r["doc"].startswith("bad_")]
+        self.assertEqual(len(graphs), len({r["doc"] for r in graphs}))
+        self.assertEqual((len(graphs), sum(r["after"][1] for r in graphs)), (8, 5))
+        for name, risks, unchecked in (("2.1", 5, 2), ("4.1", 4, 1)):
+            edit = data["demo"][name]
+            self.assertTrue(edit["roundtrip"] and edit["neighbors_preserved"])
+            self.assertFalse(edit["complete"])
+            self.assertEqual((edit["risks"], edit["unchecked"]), (risks, unchecked))
+        rows = data["context"]
+        self.assertEqual(len(rows), len({r["doc"] for r in rows}))
+        self.assertEqual((sum(r["unchecked"] for r in rows), sum(r["after"] for r in rows)), (31, 56))

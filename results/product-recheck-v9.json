@@ -1,0 +1,645 @@
+{
+  "base": "aa2877c",
+  "attempts": 63,
+  "responses": 40,
+  "requests": [
+    {
+      "step": "K1",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "google",
+      "attempts": 1,
+      "served_by": {}
+    },
+    {
+      "step": "K1",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "router",
+      "attempts": 2,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 1
+      }
+    },
+    {
+      "step": "K4",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "google",
+      "attempts": 2,
+      "served_by": {}
+    },
+    {
+      "step": "K4",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "router",
+      "attempts": 12,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 4
+      }
+    },
+    {
+      "step": "K4",
+      "model": "gemma-4-31b-it",
+      "provider": "router",
+      "attempts": 2,
+      "served_by": {
+        "gemma-4-31b-it": 2
+      }
+    },
+    {
+      "step": "K5",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "router",
+      "attempts": 6,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 2
+      }
+    },
+    {
+      "step": "K5",
+      "model": "gemma-4-31b-it",
+      "provider": "router",
+      "attempts": 1,
+      "served_by": {
+        "gemma-4-31b-it": 1
+      }
+    },
+    {
+      "step": "K6",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "router",
+      "attempts": 1,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 1
+      }
+    },
+    {
+      "step": "K7",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "router",
+      "attempts": 1,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 1
+      }
+    },
+    {
+      "step": "K8",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "router",
+      "attempts": 17,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 13
+      }
+    },
+    {
+      "step": "K8",
+      "model": "gemma-4-31b-it",
+      "provider": "router",
+      "attempts": 4,
+      "served_by": {
+        "gemma-4-31b-it": 4
+      }
+    },
+    {
+      "step": "K9",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "google",
+      "attempts": 2,
+      "served_by": {}
+    },
+    {
+      "step": "K9",
+      "model": "gemma-4-26b-a4b-it",
+      "provider": "router",
+      "attempts": 12,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 11
+      }
+    }
+  ],
+  "previously_submitted_resumed": 1,
+  "demo": {
+    "semantic": {
+      "complete": true,
+      "risks": 5,
+      "edges": 1,
+      "contradictions": 1,
+      "calls": 5,
+      "served_by": {
+        "gemini-4-hydrogen": 2,
+        "gemma-4-26b-a4b-it": 3
+      },
+      "seconds": 118.25
+    },
+    "paragraphs": {
+      "complete": true,
+      "risks": 5,
+      "edges": 1,
+      "contradictions": 1,
+      "calls": 4,
+      "served_by": {
+        "gemini-4-hydrogen": 1,
+        "gemma-4-26b-a4b-it": 3
+      },
+      "seconds": 85.03
+    },
+    "2.1": {
+      "complete": false,
+      "risks": 5,
+      "edges": 1,
+      "contradictions": 1,
+      "calls": 10,
+      "served_by": {
+        "gemini-4-hydrogen": 1,
+        "gemma-4-26b-a4b-it": 7,
+        "gemma-4-31b-it": 2
+      },
+      "seconds": 233.5,
+      "roundtrip": true,
+      "neighbors_preserved": true,
+      "unchecked": 2
+    },
+    "4.1": {
+      "complete": false,
+      "risks": 4,
+      "edges": 1,
+      "contradictions": 1,
+      "calls": 10,
+      "served_by": {
+        "gemini-4-hydrogen": 1,
+        "gemma-4-26b-a4b-it": 7,
+        "gemma-4-31b-it": 2
+      },
+      "seconds": 251.43,
+      "roundtrip": true,
+      "neighbors_preserved": true,
+      "unchecked": 1
+    }
+  },
+  "services": [
+    {
+      "document": "adminvps_service",
+      "sha256": "9a954455beb1907e40325867f5bd740ba2bed1aa4ea0346aff339c11a3010487",
+      "v8": {
+        "complete": false,
+        "risks": 6,
+        "edges": 0,
+        "contradictions": 0,
+        "calls": 12,
+        "served_by": {
+          "gemini-3.5-flash-lite": 12
+        },
+        "seconds": 53.31
+      }
+    },
+    {
+      "document": "beget_service",
+      "sha256": "81aa110750a37d54723682fcee297c30a25e1af8ec0d33d8811b66ca9f9793ee"
+    },
+    {
+      "document": "callibri_service",
+      "sha256": "843fc50092c80ca627fb129d1704851a80615fcfe99fd40a9a7adf77819f5505",
+      "v8": {
+        "complete": true,
+        "risks": 7,
+        "edges": 12,
+        "contradictions": 1,
+        "calls": 26,
+        "served_by": {
+          "gemini-3.1-flash-lite": 26
+        },
+        "seconds": 245.56
+      },
+      "v9": {
+        "complete": true,
+        "risks": 3,
+        "edges": 12,
+        "contradictions": 1,
+        "calls": 29,
+        "served_by": {
+          "gemini-3.1-flash-lite": 26,
+          "gemini-3.5-flash-lite": 2,
+          "gemma-4-26b-a4b-it": 1
+        },
+        "seconds": 262.82
+      }
+    },
+    {
+      "document": "dashamail_service",
+      "sha256": "8377b3c7e9360cedb7e71a296e3758afe40b742cca2482bf526781df23d6f1de"
+    },
+    {
+      "document": "firstvds_service",
+      "sha256": "845def63d26ba7751f5cd5452545888630784af21cf610da2ab54939a12fbda7"
+    },
+    {
+      "document": "hexlet_service",
+      "sha256": "ae2ade41faf014507a44f51e0c55361bc7697a28632c9a0bd6882a85e4fa7d96"
+    },
+    {
+      "document": "hostland_service",
+      "sha256": "caba6373042b6969723b66d91aca9e3230d1a23d390bdfd34f19da8e14c992a9"
+    },
+    {
+      "document": "htmlacademy_service",
+      "sha256": "029da904ca4260543ba6f80c144f987aa2525a94345a1bda367f31b4dae860e4",
+      "v8": {
+        "complete": true,
+        "risks": 1,
+        "edges": 8,
+        "contradictions": 0,
+        "calls": 28,
+        "served_by": {
+          "gemini-3.5-flash-lite": 28
+        },
+        "seconds": 121.46
+      },
+      "v9": {
+        "complete": true,
+        "risks": 0,
+        "edges": 8,
+        "contradictions": 0,
+        "calls": 30,
+        "served_by": {
+          "gemini-3.5-flash-lite": 28,
+          "gemma-4-26b-a4b-it": 2
+        },
+        "seconds": 133.6
+      }
+    },
+    {
+      "document": "mango_service",
+      "sha256": "23f9ef86bb4631139e3f91efb65aba3659adf623d08a339ebda36c9f3b1a439a"
+    },
+    {
+      "document": "marquiz_service",
+      "sha256": "cdd2398b272d9dc76a3f1cbdcc65a1c29369cfc6c7ec63e3f7e41995fca274ef"
+    },
+    {
+      "document": "megagroup_service",
+      "sha256": "b2084e47ed0344cc901da622c0c0bd6a90e69eb625a8c295b0c6b8a49331a270"
+    },
+    {
+      "document": "mindbox_service",
+      "sha256": "9147f73e5d8d4b73609fb65b48f8647039280f039e288521a92c85118da812af",
+      "v8": {
+        "complete": true,
+        "risks": 1,
+        "edges": 2,
+        "contradictions": 0,
+        "calls": 25,
+        "served_by": {
+          "gemini-3.5-flash-lite": 25
+        },
+        "seconds": 73.32
+      },
+      "v9": {
+        "complete": true,
+        "risks": 1,
+        "edges": 2,
+        "contradictions": 0,
+        "calls": 26,
+        "served_by": {
+          "gemini-3.5-flash-lite": 26
+        },
+        "seconds": 79.45
+      }
+    },
+    {
+      "document": "ruvds_service",
+      "sha256": "2d20942b1ab6293b3454cb53feefaf7f2085af02ab4853933d4d2c43e82dd13a"
+    },
+    {
+      "document": "sweb_sla_service",
+      "sha256": "98e7d32e3edb98db359f2b705da9b14b81c14ab40388bfa145600c24e1e6df09",
+      "v8": {
+        "complete": true,
+        "risks": 3,
+        "edges": 9,
+        "contradictions": 0,
+        "calls": 32,
+        "served_by": {
+          "gemini-3.1-flash-lite": 32
+        },
+        "seconds": 163.33
+      },
+      "v9": {
+        "complete": true,
+        "risks": 2,
+        "edges": 10,
+        "contradictions": 1,
+        "calls": 34,
+        "served_by": {
+          "gemini-3.1-flash-lite": 32,
+          "gemini-3.5-flash-lite": 1,
+          "gemma-4-26b-a4b-it": 1
+        },
+        "seconds": 185.78
+      }
+    },
+    {
+      "document": "unisender_agency_service",
+      "sha256": "c35080a045f25525dac86a7f038cffdc99f5535e4e82d618df060c5e3643e086"
+    }
+  ],
+  "context": [
+    {
+      "doc": "bad_cloudru_marketplace_terms",
+      "targets": 3,
+      "hits": 3,
+      "before": 7,
+      "after": 7,
+      "unchecked": 6
+    },
+    {
+      "doc": "bad_cloudru_terms",
+      "targets": 4,
+      "hits": 4,
+      "before": 7,
+      "after": 7,
+      "unchecked": 6
+    },
+    {
+      "doc": "bad_kontur_consent",
+      "targets": 3,
+      "hits": 3,
+      "before": 4,
+      "after": 4,
+      "unchecked": 1
+    },
+    {
+      "doc": "bad_megagroup_service",
+      "targets": 4,
+      "hits": 3,
+      "before": 10,
+      "after": 10,
+      "unchecked": 8
+    },
+    {
+      "doc": "bad_rambler_privacy",
+      "targets": 3,
+      "hits": 3,
+      "before": 5,
+      "after": 5,
+      "unchecked": 4
+    },
+    {
+      "doc": "bad_skillbox_consent",
+      "targets": 4,
+      "hits": 4,
+      "before": 5,
+      "after": 5,
+      "unchecked": 0
+    },
+    {
+      "doc": "bad_timeweb_privacy",
+      "targets": 2,
+      "hits": 2,
+      "before": 2,
+      "after": 2,
+      "unchecked": 0
+    },
+    {
+      "doc": "bad_yandex_pay_privacy",
+      "targets": 2,
+      "hits": 2,
+      "before": 4,
+      "after": 4,
+      "unchecked": 0
+    },
+    {
+      "doc": "callibri_service",
+      "targets": 0,
+      "hits": 0,
+      "before": 7,
+      "after": 3,
+      "unchecked": 0
+    },
+    {
+      "doc": "sweb_sla_service",
+      "targets": 0,
+      "hits": 0,
+      "before": 3,
+      "after": 2,
+      "unchecked": 0
+    },
+    {
+      "doc": "adminvps_service",
+      "targets": 0,
+      "hits": 0,
+      "before": 6,
+      "after": 6,
+      "unchecked": 6
+    },
+    {
+      "doc": "htmlacademy_service",
+      "targets": 0,
+      "hits": 0,
+      "before": 1,
+      "after": 0,
+      "unchecked": 0
+    },
+    {
+      "doc": "mindbox_service",
+      "targets": 0,
+      "hits": 0,
+      "before": 1,
+      "after": 1,
+      "unchecked": 0
+    }
+  ],
+  "graph": [
+    {
+      "doc": "bad_cloudru_marketplace_terms",
+      "after": [
+        2,
+        1
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "bad_cloudru_terms",
+      "after": [
+        1,
+        1
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "bad_kontur_consent",
+      "after": [
+        1,
+        1
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "bad_megagroup_service",
+      "after": [
+        2,
+        1
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "bad_rambler_privacy",
+      "after": [
+        3,
+        1
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "bad_skillbox_consent",
+      "after": [
+        1,
+        0
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "bad_timeweb_privacy",
+      "after": [
+        4,
+        0
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "bad_yandex_pay_privacy",
+      "after": [
+        0,
+        0
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "cloudru_consent",
+      "after": [
+        0,
+        0
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "cloudru_marketplace_terms",
+      "after": [
+        0,
+        0
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "hh_terms",
+      "after": [
+        1,
+        0
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "mango_service",
+      "after": [
+        1,
+        1
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "mts_ai_consent",
+      "after": [
+        2,
+        2
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "rambler_terms",
+      "after": [
+        2,
+        2
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "skillbox_consent",
+      "after": [
+        0,
+        0
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "timeweb_cloud_privacy",
+      "after": [
+        0,
+        0
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "vk_ads_privacy",
+      "after": [
+        2,
+        1
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "yandex_pay_privacy",
+      "after": [
+        0,
+        0
+      ],
+      "status": "completed"
+    },
+    {
+      "doc": "yandex_terms",
+      "after": [
+        1,
+        0
+      ],
+      "status": "completed"
+    }
+  ],
+  "long": {
+    "v9": {
+      "count": 10,
+      "pairs": 10,
+      "edges": 1,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 10
+      },
+      "stages": {
+        "relations": 10
+      }
+    },
+    "v8": {
+      "count": 11,
+      "pairs": 10,
+      "edges": 1,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 11
+      },
+      "stages": {
+        "relation_selection": 1,
+        "relations": 10
+      }
+    }
+  },
+  "services_progress": {
+    "v8_answers": 17,
+    "pending": 0
+  },
+  "sweb": {
+    "before": 1,
+    "after": 0,
+    "topic_review": "completed",
+    "same_obligation": false,
+    "served_by": "gemma-4-26b-a4b-it"
+  },
+  "drafting_errors": [
+    "dates",
+    "amount"
+  ],
+  "exception": "remove",
+  "neighbor_preserved": true
+}

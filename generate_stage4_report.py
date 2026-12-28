@@ -138,6 +138,10 @@ def build_report():
     edit = load("block-editing-stress-test-v1")
     previous_edit = edit["summary"]
     product = load("product-v9")
+    followup = load("product-recheck-v9")
+    rerun = followup["demo"]["semantic"]
+    callibri = followup["long"]
+    rerun_services = sum(all(d.get(v, {}).get("complete", False) for v in ("v8", "v9")) for d in followup["services"])
     edit = product["editor"]
     contracts = product["services"]
     completed = sum(d.get("v8", {}).get("complete", False) for d in contracts)
@@ -156,6 +160,12 @@ def build_report():
     clean_review = [x for x in extras if x["doc"] in clean_ids and x["status"] == "completed"]
     probe_ids = {d["doc"] for d in load("graph-S-v8")["rows"] if d["sample"] == "probe"}
     probe_review = [x for x in extras if x["doc"] in probe_ids and x["status"] == "completed"]
+    rerun_context = [r for r in followup["context"] if r["targets"]]
+    rerun_graph = [r for r in followup["graph"] if r["status"] == "completed"]
+    first = [r for r in rerun_graph if r["doc"].startswith("bad_")]
+    second = [r for r in rerun_graph if r["doc"] in probe_ids]
+    unmodified = [r for r in rerun_graph if r["doc"] in clean_ids]
+    new_edits = [(n, followup["demo"][n]) for n in ("2.1", "4.1") if n in followup["demo"]]
     demo = load("app-samples-v8")
     extra = load("final-checks-v8")
     responses = Counter()
@@ -260,7 +270,40 @@ def build_report():
     Нажмите на ребро графа, чтобы сопоставить цитаты. В блоке выберите «Предложить редакцию», проверьте разницу и заготовки в скобках.
     «Сохранить и перепроверить» проверяет пункт и известные пары. Для короткого текста граф строится целиком. «Вернуть прежнюю редакцию» повторяет проверку с прежним текстом.
     Доступны чистый DOCX и отчёт с журналом изменений.</p>""")
-    content += section("Проверка продукта v9", "Модель получает прежние инструкции v8. Новые проверки выполняются отдельно.", f"""
+    content += section("Повторная проверка после исправлений", "Контрольные случаи и повтор отдельных этапов на сохранённых ответах. Скрытый экзамен ещё не проводился.", f"""
+    <p>На учебном договоре о сроках оплаты модель повторно проверила полные цитаты. Противоречие сохранилось,
+    хотя на вход проверки поступила укороченная версия одной цитаты. При редактуре соседний пункт на той же строке
+    остался без изменений. Код отдельно нашёл ошибку в сумме с копейками и обратный порядок дат с обозначением года.</p>
+    <p>На Sweb SLA первоначальный дополнительный поиск дал одно спорное противоречие.
+    После чтения родительских пунктов 3.1 и 3.2 Gemma различила две службы.
+    Число противоречий в этом документе при повторной проверке — {followup['sweb']['before']} → {followup['sweb']['after']}.
+    На другом примере цитата из пункта 8 подтвердила исключение из ограничения ответственности.
+    Примеры уже известны, по ним нельзя оценить точность на новых договорах.</p>
+    <p>На документах со вставками сохранено {sum(d['hits'] for d in rerun_context)} из {sum(d['targets'] for d in rerun_context)} целевых рисков.
+    У {sum(d['unchecked'] for d in rerun_context)} из {sum(d['after'] for d in rerun_context)} выданных сигналов проверка оговорок не завершена.
+    Эти сигналы остались в выдаче. С учётом пяти договоров услуг непроверенными остались
+    {sum(d['unchecked'] for d in followup['context'])} из {sum(d['after'] for d in followup['context'])} сигналов на {len(followup['context'])} документах.
+    В первом наборе противоречий повтор завершён на {len(first)} из 8 документов,
+    строгих совпадений на этом подмножестве — {sum(d['after'][1] for d in first)}.
+    На втором наборе — {sum(d['after'][1] for d in second)} совпадений из 8 целей.
+    На {len(unmodified)} текстах без вставок осталось {sum(d['after'][0] for d in unmodified)} сигнала.
+    В отдельном учебном примере проверка области действия отклонила верную пару.
+    Такие расхождения видны в интерфейсе в разделе «Спорные пары» с цитатами и обоснованиями обеих проверок.</p>
+    <p>Отдельно проверен этап построения графа Callibri на одинаковых блоках с Gemma 4 26B.
+    На {callibri['v9']['pairs']} парах число вызовов составило {callibri['v8']['count']} → {callibri['v9']['count']}.
+    Одинаковые запросы использовали общие ответы. Удалось пропустить отдельный отбор кандидатов.
+    При лимите 3500 байт объединить пары не получилось. Расчёт с лимитом 11 000 байт ниже относится к другой конфигурации.
+    Ускорение всего анализа не измерялось.</p>
+    <p>В обновлённом демо завершён смысловой разбор. Использованы два сохранённых ответа Gemini 4 Hydrogen
+    и три ответа Gemma 4 26B. Выявлено рисков — {rerun['risks']}, противоречий — {rerun['contradictions']}.
+    Обе правки начались с полного разбора по абзацам. Полностью проверено после правки — {sum(d["complete"] for _, d in new_edits)} из 2.</p>
+    {table(["Пункт", "Риски после правки", "Из них без проверки оговорок", "Противоречия", "Соседние блоки сохранены", "Текст DOCX совпал без пробелов"],
+           [[n, d['risks'], d['unchecked'], d['contradictions'], "Да" if d['neighbors_preserved'] else "Нет",
+             "Да" if d['roundtrip'] else "Нет"] for n, d in new_edits])}
+    <p>Полные парные разборы v8 и v9 доступны для {rerun_services} из {len(followup['services'])} договоров услуг.
+    В журнале повтора подтверждено ответов модели — {followup['responses']}. Повторное чтение сохранённых ответов сюда не входит.
+    Первоначальные измерения ниже сохранены для сопоставления.</p>""")
+    content += section("Первоначальная проверка продукта v9", "Модель получает прежние инструкции v8. Новые проверки выполняются отдельно.", f"""
     <p>Программа распознала пять неподдерживаемых заголовков и ещё один пример аренды до обращения к модели.
     При неопределённом типе она просит выбрать его вручную. В режиме правил полного анализа нет.
     Сохранение прежнего типа проверено на 42 исходных текстах, их очищенных версиях и 15 договорах услуг.
@@ -299,7 +342,7 @@ def build_report():
     Новая связь в Sweb SLA выглядит ложной. Пункт 3.1.3 относится к информационной поддержке в рабочее время,
     а 3.2.2 к круглосуточной технической поддержке. В исходных пунктах 3.1 и 3.2 указаны разные отделы.
     На семи прежних текстах такого роста не было.</p>
-    <p>Пункт 4.1 в новом примере описывает расчёт за квартал. Gemini 4 Hydrogen распознала договор услуг и отметила запрет досрочного выхода.
+    <p>Пункт 4.1 в новом примере описывает расчёт за квартал. При первом запуске Gemini 4 Hydrogen отметила запрет досрочного выхода.
     Найдено рисков — {sample_v9.get('risks', '—')}, в том числе ошибка индекса. Статус анализа — {demo_state}.
     В двух отдельных сценариях по абзацам меняли 2.1 и 4.1. Каждый раз рисков стало {product['demo']['2.1']['risks']} вместо {product['demo']['paragraphs']['risks']}.
     При каждой правке сохранилась связь индексов и совпал текст DOCX без учёта пробелов. Правки выполнили Gemma 4 31B и 26B.
@@ -478,7 +521,7 @@ def build_report():
     <p>В results/ использованы truly-unseen-v1-eval, stage4-dev-val-v7, ablation-stage4-v1, bad-full-docs-e2e-v3/v4,
     clean-real-full-docs-e2e-v4/v5, segmentation-eval-v3/v4, block-editing-stress-test-v1,
     model-comparison-stage4-v1, failed-experiments-stage4-v1 и stage4-observations. В последнем файле указаны источники дополнительных наблюдений.</p>
-    <p>Продуктовые проверки — product-v9. Сравнение версий — graph-S-v8, blind-v7-v8, requests-v8, dev-D-v8, short-unknown-v8, stage4-notes-v8, block-editing-v8, app-samples-v8 и final-checks-v8.
+    <p>Продуктовые проверки — product-v9 и product-recheck-v9. Сравнение версий — graph-S-v8, blind-v7-v8, requests-v8, dev-D-v8, short-unknown-v8, stage4-notes-v8, block-editing-v8, app-samples-v8 и final-checks-v8.
     Набор и разметка — stage4_graph_probe_v1 и graph_labels_S в data/evaluation. Прогоны — evaluate_stage4_v8.py.</p>
     <pre>python -m unittest discover -s tests
 python generate_stage4_report.py</pre>
