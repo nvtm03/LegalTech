@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+from email.utils import parsedate_to_datetime
 import json
+import math
 import os
 import re
 import time
@@ -13,19 +15,40 @@ from urllib.parse import quote
 from llm_layer import authenticated_urlopen, load_env
 
 TRANSIENT_HTTP_CODES = (429, 500, 502, 503, 504)
+_MAX_RETRY_AFTER_SECONDS = 7 * 24 * 60 * 60
 _FENCE_RE = re.compile(r"^```(?:json)?\s*\n?(.*?)\n?```$", re.DOTALL | re.IGNORECASE)
 
 
 class ModelError(RuntimeError):
     """Safe error with an explicit, quota-aware recovery action."""
 
-    def __init__(self, message, *, retry_action="retry", http_status=None, transient=False, early_exit_nonsense=False, error_code=None):
+    def __init__(self, message, *, retry_action="retry", http_status=None, transient=False, early_exit_nonsense=False,
+                 error_code=None, retry_after_seconds=None):
         super().__init__(message)
         self.retry_action = retry_action
         self.http_status = http_status
         self.transient = transient
         self.early_exit_nonsense = early_exit_nonsense
         self.error_code = error_code
+        self.retry_after_seconds = retry_after_seconds
+
+
+def _retry_after_seconds(value):
+    """Accept only a bounded delta or HTTP-date, never remote header text."""
+    if not isinstance(value, str) or len(value) > 80:
+        return None
+    raw = value.strip()
+    try:
+        if re.fullmatch(r"[0-9]{1,6}", raw):
+            delay = int(raw)
+        else:
+            date = parsedate_to_datetime(raw)
+            if date.tzinfo is None:
+                return None
+            delay = max(0, math.ceil(date.timestamp() - time.time()))
+    except (ValueError, TypeError, OverflowError, OSError):
+        return None
+    return delay if 0 <= delay <= _MAX_RETRY_AFTER_SECONDS else None
 
 
 # Stable public diagnostic categories. No raw exception text, provider body,
@@ -36,7 +59,7 @@ _SAFE_FAILURE_CODES = frozenset({
     "router_submission_unknown", "router_job_not_found", "router_status_unknown",
     "model_output_incomplete", "invalid_model_json", "request_too_large",
     "invalid_review_response", "incomplete_review", "insufficient_evidence",
-    "provider_not_configured",
+    "provider_not_configured", "quota_paused",
 })
 
 
@@ -60,6 +83,9 @@ def model_error_details(exc):
         getattr(exc, "transient", False) or isinstance(exc, (TimeoutError, OSError)))}
     if has_http:
         result["http_status"] = http_status
+    delay = getattr(exc, "retry_after_seconds", None)
+    if http_status == 429 and type(delay) is int and 0 <= delay <= _MAX_RETRY_AFTER_SECONDS:
+        result["retry_after_seconds"] = delay
     if getattr(exc, "router_job_known", False):
         result["known_router_job"] = True
     status = getattr(exc, "job_status", None)
@@ -125,10 +151,13 @@ def _request(url, key, body=None, timeout=30, google=False):
     except urllib.error.HTTPError as exc:
         # Do not expose remote bodies: they may contain prompts or credentials.
         codes = {401: "ключ не принят", 403: "модель недоступна", 413: "запрос слишком большой", 429: "достигнут лимит запросов"}
+        delay = _retry_after_seconds(exc.headers.get("Retry-After")) if exc.code == 429 and exc.headers else None
+        suffix = f" Сервер указал ожидание {delay} с." if delay is not None else ""
         raise ModelError(
-            f"API: {codes.get(exc.code, 'ошибка сервиса')} (HTTP {exc.code})",
+            f"API: {codes.get(exc.code, 'ошибка сервиса')} (HTTP {exc.code})" + suffix,
             http_status=exc.code,
             transient=exc.code in TRANSIENT_HTTP_CODES,
+            retry_after_seconds=delay,
         ) from None
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
         cause = exc.reason if isinstance(exc, urllib.error.URLError) else exc
@@ -154,6 +183,7 @@ def _call_single_model(
     router_fallback,
     retries,
     thinking_level=None,
+    stop_on_rate_limit=False,
 ):
     started = time.monotonic()
     resolved_thinking = thinking_level if thinking_level is not None else _default_thinking_level(model, provider)
@@ -276,7 +306,8 @@ def _call_single_model(
                 poll_failures = 0
             except (ModelError, TimeoutError, OSError) as exc:
                 poll_failures += 1
-                if not getattr(exc, "transient", True) or poll_failures > retries:
+                if ((stop_on_rate_limit and getattr(exc, "http_status", None) == 429)
+                        or not getattr(exc, "transient", True) or poll_failures > retries):
                     raise pending_error(exc, job.get("status"))
                 continue
             if checkpoint:
@@ -328,6 +359,9 @@ def _call_single_model(
                 )
                 break
             except ModelError as exc:
+                if stop_on_rate_limit and exc.http_status == 429:
+                    exc.retry_action = "resume"
+                    raise
                 remaining = timeout - (time.monotonic() - started)
                 if not exc.transient or attempt >= retries or remaining <= 6:
                     raise
@@ -361,6 +395,7 @@ def generate_json(
     fallback_models=None,
     thinking_level=None,
     cross_provider_fallback=False,
+    stop_on_rate_limit=False,
 ):
     load_env()
     provider = provider or os.getenv("LLM_PROVIDER", "router")
@@ -391,6 +426,7 @@ def generate_json(
                 router_fallback=use_router_fallback,
                 retries=retries,
                 thinking_level=thinking_level,
+                stop_on_rate_limit=stop_on_rate_limit,
             )
             if trace:
                 meta["fallback_trace"] = trace
@@ -400,6 +436,9 @@ def generate_json(
             trace.append({"provider": provider, "model": candidate, "error": str(exc)})
             failed_attempts.append(_failed_model_attempt(provider, candidate, exc))
             exc.model_attempts = failed_attempts.copy()
+            if stop_on_rate_limit and exc.http_status == 429:
+                exc.retry_action = "resume"
+                raise
             if exc.retry_action == "resume" and (checkpoint is not None or provider == "router"):
                 raise
             if idx + 1 >= len(candidates):
@@ -419,6 +458,7 @@ def generate_json(
                 router_fallback=False,
                 retries=retries,
                 thinking_level=thinking_level,
+                stop_on_rate_limit=stop_on_rate_limit,
             )
         except ModelError as exc:
             failed_attempts.append(_failed_model_attempt("google", fallback_google_model, exc))

@@ -55,8 +55,8 @@ class RecoveryTests(unittest.TestCase):
                                       priority_block_ids=["b0", "b1", "b2"], product_review=True)
         self.assertEqual(len(calls), 1)
 
-    def test_application_changes_provider_model_on_exhaustion(self):
-        for status in (429, 503):
+    def test_application_changes_provider_model_on_nonquota_provider_failure(self):
+        for status in (503,):
             seen = []
 
             def analyze(*args, client, **kwargs):

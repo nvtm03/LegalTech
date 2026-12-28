@@ -62,3 +62,15 @@ test('partial-review messages distinguish rate limits, pending jobs and timeouts
   assert.match(reviewFailureLabel({stage: 'semantic_judge', kind: 'router_job_pending'}), /Router.*не завершил/)
   assert.match(reviewFailureLabel({stage: 'semantic_judge', kind: 'provider_timeout'}), /время ожидания/)
 })
+
+test('rate-limit diagnostics show provider-supplied wait and distinguish stages not sent', async () => {
+  const { reviewFailureLabel } = await import('../src/analysis-state.js')
+  const known = reviewFailureLabel({stage:'relations', kind:'provider_http_error', http_status:429, retry_after_seconds:120})
+  assert.match(known, /120 с/)
+  assert.match(known, /остаток квоты неизвестен/i)
+  const unknown = reviewFailureLabel({stage:'relations', kind:'provider_http_error', http_status:429})
+  assert.doesNotMatch(unknown, /ожидани[ея] \d+/)
+  const skipped = reviewFailureLabel({stage:'context_review',kind:'quota_paused'})
+  assert.match(skipped, /не отправлен/)
+  assert.match(skipped, /ограничени/)
+})

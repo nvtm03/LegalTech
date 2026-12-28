@@ -206,6 +206,11 @@ class AnalysisRequest(BaseModel):
         return value
 
 
+def _quota_paused_error():
+    return ModelError("Новый вызов не отправлен после ограничения API (HTTP 429).",
+                      retry_action="resume", transient=True, error_code="quota_paused")
+
+
 def _failure_state(raw, action=None):
     """Read durable recovery metadata, including databases from older releases."""
     empty = {"retry": [], "pending": {}}
@@ -547,12 +552,19 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 fallback_chain = [m for m in GOOGLE_FALLBACK_CHAIN if m != payload.model]
             else:
                 fallback_chain = None
+            quota_paused = False
             def job_client(prompt, schema, **options):
-                nonlocal last_call_key
+                nonlocal last_call_key, quota_paused
                 last_call_key = None
+                if quota_paused:
+                    # Optional loops may continue marking remaining work
+                    # unchecked, but cannot make another provider request.
+                    raise _quota_paused_error()
                 try:
-                    answer, meta = generate_json(prompt, schema, **options)
+                    answer, meta = generate_json(prompt, schema, **{**options, "stop_on_rate_limit": True})
                 except (ModelError, TimeoutError, OSError) as exc:
+                    if getattr(exc, "http_status", None) == 429:
+                        quota_paused = True
                     exc.checkpoint_key = last_call_key
                     raise
                 if last_call_key:
@@ -849,11 +861,18 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                                     (job_id, key)).fetchone()
             return json.loads(record["job_json"]) if record else None
 
+        quota_paused = False
         def client(prompt, schema, **options):
+            nonlocal quota_paused
             client.last_key = None
+            if quota_paused:
+                raise _quota_paused_error()
             try:
-                answer, meta = generate_json(prompt, schema, **{**config, **options, "checkpoint": checkpoint})
+                answer, meta = generate_json(prompt, schema, **{**config, **options, "checkpoint": checkpoint,
+                                                                 "stop_on_rate_limit": True})
             except (ModelError, TimeoutError, OSError) as exc:
+                if getattr(exc, "http_status", None) == 429:
+                    quota_paused = True
                 exc.checkpoint_key = client.last_key
                 raise
             if client.last_key:
@@ -889,7 +908,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         elif exc.error_code == "router_job_not_found":
             detail = "Router не находит сохранённую задачу; её выполнение и расход квоты неизвестны. " \
                      "Повтор того же действия не отправит новую заявку. Можно отказаться от правки."
-        elif getattr(exc, "router_job_known", False):
+        elif getattr(exc, "router_job_known", False) and exc.http_status != 429:
             detail = "Router не завершил сохранённую задачу. Повторите это же действие, чтобы продолжить ожидание без нового запроса."
         raise HTTPException(502, detail) from exc
 
