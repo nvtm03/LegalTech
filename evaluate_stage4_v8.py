@@ -283,7 +283,8 @@ def samples(live=False, model="gemini-3.6-flash"):
     from docx_exporter import export_annotated_docx, export_clean_docx
 
     rows = []
-    for sample in DEMO_SAMPLES:
+    from evaluate_stage4 import original_editor_samples
+    for sample in original_editor_samples(DEMO_SAMPLES):
         name = sample["id"]
         requested = "unknown" if name == "sample_service_contract" else sample["doc_type"]
         result = analyze_document(sample["text"], requested, provider="google", model=model,

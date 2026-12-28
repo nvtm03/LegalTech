@@ -858,6 +858,16 @@ def _edit_latencies(calls):
     return round(sum(rewrite), 3), round(sum(recheck), 3)
 
 
+def original_editor_samples(samples):
+    """Use the archived service clause only for reproduction of the v7/v8 experiments."""
+    archived = (
+            "4.1. Заказчик не вправе отказаться от настоящего Договора в одностороннем порядке до окончания оплаченного периода; "
+            "при досрочном прекращении уплаченный аванс возврату не подлежит независимо от объёма фактически оказанных услуг.\n"
+    )
+    return [dict(sample, text=re.sub(r"(?m)^4\.1\. .*?\n", lambda _: archived, sample["text"]))
+            if sample["id"] == "sample_service_contract" else sample for sample in samples]
+
+
 def run_block_edit_stress_test(provider: str = "google", model: str = "gemini-3.1-flash-lite",
                                *, client=None, semantic_review=False, product_review=False):
     from app import DEMO_SAMPLES
@@ -871,7 +881,8 @@ def run_block_edit_stress_test(provider: str = "google", model: str = "gemini-3.
         ("sample_terms", "terms", "3.1"),
     ]
     base_cache = {}
-    sample_map = {s["id"]: s for s in DEMO_SAMPLES}
+    samples = DEMO_SAMPLES if product_review else original_editor_samples(DEMO_SAMPLES)
+    sample_map = {s["id"]: s for s in samples}
     items = []
     for sid, dt, needle in scenarios:
         if sid not in base_cache:
