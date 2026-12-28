@@ -82,3 +82,30 @@ class ContextTests(unittest.TestCase):
             pl.review_risk_context(base, client=review)
             self.assertEqual(len(base["open_questions"]), int(decision == "ask"))
             self.assertEqual(len(base["risks"]), int(decision == "remove"))
+
+
+class ConflictSearchTests(unittest.TestCase):
+    def test_conflict_without_risk_anchor(self):
+        blocks = pl.split_blocks("1. Подписка продлевается только по заявлению.\n\n"
+                                 "2. Подписка автоматически продлевается без заявления.")
+        calls = []
+        def check(prompt, schema, **kw):
+            self.assertIn("автоматически", prompt)
+            return {"conflicts": [{"left": 0, "right": 1, "same_scope": True, "no_exception": True,
+                                   "incompatible": True, "reason": "Разный порядок продления."}]}, {}
+        r = dict(blocks=blocks, relations=[], calls=calls)
+        pl.find_conflicts(r, client=check)
+        self.assertEqual(len(r["relations"]), 1)
+        self.assertEqual(r["relations"][0]["right_quote"], blocks[1]["text"])
+        pl.find_conflicts(r, client=check)
+        self.assertEqual(len(r["relations"]), 1)
+
+    def test_out_of_bounds_or_exception_is_not_a_conflict(self):
+        blocks = pl.split_blocks("1. Подписка продлевается только по заявлению.\n\n"
+                                 "2. Подписка автоматически продлевается без заявления.")
+        r = dict(blocks=blocks, relations=[], calls=[])
+        def check(*args, **kw):
+            return {"conflicts": [dict(left=0, right=i, no_exception=i != 1, same_scope=True,
+                                       incompatible=True, reason="Различие") for i in [-1, 1, 2]]}, {}
+        pl.find_conflicts(r, client=check)
+        self.assertEqual(r["relations"], [])

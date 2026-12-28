@@ -20,7 +20,7 @@ from risk_methodology import (
     risk_instructions_compact,
     segmentation_instructions,
 )
-from product_review import review_risk_context
+from product_review import find_conflicts, review_risk_context
 from validators import extract_cross_references, run_deterministic_validators
 
 PROMPT_VERSION = "risk-checklist-v1"
@@ -1872,6 +1872,8 @@ def analyze_document(
     result["verification_summary"]["resolved_by_repair"] = any(j.get("repaired") for j in judge_log)
     if product_review:
         result["product_version"] = "v9"
+        if check_relations:
+            find_conflicts(result, client=client, provider=provider, model=model)
         review_risk_context(result, client=client, provider=provider, model=model)
         _refresh_risk_context(result["risks"], result["relations"])
         if "meta" in cls_info:
@@ -2118,6 +2120,7 @@ def edit_block_and_recheck(
     if product_review and "risk_candidates" in res:
         res["risk_candidates"] = combined_risks
         old_calls = len(res["calls"])
+        find_conflicts(res, client=client, provider=provider, model=model)
         review_risk_context(res, client=client, provider=provider, model=model)
         inc_calls.extend(res["calls"][old_calls:])
         combined_risks = res["risks"]

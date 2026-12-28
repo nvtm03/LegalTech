@@ -595,6 +595,7 @@ async function removeAnalysis() {
             </article>
           </div>
 
+          <p v-if="result.topic_review === 'unchecked'" class="notice">Дополнительная проверка противоречий не завершена.</p>
           <h3>Что стоит проверить <button v-if="selected" class="text-button" @click="selected=null">Показать все разделы</button></h3>
           <p v-if="!visibleRisks.length" class="muted">Проверены реквизиты и индексы. <template v-if="!result.rules_only">Также проверены формулировки по критериям выбранного типа и связи в отобранных пунктах.</template></p>
           <p v-if="!result.rules_only && !visibleRisks.length" class="muted">{{ selected ? 'В этом разделе замечаний нет.' : 'В этом документе замечаний не найдено.' }}</p>
