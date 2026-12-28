@@ -935,62 +935,120 @@ def _written_amount(value):
     return total + part
 
 
-def drafting_errors(text):
+_DRAFT_NUM = r"\d+(?:\.\d+)*"
+_DRAFT_REF_LIST = re.compile(
+    rf"(?<![А-ЯЁа-яёA-Za-z])(п\.\s*п\.|пп\.|п\.|пункт[а-яё]*|раздел[а-яё]*|приложени[а-яё]*)"
+    rf"[ \t\u00a0]*(?:№[ \t\u00a0]*)?({_DRAFT_NUM}(?:[ \t\u00a0]*(?:,|и\b|или\b|а также\b)"
+    rf"[ \t\u00a0]*(?:№[ \t\u00a0]*)?{_DRAFT_NUM})*)", re.I
+)
+_RUBLES = r"руб(?:л(?:ей|я|ь))?\.?(?!\w)"
+_MONEY_GAP = r"[ \t\u00a0\u202f]{0,20}"
+_AMOUNT_PATTERN = re.compile(
+    rf"(?<![\d.,])(?<!\d[ \u00a0\u202f])(?P<digits>\d[\d \u00a0\u202f]{{0,39}})(?:[.,]\d{{1,2}})?"
+    rf"{_MONEY_GAP}(?P<rub_before>{_RUBLES})?{_MONEY_GAP}\((?P<words>[а-яё0-9 \u00a0\u202f]{{1,180}})\)"
+    rf"{_MONEY_GAP}(?P<rub_after>{_RUBLES})?", re.I
+)
+_MONTHS = {name: i for i, name in enumerate(
+    "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(), 1)}
+_DATE_WORDS = rf'[«"]?\d{{1,2}}[»"]?\s+(?:{"|".join(_MONTHS)})\s+\d{{4}}'
+_DATE_TOKEN = rf"(\d{{1,2}}\.\d{{1,2}}\.\d{{4}}|{_DATE_WORDS})(?:\s*(?:г\.|года\b))?"
+_DATE_RANGES = (
+    re.compile(rf"\bс\s+{_DATE_TOKEN}\s+(?:до|по)\s+{_DATE_TOKEN}(?!\w)", re.I),
+    re.compile(rf"\bдата\s+начала\s*[:–—-]?\s*{_DATE_TOKEN}\s*[,;/]?\s*(?:и\s+)?"
+               rf"дата\s+окончания\s*[:–—-]?\s*{_DATE_TOKEN}(?!\w)", re.I),
+)
+_POSTAL_FORMS = (
+    re.compile(r"\b(?:адрес|индекс)\s*:\s*\d{7,8}(?!\d),\s*(?:(?:г\.|город)\s*)?[А-ЯЁ][а-яё-]+", re.I),
+    re.compile(r"\b(?:г\.|город)\s*[А-ЯЁ][а-яё-]+,\s*\d{7,8}(?!\d)", re.I),
+)
+_WITHDRAWAL = r"(?:после|со\s+дня|с\s+(?:даты|момента))\s+(?:получения\s+)?отзыва\s+согласия"
+_DATA_ACTION = (r"(?:оператор\s+)?(?:(?:персональн\w+\s+)?данн\w*\s+(?:удаля\w*|уничтожа\w*)|"
+                r"(?:удаля\w*|уничтожа\w*)\s+(?:их|(?:персональн\w+\s+)?данн\w*)|"
+                r"прекраща\w*\s+обработк\w*)")
+_DAYS = r"в\s+течение\s+(\d{1,4})\s+(?:календарных\s+)?дней"
+_DEADLINE_FORMS = (
+    re.compile(rf"\bданные[^.!?\n]{{0,100}}до (?:момента )?отзыва согласия\.\s+"
+               rf"(?:после этого\s+)?оператор (?:удаляет|уничтожает) их {_DAYS}", re.I),
+    re.compile(rf"\b{_WITHDRAWAL}[^.!?\n]{{0,60}}?{_DATA_ACTION}[^.!?\n]{{0,80}}?{_DAYS}", re.I),
+    re.compile(rf"\b{_DATA_ACTION}[^.!?\n]{{0,80}}?{_DAYS}[^.!?\n]{{0,60}}?{_WITHDRAWAL}", re.I),
+)
+
+
+def _draft_date(value):
     from datetime import datetime
+    if "." in value:
+        return datetime.strptime(value, "%d.%m.%Y")
+    day, month, year = value.casefold().split()
+    return datetime(int(year), _MONTHS[month], int(day.strip('«»"')))
+
+
+def drafting_errors(text):
     errors = []
 
+    def add_span(start, end, kind, reason):
+        errors.append(dict(kind=kind, quote=text[start:end], start=start, end=end, reason=reason))
+
     def add(m, kind, reason):
-        errors.append(dict(kind=kind, quote=m[0], start=m.start(), end=m.end(), reason=reason))
+        add_span(m.start(), m.end(), kind, reason)
 
     clauses = set(re.findall(r"(?m)^[ \t]*(\d+(?:\.\d+)*)[.)](?=\s|[А-ЯЁ])", text))
     clauses.update(re.findall(r"(?m)^[ \t]*(\d+(?:\.\d+)+)(?=\s)", text))
     sections = {m[2] for m in _SECTION_HEADING_RE.finditer(text)}
     annexes = {m[2] for m in _ANNEX_HEADING_RE.finditer(text)}
     if len(clauses | sections) >= 2:
-        # Index PDF-split headings once instead of rescanning the entire document per reference.
         split_heading_numbers = set(re.findall(r"(?m)^[А-ЯЁ][а-яё ]{2,40} (\d+)\. [А-ЯЁ][а-яё ]{2,40}$", text))
-        for m in _INTERNAL_REF_RE.finditer(text):
-            prefix, n = m[1].lower(), m[2]
+        for m in _DRAFT_REF_LIST.finditer(text):
+            prefix = m[1].lower()
             after = text[m.end():m.end()+70]
             before = text[max(0, m.start()-60):m.start()]
             if ("\n" in m[0] or re.match(r"[а-яёА-ЯЁA-Za-z]", after)
                     or re.match(r"\.?\s*(?:приказ|условий оказания|федерального закона)", after, re.I)):
                 continue
-            # PDF tables can put the number between two parts of a heading.
-            if n in split_heading_numbers:
-                continue
             if (_EXTERNAL_STATUTE_AFTER_RE.search(after) or _EXTERNAL_STATUTE_BEFORE_RE.search(before)
                     or re.match(r"\s*(?:стать|правил|положения|политики|регламента|кодекса|закона)", after, re.I)):
                 continue
-            if prefix.startswith("приложени"):
-                found = n in annexes
-            elif prefix.startswith("раздел"):
-                found = n in sections | clauses
-            else:
-                found = n in clauses
-            if not found:
-                add(m, "reference", "В переданном тексте не найден адресат ссылки. Проверьте комплектность документа.")
+            for match in re.finditer(_DRAFT_NUM, m[2]):
+                n = match[0]
+                if n in split_heading_numbers:
+                    continue
+                if prefix.startswith("приложени"):
+                    found = n in annexes
+                elif prefix.startswith("раздел"):
+                    found = n in sections | clauses
+                else:
+                    found = n in clauses
+                if not found:
+                    start = m.start() if match.start() == 0 else m.start(2) + match.start()
+                    add_span(start, m.start(2) + match.end(), "reference",
+                             "В переданном тексте не найден адресат ссылки. Проверьте комплектность документа.")
 
-    # Compare the ruble part. Bound the digit/space run, and never restart
-    # inside it: malformed input can otherwise cause quadratic backtracking.
-    # Kopecks are not spelled out in this pattern.
-    for m in re.finditer(r"(?<![\d.,])(?<!\d[ \u00a0\u202f])(\d[\d \u00a0\u202f]{0,39})(?:[.,]\d{1,2})?\s*\(([а-яёА-ЯЁ ]+)\)\s*руб", text, re.I):
-        words = _written_amount(m[2])
-        if words is not None and words != int("".join(m[1].split())):
-            add(m, "amount", "Суммы цифрами и прописью различаются.")
-    date = r"(\d\d?\.\d\d?\.\d{4})(?:\s*(?:г\.|года\b))?"
-    for m in re.finditer(rf"\bс\s+{date}\s+(?:до|по)\s+{date}(?!\w)", text, re.I):
-        try:
-            begin, end = [datetime.strptime(s, "%d.%m.%Y") for s in m.groups()]
-        except ValueError:
+    # Compare the ruble part of figures and words, including currency before
+    # or inside parentheses. Bound all free-form amount fields.
+    for m in _AMOUNT_PATTERN.finditer(text):
+        written = m["words"].strip()
+        money = re.fullmatch(rf"([а-яё \u00a0\u202f]+?)(?:\s+({_RUBLES}))?(?:\s+\d{{1,2}}\s+коп(?:еек|ейки|ейка)?\.?)?",
+                             written, re.I)
+        if not money or not (m["rub_before"] or m["rub_after"] or money[2]):
             continue
-        if begin > end:
-            add(m, "dates", "Дата окончания раньше даты начала.")
-    for m in re.finditer(r"\b(?:адрес|индекс)\s*:\s*\d{7,8},\s*(?:г\.|город)\s*[А-ЯЁ][а-яё-]+", text, re.I):
-        add(m, "postal", "Сверьте индекс. Для адреса в РФ требуется шесть цифр.")
-    for m in re.finditer(r"\bданные[^.!?\n]{0,100}до (?:момента )?отзыва согласия\.\s+"
-                         r"(?:после этого\s+)?оператор (?:удаляет|уничтожает) их в течение "
-                         r"(\d{1,4}) (?:календарных )?дней", text, re.I):
-        if int(m[1]) > 30:
-            add(m, "deadline", "Срок удаления после отзыва больше 30 дней. Проверьте основания хранения.")
+        words = _written_amount(money[1])
+        if words is not None and words != int("".join(m["digits"].split())):
+            add(m, "amount", "Суммы цифрами и прописью различаются.")
+    for pattern in _DATE_RANGES:
+        for m in pattern.finditer(text):
+            try:
+                begin, end = [_draft_date(value) for value in m.groups()]
+            except ValueError:
+                continue
+            if begin > end:
+                add(m, "dates", "Дата окончания раньше даты начала.")
+    for pattern in _POSTAL_FORMS:
+        for m in pattern.finditer(text):
+            # A foreign country mentioned elsewhere in a clause does not
+            # change the locality of the address itself.
+            if not _FOREIGN_ADDRESS_RE.search(m[0]):
+                add(m, "postal", "Сверьте индекс. Для адреса в РФ требуется шесть цифр.")
+    for pattern in _DEADLINE_FORMS:
+        for m in pattern.finditer(text):
+            if int(m[1]) > 30:
+                add(m, "deadline", "Срок удаления после отзыва больше 30 дней. Проверьте основания хранения.")
     return sorted(errors, key=lambda e: e["start"])
