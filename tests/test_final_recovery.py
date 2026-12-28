@@ -68,7 +68,7 @@ class ReviewRecoveryTests(unittest.TestCase):
                 if edit:
                     block = state["result"]["blocks"][-1]
                     response = client.post(url + "/edit-block", json=dict(block_id=block["id"],
-                                                                          new_text=block["text"].replace("10", "15")))
+                                                                          new_text=block["text"].replace("10", "15"), expected_version=state["edit_version"]))
                     self.assertEqual(response.status_code, 200)
                 else:
                     response = client.post(url + "/retry")

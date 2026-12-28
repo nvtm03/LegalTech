@@ -22,6 +22,14 @@ def _val(node, path, default=None):
 
 
 def _format(number, fmt):
+    if fmt in ("lowerRoman", "upperRoman") and 0 < number <= 3999:
+        roman = ""
+        for value, label in ((1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"),
+                             (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"),
+                             (5, "V"), (4, "IV"), (1, "I")):
+            count, number = divmod(number, value)
+            roman += label * count
+        return roman.lower() if fmt == "lowerRoman" else roman
     if fmt in ("russianLower", "russianUpper", "lowerLetter", "upperLetter") and number > 0:
         alphabet = "абвгдежзийклмнопрстуфхцчшщъыьэюя" if fmt.startswith("russian") else "abcdefghijklmnopqrstuvwxyz"
         char = alphabet[(number - 1) % len(alphabet)] * ((number - 1) // len(alphabet) + 1)
@@ -90,6 +98,8 @@ def extract(raw, warnings):
         for kind in ("footnote", "endnote"):
             for note in _part(archive, kind + "s").findall(kind):
                 notes[kind + "Reference", note.get("id")] = " ".join(t.text or "" for t in note.iter("t"))
+        if any(re.fullmatch(r"word/(?:header|footer)\d*\.xml", path) for path in archive.namelist()):
+            warnings.append("Колонтитулы Word не входят в проверяемый текст. Сверьте их отдельно.")
         if "word/comments.xml" in archive.namelist() or doc.find(".//commentReference") is not None:
             warnings.append("В Word есть примечания. Они не входят в проверяемый текст.")
     if any(n.tag in ("ins", "del", "moveFrom", "moveTo", "pPrChange", "rPrChange") for n in doc.iter()):
@@ -97,13 +107,60 @@ def extract(raw, warnings):
     if any(n.tag in ("blip", "imagedata") for n in doc.iter()):
         warnings.append("Текст на изображениях и сканах не распознан. Проверьте полноту импорта.")
 
-    def render(node):
+    def vanish(properties):
+        node = properties.find("vanish") if properties is not None else None
+        return None if node is None else node.get("val", "1").casefold() not in ("0", "false", "off")
+
+    def style_hidden(style):
+        seen = set()
+        while style in lists.styles and style not in seen:
+            seen.add(style)
+            item = lists.styles[style]
+            hidden = vanish(item.find("rPr"))
+            if hidden is not None:
+                return hidden
+            style = _val(item, "basedOn")
+        return None
+
+    def warn_once(message):
+        if message not in warnings:
+            warnings.append(message)
+
+    def render(node, inherited_hidden=False):
         tag = node.tag
         if tag in ("del", "moveFrom", "pPr", "rPr"):
             return ""
         if tag == "AlternateContent":
             choice = node.find("Choice")
-            return render(choice if choice is not None and choice.find(".//t") is not None else node[-1]) if len(node) else ""
+            return render(choice if choice is not None and choice.find(".//t") is not None else node[-1],
+                          inherited_hidden) if len(node) else ""
+        if tag == "p":
+            hidden_style = style_hidden(_val(node, "pPr/pStyle"))
+            if hidden_style is not None:
+                inherited_hidden = hidden_style
+        if tag == "r":
+            direct = vanish(node.find("rPr"))
+            styled = style_hidden(_val(node, "rPr/rStyle"))
+            hidden = direct if direct is not None else styled if styled is not None else inherited_hidden
+            if hidden:
+                warn_once("Скрытый текст Word исключён из анализа. Сверьте документ, если он необходим.")
+                return ""
+        if tag == "noBreakHyphen":
+            return "\u2011"
+        if tag == "softHyphen":
+            return "\u00ad"
+        if tag == "sym":
+            try:
+                code = int(node.get("char", ""), 16)
+                # The Symbol font uses a legacy private-use character for %.
+                if node.get("font", "").casefold() == "symbol" and code == 0xF025:
+                    return "%"
+                if 32 <= code <= 0x10FFFF and not (0xD800 <= code <= 0xF8FF):
+                    return chr(code)
+            except ValueError:
+                pass
+            warn_once("Некоторые символы специального шрифта Word не распознаны. Сверьте их с исходником.")
+            return "\ufffd"
         if tag == "t":
             return node.text or ""
         if tag in ("tab", "br", "cr"):
@@ -112,9 +169,9 @@ def extract(raw, warnings):
             note = notes.get((tag, node.get("id")))
             return f" [{note}]" if note else ""
         if tag == "tr":
-            return " | ".join(" ".join(render(c).split()) for c in node.findall("tc")) + "\n\n"
+            return " | ".join(" ".join(render(c, inherited_hidden).split()) for c in node.findall("tc")) + "\n\n"
         prefix = lists.label(node) if tag == "p" else ""
-        value = "".join(render(child) for child in node)
+        value = "".join(render(child, inherited_hidden) for child in node)
         if tag == "p":
             value = re.sub(r"[ \t]+", " ", value).strip()
             return prefix + value + "\n\n" if value else ""

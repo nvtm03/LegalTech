@@ -2239,8 +2239,10 @@ def suggest_block(result, block_id, instruction=None, *, client, provider=None, 
                            re.search(r"\n\s*\d+(?:\.\d+)+[.)]?\s", target["text"]) or
                            has_inline_clauses(target["text"])):
         risks = [r for r in result.get("risks", []) if r["block_id"] == block_id]
+        conflicts = [edge for edge in result.get("relations", [])
+                     if edge.get("kind") == "contradiction" and block_id in (edge.get("left_id"), edge.get("right_id"))]
         return patch_lines(target, risks, instruction, REWRITE_BLOCK_SCHEMA,
-                           client=client, provider=provider, model=model)
+                           client=client, provider=provider, model=model, relations=conflicts)
     blk_risks = [
         {
             "criterion_id": r.get("criterion_id"),

@@ -35,10 +35,10 @@ _CATEGORY_LABELS = {
 
 _SEVERITY_STYLES: dict[str, tuple[str, str, str]] = {
     # severity -> (Russian label, background hex, text hex)
-    "critical": ("Критический (critical)", "FADBD8", "922B21"),
-    "high": ("Высокий (high)", "FDEBD0", "9C4A1A"),
-    "medium": ("Средний (medium)", "FCF3CF", "7D6608"),
-    "low": ("Низкий (low)", "D5F5E3", "1E6B3A"),
+    "critical": ("Критический", "FADBD8", "922B21"),
+    "high": ("Высокий", "FDEBD0", "9C4A1A"),
+    "medium": ("Средний", "FCF3CF", "7D6608"),
+    "low": ("Низкий", "D5F5E3", "1E6B3A"),
 }
 
 _RELATION_STYLES: dict[str, tuple[str, str, str]] = {
@@ -183,10 +183,10 @@ def _paragraph(
 def _source_label(item: dict[str, Any]) -> str:
     """Classify risk or relation origin as deterministic Tools vs LLM."""
     if item.get("deterministic") is True or item.get("from_tools") is True or item.get("is_deterministic") is True:
-        return "Код (Tools)"
+        return "Проверка кодом"
     item_id = _sanitize_text(item.get("id", "")).strip().lower()
     if item_id.startswith("tool-"):
-        return "Код (Tools)"
+        return "Проверка кодом"
     for key in ("source", "origin", "detector", "detected_by", "validation_source"):
         raw = item.get(key)
         if not raw:
@@ -199,8 +199,8 @@ def _source_label(item: dict[str, Any]) -> str:
             or val.startswith("code")
             or "tools" in val and "llm" not in val
         ):
-            return "Код (Tools)"
-    return "Модель (LLM)"
+            return "Проверка кодом"
+    return "ИИ-анализ"
 
 
 def _doc_type_label(result: dict[str, Any]) -> str:
@@ -472,6 +472,11 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
     open_questions = [q for q in (result.get("open_questions") or []) if isinstance(q, dict)]
     edit_history = [e for e in (result.get("edit_history") or []) if isinstance(e, dict)]
 
+    block_labels = {_sanitize_text(b.get("id")): f"Блок {i}" for i, b in enumerate(blocks, 1)}
+
+    def block_label(block_id):
+        return block_labels.get(_sanitize_text(block_id), "Блок (не указан)")
+
     contradictions_count = sum(1 for r in relations if r.get("kind") == "contradiction")
     exported_at = datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M UTC")
     prompt_version = _sanitize_text(result.get("prompt_version") or "—")
@@ -530,7 +535,7 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
             cells = [
                 _cell(sev_label, risk_widths[0], bold=True, color=sev_fg, bg=sev_bg, size_half_pt=16),
                 _cell(_category_label(risk.get("category")), risk_widths[1], bg=row_bg, size_half_pt=16),
-                _cell(src_label, risk_widths[2], bold=src_label == "Код (Tools)", color=_ACCENT_COLOR if src_label == "Код (Tools)" else _TEXT_COLOR, bg=row_bg, size_half_pt=16),
+                _cell(src_label, risk_widths[2], bold=src_label == "Проверка кодом", color=_ACCENT_COLOR if src_label == "Проверка кодом" else _TEXT_COLOR, bg=row_bg, size_half_pt=16),
                 _cell(norm_text, risk_widths[3], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("quote") or "—"), risk_widths[4], italic=True, bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("reason") or "—") + (
@@ -555,11 +560,12 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
             row_bg = _ZEBRA_BG if idx % 2 == 1 else None
             left_id = _sanitize_text(edge.get("left_id") or "—")
             right_id = _sanitize_text(edge.get("right_id") or "—")
-            pair_label = left_id if left_id == right_id else f"{left_id} ↔ {right_id}"
+            pair_label = (block_label(left_id) if left_id == right_id else
+                          f"{block_label(left_id)} ↔ {block_label(right_id)}")
             src_label = _source_label(edge)
             cells = [
                 _cell(kind_label, rel_widths[0], bold=True, color=kind_fg, bg=kind_bg, size_half_pt=16),
-                _cell(src_label, rel_widths[1], bold=src_label == "Код (Tools)", color=_ACCENT_COLOR if src_label == "Код (Tools)" else _TEXT_COLOR, bg=row_bg, size_half_pt=16),
+                _cell(src_label, rel_widths[1], bold=src_label == "Проверка кодом", color=_ACCENT_COLOR if src_label == "Проверка кодом" else _TEXT_COLOR, bg=row_bg, size_half_pt=16),
                 _cell(pair_label, rel_widths[2], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(edge.get("left_quote") or "—"), rel_widths[3], italic=True, bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(edge.get("right_quote") or "—"), rel_widths[4], italic=True, bg=row_bg, size_half_pt=16),
@@ -603,7 +609,7 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
             row_bg = _ZEBRA_BG if idx % 2 == 1 else None
             q_text = _sanitize_text(q.get("question_for_lawyer") or q.get("question") or "—")
             cells = [
-                _cell(_sanitize_text(q.get("block_id") or "—"), q_widths[0], bold=True, bg=row_bg, size_half_pt=16),
+                _cell(block_label(q.get("block_id")), q_widths[0], bold=True, bg=row_bg, size_half_pt=16),
                 _cell(_category_label(q.get("category")), q_widths[1], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(q.get("missing_fact") or "—"), q_widths[2], bg=row_bg, size_half_pt=16),
                 _cell(q_text, q_widths[3], bg=row_bg, size_half_pt=16),
@@ -624,7 +630,7 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
             cb = entry.get("contradictions_before", "—")
             ca = entry.get("contradictions_after", "—")
             header_line = (
-                f"Правка #{idx} · Блок: {block_id}   |   "
+                f"Правка #{idx} · {block_label(block_id)}   |   "
                 f"Риски: {rb} → {ra}   |   "
                 f"Противоречия: {cb} → {ca}"
             )
@@ -653,13 +659,10 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
         for block in blocks:
             bid = _sanitize_text(block.get("id") or "—")
             btitle = _sanitize_text(block.get("title") or "")
-            btype = _sanitize_text(block.get("block_type") or "")
-            heading_parts = [bid]
-            if btitle:
+            heading_parts = [block_label(bid)]
+            if btitle and btitle != bid and not re.fullmatch(r"b\d+", btitle, re.I):
                 heading_parts.append(btitle)
             heading_text = " — ".join(heading_parts)
-            if btype:
-                heading_text += f" [{btype}]"
             parts.append(_paragraph(heading_text, style="Heading3"))
 
             summary = _sanitize_text(block.get("summary") or "").strip()

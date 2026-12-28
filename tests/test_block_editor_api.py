@@ -108,13 +108,13 @@ class BlockEditorApiTests(unittest.TestCase):
         with _partial_analysis("resume") as (client, app, url):
             before = client.get(url).json()
             with patch("app.generate_json", side_effect=_model_reply) as model:
-                response = client.post(url + "/suggest-block", json={"block_id": "b002"})
+                response = client.post(url + "/suggest-block", json={"block_id": "b002", "expected_version": before["edit_version"]})
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json()["new_text"], _REVISED)
                 model.assert_called_once()
             self.assertEqual(client.get(url).json(), before)
             with patch("app.generate_json", return_value=({}, {})):
-                response = client.post(url + "/suggest-block", json={"block_id": "b002"})
+                response = client.post(url + "/suggest-block", json={"block_id": "b002", "expected_version": before["edit_version"]})
                 self.assertEqual(response.status_code, 502)
             self.assertEqual(client.get(url).json(), before)
 
@@ -129,7 +129,7 @@ class BlockEditorApiTests(unittest.TestCase):
                         raise TimeoutError("Edit was not released")
                     return _model_reply(*args, **kwargs)
 
-                data = {"block_id": "b002"}
+                data = {"block_id": "b002", "expected_version": client.get(url).json()["edit_version"]}
                 if kind == "edit":
                     data["new_text"] = _REVISED
                 with patch("app.generate_json", side_effect=delayed_reply), ThreadPoolExecutor(1) as pool:
@@ -153,7 +153,7 @@ class BlockEditorApiTests(unittest.TestCase):
     def test_partial_edit_returns_action_and_restart_preserves_history(self):
         for kind, action in (("edit", "retry"), ("rewrite", "resume")):
             with self.subTest(kind=kind), _partial_analysis(action) as (client, app, url):
-                data = {"block_id": "b002"}
+                data = {"block_id": "b002", "expected_version": client.get(url).json()["edit_version"]}
                 if kind == "edit":
                     data["new_text"] = _REVISED
                 with patch("app.generate_json", side_effect=_model_reply):
@@ -233,7 +233,8 @@ class BlockEditorApiTests(unittest.TestCase):
                     self.assertEqual(other_client.get(f"/api/analyses/{job_id}/export.docx?mode=clean").status_code, 404)
 
                     # Rewrite block clears the 45-day deterministic risk
-                    rw = client.post(f"/api/analyses/{job_id}/rewrite-block", json={"block_id": "b002"})
+                    rw = client.post(f"/api/analyses/{job_id}/rewrite-block", json={"block_id": "b002",
+                                     "expected_version": client.get(f"/api/analyses/{job_id}").json()["edit_version"]})
                     self.assertEqual(rw.status_code, 200)
                     rw_data = rw.json()
                     self.assertEqual(rw_data["edit"]["risks_before"], 1)
@@ -243,7 +244,8 @@ class BlockEditorApiTests(unittest.TestCase):
                     # Direct edit re-introduces 60-day risk via deterministic tool
                     ed = client.post(
                         f"/api/analyses/{job_id}/edit-block",
-                        json={"block_id": "b002", "new_text": "2. Отзыв.\nОператор рассматривает отзыв согласия в течение 60 календарных дней."},
+                        json={"block_id": "b002", "new_text": "2. Отзыв.\nОператор рассматривает отзыв согласия в течение 60 календарных дней.",
+                              "expected_version": rw_data["edit_version"]},
                     )
                     self.assertEqual(ed.status_code, 200)
                     self.assertEqual(ed.json()["edit"]["risks_after"], 1)
@@ -262,7 +264,7 @@ class BlockEditorApiTests(unittest.TestCase):
                 self.assertEqual(ann_resp.status_code, 200)
                 ann_text = _extract_docx_bytes(ann_resp.content)
                 self.assertIn("Отчёт анализа договора", ann_text)
-                self.assertIn("Код (Tools)", ann_text)
+                self.assertIn("Проверка кодом", ann_text)
                 self.assertIn("Было → Стало", ann_text)
 
     def test_edit_block_invalid_model_output_preserves_risks_and_returns_502(self):
@@ -332,7 +334,8 @@ class BlockEditorApiTests(unittest.TestCase):
                     )
 
                 with patch.dict("os.environ", {"GEMINI_API_KEY": "fake-key"}, clear=False), patch("app.generate_json", side_effect=bad_gen):
-                    resp = client.post(f"/api/analyses/{job_id}/edit-block", json={"block_id": "b002", "new_text": unchanged_block})
+                    resp = client.post(f"/api/analyses/{job_id}/edit-block", json={"block_id": "b002", "new_text": unchanged_block,
+                                       "expected_version": client.get(f"/api/analyses/{job_id}").json()["edit_version"]})
                 self.assertEqual(resp.status_code, 502)
 
                 after = app.state.db.execute("SELECT status, result FROM jobs WHERE id=?", (job_id,)).fetchone()
@@ -365,7 +368,8 @@ class BlockEditorApiTests(unittest.TestCase):
                 with patch.dict("os.environ", {"ROUTER_API_KEY": "r-key", "GEMINI_API_KEY": "g-key"}, clear=False), patch("app.generate_json", side_effect=capture_gen):
                     resp = client.post(
                         f"/api/analyses/{job_id}/edit-block",
-                        json={"block_id": "b002", "new_text": "2. Отзыв.\nОператор рассматривает отзыв согласия в течение 30 календарных дней."},
+                        json={"block_id": "b002", "new_text": "2. Отзыв.\nОператор рассматривает отзыв согласия в течение 30 календарных дней.",
+                              "expected_version": client.get(f"/api/analyses/{job_id}").json()["edit_version"]},
                     )
                 self.assertEqual(resp.status_code, 200)
                 self.assertTrue(seen_kwargs)
@@ -408,7 +412,8 @@ class BlockEditorApiTests(unittest.TestCase):
                 with patch.dict("os.environ", {"GEMINI_API_KEY": "fake-key"}, clear=False), patch("app.generate_json", side_effect=fake_gen):
                     resp = client.post(
                         f"/api/analyses/{job_id}/edit-block",
-                        json={"block_id": "b002", "new_text": "2. Отзыв.\nОператор рассматривает отзыв согласия в течение 30 календарных дней."},
+                        json={"block_id": "b002", "new_text": "2. Отзыв.\nОператор рассматривает отзыв согласия в течение 30 календарных дней.",
+                              "expected_version": client.get(f"/api/analyses/{job_id}").json()["edit_version"]},
                     )
                 self.assertEqual(resp.status_code, 200)
                 self.assertEqual(resp.json()["status"], "partial")
@@ -439,7 +444,8 @@ class BlockEditorApiTests(unittest.TestCase):
                 def run_edit():
                     edit_out["resp"] = client.post(
                         f"/api/analyses/{job_id}/edit-block",
-                        json={"block_id": "b002", "new_text": "2. Отзыв.\nОператор рассматривает отзыв согласия в течение 30 календарных дней."},
+                        json={"block_id": "b002", "new_text": "2. Отзыв.\nОператор рассматривает отзыв согласия в течение 30 календарных дней.",
+                              "expected_version": client.get(f"/api/analyses/{job_id}").json()["edit_version"]},
                     )
 
                 with patch.dict("os.environ", {"GEMINI_API_KEY": "fake-key"}, clear=False), patch("app.generate_json", side_effect=blocking_gen):

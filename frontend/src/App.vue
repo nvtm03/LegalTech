@@ -23,6 +23,7 @@ const health = ref(null), error = ref(''), job = ref(null), busy = ref(false), s
 const selectedEdgeId = ref(null)
 const loadingFile = ref(false)
 const editingBlockId = ref(null)
+const editingVersion = ref(null)
 const editingText = ref('')
 const editingSuggestion = ref('')
 const proposing = ref(false)
@@ -51,7 +52,9 @@ const provider = computed(() => {
 })
 const relationColor = { contradiction: '#b93822', exception: '#1f6e5c', dependency: '#9a6c16' }
 const relationLabel = { exception: 'Оговорка или исключение', contradiction: 'Возможное противоречие', dependency: 'Связанные условия' }
-const blockTitles = computed(() => Object.fromEntries((result.value?.blocks || []).map((block, index) => [block.id, block.title || `Раздел ${index + 1}`])))
+const blockTitles = computed(() => Object.fromEntries((result.value?.blocks || []).map((block, index) => [
+  block.id, block.title && block.title !== block.id && !/^b\d+$/i.test(block.title) ? block.title : `Раздел ${index + 1}`,
+])))
 const selectedEdge = computed(() => (result.value?.relations || []).find(e => e.id === selectedEdgeId.value) || null)
 const contradictionsCount = computed(() => (result.value?.relations || []).filter(e => e.kind === 'contradiction').length)
 const toolFindingsCount = computed(() => (result.value?.risks || []).filter(r => r.source === 'deterministic_tool').length)
@@ -142,7 +145,7 @@ const disputedRelations = computed(() => (result.value?.topic_scope_reviews || [
   (!selected.value || e.left_id === selected.value || e.right_id === selected.value)))
 
 function sourceBadgeLabel(item) {
-  return item?.source === 'deterministic_tool' ? 'Код (Tools)' : 'Модель (LLM)'
+  return item?.source === 'deterministic_tool' ? 'Проверка кодом' : 'ИИ-анализ'
 }
 
 function blockSegments(b) {
@@ -220,6 +223,7 @@ function loadSample(sample) {
   if (!canDiscard()) return
   if (actionsDisabled.value) return
   text.value = sample.text
+  importWarnings.value = []
   selectedDocType.value = sample.doc_type
   inputOrigin.value = 'text'
   error.value = ''
@@ -234,10 +238,11 @@ function startEditBlock(blockId, suggestion = '') {
   showEditor(b, suggestion)
 }
 
-function showEditor(b, suggestion, value = b.text) {
+function showEditor(b, suggestion, value = b.text, version = job.value?.edit_version) {
   const blockId = b.id
   selected.value = null
   editingBlockId.value = blockId
+  editingVersion.value = version
   editingText.value = value
   editingSuggestion.value = suggestion || ''
   openBlockIds.value = { ...openBlockIds.value, [blockId]: true }
@@ -272,7 +277,7 @@ async function saveEditedBlock() {
     const updated = await request(`/api/analyses/${job.value.id}/edit-block`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ block_id: editingBlockId.value, new_text: editingText.value }),
+      body: JSON.stringify({ block_id: editingBlockId.value, new_text: editingText.value, expected_version: editingVersion.value }),
     })
     job.value = updated
     if (updated.input) {
@@ -297,9 +302,9 @@ async function rewriteBlock(blockId) {
     const draft = await request(`/api/analyses/${job.value.id}/suggest-block`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ block_id: blockId }),
+      body: JSON.stringify({ block_id: blockId, expected_version: job.value.edit_version }),
     })
-    showEditor(block, draft.changes_summary, draft.new_text)
+    showEditor(block, draft.changes_summary, draft.new_text, draft.edit_version)
   } catch (e) {
     error.value = e.message || 'Не удалось подготовить предложение.'
   } finally {
@@ -357,6 +362,7 @@ async function poll(id, restore = false) {
     if (disposed) return
     job.value = next
     if (restore && next.input) {
+      importWarnings.value = []
       text.value = next.input.text
       inputOrigin.value = next.input.input_origin || 'text'
       if (next.input.doc_type) selectedDocType.value = next.input.doc_type
@@ -488,7 +494,7 @@ async function removeAnalysis() {
     </header>
     <section class="intro">
       <h1>Модульный конструктор договоров</h1>
-      <p>Разберите договор на смысловые блоки, проверьте формулировки кодом (Tools) и ИИ, отредактируйте проблемные пункты с перепроверкой связей и выгрузите готовый .docx.</p>
+      <p>Разберите договор на смысловые блоки, проверьте формулировки кодом и ИИ, отредактируйте проблемные пункты с перепроверкой связей и выгрузите готовый .docx.</p>
     </section>
     <div class="workspace">
       <section class="input-panel">
@@ -552,7 +558,7 @@ async function removeAnalysis() {
             <div><strong>{{ result.blocks.length }}</strong><span>Смысловые блоки</span></div>
             <div><strong>{{ result.risks.length }}</strong><span>Возможные риски</span></div>
             <div><strong>{{ contradictionsCount }}</strong><span>Противоречия</span></div>
-            <div><strong>{{ toolFindingsCount }}</strong><span>Код (Tools)</span></div>
+            <div><strong>{{ toolFindingsCount }}</strong><span>Проверка кодом</span></div>
             <div><strong>{{ result.open_questions?.length || 0 }}</strong><span>Вопросы</span></div>
           </div>
           <div v-if="!result.rules_only" class="export-bar">
@@ -591,7 +597,7 @@ async function removeAnalysis() {
             <h3>Журнал правок ({{ editHistory.length }})</h3>
             <article v-for="(item, idx) in editHistory" :key="'eh'+idx" class="diff-card">
               <div class="risk-heading">
-                <span>Блок {{ blockTitles[item.block_id] || item.block_id }}</span>
+                <span>Блок {{ blockTitles[item.block_id] || 'не указан' }}</span>
                 <span class="badge delta">Рисков: {{ item.risks_before }} → {{ item.risks_after }} · Противоречий: {{ item.contradictions_before }} → {{ item.contradictions_after }}</span>
               </div>
               <p v-if="idx === 0" role="status">Проверен изменённый блок и связанные с ним пункты. Полный анализ можно запустить кнопкой «Проанализировать документ».</p>

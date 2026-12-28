@@ -209,12 +209,14 @@ class AnalysisRequest(BaseModel):
 class EditBlockRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     block_id: str = Field(min_length=1, max_length=64)
+    expected_version: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     new_text: str = Field(min_length=1, max_length=MAX_DOCUMENT_CHARS)
 
 
 class RewriteBlockRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     block_id: str = Field(min_length=1, max_length=64)
+    expected_version: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     instruction: str | None = Field(default=None, max_length=2000)
 
 
@@ -589,6 +591,9 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             rows = app.state.db.execute('SELECT id,status,created_at FROM jobs WHERE owner=? ORDER BY created_at DESC LIMIT 100', (request.state.owner,)).fetchall()
         return {'analyses':[dict(row) for row in rows], 'retention_days':7}
 
+    def edit_version(input_json, result_json):
+        return hashlib.sha256(json.dumps([input_json, result_json], ensure_ascii=False).encode()).hexdigest()
+
     @app.get("/api/analyses/{job_id}")
     def get_analysis(job_id: str, request: Request):
         with lock:
@@ -596,6 +601,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         if not row:
             raise HTTPException(404, "Анализ не найден. Запустите новый.")
         return {"id": row["id"], "status": row["status"], "created_at": row["created_at"],
+                "edit_version": edit_version(row["input"], row["result"]),
                 "progress": json.loads(row["progress"]), "input":json.loads(row['input']) if row['input'] else None,
                 "result": json.loads(row["result"]) if row["result"] else None, "error": row["error"], "retry_action":row["retry_action"] or "resume"}
 
@@ -649,7 +655,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             raise HTTPException(409, "Блок этого анализа уже редактируется. Дождитесь завершения текущего запроса.")
 
     @contextmanager
-    def _editing_job(job_id, owner):
+    def _editing_job(job_id, owner, expected_version=None):
         # Reserve the job before releasing the DB lock. Model calls can then run
         # without blocking unrelated jobs or holding a SQLite transaction open.
         with lock:
@@ -659,6 +665,10 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             _ensure_not_editing(job_id)
             if row["status"] not in ("done", "partial") or not row["result"]:
                 raise HTTPException(409, "Дождитесь завершения анализа перед редактированием блоков.")
+            if expected_version is None:
+                raise HTTPException(428, "Укажите версию документа из актуального анализа перед правкой.")
+            if expected_version != edit_version(row["input"], row["result"]):
+                raise HTTPException(409, "Документ изменился. Откройте актуальную версию перед правкой.")
             if json.loads(row["result"]).get("rules_only"):
                 raise HTTPException(409, "Для правок нужен полный анализ поддерживаемого документа.")
             editing_jobs.add(job_id)
@@ -674,11 +684,13 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         updated_res.pop("_retry_call_keys", None)
         retry_action = ((updated_res.get("relation_review") or {}).get("retry_action") or row["retry_action"] or "resume"
                         if status == "partial" else None)
+        input_json = json.dumps(saved_input, ensure_ascii=False)
+        result_json = json.dumps(updated_res, ensure_ascii=False)
         with lock, app.state.db as db:
             cur = db.execute(
                 "UPDATE jobs SET input=?, result=?, status=?, retry_action=?, failed_call_key=?, error=NULL "
                 "WHERE id=? AND owner=? AND status=? AND input=?",
-                (json.dumps(saved_input, ensure_ascii=False), json.dumps(updated_res, ensure_ascii=False),
+                (input_json, result_json,
                  status, retry_action, row["failed_call_key"] if status == "partial" else None,
                  row["id"], row["owner"], row["status"], row["input"]),
             )
@@ -687,6 +699,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                     raise HTTPException(404, "Анализ был удалён во время редактирования.")
                 raise HTTPException(409, "Документ изменился. Откройте актуальную версию.")
         return {"id": row["id"], "status": status, "input": saved_input, "result": updated_res,
+                "edit_version": edit_version(input_json, result_json),
                 "retry_action": retry_action or "resume", "edit": edit_entry}
 
     def _resolve_job_client_args(saved_input):
@@ -722,7 +735,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
 
     @app.post("/api/analyses/{job_id}/edit-block")
     def edit_block(job_id: str, payload: EditBlockRequest, request: Request):
-        with _editing_job(job_id, request.state.owner) as row:
+        with _editing_job(job_id, request.state.owner, payload.expected_version) as row:
             saved_input = json.loads(row["input"]) if row["input"] else {}
             saved_result = json.loads(row["result"])
             provider, model, client = _resolve_job_client_args(saved_input)
@@ -746,7 +759,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
 
     @app.post("/api/analyses/{job_id}/suggest-block")
     def suggest_edit(job_id: str, payload: RewriteBlockRequest, request: Request):
-        with _editing_job(job_id, request.state.owner) as row:
+        with _editing_job(job_id, request.state.owner, payload.expected_version) as row:
             provider, model, client = _resolve_job_client_args(json.loads(row["input"]))
             try:
                 draft, _ = suggest_block(
@@ -757,11 +770,12 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 raise HTTPException(400, str(exc)) from exc
             except ModelError as exc:
                 raise HTTPException(502, str(exc)) from exc
-            return {"new_text": draft["new_text"], "changes_summary": draft.get("changes_summary", "")}
+            return {"new_text": draft["new_text"], "changes_summary": draft.get("changes_summary", ""),
+                    "edit_version": edit_version(row["input"], row["result"])}
 
     @app.post("/api/analyses/{job_id}/rewrite-block")
     def rewrite_block(job_id: str, payload: RewriteBlockRequest, request: Request):
-        with _editing_job(job_id, request.state.owner) as row:
+        with _editing_job(job_id, request.state.owner, payload.expected_version) as row:
             saved_input = json.loads(row["input"]) if row["input"] else {}
             saved_result = json.loads(row["result"])
             provider, model, client = _resolve_job_client_args(saved_input)

@@ -194,14 +194,14 @@ class DocxExporterTests(unittest.TestCase):
         self.assertIn("Полный текст по смысловым блокам", text)
 
         # Russian source badges
-        self.assertIn("Код (Tools)", text)
-        self.assertIn("Модель (LLM)", text)
+        self.assertIn("Проверка кодом", text)
+        self.assertIn("ИИ-анализ", text)
 
         # Risks content & severity colors
-        self.assertIn("Критический (critical)", text)
-        self.assertIn("Высокий (high)", text)
-        self.assertIn("Средний (medium)", text)
-        self.assertIn("Низкий (low)", text)
+        self.assertIn("Критический", text)
+        self.assertIn("Высокий", text)
+        self.assertIn("Средний", text)
+        self.assertIn("Низкий", text)
         self.assertIn("152-ФЗ, ст. 21 (ч. 5)", text)
         self.assertIn("Сократить срок прекращения обработки до 30 дней.", text)
         self.assertIn('w:fill="FADBD8"', doc_xml_str)
@@ -216,7 +216,7 @@ class DocxExporterTests(unittest.TestCase):
         # Relations, open_questions, edit_history
         self.assertIn("Противоречие", text)
         self.assertIn("Зависимость", text)
-        self.assertIn("block-1 ↔ block-2", text)
+        self.assertIn("Блок 1 ↔ Блок 2", text)
         self.assertIn("Подтвердите фактический адрес регистрации оператора.", text)
         self.assertIn("Риски: 2 → 1", text)
         self.assertIn("Противоречия: 1 → 0", text)
