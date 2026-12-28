@@ -11,6 +11,7 @@ import time
 import urllib.error
 import urllib.request
 from urllib.parse import quote
+from uuid import uuid4
 
 from llm_layer import authenticated_urlopen, load_env
 
@@ -31,6 +32,7 @@ class ModelError(RuntimeError):
         self.early_exit_nonsense = early_exit_nonsense
         self.error_code = error_code
         self.retry_after_seconds = retry_after_seconds
+        self.reported_terminal_consumption = []
 
 
 def _retry_after_seconds(value):
@@ -101,6 +103,77 @@ def _failed_model_attempt(provider, model, exc):
     if isinstance(model, str) and re.fullmatch(r"(?:gemini|gemma)-[A-Za-z0-9._-]{1,60}", model):
         attempt["model"] = model
     return attempt
+
+
+# Only numeric, provider-defined usage fields belong in a failed-terminal
+# consumption record. Never copy provider response text or arbitrary metadata.
+_USAGE_FIELDS = {
+    "router": ("input", "output", "thoughts", "total", "cached"),
+    "google": ("promptTokenCount", "candidatesTokenCount", "thoughtsTokenCount",
+               "totalTokenCount", "cachedContentTokenCount", "toolUsePromptTokenCount"),
+}
+_TERMINAL_OUTCOMES = {"invalid_model_json", "model_output_incomplete", "provider_invalid_response", "router_job_failed"}
+
+
+def _safe_reported_usage(provider, usage):
+    if not isinstance(usage, dict):
+        return {}
+    result = {}
+    for key in _USAGE_FIELDS.get(provider, ()):
+        value = usage.get(key)
+        if (type(value) in (int, float) and 0 <= value <= 2**53-1 and math.isfinite(value)
+                and int(value) == value):
+            result[key] = int(value)
+    return result
+
+
+def _safe_reported_model(value):
+    return value if isinstance(value, str) and re.fullmatch(r"(?:(?:google|router)/)?(?:gemini|gemma)-[A-Za-z0-9._-]{1,60}", value) else "unknown"
+
+
+def merge_reported_terminal_consumption(*groups):
+    """Deduplicate sanitized consumption by attempt, not by prompt or billed cost."""
+    result = {}
+    for records in groups:
+        if not isinstance(records, (list, tuple)):
+            continue
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            provider, identity, outcome = record.get("provider"), record.get("attempt_id"), record.get("outcome")
+            if (not isinstance(provider, str) or provider not in _USAGE_FIELDS or not isinstance(identity, str)
+                    or not re.fullmatch(r"(?:router|google):[A-Za-z0-9._-]{1,140}", identity)
+                    or not identity.startswith(provider + ":") or not isinstance(outcome, str)
+                    or outcome not in _TERMINAL_OUTCOMES):
+                continue
+            usage = _safe_reported_usage(provider, record.get("usage"))
+            if not usage:
+                continue
+            safe = dict(attempt_id=identity, provider=provider, model=_safe_reported_model(record.get("model")),
+                        served_by=_safe_reported_model(record.get("served_by")), usage=usage, outcome=outcome,
+                        counts_as_success=False)
+            job_id = record.get("job_id")
+            if provider == "router" and isinstance(job_id, str) and re.fullmatch(r"job_[A-Za-z0-9._-]{1,128}", job_id):
+                safe["job_id"] = job_id
+            result.setdefault(identity, safe)
+    return list(result.values())
+
+
+def _terminal_consumption(exc, *, provider, model, served_by, usage, remote_id=None):
+    """Attach known usage to an unusable terminal response, without promoting it."""
+    if exc.error_code not in _TERMINAL_OUTCOMES or not _safe_reported_usage(provider, usage):
+        return exc
+    if isinstance(remote_id, str) and remote_id:
+        safe_id = (remote_id if provider == "router" and re.fullmatch(r"job_[A-Za-z0-9._-]{1,128}", remote_id)
+                   else hashlib.sha256(remote_id.encode(errors="surrogatepass")).hexdigest())
+    else:
+        # A synchronous response without an ID is a distinct local attempt.
+        # It is never a cached failed Router job.
+        safe_id = uuid4().hex
+    item = dict(attempt_id=provider+":"+safe_id, provider=provider, model=model, served_by=served_by,
+                usage=usage, outcome=exc.error_code, job_id=remote_id)
+    exc.reported_terminal_consumption = merge_reported_terminal_consumption(exc.reported_terminal_consumption, [item])
+    return exc
 
 
 def _parse_json_response(raw):
@@ -312,23 +385,26 @@ def _call_single_model(
                 continue
             if checkpoint:
                 checkpoint(cache_key, job)
-        if job.get("status") != "done":
-            raise ModelError("Router не выполнил задачу. Проверьте её статус в Monitoring.",
-                             error_code="router_job_failed")
         result = job.get("result")
-        if not isinstance(result, dict):
-            raise ModelError("Router завершил задачу, но не вернул корректный объект результата.",
-                             error_code="provider_invalid_response")
-        if result.get("finishReason") not in (None, "STOP"):
-            raise ModelError("Модель вернула незавершённый ответ. Уменьшите размер документа.", error_code="model_output_incomplete")
-        raw = result.get("text")
-        if not isinstance(raw, str):
-            raise ModelError("Router завершил задачу, но не вернул текст ответа.", error_code="provider_invalid_response")
-        usage = result.get("usage")
+        usage = result.get("usage") if isinstance(result, dict) else None
         routing = job.get("fallback")
         served_by = routing.get("served_by", model) if isinstance(routing, dict) else model if routing is None else "unknown"
         if not isinstance(served_by, str) or not served_by.strip():
             served_by = "unknown"
+        terminal_context = dict(provider=provider, model=model, served_by=served_by, usage=usage, remote_id=job_id)
+        if job.get("status") != "done":
+            raise _terminal_consumption(ModelError("Router не выполнил задачу. Проверьте её статус в Monitoring.",
+                                                  error_code="router_job_failed"), **terminal_context)
+        if not isinstance(result, dict):
+            raise _terminal_consumption(ModelError("Router завершил задачу, но не вернул корректный объект результата.",
+                                                  error_code="provider_invalid_response"), **terminal_context)
+        if result.get("finishReason") not in (None, "STOP"):
+            raise _terminal_consumption(ModelError("Модель вернула незавершённый ответ. Уменьшите размер документа.",
+                                                  error_code="model_output_incomplete"), **terminal_context)
+        raw = result.get("text")
+        if not isinstance(raw, str):
+            raise _terminal_consumption(ModelError("Router завершил задачу, но не вернул текст ответа.",
+                                                  error_code="provider_invalid_response"), **terminal_context)
         metadata = {
             "job_id": job_id,
             "usage": usage if isinstance(usage, dict) else {},
@@ -366,15 +442,34 @@ def _call_single_model(
                 if not exc.transient or attempt >= retries or remaining <= 6:
                     raise
                 time.sleep(min(8, 2 * (attempt + 1), max(1.0, remaining - 6)))
-        candidates = result.get("candidates") or []
-        if not candidates or candidates[0].get("finishReason") not in (None, "STOP"):
-            raise ModelError("Google не вернул полный ответ.", error_code="model_output_incomplete")
-        raw = "".join(p.get("text", "") for p in candidates[0].get("content", {}).get("parts", []) if not p.get("thought"))
+        usage = result.get("usageMetadata") if isinstance(result, dict) else None
+        response_id = result.get("responseId") if isinstance(result, dict) else None
+        terminal_context = dict(provider=provider, model=model, served_by=model, usage=usage, remote_id=response_id)
+        candidates = result.get("candidates") if isinstance(result, dict) else None
+        if not candidates:
+            raise _terminal_consumption(ModelError("Google не вернул полный ответ.",
+                                                  error_code="model_output_incomplete"), **terminal_context)
+        if not isinstance(candidates, list) or not isinstance(candidates[0], dict):
+            raise _terminal_consumption(ModelError("Google вернул некорректный объект ответа.",
+                                                  error_code="provider_invalid_response"), **terminal_context)
+        if candidates[0].get("finishReason") not in (None, "STOP"):
+            raise _terminal_consumption(ModelError("Google не вернул полный ответ.",
+                                                  error_code="model_output_incomplete"), **terminal_context)
+        content = candidates[0].get("content")
+        parts = content.get("parts", []) if isinstance(content, dict) else []
+        if not isinstance(parts, list) or any(not isinstance(p, dict) or not isinstance(p.get("text", ""), str) for p in parts):
+            raise _terminal_consumption(ModelError("Google вернул некорректный текст ответа.",
+                                                  error_code="provider_invalid_response"), **terminal_context)
+        raw = "".join(p.get("text", "") for p in parts if not p.get("thought"))
         metadata = {"usage": result.get("usageMetadata", {}), "served_by": model}
     else:
         raise ModelError("Неизвестный провайдер модели.")
 
-    parsed = _parse_json_response(raw)
+    try:
+        parsed = _parse_json_response(raw)
+    except ModelError as exc:
+        _terminal_consumption(exc, **terminal_context)
+        raise
     meta = {"provider": provider, "model": model, "latency_s": round(time.monotonic() - started, 3), **metadata}
     if provider == "google" and checkpoint:
         checkpoint(cache_key, dict(parsed=parsed, meta=meta))
@@ -396,6 +491,7 @@ def generate_json(
     thinking_level=None,
     cross_provider_fallback=False,
     stop_on_rate_limit=False,
+    report_terminal_consumption=False,
 ):
     load_env()
     provider = provider or os.getenv("LLM_PROVIDER", "router")
@@ -411,6 +507,7 @@ def generate_json(
 
     trace = []
     failed_attempts = []
+    terminal_consumption = []
     last_error = None
     for idx, candidate in enumerate(candidates):
         use_router_fallback = router_fallback and candidate in ("gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen")
@@ -430,9 +527,13 @@ def generate_json(
             )
             if trace:
                 meta["fallback_trace"] = trace
+            if report_terminal_consumption and terminal_consumption:
+                meta["_reported_terminal_consumption"] = terminal_consumption
             return parsed, meta
         except ModelError as exc:
             last_error = exc
+            terminal_consumption = merge_reported_terminal_consumption(terminal_consumption, exc.reported_terminal_consumption)
+            exc.reported_terminal_consumption = terminal_consumption
             trace.append({"provider": provider, "model": candidate, "error": str(exc)})
             failed_attempts.append(_failed_model_attempt(provider, candidate, exc))
             exc.model_attempts = failed_attempts.copy()
@@ -461,11 +562,15 @@ def generate_json(
                 stop_on_rate_limit=stop_on_rate_limit,
             )
         except ModelError as exc:
+            exc.reported_terminal_consumption = merge_reported_terminal_consumption(
+                terminal_consumption, exc.reported_terminal_consumption)
             failed_attempts.append(_failed_model_attempt("google", fallback_google_model, exc))
             exc.model_attempts = failed_attempts.copy()
             raise
         meta["served_by"] = f"google/{fallback_google_model}"
         meta["fallback_trace"] = trace
+        if report_terminal_consumption and terminal_consumption:
+            meta["_reported_terminal_consumption"] = terminal_consumption
         return parsed, meta
     raise last_error
 

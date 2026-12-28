@@ -8,7 +8,7 @@ import re
 
 from jsonschema import Draft202012Validator
 
-from model_client import ModelError, generate_json
+from model_client import ModelError, generate_json, merge_reported_terminal_consumption
 from risk_methodology import (
     ALL_BLOCK_TYPES,
     CLASSIFICATION_DESCRIPTIONS,
@@ -1260,7 +1260,22 @@ def review_relations(
     # Keep successful response metadata accessible if a later group fails.
     # This is used only by the v9 product caller; v8 results stay unchanged.
     if partial_state is not None:
-        partial_state.update(calls=calls, review_groups_completed=0)
+        partial_state.update(calls=calls, review_groups_completed=0, reported_terminal_consumption=[])
+        upstream_client = client
+
+        def client(prompt, schema, **options):
+            try:
+                answer, meta = upstream_client(prompt, schema, **options)
+            except ModelError as exc:
+                partial_state["reported_terminal_consumption"] = merge_reported_terminal_consumption(
+                    partial_state["reported_terminal_consumption"], exc.reported_terminal_consumption)
+                raise
+            if "_reported_terminal_consumption" in meta:
+                meta = dict(meta)
+                partial_state["reported_terminal_consumption"] = merge_reported_terminal_consumption(
+                    partial_state["reported_terminal_consumption"], meta.pop("_reported_terminal_consumption"))
+            return answer, meta
+
     lookup = {b["id"]: b for b in blocks}
     risk_ids = set(priority_block_ids or ())
     if risks:
@@ -1916,6 +1931,8 @@ def analyze_document(
                     if field in relation_state:
                         result["relation_review"][field] = relation_state[field]
                 mark_review_incomplete(result, exc, stage="relations")
+        if product_review and relation_state.get("reported_terminal_consumption"):
+            result["reported_terminal_consumption"] = relation_state["reported_terminal_consumption"]
         result["limitations"][-1] = (
             "Связи проверяются отдельным проходом; на длинных документах приоритизируются блоки с рисками и ссылками. "
             "Полнота не доказана; нормативная база не подключена."

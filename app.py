@@ -31,7 +31,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from docx_exporter import export_annotated_docx, export_clean_docx
 from llm_layer import load_env
-from model_client import ModelError, generate_json, model_error_details
+from model_client import ModelError, generate_json, model_error_details, merge_reported_terminal_consumption
 from pipeline import MAX_DOCUMENT_CHARS, analyze_document, edit_block_and_recheck, resume_edited_context, resume_edited_semantic, rewrite_block_safely, suggest_block
 from prepare_clean_corpus import clean_pdf
 from risk_methodology import unsupported_title
@@ -389,6 +389,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             if column not in columns:
                 app.state.db.execute(f'ALTER TABLE jobs ADD COLUMN {column} TEXT')
         app.state.db.execute('CREATE TABLE IF NOT EXISTS model_calls (analysis_id TEXT, call_key TEXT, job_json TEXT, PRIMARY KEY(analysis_id,call_key))')
+        app.state.db.execute('CREATE TABLE IF NOT EXISTS reported_model_consumption (analysis_id TEXT, attempt_id TEXT, record_json TEXT, PRIMARY KEY(analysis_id,attempt_id))')
         if hosted:
             app.state.db.execute("CREATE TABLE IF NOT EXISTS auth_sessions (token_hash TEXT PRIMARY KEY, owner TEXT NOT NULL, expires_at INTEGER NOT NULL)")
         app.state.db.execute("UPDATE jobs SET status='failed', error='Приложение было перезапущено. Запустите анализ снова.' WHERE status IN ('queued','running')")
@@ -407,6 +408,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             if has_expired:
                 app.state.db.execute("DELETE FROM jobs WHERE status NOT IN ('queued','running') AND julianday(created_at) < julianday('now','-7 days')")
                 app.state.db.execute('DELETE FROM model_calls WHERE analysis_id NOT IN (SELECT id FROM jobs)')
+                app.state.db.execute('DELETE FROM reported_model_consumption WHERE analysis_id NOT IN (SELECT id FROM jobs)')
                 app.state.db.commit()
 
     app = FastAPI(title="LegalTech Workbench", lifespan=lifespan)
@@ -511,6 +513,19 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
+    def record_terminal_consumption(job_id, records):
+        safe = merge_reported_terminal_consumption(records)
+        if safe:
+            with lock, app.state.db as db:
+                db.executemany("INSERT OR IGNORE INTO reported_model_consumption VALUES (?,?,?)",
+                               [(job_id, item["attempt_id"], json.dumps(item, ensure_ascii=False)) for item in safe])
+
+    def read_terminal_consumption(job_id):
+        with lock:
+            rows = app.state.db.execute("SELECT record_json FROM reported_model_consumption WHERE analysis_id=? ORDER BY rowid",
+                                        (job_id,)).fetchall()
+        return merge_reported_terminal_consumption([json.loads(row["record_json"]) for row in rows])
+
     def work(job_id, payload, expected_input, edit_history=None, resume_result=None):
         def update(*, expected_status="running", **values):
             # Compare the exact input snapshot queued for this worker in the same SQL write.
@@ -561,12 +576,17 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                     # unchecked, but cannot make another provider request.
                     raise _quota_paused_error()
                 try:
-                    answer, meta = generate_json(prompt, schema, **{**options, "stop_on_rate_limit": True})
+                    answer, meta = generate_json(prompt, schema, **{**options, "stop_on_rate_limit": True,
+                                                                     "report_terminal_consumption": True})
                 except (ModelError, TimeoutError, OSError) as exc:
+                    record_terminal_consumption(job_id, getattr(exc, "reported_terminal_consumption", []))
                     if getattr(exc, "http_status", None) == 429:
                         quota_paused = True
                     exc.checkpoint_key = last_call_key
                     raise
+                if "_reported_terminal_consumption" in meta:
+                    meta = dict(meta)
+                    record_terminal_consumption(job_id, meta.pop("_reported_terminal_consumption"))
                 if last_call_key:
                     meta = dict(meta, _checkpoint_key=last_call_key)
                 return answer, meta
@@ -604,6 +624,10 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 )
             if edit_history:
                 result["edit_history"] = edit_history
+            record_terminal_consumption(job_id, result.pop("reported_terminal_consumption", []))
+            reported = read_terminal_consumption(job_id)
+            if reported:
+                result["reported_terminal_consumption"] = reported
             is_partial = result.get('partial', False)
             review = result.get('relation_review', {})
             retry_keys = result.pop("_retry_call_keys", None)
@@ -707,10 +731,17 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             row = app.state.db.execute("SELECT * FROM jobs WHERE id=? AND owner=?", (job_id,request.state.owner)).fetchone()
         if not row:
             raise HTTPException(404, "Анализ не найден. Запустите новый.")
+        reported = read_terminal_consumption(job_id)
+        result = json.loads(row["result"]) if row["result"] else None
+        if result is not None and reported:
+            # Account for completed unsuccessful suggestions as well, while
+            # leaving the saved document revision token unchanged.
+            result["reported_terminal_consumption"] = reported
         return {"id": row["id"], "status": row["status"], "created_at": row["created_at"],
                 "edit_version": edit_version(row["input"], row["result"]),
                 "progress": json.loads(row["progress"]), "input":json.loads(row['input']) if row['input'] else None,
-                "result": json.loads(row["result"]) if row["result"] else None, "error": row["error"], "retry_action":row["retry_action"] or "resume",
+                "result": result, "reported_terminal_consumption": reported,
+                "error": row["error"], "retry_action":row["retry_action"] or "resume",
                 **_recovery_info(_failure_state(row["failed_call_key"], row["retry_action"])
                                  if row["status"] in ("failed", "partial") else _failure_state(None))}
 
@@ -725,6 +756,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 raise HTTPException(409, "Сначала дождитесь завершения анализа.")
             db.execute("DELETE FROM jobs WHERE id=? AND owner=?", (job_id, request.state.owner))
             db.execute("DELETE FROM model_calls WHERE analysis_id=?", (job_id,))
+            db.execute("DELETE FROM reported_model_consumption WHERE analysis_id=?", (job_id,))
 
     def restart_analysis(job_id, request, action, confirm_new_request=False):
         with lock:
@@ -813,6 +845,10 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
 
     def _save_edit(row, saved_input, updated_res, updated_text, edit_entry):
         saved_input["text"] = updated_text
+        record_terminal_consumption(row["id"], updated_res.pop("reported_terminal_consumption", []))
+        reported = read_terminal_consumption(row["id"])
+        if reported:
+            updated_res["reported_terminal_consumption"] = reported
         status = "partial" if updated_res.get("partial") else "done"
         retry_keys = updated_res.pop("_retry_call_keys", None)
         pending_keys = updated_res.pop("_pending_call_keys", {})
@@ -845,7 +881,8 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 raise HTTPException(409, "Документ изменился. Откройте актуальную версию.")
         return {"id": row["id"], "status": status, "input": saved_input, "result": updated_res,
                 "edit_version": edit_version(input_json, result_json),
-                "retry_action": retry_action or "resume", "edit": edit_entry, **_recovery_info(state)}
+                "retry_action": retry_action or "resume", "edit": edit_entry,
+                "reported_terminal_consumption": reported, **_recovery_info(state)}
 
     def _editor_model_client(job_id, **config):
         # The same analysis ID and exact provider/prompt/schema fingerprint
@@ -869,12 +906,17 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 raise _quota_paused_error()
             try:
                 answer, meta = generate_json(prompt, schema, **{**config, **options, "checkpoint": checkpoint,
-                                                                 "stop_on_rate_limit": True})
+                                                                 "stop_on_rate_limit": True,
+                                                                 "report_terminal_consumption": True})
             except (ModelError, TimeoutError, OSError) as exc:
+                record_terminal_consumption(job_id, getattr(exc, "reported_terminal_consumption", []))
                 if getattr(exc, "http_status", None) == 429:
                     quota_paused = True
                 exc.checkpoint_key = client.last_key
                 raise
+            if "_reported_terminal_consumption" in meta:
+                meta = dict(meta)
+                record_terminal_consumption(job_id, meta.pop("_reported_terminal_consumption"))
             if client.last_key:
                 meta = dict(meta, _checkpoint_key=client.last_key)
             return answer, meta
