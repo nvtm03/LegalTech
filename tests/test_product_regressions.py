@@ -98,3 +98,22 @@ class DepartmentScopeTests(unittest.TestCase):
                 self.assertEqual(len(result["relations"]), int(same is True))
                 self.assertEqual(result["topic_review"], "unchecked" if same is None else "completed")
                 self.assertEqual(len(result["calls"]), 1 if same is None else 2)
+
+
+class InlineEditTests(unittest.TestCase):
+    def test_only_the_flagged_item_reaches_model(self):
+        for first, second in [("1.", "2."), ("4.1", "4.2"), ("1)", "2)"), ("а)", "б)")]:
+            with self.subTest(first=first):
+                old = f"{first} Неустойка 5%.  {second} Срок 90 дней.\r\nСчёт в банке."
+                result = dict(product_version="v9", blocks=[dict(id="b001", start=0, text=old)],
+                              risks=[dict(block_id="b001", quote="Неустойка 5%.")])
+
+                def client(prompt, schema, **options):
+                    self.assertEqual(json.loads(prompt)["lines"], [first + " Неустойка 5%."])
+                    return dict(new_text=first + " Неустойка 1%.", changes_summary="Ставка"), {}
+
+                draft, _ = pl.suggest_block(result, "b001", client=client)
+                self.assertEqual(draft["new_text"], old.replace("5%", "1%"))
+                with self.assertRaises(pl.ModelError):
+                    pl.suggest_block(result, "b001", client=lambda *a, **k: (
+                        dict(new_text=first + " Ставка 1%. " + second + " Лишнее.", changes_summary="Правка"), {}))
