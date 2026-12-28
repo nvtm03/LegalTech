@@ -547,6 +547,44 @@ def unsupported_title(text):
     return bool(_UNSUPPORTED_TITLE.match(title))
 
 
+# v9: identify the operative kind in the front matter, not an agreement
+# merely mentioned by another document. The v8 scoring path stays unchanged.
+_SUPPORTED_HEADINGS = {
+    "consent": r"(?:форма\s+согласия\s+субъекта\s+персональных\s+данных|согласие(?:\s+\w+){0,4}\s+на\s+обработку)",
+    "privacy": r"политика\b(?:[^.!?]{0,200}?)(?:конфиденциальности|персональных\s+данных)",
+    "service_contract": r"(?:соглашение\s+об\s+уровне\s+обслуживания|(?:договор|оферта|правила|условия)\b[^.!?]{0,150}?(?:оказани\w+|предоставлени\w+)\s+(?:[а-яё-]+\s+){0,4}услуг\w*\b)",
+    "terms": r"(?:пользовательское\s*соглашение|условия\s+(?:использования|единого\s+доступа)|соглашение\s+об\s+использовании)",
+}
+_HEADING_PREFIX = re.compile(r"^(?:настоящ\w+\s+)?", re.I)
+
+
+def _supported_title(sample):
+    lines = [line.strip(" \t#«»\\\"") for line in sample[:850].splitlines() if line.strip()]
+    for i, line in enumerate(lines[:12]):
+        candidate = " ".join(lines[i:i + 3])
+        candidate = _HEADING_PREFIX.sub("", candidate)
+        for dtype, pattern in _SUPPORTED_HEADINGS.items():
+            if re.match(pattern, candidate, re.I):
+                return dtype
+        # A first-person grant with an explicit data-processing object.
+        if (re.match(r"(?:настоящим\s+)?я\b", candidate, re.I)
+                and re.search(r"\b(?:даю|выражаю)\s+(?:сво[её]\s+)?согласие\b", candidate, re.I)
+                and re.search(r"персональн\w+\s+данн", candidate, re.I)):
+            return "consent"
+        # Stop once the actual provisions start, avoiding embedded headings.
+        if re.match(r"\d+(?:\.\d+)*[.)]?\s*(?:термины|общие положения|предмет)", line, re.I):
+            break
+    return None
+
+
+_GENERIC_OFFER = re.compile(r"(?:^|\n\s*)(?:публичн\w+\s+)?(?:договор[\s-]*)?(?:публичн\w+\s+)?оферт\w*\b", re.I)
+_SERVICE_SUBJECT = re.compile(
+    r"предмет\s+договора\b.{0,220}?(?:исполнитель|провайдер)\s+"
+    r"(?:обязуется\s+)?(?:оказ\w+|предостав\w+)\s+[^.!?]{0,100}?услуг\w*",
+    re.I | re.S,
+)
+
+
 def classify_doc_type(text: str, *, client=None, provider=None, model=None, product_review=True) -> dict:
     """Deterministically classify Russian legal document type, with optional LLM fallback on low confidence."""
     if product_review and unsupported_title(text or ""):
@@ -570,8 +608,19 @@ def classify_doc_type(text: str, *, client=None, provider=None, model=None, prod
     total_score = sum(scores.values()) or 1.0
     confidence = round(min(0.99, (top_score / total_score) * (0.5 + min(0.5, margin / 8.0))), 3) if top_score > 0 else 0.0
 
+    if product_review:
+        title_type = _supported_title(sample)
+        generic_offer = bool(_GENERIC_OFFER.search(head[:850]))
+        if not title_type and generic_offer and _SERVICE_SUBJECT.search(body):
+            title_type = "service_contract"
+        if title_type:
+            return dict(detected_doc_type=title_type, doc_type_source="auto_heuristic",
+                        confidence=max(confidence, .9), scores=scores)
+    else:
+        generic_offer = False
+
     # Prefer consent if document is short and explicitly titled as consent
-    if len(sample) < 6000 and re.search(r"^\s*согласие\s+на\s+обработку", sample[:500], re.I | re.M):
+    if not product_review and len(sample) < 6000 and re.search(r"^\s*согласие\s+на\s+обработку", sample[:500], re.I | re.M):
         return {
             "detected_doc_type": "consent",
             "doc_type_source": "auto_heuristic",
@@ -579,7 +628,7 @@ def classify_doc_type(text: str, *, client=None, provider=None, model=None, prod
             "scores": scores,
         }
     # If explicit service contract heading beats generic terms/offer phrasing
-    if re.search(r"договор[\s-]*(?:оферта\s+)?(?:на\s+|об\s+)?(?:возмездн\w+\s+)?оказани\w+\s+услуг", head[:600], re.I):
+    if not product_review and re.search(r"договор[\s-]*(?:оферта\s+)?(?:на\s+|об\s+)?(?:возмездн\w+\s+)?оказани\w+\s+услуг", head[:600], re.I):
         return {
             "detected_doc_type": "service_contract",
             "doc_type_source": "auto_heuristic",
@@ -587,7 +636,9 @@ def classify_doc_type(text: str, *, client=None, provider=None, model=None, prod
             "scores": scores,
         }
 
-    if top_score >= 6.0 and margin >= 2.0:
+    if (top_score >= 6.0 and margin >= 2.0 and
+            (not product_review or (confidence >= .45 and
+             not (generic_offer and top_type in ("consent", "privacy"))))):
         return {
             "detected_doc_type": top_type,
             "doc_type_source": "auto_heuristic",
