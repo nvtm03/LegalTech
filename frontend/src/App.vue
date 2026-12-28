@@ -360,7 +360,7 @@ async function poll(id, restore = false) {
     }
     error.value = ''
     if (['queued', 'running'].includes(next.status)) timer = setTimeout(() => poll(id), 2000)
-    else { busy.value = false; if (next.status === 'failed') error.value = 'Не удалось завершить анализ. Попробуйте продолжить.' }
+    else { busy.value = false; if (['failed','partial'].includes(next.status)) error.value = 'Анализ завершён не полностью. Успешные ответы сохранены. Продолжите проверку позже.' }
   } catch (e) {
     if (disposed) return
     if (e.status === 401) {

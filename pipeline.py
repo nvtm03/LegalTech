@@ -1252,6 +1252,7 @@ def review_relations(
     risk_anchored=True,
     only_involving_block_id=None,
     mandatory_pairs=(),
+    product_review=False,
 ):
     calls, relations = [], []
     dropped_invalid_edges = []
@@ -1300,16 +1301,18 @@ def review_relations(
                 if key not in seen and len(reviews) < max_pairs:
                     reviews.append([lookup[key[0]], lookup[key[1]]])
                     seen.add(key)
-        prompt = (
-            "Select up to six most important pairs to verify across the whole document, prioritizing exceptions, contradictions, qualifications and cross-references.\n<block_index>\n"
-            + json.dumps(index, ensure_ascii=False)
-            + "\n</block_index>"
-        )
-        candidates, meta = client(prompt, PAIR_SCHEMA, provider=provider, model=model, system=RELATION_SYSTEM)
-        if list(Draft202012Validator(PAIR_SCHEMA).iter_errors(candidates)):
-            raise ModelError("Неверная схема отбора связей.")
-        calls.append({**meta, "stage": "relation_selection"})
-        raw_pairs = list(candidates["pairs"])
+        raw_pairs = []
+        if not product_review or len(reviews) < max_pairs:
+            prompt = (
+                "Select up to six most important pairs to verify across the whole document, prioritizing exceptions, contradictions, qualifications and cross-references.\n<block_index>\n"
+                + json.dumps(index, ensure_ascii=False)
+                + "\n</block_index>"
+            )
+            candidates, meta = client(prompt, PAIR_SCHEMA, provider=provider, model=model, system=RELATION_SYSTEM)
+            if list(Draft202012Validator(PAIR_SCHEMA).iter_errors(candidates)):
+                raise ModelError("Неверная схема отбора связей.")
+            calls.append({**meta, "stage": "relation_selection"})
+            raw_pairs = list(candidates["pairs"])
         for pair in raw_pairs:
             left, right = pair["left_id"], pair["right_id"]
             if left not in lookup or right not in lookup or left == right:
@@ -1334,6 +1337,20 @@ def review_relations(
                     reviews.append([lookup[key[0]], lookup[key[1]]])
                     seen.add(key)
         scope = "up_to_6_candidate_pairs" if not deterministic_candidates else "hybrid_llm_and_deterministic_pairs"
+    pair_count = len(reviews)
+    if product_review and len(reviews) > 1:
+        # Never split a selected pair. Pack overlapping pairs into one review when they fit.
+        groups = []
+        limit = 3500 if (model or "").startswith("gemma") else 11000
+        for pair in reviews:
+            for group in groups:
+                union = group + [b for b in pair if b not in group]
+                if len(json.dumps(union, ensure_ascii=False).encode()) <= limit:
+                    group[:] = union
+                    break
+            else:
+                groups.append(pair.copy())
+        reviews = groups
     for i, review in enumerate(reviews):
         if stage_progress:
             stage_progress("relations", i, len(reviews))
@@ -1429,7 +1446,7 @@ def review_relations(
             "status": "completed" if reviews else "no_candidates",
             "scope": scope,
             "review_groups_completed": len(reviews),
-            "candidate_pairs_reviewed": len(reviews) if scope != "all_blocks_in_one_call" else None,
+            "candidate_pairs_reviewed": pair_count if scope != "all_blocks_in_one_call" else None,
             "index_blocks": len(index),
             "risk_blocks_indexed": sum(1 for item in index if item.get("id") in risk_ids),
             "total_blocks": len(blocks),
@@ -1844,6 +1861,7 @@ def analyze_document(
                 cross_references=tool_findings["cross_references"],
                 max_pairs=relation_max_pairs,
                 risk_anchored=relation_risk_anchored,
+                product_review=product_review,
             )
             result["relations"] = _merge_deterministic_relations(llm_relations, tool_findings["relations"])
             result["calls"].extend(relation_calls)
@@ -1874,9 +1892,15 @@ def analyze_document(
     if product_review:
         result["product_version"] = "v9"
         result["drafting_errors"] = drafting_errors(text)
-        if check_relations:
-            find_conflicts(result, client=client, provider=provider, model=model)
-        review_risk_context(result, client=client, provider=provider, model=model)
+        if not result.get("partial"):
+            if check_relations:
+                find_conflicts(result, client=client, provider=provider, model=model)
+            review_risk_context(result, client=client, provider=provider, model=model)
+        else:
+            result["risk_candidates"] = copy.deepcopy(result["risks"])
+            for risk in result["risks"]:
+                if risk.get("source") == "llm":
+                    risk["context_review"] = "unchecked"
         _refresh_risk_context(result["risks"], result["relations"])
         if "meta" in cls_info:
             result["calls"].insert(0, dict(cls_info["meta"], stage="classification"))
@@ -2084,6 +2108,7 @@ def edit_block_and_recheck(
         risk_anchored=True,
         only_involving_block_id=None if whole else block_id,
         mandatory_pairs=known,
+        product_review=product_review,
     )
     inc_calls.extend(rel_calls)
     if product_review:

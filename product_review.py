@@ -64,6 +64,12 @@ def _merge_repeats(items):
     return unique
 
 
+def _allow_resume(result, exc):
+    if not isinstance(exc, ModelError) or exc.transient:
+        result["partial"] = True
+        result.setdefault("relation_review", {}).setdefault("retry_action", "resume")
+
+
 def review_risk_context(result, *, client, provider=None, model=None):
     raw = result.setdefault("risk_candidates", result["risks"])
     kept, seen, pending = [], set(), []
@@ -92,7 +98,8 @@ def review_risk_context(result, *, client, provider=None, model=None):
             rows = {r["index"]: r for r in answer["reviews"]}
             if len(rows) != len(answer["reviews"]):
                 rows = {}
-        except (ModelError, TimeoutError, OSError):
+        except (ModelError, TimeoutError, OSError) as exc:
+            _allow_resume(result, exc)
             rows = {}
         for i, r in enumerate(batch):
             row = rows.get(i, {})
@@ -171,7 +178,8 @@ def find_conflicts(result, *, client, provider=None, model=None):
         result["calls"].append(dict(meta, stage="topic_conflicts"))
         if not Draft202012Validator(_CONFLICT_SCHEMA).is_valid(answer):
             raise ModelError("Неполная проверка связей")
-    except (ModelError, TimeoutError, OSError):
+    except (ModelError, TimeoutError, OSError) as exc:
+        _allow_resume(result, exc)
         result["topic_review"] = "unchecked"
         return
     result["topic_review"] = "completed"

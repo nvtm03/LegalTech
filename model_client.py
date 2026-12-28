@@ -191,6 +191,11 @@ def _call_single_model(
         payload = {"contents": contents, "generationConfig": config}
         if instruction:
             payload["systemInstruction"] = instruction
+        cache_key = hashlib.sha256(json.dumps([provider, model, payload], sort_keys=True,
+                                              ensure_ascii=False).encode()).hexdigest()
+        hit = checkpoint(cache_key) if checkpoint else None
+        if hit:
+            return hit["parsed"], dict(hit["meta"], resumed=True)
         result = None
         for attempt in range(retries + 1):
             try:
@@ -216,7 +221,10 @@ def _call_single_model(
         raise ModelError("Неизвестный провайдер модели.")
 
     parsed = _parse_json_response(raw)
-    return parsed, {"provider": provider, "model": model, "latency_s": round(time.monotonic() - started, 3), **metadata}
+    meta = {"provider": provider, "model": model, "latency_s": round(time.monotonic() - started, 3), **metadata}
+    if provider == "google" and checkpoint:
+        checkpoint(cache_key, dict(parsed=parsed, meta=meta))
+    return parsed, meta
 
 
 def generate_json(
@@ -282,7 +290,7 @@ def generate_json(
             model=fallback_google_model,
             timeout=timeout,
             system=system,
-            checkpoint=None,
+            checkpoint=checkpoint,
             router_fallback=False,
             retries=retries,
             thinking_level=thinking_level,
