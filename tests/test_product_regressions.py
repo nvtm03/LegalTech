@@ -74,3 +74,27 @@ class ContextEvidenceTests(unittest.TestCase):
         pl.review_risk_context(r, client=lambda *a, **k: ({}, {}))
         self.assertEqual([x["block_id"] for x in r["risks"]], ["b001", "b003"])
         self.assertTrue(all(x["context_review"] == "unchecked" for x in r["risks"]))
+
+
+class DepartmentScopeTests(unittest.TestCase):
+    def test_compare_parent_provisions_before_reporting_a_cross_section_conflict(self):
+        blocks = pl.split_blocks("5.1. Отдел доставки.\n5.1.1. Заявки исполняются в течение пяти дней.\n\n"
+                                 "5.2. Отдел монтажа.\n5.2.1. Заявки исполняются в течение семи дней.")
+        for same in (False, True, None):
+            with self.subTest(same=same):
+                result = dict(blocks=blocks, relations=[], calls=[])
+
+                def client(prompt, schema, **options):
+                    if "conflicts" in schema["properties"]:
+                        return dict(conflicts=[dict(left=0, right=1, same_scope=True, incompatible=True,
+                                                    no_exception=True, reason="Разные сроки")]), {}
+                    self.assertIn("Отдел доставки", prompt)
+                    self.assertIn("Отдел монтажа", prompt)
+                    if same is None:
+                        raise TimeoutError
+                    return dict(same_obligation=same, reason="Сравнили исполнителей по разделам"), {}
+
+                pl.find_conflicts(result, client=client)
+                self.assertEqual(len(result["relations"]), int(same is True))
+                self.assertEqual(result["topic_review"], "unchecked" if same is None else "completed")
+                self.assertEqual(len(result["calls"]), 1 if same is None else 2)
