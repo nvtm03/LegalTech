@@ -173,3 +173,47 @@ class ReferenceListTests(unittest.TestCase):
         for item in ("Выбор способа", "Письменное уведомление", "Основание выплаты", "Особые обстоятельства"):
             self.assertTrue(item in context, item)
         self.assertLessEqual(len(context), 9800)
+
+
+class IncompleteReviewTests(unittest.TestCase):
+    def test_only_omitted_decisions_are_requested_again_once(self):
+        from tests.test_recheck_context import Q1, Q2, risk, run
+        for answered in (True, False):
+            result = run(fake([risk(Q1)], []))
+            result["risks"].append(dict(result["risks"][0], block_id="b002", quote=Q2))
+            seen = []
+
+            def client(prompt, schema, **options):
+                items = json.loads(prompt)["risks"]
+                seen.append([item["quote"] for item in items])
+                if len(seen) == 2 and not answered:
+                    return {"reviews": []}, {}
+                return {"reviews": [{"index": items[0]["index"], "decision": "keep",
+                                      "reason": "Проверено", "evidence": items[0]["quote"]}]}, {}
+
+            pl.review_risk_context(result, client=client)
+            self.assertEqual(seen, [[Q1, Q2], [Q2]])
+            self.assertEqual([x["decision"] for x in result["context_reviews"]],
+                             ["keep", "keep" if answered else "unchecked"])
+            self.assertEqual(len(result["risks"]), 2)
+
+    def test_partial_reply_maps_local_indices_back_to_their_original_risks(self):
+        from tests.test_recheck_context import Q1, risk, run
+        result = run(fake([risk(Q1)], []))
+        seed = result["risks"][0]
+        quotes = [Q1, "Отмена доступа без уведомления.", "Возврат средств исключён."]
+        result["risks"] = [dict(seed, quote=q) for q in quotes]
+        requests = []
+
+        def client(prompt, schema, **options):
+            items = json.loads(prompt)["risks"]
+            requests.append([item["quote"] for item in items])
+            # JSON Schema accepts integral JSON numbers, including 1.0.
+            ordered = [items[1]] if len(requests) == 1 else list(reversed(items))
+            return {"reviews": [dict(index=float(item["index"]), decision="keep",
+                                     reason=item["quote"], evidence=item["quote"])
+                                for item in ordered]}, {}
+
+        pl.review_risk_context(result, client=client)
+        self.assertEqual(requests, [quotes, [quotes[0], quotes[2]]])
+        self.assertEqual([row["reason"] for row in result["context_reviews"]], quotes)

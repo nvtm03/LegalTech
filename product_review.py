@@ -121,18 +121,31 @@ def review_risk_context(result, *, client, provider=None, model=None):
         items = [dict(index=i, criterion=r["criterion_id"], quote=r["quote"], reason=r["reason"])
                  for i, r in enumerate(batch)]
         rules = {r["criterion_id"]: _RULES.get(r["criterion_id"], "") for r in batch}
-        prompt = json.dumps(dict(rules=rules, risks=items, context=context), ensure_ascii=False)
-        try:
-            answer, meta = client(prompt, _CONTEXT_SCHEMA, system=_CONTEXT_SYSTEM, provider=provider, model=model)
-            result["calls"].append(dict(meta, stage="context_review"))
-            if not Draft202012Validator(_CONTEXT_SCHEMA).is_valid(answer):
-                raise ModelError("Неполная проверка оговорок")
-            rows = {r["index"]: r for r in answer["reviews"]}
-            if len(rows) != len(answer["reviews"]):
-                rows = {}
-        except (ModelError, TimeoutError, OSError) as exc:
-            _allow_resume(result, exc)
-            rows = {}
+
+        def request_rows(indices):
+            requested = [dict(items[i], index=n) for n, i in enumerate(indices)]
+            prompt = json.dumps(dict(rules=rules, risks=requested, context=context), ensure_ascii=False)
+            try:
+                answer, meta = client(prompt, _CONTEXT_SCHEMA, system=_CONTEXT_SYSTEM, provider=provider, model=model)
+                result["calls"].append(dict(meta, stage="context_review"))
+                if not Draft202012Validator(_CONTEXT_SCHEMA).is_valid(answer):
+                    raise ModelError("Неполная проверка оговорок")
+                matched = {}
+                for review in answer["reviews"]:
+                    n = int(review["index"])  # Schema-validated integer, possibly encoded as 1.0.
+                    if not 0 <= n < len(indices) or indices[n] in matched:
+                        return {}
+                    matched[indices[n]] = dict(review, index=indices[n])
+                return matched
+            except (ModelError, TimeoutError, OSError) as exc:
+                _allow_resume(result, exc)
+                return {}
+
+        rows = request_rows(range(len(items)))
+        # A valid JSON response may cover only a subset. Preserve successful
+        # decisions and allow one smaller request, never retry a provider outage here.
+        if 0 < len(rows) < len(items):
+            rows.update(request_rows([i for i in range(len(items)) if i not in rows]))
         for i, r in enumerate(batch):
             row = rows.get(i, {})
             if (row.get("decision") == "keep" and row["evidence"] != r["quote"]
