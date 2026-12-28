@@ -1,5 +1,4 @@
 """Optional v9 checks. Input and output of the v8 extractor remain reproducible."""
-from collections import Counter
 import difflib
 import json
 import re
@@ -349,9 +348,20 @@ _LABEL = r"(?:\d+[.)]|\d+(?:\.\d+)+[.)]?|[А-ЯЁа-яёA-Za-z]\))"
 _HSPACE = r"[^\S\r\n]"
 _LINE = re.compile(rf"(?P<label>{_HSPACE}*(?:{_LABEL}{_HSPACE}+)?)(?P<body>[^\r\n]+)")
 _INLINE_LABEL = re.compile(rf"(?<!{_HSPACE})(?P<gap>{_HSPACE}+)(?P<label>{_LABEL})(?={_HSPACE})")
-_EMBEDDED_LABEL = re.compile(rf"(?<!\S){_LABEL}(?=\s)")
 _VALUE_UNIT = re.compile(r"(?:руб\.?|рубл(?:ь|я|ей)|коп\.?|копе(?:йка|йки|ек)|"
-                         r"%|процент(?:а|ов)?|дн(?:я|ей)|час(?:а|ов)?|кг|км|мм|мл)(?!\w)")
+                         r"%|процент\w*|дн(?:я|ей)|час(?:а|ов)?|кг|км|мм|мл|млн\.?|тыс\.?)(?!\w)", re.I)
+_DATE_LABEL = re.compile(r"(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\.(?:\d{4}|\d{2})\.?")
+_TIME_LABEL = re.compile(r"(?:[01]?\d|2[0-3])\.[0-5]\d\.?")
+_DATE_TIME_PREFIX = re.compile(r"\b(?:с|до|по|от|на|в|дат[аеыу]|время|действует|dated|date)\s*:?\s*$", re.I)
+_DATE_SUFFIX = re.compile(r"(?:г\.|год[ау]?\b|включительно\b)", re.I)
+_VERSION_PREFIX = re.compile(r"\b(?:верси\w*|редакци\w*|релиз\w*|version|revision)\s*:?\s*$", re.I)
+_NUMBER_DESIGNATOR = re.compile(
+    r"(?:\b(?:д|корп|стр|кв|оф|пом|эт|лит|ст|ч|абз|подп|г)\.|"
+    r"\b(?:дом|корпус|строение|стать\w*|част\w*|подпункт\w*)|№)\s*$", re.I)
+_EDITOR_REFERENCE = re.compile(
+    rf"\b(пп?\.|пункт[а-яё]*|раздел[а-яё]*|приложени[а-яё]*|ст\.|стать[а-яё]*)\s*№?\s*"
+    rf"({_NUMBER}(?:\.?\s*(?:[,;–—-]|и\b|или\b|а также\b)\s*№?\s*{_NUMBER})*)\b", re.I)
+_ENUM_LABEL = re.compile(r"(?:\d+|[А-ЯЁа-яёA-Za-z])\)")
 
 
 def _next_label(previous, current):
@@ -369,10 +379,14 @@ def _clause_starts(text, line):
     """Classify inline labels only on the physical line that would be replaced."""
     start, end = line.span()
     previous = line["label"].strip()
-    refs = {ref.start(2) + n.start() for ref in _REFERENCE.finditer(text, line.start("body"), end)
+    refs = {ref.start(2) + n.start() for ref in _EDITOR_REFERENCE.finditer(text, line.start("body"), end)
             for n in re.finditer(_NUMBER, ref[2])}
     starts = [start]
-    for m in _INLINE_LABEL.finditer(text, line.start("body"), end):
+    # Check the first token of the body as well (e.g. "4.1. 4.2. ...").
+    scan_start = line.start("body")
+    while scan_start > start and text[scan_start - 1] not in "\r\n" and text[scan_start - 1].isspace():
+        scan_start -= 1
+    for m in _INLINE_LABEL.finditer(text, scan_start, end):
         label = m["label"]
         after = m.end()
         while after < end and text[after].isspace():
@@ -380,8 +394,20 @@ def _clause_starts(text, line):
         # References and decimal quantities are not normally headings, but
         # sentence punctuation can make the very same number a clause label.
         layout_gap = len(m["gap"]) > 1 or "\t" in m["gap"]
-        separator = text[m.start() - 1]
-        punctuated = separator in ".!?;"
+        separator = text[m.start() - 1] if m.start() > start else ""
+        punctuated = bool(separator and separator in ".!?;")
+        prefix = text[max(line.start("body"), m.start() - 64):m.start()]
+        numeric = bool(re.fullmatch(r"\d+(?:\.\d+)*\.?", label))
+        # Skip only numbers with clear grammatical cues (date, time, version,
+        # address or law identifier); bare dotted numbers may be clause labels.
+        if numeric and (
+                (_DATE_TIME_PREFIX.search(prefix) and (_DATE_LABEL.fullmatch(label) or _TIME_LABEL.fullmatch(label)))
+                or (_DATE_LABEL.fullmatch(label) and _DATE_SUFFIX.match(text, after, end))
+                or (_VERSION_PREFIX.search(prefix) and "." in label)
+                or _NUMBER_DESIGNATOR.search(prefix)):
+            if layout_gap and _next_label(previous, label):
+                raise ModelError("Неоднозначная граница пунктов. Используйте ручную правку.")
+            continue
         if m.start("label") in refs:
             # A dot in "п./пп." is reference syntax. A semicolon inside a
             # reference list could instead introduce a new clause.
@@ -392,7 +418,9 @@ def _clause_starts(text, line):
             if punctuated or (layout_gap and _next_label(previous, label)):
                 raise ModelError("Неоднозначная граница пунктов. Используйте ручную правку.")
             continue
-        if not punctuated:
+        inline_enum = bool(_ENUM_LABEL.fullmatch(label) and (
+            separator == ":" or (separator == "," and _ENUM_LABEL.fullmatch(previous) and _next_label(previous, label))))
+        if not punctuated and not inline_enum:
             # Without terminal punctuation demand a parallel numbered heading plus
             # a real layout cue. Otherwise editing the entire line could delete it.
             laid_out = layout_gap or label.endswith((".", ")"))
@@ -461,9 +489,7 @@ def patch_lines(block, risks, instruction, schema, *, client, provider, model):
         new = m[0][:len(m[0]) - len(m[0].lstrip())] + new.lstrip()
         updated = _LINE.fullmatch(new)
         if (not updated or not updated["body"].strip() or updated["label"] != m["label"]
-                or len(_clause_starts(new, updated)) != 1
-                or Counter(_EMBEDDED_LABEL.findall(updated["body"])) -
-                   Counter(_EMBEDDED_LABEL.findall(m["body"]))):
+                or len(_clause_starts(new, updated)) != 1):
             raise ModelError("ИИ изменил нумерацию пунктов. Исходный текст сохранён.")
         text = text[:m.start()] + new + text[m.end():]
     return dict(answer, new_text=text), meta

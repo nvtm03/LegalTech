@@ -104,3 +104,54 @@ class InlineScopeTests(unittest.TestCase):
         with self.assertRaisesRegex(pl.ModelError, "Неоднозначная граница"):
             pl.suggest_block(self.record(old, "неустойка составляет 5%"), "b001",
                              client=lambda *a, **k: self.fail("ambiguous neighbour sent to model"))
+
+    def test_dates_times_versions_and_addresses_do_not_become_clauses(self):
+        fragments = (
+            "Договор действует до 31.12.2026 включительно.",
+            "Договор действует с 01.02.2026 по 01.03.2027.",
+            "Поддержка с 10.00 до 19.00 по будням.",
+            "Применяется версия 2.0 протокола.",
+            "Адрес: ул. Мира, д. 5, корп. 2.",
+            "На основании ст. 782.", "По ч. 2 ст. 782 ГК РФ.",
+            "Объём (Приложение 1) согласован.", "Лимит 1.5 млн запросов.",
+            "Дата: 14.10.26 г.", "Утверждено 27.04.2016 г.",
+            "Document dated 27.07.2006 по соглашению.",
+            "Версия: 3.14 протокола.", "На основании статьи 429.4 ГК РФ.",
+            "С учётом пп. 5.2. — 5.4. Договора.",
+        )
+        for fragment in fragments:
+            with self.subTest(fragment=fragment):
+                first = f"4.1. {fragment} Неустойка 5% в день."
+                old = first + "\n4.2. Срок 90 дней."
+
+                def client(prompt, schema, **options):
+                    self.assertEqual(json.loads(prompt)["lines"], [first])
+                    return dict(new_text=first.replace("5%", "1%"), changes_summary="Ставка"), {}
+
+                draft, _ = pl.suggest_block(self.record(old, "Неустойка 5%"), "b001", client=client)
+                self.assertEqual(draft["new_text"].encode(), old.replace("5%", "1%").encode())
+
+    def test_model_may_add_date_or_reference_without_new_clause(self):
+        old = "4.1. Неустойка 5% в день.  4.2. Срок 90 дней."
+        for revised in ("4.1. Неустойка 1% в день с 01.02.2026 по 01.03.2026.",
+                        "4.1. Неустойка 1% в день с учётом п. 4.7 договора."):
+            with self.subTest(revised=revised):
+                draft, _ = pl.suggest_block(self.record(old, "Неустойка 5%"), "b001",
+                                             client=lambda *a, **k: (dict(new_text=revised, changes_summary="Уточнение"), {}))
+                self.assertEqual(draft["new_text"].encode(), (revised + "  4.2. Срок 90 дней.").encode())
+        with self.assertRaises(pl.ModelError):
+            pl.suggest_block(self.record(old, "Неустойка 5%"), "b001",
+                             client=lambda *a, **k: (dict(new_text="4.1. 4.2. Лишнее.", changes_summary="Ошибка"), {}))
+
+    def test_enumerated_siblings_after_colon_comma_or_semicolon_are_preserved(self):
+        for separator in (",", ";"):
+            with self.subTest(separator=separator):
+                old = (f"4.1. Исполнитель обязан: а) уведомить{separator} "
+                       f"б) уплатить неустойку 5%{separator} в) вернуть деньги.  4.2. Срок 90 дней.")
+
+                def client(prompt, schema, **options):
+                    self.assertEqual(json.loads(prompt)["lines"], ["б) уплатить неустойку 5%" + separator])
+                    return dict(new_text="б) уплатить неустойку 1%" + separator, changes_summary="Ставка"), {}
+
+                draft, _ = pl.suggest_block(self.record(old, "неустойку 5%"), "b001", client=client)
+                self.assertEqual(draft["new_text"].encode(), old.replace("5%", "1%").encode())
