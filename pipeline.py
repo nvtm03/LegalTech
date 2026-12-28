@@ -20,7 +20,7 @@ from risk_methodology import (
     risk_instructions_compact,
     segmentation_instructions,
 )
-from product_review import find_conflicts, has_inline_clauses, patch_lines, review_risk_context
+from product_review import find_conflicts, has_inline_clauses, mark_review_incomplete, patch_lines, review_risk_context
 from validators import drafting_errors, extract_cross_references, run_deterministic_validators
 
 PROMPT_VERSION = "risk-checklist-v1"
@@ -1547,7 +1547,7 @@ def _semantic_key(edge):
 
 
 def review_contradictions(edges, *, client, calls, provider=None, model=None, previous=(), changed=None,
-                          current_blocks=None):
+                          current_blocks=None, product_result=None):
     """Review model contradictions only. Tool findings take precedence over past reviews."""
     records = {_semantic_key(r): r for r in previous
                if r["source"] != "deterministic_tool" and r["decision"] != "unchecked"
@@ -1570,6 +1570,7 @@ def review_contradictions(edges, *, client, calls, provider=None, model=None, pr
                     "Use the supplied quotes and any current clause context. Check new qualifications and "
                     "exceptions in the context before confirming a conflict; ignore unrelated text."
                 )
+        meta = {}
         try:
             answer, meta = client(json.dumps(payload, ensure_ascii=False), SEMANTIC_SCHEMA,
                                   provider=provider, model=model, system=system)
@@ -1580,7 +1581,9 @@ def review_contradictions(edges, *, client, calls, provider=None, model=None, pr
             if (len(replies) != len(answer["reviews"]) or set(replies) != {e["id"] for e in batch}
                     or any(not r["reason"].strip() for r in replies.values())):
                 raise ModelError("Incomplete semantic response")
-        except (ModelError, TimeoutError, OSError):
+        except (ModelError, TimeoutError, OSError) as exc:
+            if product_result is not None:
+                mark_review_incomplete(product_result, exc, meta)
             replies = {}
         for edge in batch:
             record = {k: edge[k] for k in ("left_id", "right_id", "left_quote", "right_quote", "source")}
@@ -1895,6 +1898,7 @@ def analyze_document(
         if semantic_review:
             result["relations"], result["verification_summary"]["semantic_reviews"] = review_contradictions(
                 result["relations"], client=client, calls=result["calls"], provider=provider, model=model,
+                product_result=result if product_review else None,
             )
         _refresh_risk_context(result["risks"], result["relations"])
 
@@ -1911,7 +1915,7 @@ def analyze_document(
     if product_review:
         result["product_version"] = "v9"
         result["drafting_errors"] = drafting_errors(text)
-        if not result.get("partial"):
+        if (result.get("relation_review") or {}).get("status") != "failed":
             if check_relations:
                 find_conflicts(result, client=client, provider=provider, model=model)
             review_risk_context(result, client=client, provider=provider, model=model)
@@ -2145,6 +2149,15 @@ def edit_block_and_recheck(
     if product_review:
         res["product_version"] = "v9"
         res["drafting_errors"] = drafting_errors(updated_text)
+        previous_review = res.get("relation_review") or {}
+        # A full v9 recheck can close a prior failed/unfinished review. For a
+        # partial document-wide graph failure an incremental slice alone cannot.
+        if "risk_candidates" in res:
+            if whole or previous_review.get("status") not in ("failed", "partial"):
+                res.pop("partial", None)
+                res.pop("_retry_call_keys", None)
+            elif res.get("partial"):
+                rel_meta.update(status="partial", retry_action=previous_review.get("retry_action", "retry"))
         res["relation_review"] = rel_meta
         if whole:
             kept_llm_relations = []
@@ -2171,6 +2184,7 @@ def edit_block_and_recheck(
             combined_relations, client=client, calls=res["calls"], provider=provider, model=model,
             previous=summary["semantic_reviews"], changed=block_id,
             current_blocks=blocks if product_review else None,
+            product_result=res if product_review else None,
         )
         inc_calls.extend(res["calls"][before_judge:])
         summary["llm_judge_calls"] = summary.get("llm_judge_calls", 0) + sum(

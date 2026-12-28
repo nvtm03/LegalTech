@@ -28,6 +28,9 @@ class ContextPacketTests(unittest.TestCase):
                                              product_review=True, enable_llm_judge=False)
                 self.assertEqual(seen, [[Q1, Q2], [Q2]])
                 self.assertEqual([r["context_review"] for r in result["risks"]], ["keep", expected])
+                self.assertEqual(bool(result.get("partial")), not retry)
+                if not retry:
+                    self.assertEqual(result["relation_review"]["retry_action"], "retry")
 
     def test_invalid_duplicate_cannot_confirm_a_valid_removal(self):
         for reverse in (False, True):

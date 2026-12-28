@@ -483,6 +483,18 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 fallback_chain = [m for m in GOOGLE_FALLBACK_CHAIN if m != payload.model]
             else:
                 fallback_chain = None
+            def job_client(prompt, schema, **options):
+                nonlocal last_call_key
+                last_call_key = None
+                try:
+                    answer, meta = generate_json(prompt, schema, **options)
+                except (ModelError, TimeoutError, OSError) as exc:
+                    exc.checkpoint_key = last_call_key
+                    raise
+                if last_call_key:
+                    meta = dict(meta, _checkpoint_key=last_call_key)
+                return answer, meta
+
             result = analyze_document(
                 payload.text,
                 payload.doc_type,
@@ -495,12 +507,8 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 semantic_review=(variant == "methodology"),
                 product_review=True,
                 client=partial(
-                    generate_json,
-                    checkpoint=checkpoint,
-                    retries=2 if use_fallback else 0,
-                    router_fallback=use_fallback,
-                    fallback_models=fallback_chain,
-                    cross_provider_fallback=use_fallback,
+                    job_client, checkpoint=checkpoint, retries=2 if use_fallback else 0,
+                    router_fallback=use_fallback, fallback_models=fallback_chain, cross_provider_fallback=use_fallback,
                 ),
                 stage_progress=lambda stage, done, total: update(
                     progress=json.dumps({"stage": stage, "done": done, "total": total})
@@ -510,9 +518,15 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 result["edit_history"] = edit_history
             is_partial = result.get('partial', False)
             review = result.get('relation_review', {})
+            retry_keys = result.pop("_retry_call_keys", None)
+            for record in result.get("calls", []):
+                record.pop("_checkpoint_key", None)
+            # Do not evict the last successful call if an earlier optional call
+            # failed validation. Multiple failed calls can be retried together.
+            failed_key = json.dumps(retry_keys) if retry_keys is not None else last_call_key
             update(status='partial' if is_partial else 'done', result=json.dumps(result, ensure_ascii=False),
                    retry_action=review.get('retry_action', 'retry') if is_partial else None,
-                   failed_call_key=last_call_key if is_partial else None)
+                   failed_call_key=failed_key if is_partial else None)
         except (ModelError, ValueError) as exc:
             update(status="failed", error=str(exc), retry_action=getattr(exc,"retry_action","retry"), failed_call_key=last_call_key)
         except Exception:
@@ -613,7 +627,10 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             payload=AnalysisRequest.model_validate_json(row['input'])
             edit_history = json.loads(row["result"]).get("edit_history") if row["result"] else None
             if action=='retry' and row['failed_call_key']:
-                app.state.db.execute('DELETE FROM model_calls WHERE analysis_id=? AND call_key=?',(job_id,row['failed_call_key']))
+                stored = row['failed_call_key']
+                keys = json.loads(stored) if stored.startswith("[") else [stored]
+                app.state.db.executemany('DELETE FROM model_calls WHERE analysis_id=? AND call_key=?',
+                                         [(job_id, key) for key in keys])
             app.state.db.execute("UPDATE jobs SET status='queued',error=NULL,retry_action=NULL,failed_call_key=NULL WHERE id=?",(job_id,))
             app.state.db.commit()
         app.state.pool.submit(work, job_id, payload, row["input"], edit_history)
@@ -654,18 +671,23 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
     def _save_edit(row, saved_input, updated_res, updated_text, edit_entry):
         saved_input["text"] = updated_text
         status = "partial" if updated_res.get("partial") else "done"
+        updated_res.pop("_retry_call_keys", None)
+        retry_action = ((updated_res.get("relation_review") or {}).get("retry_action") or row["retry_action"] or "resume"
+                        if status == "partial" else None)
         with lock, app.state.db as db:
             cur = db.execute(
-                "UPDATE jobs SET input=?, result=?, status=? WHERE id=? AND owner=? AND status=? AND input=?",
+                "UPDATE jobs SET input=?, result=?, status=?, retry_action=?, failed_call_key=?, error=NULL "
+                "WHERE id=? AND owner=? AND status=? AND input=?",
                 (json.dumps(saved_input, ensure_ascii=False), json.dumps(updated_res, ensure_ascii=False),
-                 status, row["id"], row["owner"], row["status"], row["input"]),
+                 status, retry_action, row["failed_call_key"] if status == "partial" else None,
+                 row["id"], row["owner"], row["status"], row["input"]),
             )
             if not cur.rowcount:
                 if not db.execute("SELECT 1 FROM jobs WHERE id=? AND owner=?", (row["id"], row["owner"])).fetchone():
                     raise HTTPException(404, "Анализ был удалён во время редактирования.")
                 raise HTTPException(409, "Документ изменился. Откройте актуальную версию.")
         return {"id": row["id"], "status": status, "input": saved_input, "result": updated_res,
-                "retry_action": row["retry_action"] or "resume", "edit": edit_entry}
+                "retry_action": retry_action or "resume", "edit": edit_entry}
 
     def _resolve_job_client_args(saved_input):
         provider = saved_input.get("provider", "router")
