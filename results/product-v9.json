@@ -1,0 +1,986 @@
+{
+  "steps": [
+    {
+      "title": "Независимая разметка",
+      "Что": "Проверить риски и связи на полных текстах.",
+      "Как": "Два человека независимо оценивают одни и те же фрагменты. Спорные случаи сохраняем отдельно.",
+      "Почему": "Без эталона неизвестна доля верных сигналов на настоящих договорах.",
+      "Критерий": "2 независимых набора ответов, доля совпадений, κ Коэна и точность с указанием знаменателя."
+    },
+    {
+      "title": "Новый экзамен в Word",
+      "Что": "Собрать публичные проекты договоров и шаблоны DOCX с неочевидными нарушениями.",
+      "Как": "Разделить компании по выборкам. До первого запроса сохранить разметку, хеши и координаты цитат. Убрать оговорки-подсказки.",
+      "Почему": "Синтетические примеры и знакомые документы завышают оценку переноса.",
+      "Критерий": "На новом наборе найти ≥ 90% рисков, допустить не более 1 ложного сигнала на чистом договоре."
+    },
+    {
+      "title": "Актуальность норм",
+      "Что": "Проверить отдельное оформление согласия и обновить ссылки на нормы.",
+      "Как": "Сверить редакции на дату применения, включая изменение с 01.09.2025. Для каждой нормы подготовить пары положительных и отрицательных примеров.",
+      "Почему": "Устаревший критерий может пропустить нарушение или дать лишнее предупреждение.",
+      "Критерий": "100% применяемых норм имеют источник и дату сверки. Все контрольные пары проверены."
+    },
+    {
+      "title": "Условия в интересах стороны",
+      "Что": "Находить пропущенные условия с учётом роли заказчика или исполнителя.",
+      "Как": "До анализа выбирать сторону. Для каждого обязательного элемента искать подтверждение во всём тексте и приложениях.",
+      "Почему": "Проверка цитат сама по себе не обнаруживает отсутствие пункта.",
+      "Критерий": "Для 2 ролей отдельно измерить полноту и точность на заранее размеченных договорах."
+    },
+    {
+      "title": "Поиск противоречий",
+      "Что": "Проверить полноту графа на новых документах.",
+      "Как": "Сравнить подбор по темам и по рискам при одинаковом бюджете. Отдельно разобрать ошибки поиска и решения судьи.",
+      "Почему": "Даже строгий судья не видит пару, которую не отобрали.",
+      "Критерий": "Не менее 6 из 8 противоречий по обеим цитатам без роста ложных связей на чистых текстах."
+    },
+    {
+      "title": "Исправления в исходном DOCX",
+      "Что": "Возвращать правки в исходный документ в режиме исправлений Word.",
+      "Как": "Связать диапазоны текста с элементами Word, записывать вставки и удаления. Проверять принятие и отклонение.",
+      "Почему": "Сейчас экспорт создаёт новый файл, поэтому исходное оформление теряется.",
+      "Критерий": "На 10 файлах после отклонения восстановить исходный текст, нумерацию и таблицы."
+    },
+    {
+      "title": "Закрытая эксплуатация",
+      "Что": "Подключить платный или закрытый контур модели, личные учётные записи и постоянное хранилище.",
+      "Как": "Изолировать пользователей, установить срок хранения и автоматическое удаление. Проверять восстановление после перезапуска.",
+      "Почему": "Общий демодоступ и временный диск не подходят для закрытых документов.",
+      "Критерий": "2 разных пользователя не видят чужих документов, история переживает перезапуск, удаление проверено по истечении срока."
+    }
+  ],
+  "editor": {
+    "benchmark": "block-editing-v9",
+    "methodology_version": "risk-methodology-v8",
+    "provider": "google",
+    "model": "mixed",
+    "generated_at": "2026-12-28T00:12:57.124473+00:00",
+    "summary": {
+      "scenarios_count": 5,
+      "unique_documents": 4,
+      "scenarios_risk_reduced": 4,
+      "total_risks_before": 23,
+      "total_risks_after": 19,
+      "total_contradictions_before": 7,
+      "total_contradictions_after": 7,
+      "total_new_contradictions": 1,
+      "all_docx_roundtrip_lossless": true,
+      "avg_call_reduction_factor": 1.4,
+      "avg_total_scenario_call_ratio": 0.95,
+      "total_full_latency_s": 68.41,
+      "total_rewrite_latency_s": 18.52,
+      "total_recheck_latency_s": 49.43,
+      "total_incremental_latency_s": 67.95
+    },
+    "scenarios": [
+      {
+        "served_by": [
+          "gemini-3.1-flash-lite",
+          "gemini-3.5-flash-lite"
+        ],
+        "semantic_calls": 0,
+        "unchecked": 0,
+        "sample_id": "sample_service_contract",
+        "doc_type": "service_contract",
+        "block_id": "b004",
+        "clause_marker": "2.1",
+        "risks_before": 5,
+        "risks_after": 4,
+        "risks_reduced": 1,
+        "contradictions_before": 1,
+        "contradictions_after": 1,
+        "new_contradictions_introduced": 0,
+        "full_rerun_calls": 3,
+        "recheck_calls": 2,
+        "incremental_calls": 3,
+        "full_rerun_latency_s": 14.728,
+        "rewrite_latency_s": 6.634,
+        "recheck_latency_s": 8.462,
+        "incremental_latency_s": 15.096,
+        "call_reduction_factor": 1.5,
+        "recheck_call_ratio": 1.5,
+        "total_scenario_call_ratio": 1.0,
+        "docx_clean_bytes": 3674,
+        "docx_annotated_bytes": 7053,
+        "docx_roundtrip_lossless": true
+      },
+      {
+        "served_by": [
+          "gemini-3.1-flash-lite",
+          "gemini-3.5-flash-lite"
+        ],
+        "semantic_calls": 0,
+        "unchecked": 0,
+        "sample_id": "sample_service_contract",
+        "doc_type": "service_contract",
+        "block_id": "b008",
+        "clause_marker": "4.1",
+        "risks_before": 5,
+        "risks_after": 4,
+        "risks_reduced": 1,
+        "contradictions_before": 1,
+        "contradictions_after": 1,
+        "new_contradictions_introduced": 0,
+        "full_rerun_calls": 3,
+        "recheck_calls": 2,
+        "incremental_calls": 3,
+        "full_rerun_latency_s": 14.728,
+        "rewrite_latency_s": 2.166,
+        "recheck_latency_s": 8.515,
+        "incremental_latency_s": 10.681,
+        "call_reduction_factor": 1.5,
+        "recheck_call_ratio": 1.5,
+        "total_scenario_call_ratio": 1.0,
+        "docx_clean_bytes": 3777,
+        "docx_annotated_bytes": 7509,
+        "docx_roundtrip_lossless": true
+      },
+      {
+        "served_by": [
+          "gemini-3.1-flash-lite",
+          "gemini-3.5-flash-lite"
+        ],
+        "semantic_calls": 1,
+        "unchecked": 0,
+        "sample_id": "sample_consent",
+        "doc_type": "consent",
+        "block_id": "b009",
+        "clause_marker": "3.2",
+        "risks_before": 5,
+        "risks_after": 5,
+        "risks_reduced": 0,
+        "contradictions_before": 3,
+        "contradictions_after": 2,
+        "new_contradictions_introduced": 0,
+        "full_rerun_calls": 3,
+        "recheck_calls": 2,
+        "incremental_calls": 3,
+        "full_rerun_latency_s": 11.333,
+        "rewrite_latency_s": 1.845,
+        "recheck_latency_s": 14.601,
+        "incremental_latency_s": 16.446,
+        "call_reduction_factor": 1.5,
+        "recheck_call_ratio": 1.5,
+        "total_scenario_call_ratio": 1.0,
+        "docx_clean_bytes": 3514,
+        "docx_annotated_bytes": 7458,
+        "docx_roundtrip_lossless": true
+      },
+      {
+        "served_by": [
+          "gemini-3.1-flash-lite",
+          "gemini-3.5-flash-lite"
+        ],
+        "semantic_calls": 2,
+        "unchecked": 0,
+        "sample_id": "sample_privacy",
+        "doc_type": "privacy",
+        "block_id": "b009",
+        "clause_marker": "3.1",
+        "risks_before": 4,
+        "risks_after": 3,
+        "risks_reduced": 1,
+        "contradictions_before": 1,
+        "contradictions_after": 2,
+        "new_contradictions_introduced": 1,
+        "full_rerun_calls": 3,
+        "recheck_calls": 3,
+        "incremental_calls": 4,
+        "full_rerun_latency_s": 14.703,
+        "rewrite_latency_s": 1.919,
+        "recheck_latency_s": 12.412,
+        "incremental_latency_s": 14.331,
+        "call_reduction_factor": 1.0,
+        "recheck_call_ratio": 1.0,
+        "total_scenario_call_ratio": 0.75,
+        "docx_clean_bytes": 3402,
+        "docx_annotated_bytes": 6569,
+        "docx_roundtrip_lossless": true
+      },
+      {
+        "served_by": [
+          "gemini-3.1-flash-lite",
+          "gemini-3.5-flash-lite"
+        ],
+        "semantic_calls": 1,
+        "unchecked": 0,
+        "sample_id": "sample_terms",
+        "doc_type": "terms",
+        "block_id": "b009",
+        "clause_marker": "3.1",
+        "risks_before": 4,
+        "risks_after": 3,
+        "risks_reduced": 1,
+        "contradictions_before": 1,
+        "contradictions_after": 1,
+        "new_contradictions_introduced": 0,
+        "full_rerun_calls": 3,
+        "recheck_calls": 2,
+        "incremental_calls": 3,
+        "full_rerun_latency_s": 12.92,
+        "rewrite_latency_s": 5.952,
+        "recheck_latency_s": 5.442,
+        "incremental_latency_s": 11.394,
+        "call_reduction_factor": 1.5,
+        "recheck_call_ratio": 1.5,
+        "total_scenario_call_ratio": 1.0,
+        "docx_clean_bytes": 3378,
+        "docx_annotated_bytes": 6198,
+        "docx_roundtrip_lossless": true
+      }
+    ],
+    "scope": "K1 isolated graph fix, original four examples, v8 risk extraction, paragraph segmentation"
+  },
+  "services": [
+    {
+      "document": "adminvps_service",
+      "sha256": "9a954455beb1907e40325867f5bd740ba2bed1aa4ea0346aff339c11a3010487",
+      "v8": {
+        "complete": false,
+        "risks": 6,
+        "edges": 0,
+        "contradictions": 0,
+        "calls": 12,
+        "served_by": {
+          "gemini-3.5-flash-lite": 12
+        },
+        "seconds": 53.31
+      }
+    },
+    {
+      "document": "beget_service",
+      "sha256": "81aa110750a37d54723682fcee297c30a25e1af8ec0d33d8811b66ca9f9793ee"
+    },
+    {
+      "document": "callibri_service",
+      "sha256": "843fc50092c80ca627fb129d1704851a80615fcfe99fd40a9a7adf77819f5505",
+      "v8": {
+        "complete": true,
+        "risks": 7,
+        "edges": 12,
+        "contradictions": 1,
+        "calls": 26,
+        "served_by": {
+          "gemini-3.1-flash-lite": 26
+        },
+        "seconds": 245.56
+      },
+      "v9": {
+        "complete": true,
+        "risks": 3,
+        "edges": 12,
+        "contradictions": 1,
+        "calls": 29,
+        "served_by": {
+          "gemini-3.1-flash-lite": 26,
+          "gemini-3.5-flash-lite": 2,
+          "gemma-4-26b-a4b-it": 1
+        },
+        "seconds": 262.82
+      }
+    },
+    {
+      "document": "dashamail_service",
+      "sha256": "8377b3c7e9360cedb7e71a296e3758afe40b742cca2482bf526781df23d6f1de"
+    },
+    {
+      "document": "firstvds_service",
+      "sha256": "845def63d26ba7751f5cd5452545888630784af21cf610da2ab54939a12fbda7"
+    },
+    {
+      "document": "hexlet_service",
+      "sha256": "ae2ade41faf014507a44f51e0c55361bc7697a28632c9a0bd6882a85e4fa7d96"
+    },
+    {
+      "document": "hostland_service",
+      "sha256": "caba6373042b6969723b66d91aca9e3230d1a23d390bdfd34f19da8e14c992a9"
+    },
+    {
+      "document": "htmlacademy_service",
+      "sha256": "029da904ca4260543ba6f80c144f987aa2525a94345a1bda367f31b4dae860e4",
+      "v8": {
+        "complete": true,
+        "risks": 1,
+        "edges": 8,
+        "contradictions": 0,
+        "calls": 28,
+        "served_by": {
+          "gemini-3.5-flash-lite": 28
+        },
+        "seconds": 121.46
+      },
+      "v9": {
+        "complete": true,
+        "risks": 0,
+        "edges": 8,
+        "contradictions": 0,
+        "calls": 30,
+        "served_by": {
+          "gemini-3.5-flash-lite": 28,
+          "gemma-4-26b-a4b-it": 2
+        },
+        "seconds": 133.6
+      }
+    },
+    {
+      "document": "mango_service",
+      "sha256": "23f9ef86bb4631139e3f91efb65aba3659adf623d08a339ebda36c9f3b1a439a"
+    },
+    {
+      "document": "marquiz_service",
+      "sha256": "cdd2398b272d9dc76a3f1cbdcc65a1c29369cfc6c7ec63e3f7e41995fca274ef"
+    },
+    {
+      "document": "megagroup_service",
+      "sha256": "b2084e47ed0344cc901da622c0c0bd6a90e69eb625a8c295b0c6b8a49331a270"
+    },
+    {
+      "document": "mindbox_service",
+      "sha256": "9147f73e5d8d4b73609fb65b48f8647039280f039e288521a92c85118da812af",
+      "v8": {
+        "complete": true,
+        "risks": 1,
+        "edges": 2,
+        "contradictions": 0,
+        "calls": 25,
+        "served_by": {
+          "gemini-3.5-flash-lite": 25
+        },
+        "seconds": 73.32
+      },
+      "v9": {
+        "complete": true,
+        "risks": 1,
+        "edges": 2,
+        "contradictions": 0,
+        "calls": 26,
+        "served_by": {
+          "gemini-3.5-flash-lite": 26
+        },
+        "seconds": 79.45
+      }
+    },
+    {
+      "document": "ruvds_service",
+      "sha256": "2d20942b1ab6293b3454cb53feefaf7f2085af02ab4853933d4d2c43e82dd13a"
+    },
+    {
+      "document": "sweb_sla_service",
+      "sha256": "98e7d32e3edb98db359f2b705da9b14b81c14ab40388bfa145600c24e1e6df09",
+      "v8": {
+        "complete": true,
+        "risks": 3,
+        "edges": 9,
+        "contradictions": 0,
+        "calls": 32,
+        "served_by": {
+          "gemini-3.1-flash-lite": 32
+        },
+        "seconds": 163.33
+      },
+      "v9": {
+        "complete": true,
+        "risks": 2,
+        "edges": 10,
+        "contradictions": 1,
+        "calls": 34,
+        "served_by": {
+          "gemini-3.1-flash-lite": 32,
+          "gemini-3.5-flash-lite": 1,
+          "gemma-4-26b-a4b-it": 1
+        },
+        "seconds": 185.78
+      }
+    },
+    {
+      "document": "unisender_agency_service",
+      "sha256": "c35080a045f25525dac86a7f038cffdc99f5535e4e82d618df060c5e3643e086"
+    }
+  ],
+  "requests": [
+    {
+      "step": "K1",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 10,
+      "served_by": {
+        "gemini-3.5-flash-lite": 9
+      }
+    },
+    {
+      "step": "K1",
+      "model": "gemini-3.6-flash",
+      "attempts": 1,
+      "served_by": {}
+    },
+    {
+      "step": "K1",
+      "model": "gemini-3.8-flash",
+      "attempts": 1,
+      "served_by": {}
+    },
+    {
+      "step": "K1",
+      "model": "gemini-4-hydrogen",
+      "attempts": 1,
+      "served_by": {}
+    },
+    {
+      "step": "K10",
+      "model": "gemini-3.8-flash",
+      "attempts": 3,
+      "served_by": {}
+    },
+    {
+      "step": "K10",
+      "model": "gemma-4-26b-a4b-it",
+      "attempts": 6,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 3
+      }
+    },
+    {
+      "step": "K10",
+      "model": "gemma-4-31b-it",
+      "attempts": 20,
+      "served_by": {
+        "gemma-4-31b-it": 16
+      }
+    },
+    {
+      "step": "K2",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 2,
+      "served_by": {
+        "gemini-3.5-flash-lite": 2
+      }
+    },
+    {
+      "step": "K3",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1,
+      "served_by": {
+        "gemini-3.5-flash-lite": 1
+      }
+    },
+    {
+      "step": "K4",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 10,
+      "served_by": {
+        "gemini-3.5-flash-lite": 9
+      }
+    },
+    {
+      "step": "K4",
+      "model": "gemini-3.8-flash",
+      "attempts": 4,
+      "served_by": {}
+    },
+    {
+      "step": "K4",
+      "model": "gemini-4-hydrogen",
+      "attempts": 1,
+      "served_by": {}
+    },
+    {
+      "step": "K4",
+      "model": "gemma-4-26b-a4b-it",
+      "attempts": 9,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 3
+      }
+    },
+    {
+      "step": "K4",
+      "model": "gemma-4-31b-it",
+      "attempts": 13,
+      "served_by": {
+        "gemma-4-31b-it": 7
+      }
+    },
+    {
+      "step": "K5",
+      "model": "gemini-3.8-flash",
+      "attempts": 2,
+      "served_by": {}
+    },
+    {
+      "step": "K5",
+      "model": "gemini-4-hydrogen",
+      "attempts": 2,
+      "served_by": {}
+    },
+    {
+      "step": "K5",
+      "model": "gemma-4-26b-a4b-it",
+      "attempts": 8,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 4
+      }
+    },
+    {
+      "step": "K5",
+      "model": "gemma-4-31b-it",
+      "attempts": 25,
+      "served_by": {
+        "gemma-4-31b-it": 20
+      }
+    },
+    {
+      "step": "K6",
+      "model": "gemini-3.5-flash",
+      "attempts": 1,
+      "served_by": {}
+    },
+    {
+      "step": "K6",
+      "model": "gemma-4-26b-a4b-it",
+      "attempts": 2,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 1
+      }
+    },
+    {
+      "step": "K7",
+      "model": "gemma-4-26b-a4b-it",
+      "attempts": 7,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 2
+      }
+    },
+    {
+      "step": "K8",
+      "model": "gemini-4-hydrogen",
+      "attempts": 7,
+      "served_by": {
+        "gemini-4-hydrogen": 3
+      }
+    },
+    {
+      "step": "K8",
+      "model": "gemma-4-26b-a4b-it",
+      "attempts": 8,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 2
+      }
+    },
+    {
+      "step": "K8",
+      "model": "gemma-4-31b-it",
+      "attempts": 10,
+      "served_by": {
+        "gemma-4-31b-it": 8
+      }
+    },
+    {
+      "step": "K9",
+      "model": "gemma-4-26b-a4b-it",
+      "attempts": 3,
+      "served_by": {
+        "gemma-4-26b-a4b-it": 1
+      }
+    }
+  ],
+  "context": [
+    {
+      "doc": "bad_skillbox_consent",
+      "total": 4,
+      "unchecked": 0,
+      "hits": 4
+    },
+    {
+      "doc": "bad_timeweb_privacy",
+      "total": 2,
+      "unchecked": 0,
+      "hits": 2
+    },
+    {
+      "doc": "bad_yandex_pay_privacy",
+      "total": 2,
+      "unchecked": 0,
+      "hits": 2
+    },
+    {
+      "doc": "bad_cloudru_terms",
+      "total": 4,
+      "unchecked": 5,
+      "hits": 4
+    },
+    {
+      "doc": "bad_kontur_consent",
+      "total": 3,
+      "unchecked": 2,
+      "hits": 3
+    },
+    {
+      "doc": "bad_rambler_privacy",
+      "total": 3,
+      "unchecked": 0,
+      "hits": 3
+    },
+    {
+      "doc": "bad_cloudru_marketplace_terms",
+      "total": 3,
+      "unchecked": 0,
+      "hits": 3
+    },
+    {
+      "doc": "bad_megagroup_service",
+      "total": 4,
+      "unchecked": 8,
+      "hits": 3
+    }
+  ],
+  "demo": {
+    "paragraphs": {
+      "complete": false,
+      "risks": 5,
+      "edges": 1,
+      "contradictions": 1,
+      "calls": 1,
+      "served_by": {
+        "gemini-4-hydrogen": 1
+      },
+      "seconds": 43.29
+    },
+    "2.1": {
+      "complete": false,
+      "risks": 4,
+      "edges": 1,
+      "contradictions": 1,
+      "calls": 6,
+      "served_by": {
+        "gemini-4-hydrogen": 1,
+        "gemma-4-31b-it": 4,
+        "gemma-4-26b-a4b-it": 1
+      },
+      "seconds": 301.3,
+      "roundtrip": true
+    },
+    "4.1": {
+      "complete": false,
+      "risks": 4,
+      "edges": 1,
+      "contradictions": 1,
+      "calls": 6,
+      "served_by": {
+        "gemini-4-hydrogen": 1,
+        "gemma-4-31b-it": 4,
+        "gemma-4-26b-a4b-it": 1
+      },
+      "seconds": 290.63,
+      "roundtrip": true
+    },
+    "semantic": {
+      "complete": false,
+      "risks": 5,
+      "edges": 1,
+      "contradictions": 1,
+      "calls": 2,
+      "served_by": {
+        "gemini-4-hydrogen": 2
+      },
+      "seconds": 76.47
+    }
+  },
+  "live_recovery": {
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "fallback": false,
+    "first_run_calls": 2,
+    "retry_calls": 1,
+    "completed": false
+  },
+  "issue_review": {
+    "adminvps_service": {
+      "before": 6,
+      "after": 5,
+      "decisions": {
+        "keep": 6
+      }
+    },
+    "sweb_sla_service": {
+      "before": 3,
+      "after": 2,
+      "decisions": {
+        "keep": 2,
+        "remove": 1
+      }
+    },
+    "callibri_service": {
+      "before": 7,
+      "after": 3,
+      "decisions": {
+        "remove": 4,
+        "keep": 3
+      }
+    },
+    "htmlacademy_service": {
+      "before": 1,
+      "after": 0,
+      "decisions": {
+        "remove": 1
+      }
+    },
+    "mindbox_service": {
+      "before": 1,
+      "after": 1,
+      "decisions": {
+        "keep": 1
+      }
+    }
+  },
+  "supplemental_graph": [
+    {
+      "doc": "bad_cloudru_marketplace_terms",
+      "status": "completed",
+      "before": [
+        2,
+        1
+      ],
+      "after": [
+        2,
+        1
+      ]
+    },
+    {
+      "doc": "bad_cloudru_terms",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        1,
+        1
+      ]
+    },
+    {
+      "doc": "bad_kontur_consent",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        1,
+        1
+      ]
+    },
+    {
+      "doc": "bad_megagroup_service",
+      "status": "completed",
+      "before": [
+        2,
+        1
+      ],
+      "after": [
+        2,
+        1
+      ]
+    },
+    {
+      "doc": "bad_rambler_privacy",
+      "status": "completed",
+      "before": [
+        3,
+        1
+      ],
+      "after": [
+        3,
+        1
+      ]
+    },
+    {
+      "doc": "bad_skillbox_consent",
+      "status": "completed",
+      "before": [
+        1,
+        0
+      ],
+      "after": [
+        1,
+        0
+      ]
+    },
+    {
+      "doc": "bad_timeweb_privacy",
+      "status": "completed",
+      "before": [
+        3,
+        0
+      ],
+      "after": [
+        4,
+        0
+      ]
+    },
+    {
+      "doc": "bad_yandex_pay_privacy",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    {
+      "doc": "cloudru_consent",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    {
+      "doc": "cloudru_marketplace_terms",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    {
+      "doc": "hh_terms",
+      "status": "completed",
+      "before": [
+        1,
+        0
+      ],
+      "after": [
+        1,
+        0
+      ]
+    },
+    {
+      "doc": "mango_service",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        1,
+        1
+      ]
+    },
+    {
+      "doc": "mts_ai_consent",
+      "status": "completed",
+      "before": [
+        2,
+        2
+      ],
+      "after": [
+        2,
+        2
+      ]
+    },
+    {
+      "doc": "rambler_terms",
+      "status": "completed",
+      "before": [
+        1,
+        1
+      ],
+      "after": [
+        2,
+        2
+      ]
+    },
+    {
+      "doc": "adminvps_service",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        1,
+        0
+      ]
+    },
+    {
+      "doc": "skillbox_consent",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    {
+      "doc": "timeweb_cloud_privacy",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    {
+      "doc": "vk_ads_privacy",
+      "status": "completed",
+      "before": [
+        2,
+        1
+      ],
+      "after": [
+        2,
+        1
+      ]
+    },
+    {
+      "doc": "yandex_pay_privacy",
+      "status": "completed",
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    {
+      "doc": "yandex_terms",
+      "status": "completed",
+      "before": [
+        1,
+        0
+      ],
+      "after": [
+        1,
+        0
+      ]
+    }
+  ],
+  "provenance": {
+    "imported_v8": [
+      "adminvps_service",
+      "callibri_service",
+      "mindbox_service",
+      "htmlacademy_service",
+      "sweb_sla_service"
+    ],
+    "requests": "New model attempts only. Polling, imported answers and cache hits excluded. Missing served_by means no confirmed response."
+  }
+}

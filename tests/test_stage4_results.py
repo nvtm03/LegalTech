@@ -78,7 +78,11 @@ class Stage4ResultsTests(unittest.TestCase):
         self.assertIn("ablation-stage4-v1 · n = 27", report)
         self.assertIn("task-175.log", report)
         self.assertEqual(report.count("<article>"), 7)
-        for card in notes["steps"]:
+        product = result("product-v9")
+        self.assertIn("Разметки людьми ещё нет", report)
+        self.assertEqual(len(product["services"]), 15)
+        self.assertEqual(len(product["steps"]), 7)
+        for card in product["steps"]:
             self.assertRegex(card["Критерий"], r"\d")
             for key in ("Что", "Как", "Почему", "Критерий"):
                 self.assertIn(card[key], report)
