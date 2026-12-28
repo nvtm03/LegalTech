@@ -1576,14 +1576,14 @@ def review_contradictions(edges, *, client, calls, provider=None, model=None, pr
                                   provider=provider, model=model, system=system)
             calls.append({**meta, "stage": "semantic_judge"})
             if not Draft202012Validator(SEMANTIC_SCHEMA).is_valid(answer):
-                raise ModelError("Invalid semantic response")
+                raise ModelError("Invalid semantic response", error_code="invalid_review_response")
             replies = {r["id"]: r for r in answer["reviews"]}
             if (len(replies) != len(answer["reviews"]) or set(replies) != {e["id"] for e in batch}
                     or any(not r["reason"].strip() for r in replies.values())):
-                raise ModelError("Incomplete semantic response")
+                raise ModelError("Incomplete semantic response", error_code="invalid_review_response")
         except (ModelError, TimeoutError, OSError) as exc:
             if product_result is not None:
-                mark_review_incomplete(product_result, exc, meta)
+                mark_review_incomplete(product_result, exc, meta, stage="semantic_judge")
             replies = {}
         for edge in batch:
             record = {k: edge[k] for k in ("left_id", "right_id", "left_quote", "right_quote", "source")}
@@ -2153,6 +2153,9 @@ def edit_block_and_recheck(
         # A full v9 recheck can close a prior failed/unfinished review. For a
         # partial document-wide graph failure an incremental slice alone cannot.
         if "risk_candidates" in res:
+            # Optional reviews run afresh below; diagnostics must describe
+            # this attempt, not a resolved failure from the previous edition.
+            res.pop("review_failures", None)
             if whole or previous_review.get("status") not in ("failed", "partial"):
                 res.pop("partial", None)
                 res.pop("_retry_call_keys", None)

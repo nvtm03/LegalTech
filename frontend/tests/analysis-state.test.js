@@ -49,3 +49,16 @@ test('draft guards catch placeholders and unsaved rewrites', async () => {
   assert.equal(hasDraft({text: 'было'}, 'было'), false)
   assert.equal(hasDraft({text: 'было'}, ''), true)
 })
+
+
+test('partial-review messages distinguish rate limits, pending jobs and timeouts without raw errors', async () => {
+  const { reviewFailureLabel } = await import('../src/analysis-state.js')
+  const limited = reviewFailureLabel({stage: 'semantic_judge', kind: 'provider_http_error', http_status: 429,
+                                      error: 'sensitive raw response'})
+  assert.match(limited, /Смысловая проверка/)
+  assert.match(limited, /HTTP 429/)
+  assert.match(limited, /остаток квоты неизвестен/i)
+  assert.doesNotMatch(limited, /sensitive/)
+  assert.match(reviewFailureLabel({stage: 'semantic_judge', kind: 'router_job_pending'}), /Router.*не завершил/)
+  assert.match(reviewFailureLabel({stage: 'semantic_judge', kind: 'provider_timeout'}), /время ожидания/)
+})

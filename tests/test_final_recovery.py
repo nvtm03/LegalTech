@@ -61,6 +61,8 @@ class ReviewRecoveryTests(unittest.TestCase):
                 self.assertEqual(state["status"], "partial")
                 self.assertEqual(state["retry_action"], "retry")
                 self.assertEqual(state["result"]["topic_review"], "unchecked")
+                failure = state["result"]["review_failures"][0]
+                self.assertEqual((failure["stage"], failure["kind"]), ("topic_conflicts", "invalid_review_response"))
                 self.assertEqual(state["result"]["risks"][0]["context_review"], "keep")
                 self.assertEqual(log[-2:], ["topic", "context"])
                 initial_log = list(log)
@@ -76,6 +78,7 @@ class ReviewRecoveryTests(unittest.TestCase):
                 final = wait(client, url)
                 self.assertEqual(final["status"], "done")
                 self.assertFalse(final["result"].get("partial", False))
+                self.assertFalse(final["result"].get("review_failures"))
                 self.assertEqual(final["result"]["topic_review"], "completed")
                 if not edit:
                     self.assertEqual(log[len(initial_log):], ["topic"])

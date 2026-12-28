@@ -10,6 +10,7 @@ import {
   computeLineDiff,
   hasDraft,
   hasPlaceholder,
+  reviewFailureLabel,
   request as apiRequest,
 } from './analysis-state.js'
 
@@ -566,7 +567,10 @@ async function removeAnalysis() {
             <button type="button" class="secondary-button" @click="downloadDocx('annotated')">Скачать отчёт с правками (.docx)</button>
             <button type="button" class="secondary-button" @click="downloadJson">Скачать JSON</button>
           </div>
-          <p v-if="result.partial" class="notice">Анализ блоков готов. Проверку связей можно продолжить.</p>
+          <p v-if="result.partial" class="notice">Анализ блоков готов. Незавершённые проверки можно продолжить.</p>
+          <ul v-if="result.partial && result.review_failures?.length" class="notice" role="status">
+            <li v-for="(failure, i) in result.review_failures" :key="i">{{ reviewFailureLabel(failure) }}</li>
+          </ul>
           <p v-if="result.relation_review?.status==='no_candidates'" class="notice">Проверка связей между разделами не выполнена: не удалось выбрать пары условий для сравнения.</p>
 
           <details v-if="graphLayout" class="graph-card" open>

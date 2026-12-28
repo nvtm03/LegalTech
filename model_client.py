@@ -28,10 +28,50 @@ class ModelError(RuntimeError):
         self.error_code = error_code
 
 
+# Stable public diagnostic categories. No raw exception text, provider body,
+# credentials, document excerpts, checkpoint keys or job IDs are returned here.
+_SAFE_FAILURE_CODES = frozenset({
+    "provider_timeout", "provider_connection", "provider_invalid_response",
+    "router_job_pending", "router_job_failed", "router_job_id_missing",
+    "model_output_incomplete", "invalid_model_json", "request_too_large",
+    "invalid_review_response", "incomplete_review", "insufficient_evidence",
+    "provider_not_configured",
+})
+
+
+def model_error_details(exc):
+    if exc is None:
+        return {"kind": "incomplete_review", "transient": False}
+    http_status = getattr(exc, "http_status", None)
+    if type(http_status) is int and 100 <= http_status <= 599:
+        return {"kind": "provider_http_error", "http_status": http_status,
+                "transient": bool(getattr(exc, "transient", False))}
+    code = getattr(exc, "error_code", None)
+    if isinstance(code, str) and code in _SAFE_FAILURE_CODES:
+        kind = code
+    elif isinstance(exc, TimeoutError):
+        kind = "provider_timeout"
+    elif isinstance(exc, OSError):
+        kind = "provider_connection"
+    else:
+        kind = "provider_temporary" if getattr(exc, "transient", False) else "provider_error"
+    return {"kind": kind, "transient": bool(
+        getattr(exc, "transient", False) or isinstance(exc, (TimeoutError, OSError)))}
+
+
+def _failed_model_attempt(provider, model, exc):
+    attempt = model_error_details(exc)
+    if provider in ("router", "google"):
+        attempt["provider"] = provider
+    if isinstance(model, str) and re.fullmatch(r"(?:gemini|gemma)-[A-Za-z0-9._-]{1,60}", model):
+        attempt["model"] = model
+    return attempt
+
+
 def _parse_json_response(raw):
     """Parse JSON from model text, tolerating markdown code fences or prose wrapping."""
     if not isinstance(raw, str):
-        raise ModelError("Модель вернула ответ вне формата JSON.")
+        raise ModelError("Модель вернула ответ вне формата JSON.", error_code="invalid_model_json")
     try:
         return json.loads(raw)
     except (ValueError, TypeError):
@@ -51,7 +91,7 @@ def _parse_json_response(raw):
             return json.loads(cleaned[start : end + 1])
         except (ValueError, TypeError):
             pass
-    raise ModelError("Модель вернула ответ вне формата JSON.") from None
+    raise ModelError("Модель вернула ответ вне формата JSON.", error_code="invalid_model_json") from None
 
 
 def _default_thinking_level(model: str, provider: str) -> str | None:
@@ -81,11 +121,15 @@ def _request(url, key, body=None, timeout=30, google=False):
             http_status=exc.code,
             transient=exc.code in TRANSIENT_HTTP_CODES,
         ) from None
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        cause = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+        code = ("provider_timeout" if isinstance(cause, TimeoutError) else
+                "provider_invalid_response" if isinstance(cause, ValueError) else "provider_connection")
         raise ModelError(
             "API не ответил корректно. Проверьте соединение и повторите позже.",
             retry_action="resume",
             transient=True,
+            error_code=code,
         ) from None
 
 
@@ -121,12 +165,13 @@ def _call_single_model(
     request_bytes = len(json.dumps([contents, instruction, config], ensure_ascii=False).encode())
     input_limit = 38000 if model.startswith("gemma") else 48000
     if request_bytes > input_limit:
-        raise ModelError("Запрос превышает консервативный бюджет выбранной модели. Сократите документ или размер блоков.")
+        raise ModelError("Запрос превышает консервативный бюджет выбранной модели. Сократите документ или размер блоков.",
+                         error_code="request_too_large")
 
     if provider == "router":
         key = os.getenv("ROUTER_API_KEY")
         if not key:
-            raise ModelError("Настройте ROUTER_API_KEY в локальном .env.")
+            raise ModelError("Настройте ROUTER_API_KEY в локальном .env.", error_code="provider_not_configured")
         # Fixed destination: a browser client cannot redirect credentials elsewhere.
         base = "https://router-ai-pe.ai360.group/api/v1/jobs"
         payload = {"model": model, "contents": contents, "config": config, "fallback": router_fallback}
@@ -149,7 +194,7 @@ def _call_single_model(
                 checkpoint(cache_key, job)
         job_id = job.get("id")
         if not isinstance(job_id, str) or not job_id.startswith("job_"):
-            raise ModelError("Router не вернул идентификатор задачи.")
+            raise ModelError("Router не вернул идентификатор задачи.", error_code="router_job_id_missing")
         poll_failures = 0
         while job.get("status") in ("queued", "running"):
             remaining = timeout - (time.monotonic() - started)
@@ -160,6 +205,7 @@ def _call_single_model(
                     else "Истекло время ожидания Router. Повторный запуск создаст новый запрос.",
                     retry_action="resume",
                     transient=True,
+                    error_code="router_job_pending",
                 )
             time.sleep(10)
             try:
@@ -173,10 +219,10 @@ def _call_single_model(
             if checkpoint:
                 checkpoint(cache_key, job)
         if job.get("status") != "done":
-            raise ModelError("Router не выполнил задачу. Проверьте её статус в Monitoring.")
+            raise ModelError("Router не выполнил задачу. Проверьте её статус в Monitoring.", error_code="router_job_failed")
         result = job.get("result") or {}
         if result.get("finishReason") not in (None, "STOP"):
-            raise ModelError("Модель вернула незавершённый ответ. Уменьшите размер документа.")
+            raise ModelError("Модель вернула незавершённый ответ. Уменьшите размер документа.", error_code="model_output_incomplete")
         raw = result.get("text", "")
         metadata = {
             "job_id": job_id,
@@ -187,7 +233,7 @@ def _call_single_model(
     elif provider == "google":
         key = os.getenv("GEMINI_API_KEY")
         if not key:
-            raise ModelError("Настройте GEMINI_API_KEY в локальном .env.")
+            raise ModelError("Настройте GEMINI_API_KEY в локальном .env.", error_code="provider_not_configured")
         payload = {"contents": contents, "generationConfig": config}
         if instruction:
             payload["systemInstruction"] = instruction
@@ -214,7 +260,7 @@ def _call_single_model(
                 time.sleep(min(8, 2 * (attempt + 1), max(1.0, remaining - 6)))
         candidates = result.get("candidates") or []
         if not candidates or candidates[0].get("finishReason") not in (None, "STOP"):
-            raise ModelError("Google не вернул полный ответ.")
+            raise ModelError("Google не вернул полный ответ.", error_code="model_output_incomplete")
         raw = "".join(p.get("text", "") for p in candidates[0].get("content", {}).get("parts", []) if not p.get("thought"))
         metadata = {"usage": result.get("usageMetadata", {}), "served_by": model}
     else:
@@ -255,6 +301,7 @@ def generate_json(
             candidates.append(candidate)
 
     trace = []
+    failed_attempts = []
     last_error = None
     for idx, candidate in enumerate(candidates):
         use_router_fallback = router_fallback and candidate in ("gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen")
@@ -277,24 +324,31 @@ def generate_json(
         except ModelError as exc:
             last_error = exc
             trace.append({"provider": provider, "model": candidate, "error": str(exc)})
+            failed_attempts.append(_failed_model_attempt(provider, candidate, exc))
+            exc.model_attempts = failed_attempts.copy()
             if exc.retry_action == "resume" and checkpoint is not None:
                 raise
             if idx + 1 >= len(candidates):
                 break
     if cross_provider_fallback and provider == "router" and last_error is not None and last_error.transient and os.getenv("GEMINI_API_KEY"):
         fallback_google_model = "gemini-3.1-flash-lite"
-        parsed, meta = _call_single_model(
-            prompt,
-            schema,
-            provider="google",
-            model=fallback_google_model,
-            timeout=timeout,
-            system=system,
-            checkpoint=checkpoint,
-            router_fallback=False,
-            retries=retries,
-            thinking_level=thinking_level,
-        )
+        try:
+            parsed, meta = _call_single_model(
+                prompt,
+                schema,
+                provider="google",
+                model=fallback_google_model,
+                timeout=timeout,
+                system=system,
+                checkpoint=checkpoint,
+                router_fallback=False,
+                retries=retries,
+                thinking_level=thinking_level,
+            )
+        except ModelError as exc:
+            failed_attempts.append(_failed_model_attempt("google", fallback_google_model, exc))
+            exc.model_attempts = failed_attempts.copy()
+            raise
         meta["served_by"] = f"google/{fallback_google_model}"
         meta["fallback_trace"] = trace
         return parsed, meta

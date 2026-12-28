@@ -73,3 +73,41 @@ export function hasPlaceholder(text) {
 export function hasDraft(block, text) {
   return Boolean(block) && block.text !== text
 }
+
+
+const REVIEW_STAGE_LABELS = {
+  semantic_judge: 'Смысловая проверка противоречий',
+  context_review: 'Проверка оговорок',
+  exception_review: 'Проверка исключения',
+  topic_conflicts: 'Дополнительная проверка противоречий',
+  topic_scope: 'Проверка области действия',
+}
+
+export function reviewFailureLabel(failure = {}) {
+  const stage = REVIEW_STAGE_LABELS[failure.stage] || 'Дополнительная проверка'
+  let explanation
+  if (failure.kind === 'provider_http_error') {
+    const status = failure.http_status
+    if (status === 429) explanation = 'ограничение API (HTTP 429); остаток квоты неизвестен.'
+    else if (Number.isInteger(status) && status >= 100 && status <= 599) explanation = 'ответ API с ошибкой (HTTP ' + status + ').'
+    else explanation = 'ошибка ответа API.'
+  } else {
+    explanation = {
+      router_job_pending: 'Router не завершил задачу за время ожидания. Продолжение использует сохранённый вызов, если он ещё доступен.',
+      router_job_failed: 'Router сообщил, что задача не выполнена.',
+      router_job_id_missing: 'Router не вернул идентификатор задачи.',
+      provider_timeout: 'истекло время ожидания ответа API.',
+      provider_connection: 'сервис не ответил по сети.',
+      provider_invalid_response: 'сервис вернул некорректный ответ.',
+      provider_not_configured: 'подключение к модели не настроено.',
+      invalid_model_json: 'модель вернула ответ не в формате JSON.',
+      model_output_incomplete: 'модель вернула незавершённый ответ.',
+      request_too_large: 'запрос превышает допустимый объём.',
+      invalid_review_response: 'ответ модели не прошёл проверку формата.',
+      incomplete_review: 'получены не все решения.',
+      insufficient_evidence: 'недостаточно независимых доказательств решения.',
+      provider_temporary: 'временный сбой сервиса.',
+    }[failure.kind] || 'причина сбоя не уточнена.'
+  }
+  return stage + ': ' + explanation
+}
