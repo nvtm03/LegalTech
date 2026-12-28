@@ -20,6 +20,7 @@ from risk_methodology import (
     risk_instructions_compact,
     segmentation_instructions,
 )
+from product_review import review_risk_context
 from validators import extract_cross_references, run_deterministic_validators
 
 PROMPT_VERSION = "risk-checklist-v1"
@@ -1871,6 +1872,8 @@ def analyze_document(
     result["verification_summary"]["resolved_by_repair"] = any(j.get("repaired") for j in judge_log)
     if product_review:
         result["product_version"] = "v9"
+        review_risk_context(result, client=client, provider=provider, model=model)
+        _refresh_risk_context(result["risks"], result["relations"])
         if "meta" in cls_info:
             result["calls"].insert(0, dict(cls_info["meta"], stage="classification"))
     return result
@@ -1980,7 +1983,7 @@ def edit_block_and_recheck(
     # 2. Shift offsets on unaffected risks, open_questions, and relations
     kept_llm_risks = [
         _shift_item_offsets(r, delta, old_end)
-        for r in res.get("risks", [])
+        for r in res.get("risk_candidates", res.get("risks", []))
         if r.get("block_id") != block_id and r.get("source") != "deterministic_tool"
     ]
     kept_questions = [
@@ -2112,6 +2115,13 @@ def edit_block_and_recheck(
     }
     res.setdefault("calls", []).extend(inc_calls)
 
+    if product_review and "risk_candidates" in res:
+        res["risk_candidates"] = combined_risks
+        old_calls = len(res["calls"])
+        review_risk_context(res, client=client, provider=provider, model=model)
+        inc_calls.extend(res["calls"][old_calls:])
+        combined_risks = res["risks"]
+        _refresh_risk_context(combined_risks, combined_relations)
     risks_after = len(combined_risks)
     contras_after = sum(1 for e in combined_relations if e.get("kind") == "contradiction")
     edit_entry = {

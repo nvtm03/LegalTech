@@ -55,3 +55,30 @@ class ScopeTests(unittest.TestCase):
                                 product_review=True, client=lambda *a, **k: (dict(doc_type="terms", confidence=.3), {}))
         self.assertEqual(r["detected_doc_type"], "unknown")
         self.assertIn("Выберите", r["scope_notice"])
+
+
+class ContextTests(unittest.TestCase):
+    def test_scoped_removal_and_retry(self):
+        from tests.test_recheck_context import risk
+        base = run(fake([risk(Q1)], []))
+        def review(prompt, schema, **kwargs):
+            self.assertIn(Q2, prompt)
+            return {"reviews": [{"index": 0, "decision": "remove", "reason": "Есть исключение",
+                                 "evidence": Q2}]}, {}
+        pl.review_risk_context(base, client=review)
+        self.assertFalse(base["risks"])
+        self.assertEqual(len(base["risk_candidates"]), 1)
+        pl.review_risk_context(base, client=lambda *a, **k: ({}, {}))
+        self.assertEqual(base["risks"][0]["context_review"], "unchecked")
+
+    def test_duplicates_asked_once_and_unverified_removal_is_ignored(self):
+        from tests.test_recheck_context import risk
+        base = run(fake([risk(Q1)], []))
+        base["risks"] *= 2
+        for decision in ("ask", "remove"):
+            def review(*args, **kwargs):
+                return {"reviews": [{"index": 0, "decision": decision, "reason": "Уточнить предмет",
+                                      "evidence": "Несуществующая оговорка"}]}, {}
+            pl.review_risk_context(base, client=review)
+            self.assertEqual(len(base["open_questions"]), int(decision == "ask"))
+            self.assertEqual(len(base["risks"]), int(decision == "remove"))

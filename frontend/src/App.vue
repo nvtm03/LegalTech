@@ -609,6 +609,8 @@ async function removeAnalysis() {
             <blockquote v-if="r.excerpt">{{ r.excerpt.before }}<mark>{{ r.quote }}</mark>{{ r.excerpt.after }}</blockquote>
             <blockquote v-else>{{ r.quote }}</blockquote>
             <p>{{ r.reason }}</p>
+            <p v-for="other in r.other_mentions" :key="other.quote_start" class="muted">Также в тексте — {{ other.quote }}</p>
+            <p v-if="r.context_review==='unchecked'" class="notice">Оговорки не проверены. Сверьте связанные пункты.</p>
             <p v-if="r.legal_source" class="muted">Норма для сверки: {{ r.legal_source }}</p>
             <p v-if="r.context_status==='review_with_related_clause'" class="notice">Для этого условия найдена оговорка. Рассмотрите обе формулировки вместе.</p>
             <div v-if="r.suggestion" class="suggestion"><span>Что можно уточнить</span><p>{{ r.suggestion }}</p></div>
@@ -618,6 +620,10 @@ async function removeAnalysis() {
             </div>
           </article>
 
+          <details v-if="result.context_reviews?.some(r => r.decision === 'remove')">
+            <summary>Снятые замечания</summary>
+            <p v-for="(r,i) in result.context_reviews.filter(r => r.decision === 'remove')" :key="i">{{ r.quote }} — {{ r.reason }} «{{ r.evidence }}»</p>
+          </details>
           <template v-if="visibleOpenQuestions.length">
             <h3>Вопросы для уточнения</h3>
             <article v-for="(q,i) in visibleOpenQuestions" :key="'oq'+i" class="risk">
