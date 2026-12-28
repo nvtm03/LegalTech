@@ -72,3 +72,35 @@ class InlineScopeTests(unittest.TestCase):
         with self.assertRaises(pl.ModelError):
             pl.suggest_block(self.record(old, "Неустойка 5%"), "b001",
                              client=lambda *a, **k: self.fail("ambiguous quantity/heading sent to model"))
+
+    def test_punctuated_quantity_like_heading_refuses_without_mutating_source(self):
+        for separator in (";", "."):
+            for heading in ("4.2 процент", "4.7 процент", "4.2 рубль", "4.7 рубль"):
+                with self.subTest(separator=separator, heading=heading):
+                    old = f"4.1 неустойка составляет 5%{separator} {heading} рассчитывается за каждый день."
+                    result = self.record(old, "неустойка составляет 5%")
+                    with self.assertRaisesRegex(pl.ModelError, "Неоднозначная граница"):
+                        pl.rewrite_block_safely(result, old, "b001",
+                                                client=lambda *a, **k: self.fail("ambiguous neighbour sent to model"))
+                    self.assertEqual(result["blocks"][0]["text"].encode(), old.encode())
+                    self.assertEqual(result["risks"][0]["quote"], "неустойка составляет 5%")
+
+    def test_punctuated_clear_heading_preserves_neighbor_and_decimal_references(self):
+        for separator in (";", "."):
+            with self.subTest(separator=separator):
+                first = f"4.1 неустойка составляет 5% за каждые 4.2 рубля по пп. 4.2 и 4.3 договора{separator}"
+                neighbor = " 4.2 Срок оплаты  90 дней."
+                old = first + neighbor
+
+                def client(prompt, schema, **options):
+                    self.assertEqual(json.loads(prompt)["lines"], [first])
+                    return dict(new_text=first.replace("5%", "1%"), changes_summary="Ставка"), {}
+
+                draft, _ = pl.suggest_block(self.record(old, "неустойка составляет 5%"), "b001", client=client)
+                self.assertEqual(draft["new_text"].encode(), old.replace("5%", "1%").encode())
+
+    def test_reference_list_cannot_swallow_possible_heading_after_semicolon(self):
+        old = "4.1 неустойка составляет 5% по пп. 4.2 и 4.3; 4.2 Срок оплаты 90 дней."
+        with self.assertRaisesRegex(pl.ModelError, "Неоднозначная граница"):
+            pl.suggest_block(self.record(old, "неустойка составляет 5%"), "b001",
+                             client=lambda *a, **k: self.fail("ambiguous neighbour sent to model"))

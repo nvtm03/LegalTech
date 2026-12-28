@@ -377,14 +377,21 @@ def _clause_starts(text, line):
         after = m.end()
         while after < end and text[after].isspace():
             after += 1
-        # A numbered reference list or an explicit decimal quantity isn't a heading.
+        # References and decimal quantities are not normally headings, but
+        # sentence punctuation can make the very same number a clause label.
         layout_gap = len(m["gap"]) > 1 or "\t" in m["gap"]
-        if (m.start("label") in refs or
-                (re.fullmatch(r"\d+\.\d+", label) and _VALUE_UNIT.match(text, after, end))):
-            if layout_gap and _next_label(previous, label):
+        separator = text[m.start() - 1]
+        punctuated = separator in ".!?;"
+        if m.start("label") in refs:
+            # A dot in "п./пп." is reference syntax. A semicolon inside a
+            # reference list could instead introduce a new clause.
+            if separator == ";" or (layout_gap and _next_label(previous, label)):
                 raise ModelError("Неоднозначная граница пунктов. Используйте ручную правку.")
             continue
-        punctuated = text[m.start() - 1] in ".!?;"
+        if re.fullmatch(r"\d+\.\d+", label) and _VALUE_UNIT.match(text, after, end):
+            if punctuated or (layout_gap and _next_label(previous, label)):
+                raise ModelError("Неоднозначная граница пунктов. Используйте ручную правку.")
+            continue
         if not punctuated:
             # Without terminal punctuation demand a parallel numbered heading plus
             # a real layout cue. Otherwise editing the entire line could delete it.
