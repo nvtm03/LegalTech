@@ -21,9 +21,11 @@ from context (or the unsupported quote itself for a mismatch). Ask only if a mis
 Return one review per index, with short reasons in Russian. Do not invent law or facts."""
 _FIELDS = {"index": {"type": "integer"}, "evidence": {"type": "string"},
            "reason": {"type": "string"}, "decision": {"type": "string", "enum": ["keep", "remove", "ask"]}}
+_CONTEXT_ITEM = {"type": "object", "properties": _FIELDS, "required": list(_FIELDS),
+                 "propertyOrdering": list(_FIELDS)}
 _CONTEXT_SCHEMA = {"type": "object", "required": ["reviews"], "properties": {
-    "reviews": {"type": "array", "items": {"type": "object", "properties": _FIELDS,
-                                            "required": list(_FIELDS), "propertyOrdering": list(_FIELDS)}}}}
+    "reviews": {"type": "array", "items": _CONTEXT_ITEM}}}
+_REVIEW_ROW = Draft202012Validator(_CONTEXT_ITEM)
 _SCOPE = re.compile(r"потребител|личн\w+ нужд|применя\w+ к|распространя\w+ на|определени|понимается|"
                     r"расторж|отказ|прекращ|за исключением|не применяется|вправе вернуть", re.I)
 
@@ -128,20 +130,25 @@ def review_risk_context(result, *, client, provider=None, model=None):
             try:
                 answer, meta = client(prompt, _CONTEXT_SCHEMA, system=_CONTEXT_SYSTEM, provider=provider, model=model)
                 result["calls"].append(dict(meta, stage="context_review"))
-                if not Draft202012Validator(_CONTEXT_SCHEMA).is_valid(answer):
+                # Keep the full schema for generation, but a malformed row is not
+                # evidence against independent, well-formed rows in the same envelope.
+                if not isinstance(answer, dict) or not isinstance(answer.get("reviews"), list):
                     raise ModelError("Неполная проверка оговорок")
-                matched = {}
-                duplicates = set()
+                matched, seen_indices = {}, set()
                 for review in answer["reviews"]:
-                    n = int(review["index"])  # Schema-validated integer, possibly encoded as 1.0.
+                    if not isinstance(review, dict) or not _REVIEW_ROW.is_type(review.get("index"), "integer"):
+                        continue
+                    n = int(review["index"])
                     if not 0 <= n < len(indices):
                         continue
                     original = indices[n]
-                    if original in matched or original in duplicates:
+                    if original in seen_indices:
                         matched.pop(original, None)
-                        duplicates.add(original)
                         continue
-                    matched[original] = dict(review, index=original)
+                    # Count even an incomplete row: a second claim on its index is ambiguous.
+                    seen_indices.add(original)
+                    if _REVIEW_ROW.is_valid(review):
+                        matched[original] = dict(review, index=original)
                 # A duplicate is ambiguous, not evidence for removing a risk.
                 # Unique in-range verdicts still belong to their original risks.
                 return matched
