@@ -117,3 +117,21 @@ class InlineEditTests(unittest.TestCase):
                 with self.assertRaises(pl.ModelError):
                     pl.suggest_block(result, "b001", client=lambda *a, **k: (
                         dict(new_text=first + " Ставка 1%. " + second + " Лишнее.", changes_summary="Правка"), {}))
+
+
+class ExceptionReviewTests(unittest.TestCase):
+    def test_keep_despite_explicit_link_requires_independent_evidence(self):
+        from tests.test_recheck_context import Q1, Q2, risk, run
+        for evidence, expected in ((Q2, "remove"), ("Пункт отсутствует в тексте", "unchecked")):
+            r = run(fake([risk(Q1)], []))
+
+            def client(prompt, schema, **options):
+                if "reviews" in schema["properties"]:
+                    return dict(reviews=[dict(index=0, decision="keep", reason="Есть оговорка",
+                                              evidence=f"См. пункт 2. {Q2}")]), {}
+                self.assertIn(Q2, prompt)
+                return dict(resolved=True, evidence=evidence, reason="Исключение применимо"), {}
+
+            pl.review_risk_context(r, client=client)
+            self.assertEqual(r["context_reviews"][0]["decision"], expected)
+            self.assertEqual(len(r["risks"]), int(expected == "unchecked"))
