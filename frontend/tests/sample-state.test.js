@@ -60,3 +60,36 @@ test('new pending request needs separate, explicit warning acceptance', async ()
   await click()
   assert.equal(sent.length,1)
 })
+
+test('model settings offer only configured providers and their server allowlists, retaining prior defaults', async () => {
+  const { modelSettings } = await import('../src/analysis-state.js')
+  const health = {router_configured:true, google_configured:true, models_by_provider: {
+    router:['gemini-3.1-flash-lite','gemini-3.5-flash-lite','gemini-3.6-flash'],
+    google:['gemini-3.1-flash-lite','gemini-3.5-flash'],
+  }}
+  assert.deepEqual(modelSettings(health), {providers:['router','google'],provider:'router',
+    models:health.models_by_provider.router,model:'gemini-3.1-flash-lite'})
+  assert.equal(modelSettings(health, 'router', 'gemini-3.5-flash-lite').model, 'gemini-3.5-flash-lite')
+  assert.equal(modelSettings(health, 'google', 'gemini-3.6-flash').model, 'gemini-3.1-flash-lite')
+  assert.equal(modelSettings({...health,google_configured:false}, 'google').provider, 'router')
+  assert.equal(modelSettings(null).provider, null)
+})
+
+test('new analysis sends the chosen model and fallback setting without altering resume input', async () => {
+  const start = app.indexOf('async function analyze()')
+  const end = app.indexOf('async function resume(', start)
+  const refs = {
+    actionsDisabled:{value:false}, provider:{value:'router'}, error:{value:''}, selected:{value:null},
+    selectedEdgeId:{value:null}, editingBlockId:{value:null}, busy:{value:false}, job:{value:null},
+    text:{value:'Учебный договор без личных данных'}, selectedDocType:{value:'terms'}, inputOrigin:{value:'text'},
+    selectedModelSettings:{value:{model:'gemini-3.5-flash-lite'}}, useFallback:{value:false},
+  }
+  let sent
+  const run = new Function(...Object.keys(refs),'canDiscard','request','disposed','localStorage','history','poll',
+    app.slice(start,end) + '\nreturn analyze()')
+  await run(...Object.values(refs), () => true, async (url, opts) => {sent = JSON.parse(opts.body); return {id:'fixture'}},
+      false, {setItem:()=>{}}, {replaceState:()=>{}}, async () => {})
+  assert.equal(sent.model, 'gemini-3.5-flash-lite')
+  assert.equal(sent.fallback, false)
+  assert.equal(sent.provider, 'router')
+})

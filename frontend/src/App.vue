@@ -12,6 +12,7 @@ import {
   hasPlaceholder,
   reviewFailureLabel,
   recoveryRequest,
+  modelSettings,
   request as apiRequest,
 } from './analysis-state.js'
 
@@ -47,11 +48,12 @@ const labels = {
   other: 'Реквизиты / прочий риск',
 }
 const severity = { low: 'Низкий', medium: 'Средний', high: 'Высокий', critical: 'Критический' }
-const provider = computed(() => {
-  if (health.value?.router_configured) return 'router'
-  if (health.value?.google_configured) return 'google'
-  return null
-})
+const preferredProvider = ref(''), preferredModel = ref(''), useFallback = ref(true)
+const selectedModelSettings = computed(() => modelSettings(health.value, preferredProvider.value, preferredModel.value))
+const provider = computed(() => selectedModelSettings.value.provider)
+const providerLabels = {router:'Router AI PE', google:'Google Gemini'}
+const servedModels = computed(() => [...new Set((job.value?.result?.calls || [])
+  .map(call => call.served_by || call.model).filter(model => typeof model === 'string' && model))])
 const relationColor = { contradiction: '#b93822', exception: '#1f6e5c', dependency: '#9a6c16' }
 const relationLabel = { exception: 'Оговорка или исключение', contradiction: 'Возможное противоречие', dependency: 'Связанные условия' }
 const blockTitles = computed(() => Object.fromEntries((result.value?.blocks || []).map((block, index) => [
@@ -403,6 +405,8 @@ async function analyze() {
         doc_type: selectedDocType.value,
         input_origin: inputOrigin.value,
         provider: provider.value,
+        model: selectedModelSettings.value.model,
+        fallback: useFallback.value,
       }),
     })
     if (!disposed) {
@@ -526,6 +530,22 @@ async function removeAnalysis() {
         <textarea id="document" v-model="text" :disabled="actionsDisabled || draftChanged" :maxlength="MAX_DOCUMENT_CHARS" placeholder="Вставьте текст или загрузите файл .txt, .pdf, .docx…" @input="inputOrigin='text'"></textarea>
         <label class="file-input">Загрузить .txt / .pdf / .docx<input type="file" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" :disabled="actionsDisabled" @change="loadFile"></label>
         <p class="privacy">При запуске текст передаётся сервису ИИ. Используйте публичные или учебные документы.</p>
+        <details v-if="provider" class="limitations">
+          <summary>Модель ИИ и резервные модели (для нового анализа)</summary>
+          <label for="provider-select">Подключение
+            <select id="provider-select" :value="provider" :disabled="actionsDisabled"
+                    @change="preferredProvider=$event.target.value; preferredModel=''">
+              <option v-for="p in selectedModelSettings.providers" :key="p" :value="p">{{ providerLabels[p] }}</option>
+            </select>
+          </label>
+          <label for="model-select">Модель
+            <select id="model-select" :value="selectedModelSettings.model" :disabled="actionsDisabled" @change="preferredModel=$event.target.value">
+              <option v-for="m in selectedModelSettings.models" :key="m" :value="m">{{ m }}</option>
+            </select>
+          </label>
+          <label><input type="checkbox" v-model="useFallback" :disabled="actionsDisabled"> Разрешить резервные модели и подключения</label>
+          <p>Доступность зависит от квоты и сервиса. Резервный режим может увеличить число запросов и использовать другую модель. Для сравнения моделей отключите его. Незавершённый запрос автоматически не заменяется.</p>
+        </details>
         <p v-if="health && !provider" class="error" role="alert">Анализ пока недоступен. Владелец приложения должен настроить подключение к ИИ.</p>
         <button class="primary" :disabled="actionsDisabled || text.trim().length<20 || !provider" @click="analyze">{{ busy ? 'Анализируем документ…' : 'Проанализировать документ' }}</button>
         <p v-if="loadingFile" class="muted" role="status">Извлекаем текст из файла…</p>
@@ -552,6 +572,10 @@ async function removeAnalysis() {
             <span v-if="result.doc_type_source" class="muted small-meta">{{ DOC_TYPE_SOURCE_LABELS[result.doc_type_source] || result.doc_type_source }}</span>
           </div>
         </div>
+        <p v-if="job?.input?.model" class="muted small-meta">Запрошено: {{ providerLabels[job.input.provider] || job.input.provider }} / {{ job.input.model }}.
+          Резервные модели: {{ job.input.fallback === false ? 'выключены' : 'включены' }}.
+          <span v-if="servedModels.length">Ответы получены от: {{ servedModels.join(', ') }}.</span>
+        </p>
         <p v-if="stale" class="notice">Документ изменился. Запустите анализ обновлённого текста.</p>
         <div v-if="!result" class="empty"><h3>{{ busy ? 'Готовим разбор' : 'Здесь появится разбор' }}</h3></div>
         <template v-else>

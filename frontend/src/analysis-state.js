@@ -119,3 +119,14 @@ export function reviewFailureLabel(failure = {}) {
 export function recoveryRequest(confirmNewRequest = false) {
   return confirmNewRequest ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm_new_request: true})} : {method: "POST"}
 }
+
+const DEFAULT_ANALYSIS_MODEL = 'gemini-3.1-flash-lite'
+export function modelSettings(health, preferredProvider = '', preferredModel = '') {
+  const providers = ['router', 'google'].filter(p => health?.[p + '_configured'] === true)
+  const provider = providers.includes(preferredProvider) ? preferredProvider : providers[0] || null
+  const allowed = health?.models_by_provider?.[provider]
+  const models = Array.isArray(allowed) && allowed.length ? allowed : provider ? [DEFAULT_ANALYSIS_MODEL] : []
+  const model = models.includes(preferredModel) ? preferredModel
+    : models.includes(DEFAULT_ANALYSIS_MODEL) ? DEFAULT_ANALYSIS_MODEL : models[0] || null
+  return {providers, provider, models, model}
+}
