@@ -15,6 +15,7 @@ from risk_methodology import (
     METHODOLOGY_VERSION,
     V7_VERSION,
     classify_doc_type,
+    unsupported_title,
     risk_instructions,
     risk_instructions_compact,
     segmentation_instructions,
@@ -1610,6 +1611,7 @@ def analyze_document(
     relation_risk_anchored=True,
     auto_classify=True,
     semantic_review=False,
+    product_review=False,
 ):
     if variant not in ("checklist", "baseline", "methodology"):
         raise ValueError("Неизвестный вариант промпта.")
@@ -1620,8 +1622,12 @@ def analyze_document(
     use_llm_judge = (variant == "methodology") if enable_llm_judge is None else bool(enable_llm_judge)
     use_validators = (variant == "methodology") if enable_deterministic_validators is None else bool(enable_deterministic_validators)
 
-    if doc_type == "unknown" and auto_classify and variant == "methodology":
-        cls_info = classify_doc_type(text, client=client, provider=provider, model=model)
+    cls_info = {}
+    if product_review and unsupported_title(text):
+        detected_doc_type, doc_type_source, doc_type_confidence = "unsupported", "title", 1.0
+        effective_doc_type = "unknown"
+    elif doc_type == "unknown" and auto_classify and variant == "methodology":
+        cls_info = classify_doc_type(text, client=client, provider=provider, model=model, product_review=product_review)
         detected_doc_type = cls_info["detected_doc_type"]
         doc_type_source = cls_info["doc_type_source"]
         doc_type_confidence = cls_info.get("confidence", 0.0)
@@ -1639,6 +1645,20 @@ def analyze_document(
         max_chars=900 if is_gemma else (2500 if variant == "methodology" else 3500),
         sentences=(segmentation == "semantic" and variant != "methodology"),
     )
+    if product_review and (detected_doc_type == "unsupported" or doc_type_confidence < .45):
+        unsupported = detected_doc_type == "unsupported"
+        findings = run_deterministic_validators(blocks, doc_type="unknown")
+        return {
+            "product_version": "v9", "rules_only": True, "doc_type": doc_type,
+            "detected_doc_type": "unsupported" if unsupported else "unknown",
+            "doc_type_source": doc_type_source, "input_origin": input_origin,
+            "scope_notice": ("Этот вид договора пока не поддерживается." if unsupported else
+                             "Тип документа неясен. Выберите подходящий тип и повторите анализ."),
+            "blocks": blocks, "risks": findings["risks"], "open_questions": [],
+            "relations": _merge_deterministic_relations([], findings["relations"]),
+            "relation_review": {"status": "skipped"},
+            "calls": [dict(cls_info["meta"], stage="classification")] if "meta" in cls_info else [],
+        }
     judge_log = []
     segmentation_calls = []
     if segmentation == "semantic":
@@ -1849,6 +1869,10 @@ def analyze_document(
         1 for j in judge_log if j.get("early_exit_nonsense")
     )
     result["verification_summary"]["resolved_by_repair"] = any(j.get("repaired") for j in judge_log)
+    if product_review:
+        result["product_version"] = "v9"
+        if "meta" in cls_info:
+            result["calls"].insert(0, dict(cls_info["meta"], stage="classification"))
     return result
 
 

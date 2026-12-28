@@ -34,6 +34,7 @@ from llm_layer import load_env
 from model_client import ModelError, generate_json
 from pipeline import MAX_DOCUMENT_CHARS, analyze_document, edit_block_and_recheck, rewrite_block_safely, suggest_block
 from prepare_clean_corpus import clean_pdf
+from risk_methodology import unsupported_title
 
 ROOT = Path(__file__).resolve().parent
 AUTH_COOKIE = "__Host-legaltech-auth"
@@ -491,6 +492,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 check_relations=True,
                 enable_llm_judge=(variant == "methodology"),
                 semantic_review=(variant == "methodology"),
+                product_review=True,
                 client=partial(
                     generate_json,
                     checkpoint=checkpoint,
@@ -552,7 +554,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
     @app.post("/api/analyses", status_code=202)
     def create_analysis(payload: AnalysisRequest, request: Request):
         key = "ROUTER_API_KEY" if payload.provider == "router" else "GEMINI_API_KEY"
-        if not os.getenv(key):
+        if not os.getenv(key) and not unsupported_title(payload.text):
             raise HTTPException(503, "Сначала настройте ключ выбранного провайдера в .env.")
         job_id = uuid4().hex
         saved_input = payload.model_dump_json(exclude_none=True)
@@ -639,6 +641,8 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             _ensure_not_editing(job_id)
             if row["status"] not in ("done", "partial") or not row["result"]:
                 raise HTTPException(409, "Дождитесь завершения анализа перед редактированием блоков.")
+            if json.loads(row["result"]).get("rules_only"):
+                raise HTTPException(409, "Для правок нужен полный анализ поддерживаемого документа.")
             editing_jobs.add(job_id)
         try:
             yield row

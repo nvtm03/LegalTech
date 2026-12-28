@@ -530,8 +530,21 @@ _CLASSIFY_SCHEMA = {
 }
 
 
-def classify_doc_type(text: str, *, client=None, provider=None, model=None) -> dict:
+_UNSUPPORTED_TITLE = re.compile(
+    r"^(?:публичный\s+)?(?:трудовой\s+договор|агентский\s+договор|nda|non[- ]disclosure agreement|"
+    r"(?:соглашение|договор)\s+(?:(?:о|об)\s+)?(?:неразглашении|конфиденциальности|"
+    r"(?:суб)?аренды|поставки|купли\s*[-–— ]\s*продажи|(?:строительного\s+)?подряда|займа|заёма))\b", re.I)
+
+
+def unsupported_title(text):
+    title = re.sub(r"\s+", " ", text[:400].lstrip("\ufeff #«\"\n\t"))
+    return bool(_UNSUPPORTED_TITLE.match(title))
+
+
+def classify_doc_type(text: str, *, client=None, provider=None, model=None, product_review=True) -> dict:
     """Deterministically classify Russian legal document type, with optional LLM fallback on low confidence."""
+    if product_review and unsupported_title(text or ""):
+        return dict(detected_doc_type="unsupported", doc_type_source="title", confidence=1.0, scores={})
     sample = (text or "").strip()
     head = sample[:1800]
     body = sample[:18000]

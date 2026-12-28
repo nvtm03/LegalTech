@@ -35,3 +35,23 @@ class EditGraphTests(unittest.TestCase):
 
     def test_known_pair_mandatory_even_without_new_anchor(self):
         self.recheck(long=True)
+
+
+class ScopeTests(unittest.TestCase):
+    def test_out_of_scope_before_model(self):
+        for title in ("Агентский договор", "Договор поставки", "Договор займа", "Трудовой договор",
+                      "Договор аренды склада", "Договор купли-продажи", "Договор строительного подряда",
+                      "Соглашение о неразглашении", "NDA"):
+            text = title + " № 10\nРаботник даёт согласие на обработку персональных данных."
+            with self.subTest(title=title):
+                r = pl.analyze_document(text, variant="methodology", product_review=True,
+                                        client=lambda *a, **k: self.fail("unexpected model call"))
+                self.assertEqual(r["detected_doc_type"], "unsupported")
+                self.assertTrue(r["rules_only"])
+                self.assertFalse(r["calls"])
+
+    def test_uncertain_type_asks_user(self):
+        r = pl.analyze_document("Стороны определяют дальнейший порядок работы.", variant="methodology",
+                                product_review=True, client=lambda *a, **k: (dict(doc_type="terms", confidence=.3), {}))
+        self.assertEqual(r["detected_doc_type"], "unknown")
+        self.assertIn("Выберите", r["scope_notice"])

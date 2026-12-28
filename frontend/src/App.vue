@@ -537,6 +537,7 @@ async function removeAnalysis() {
         <p v-if="stale" class="notice">Документ изменился. Запустите анализ обновлённого текста.</p>
         <div v-if="!result" class="empty"><h3>{{ busy ? 'Готовим разбор' : 'Здесь появится разбор' }}</h3></div>
         <template v-else>
+          <p v-if="result.rules_only" class="notice" role="status">{{ result.scope_notice }} Выполнена только проверка правил кодом. Юридический анализ ИИ не проводился.</p>
           <div class="metrics">
             <div><strong>{{ result.blocks.length }}</strong><span>Смысловые блоки</span></div>
             <div><strong>{{ result.risks.length }}</strong><span>Возможные риски</span></div>
@@ -544,7 +545,7 @@ async function removeAnalysis() {
             <div><strong>{{ toolFindingsCount }}</strong><span>Код (Tools)</span></div>
             <div><strong>{{ result.open_questions?.length || 0 }}</strong><span>Вопросы</span></div>
           </div>
-          <div class="export-bar">
+          <div v-if="!result.rules_only" class="export-bar">
             <button type="button" class="secondary-button" @click="downloadDocx('clean')">Скачать договор (.docx)</button>
             <button type="button" class="secondary-button" @click="downloadDocx('annotated')">Скачать отчёт с правками (.docx)</button>
             <button type="button" class="secondary-button" @click="downloadJson">Скачать JSON</button>
@@ -595,7 +596,8 @@ async function removeAnalysis() {
           </div>
 
           <h3>Что стоит проверить <button v-if="selected" class="text-button" @click="selected=null">Показать все разделы</button></h3>
-          <p v-if="!visibleRisks.length" class="muted">{{ selected ? 'В этом разделе замечаний нет.' : 'В этом документе замечаний не найдено.' }}</p>
+          <p v-if="!visibleRisks.length" class="muted">Проверены реквизиты и индексы. <template v-if="!result.rules_only">Также проверены формулировки по критериям выбранного типа и связи в отобранных пунктах.</template></p>
+          <p v-if="!result.rules_only && !visibleRisks.length" class="muted">{{ selected ? 'В этом разделе замечаний нет.' : 'В этом документе замечаний не найдено.' }}</p>
           <article v-for="(r,i) in visibleRisks" :key="i" class="risk">
             <div class="risk-heading">
               <span>{{ labels[r.category] || 'Замечание к формулировке' }}</span>
@@ -610,7 +612,7 @@ async function removeAnalysis() {
             <p v-if="r.legal_source" class="muted">Норма для сверки: {{ r.legal_source }}</p>
             <p v-if="r.context_status==='review_with_related_clause'" class="notice">Для этого условия найдена оговорка. Рассмотрите обе формулировки вместе.</p>
             <div v-if="r.suggestion" class="suggestion"><span>Что можно уточнить</span><p>{{ r.suggestion }}</p></div>
-            <div class="risk-actions">
+            <div v-if="!result.rules_only" class="risk-actions">
               <small v-if="blockTitles[r.block_id]">Раздел: {{ blockTitles[r.block_id] }}</small>
               <button type="button" class="text-button" :disabled="actionsDisabled" @click="startEditBlock(r.block_id, r.suggestion)">Открыть с подсказкой</button>
             </div>
@@ -661,7 +663,7 @@ async function removeAnalysis() {
           >
             <summary>{{ blockTitles[b.id] }}</summary>
             <p>{{ b.summary }}</p>
-            <div class="block-actions">
+            <div v-if="!result.rules_only" class="block-actions">
               <button type="button" class="secondary-button" :disabled="actionsDisabled" @click="startEditBlock(b.id)">Редактировать блок</button>
               <button type="button" class="secondary-button accent" :disabled="actionsDisabled" @click="rewriteBlock(b.id)">Предложить редакцию</button>
             </div>
@@ -675,7 +677,7 @@ async function removeAnalysis() {
                   <span class="diff-sign">{{ ln.type === 'added' ? '+' : ln.type === 'removed' ? '−' : ' ' }}</span>{{ ln.text }}
                 </div>
               </div>
-              <div class="block-actions">
+              <div v-if="!result.rules_only" class="block-actions">
                 <button type="button" class="primary-small" :disabled="actionsDisabled || !editingText.trim()" @click="saveEditedBlock">Сохранить и перепроверить</button>
                 <button type="button" class="text-button" :disabled="actionsDisabled" @click="cancelEditBlock">Отмена</button>
               </div>

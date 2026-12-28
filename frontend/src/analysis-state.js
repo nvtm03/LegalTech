@@ -1,6 +1,7 @@
 export const MAX_DOCUMENT_CHARS = 250000
 
 export const DOC_TYPE_LABELS = {
+  unsupported: "Вне области проверки",
   unknown: 'Автоопределение',
   consent: 'Согласие ПДн',
   privacy: 'Политика ПДн',
@@ -9,6 +10,7 @@ export const DOC_TYPE_LABELS = {
 }
 
 export const DOC_TYPE_SOURCE_LABELS = {
+  title: "По заголовку",
   user_selected: 'выбран вручную',
   auto_heuristic: 'автоопределение (правила)',
   auto_llm: 'автоопределение (LLM)',
