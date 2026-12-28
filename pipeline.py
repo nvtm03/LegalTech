@@ -1478,7 +1478,7 @@ def _merge_deterministic_risks(llm_risks, tool_risks):
     return merged
 
 
-def _merge_deterministic_relations(llm_relations, tool_relations):
+def _merge_deterministic_relations(llm_relations, tool_relations, *, exact_spans=False):
     """Append deterministic tool contradiction edges with unique IDs and zero duplicate suppression."""
     merged = []
     for tr in tool_relations or []:
@@ -1495,6 +1495,7 @@ def _merge_deterministic_relations(llm_relations, tool_relations):
             and {item["left_id"], item["right_id"]} == {mr["left_id"], mr["right_id"]}
             and item.get("left_start") == mr.get("left_start")
             and item.get("right_start") == mr.get("right_start")
+            and (not exact_spans or all(item.get(k) == mr.get(k) for k in ("left_end", "right_end")))
             for mr in merged
         )
         if not dup:
@@ -1945,6 +1946,7 @@ def _shift_edge_offsets(edge, side, delta, edit_end):
 def _restore_conflicts(edges, previous, blocks):
     """Absence from a new extraction is not evidence that a conflict was resolved."""
     lookup = {b["id"]: b for b in blocks}
+    restored = []
     for old in previous:
         if old["kind"] != "contradiction" or old.get("source") == "deterministic_tool":
             continue
@@ -1958,8 +1960,19 @@ def _restore_conflicts(edges, previous, blocks):
             edge[side + "_start"] = block["start"] + pos
             edge[side + "_end"] = block["start"] + pos + len(quote)
         else:
-            if not any(_semantic_key(e) == _semantic_key(edge) and e["kind"] == "contradiction" for e in edges):
-                edges.append(edge)
+            # A shortened extraction may omit the condition causing the conflict.
+            # Keep the full evidence for the judge, even when both starts match.
+            def fragment(candidate):
+                return candidate["kind"] == "contradiction" and any(
+                    all(candidate[x + "_id"] == edge[y + "_id"]
+                        and edge[y + "_start"] <= candidate[x + "_start"]
+                        and candidate[x + "_end"] <= edge[y + "_end"]
+                        for x, y in zip(("left", "right"), order))
+                    for order in (("left", "right"), ("right", "left")))
+
+            edges[:] = [candidate for candidate in edges if not fragment(candidate)]
+            restored.append(edge)
+    edges.extend(restored)
 
 
 def edit_block_and_recheck(
@@ -2119,7 +2132,8 @@ def edit_block_and_recheck(
             kept_llm_relations = []
         _restore_conflicts(inc_llm_rels, [e for e in res.get("relations", [])
                            if whole or block_id in (e["left_id"], e["right_id"])], blocks)
-    combined_relations = _merge_deterministic_relations(kept_llm_relations + inc_llm_rels, tool_findings["relations"])
+    combined_relations = _merge_deterministic_relations(
+        kept_llm_relations + inc_llm_rels, tool_findings["relations"], exact_spans=product_review)
 
     summary = res.get("verification_summary", {})
     if "semantic_reviews" in summary:
