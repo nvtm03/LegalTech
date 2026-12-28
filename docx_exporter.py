@@ -496,6 +496,25 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
         _paragraph(counts_line, bold=True, color=_HEADER_BG, size_half_pt=19, space_after=140, shading="EEF3EE")
     )
 
+    if result.get("scope_notice"):
+        parts.append(_paragraph(str(result["scope_notice"]), color="9C4A1A"))
+    if result.get("rules_only"):
+        parts.append(_paragraph("Выполнена только проверка правил кодом. Юридический анализ ИИ не проводился."))
+    elif result.get("partial"):
+        parts.append(_paragraph("Анализ завершён частично. Не все этапы проверки выполнены.", color="9C4A1A"))
+    if result.get("topic_review") == "unchecked":
+        parts.append(_paragraph("Дополнительная проверка противоречий не завершена.", color="9C4A1A"))
+    if any(r.get("context_review") == "unchecked" for r in risks):
+        parts.append(_paragraph("Оговорки не проверены у части рисков. Сверьте связанные пункты.", color="9C4A1A"))
+
+    # Independent drafting checks are distinct from the legal risk count.
+    drafting = result.get("drafting_errors") or []
+    if drafting:
+        parts.append(_paragraph("Ошибки оформления и сроков", style="Heading2"))
+        for issue in drafting:
+            parts.append(_paragraph(issue.get("quote") or "—", italic=True))
+            parts.append(_paragraph(issue.get("reason") or "—"))
+
     # 1. Risks summary table (landscape printable width = 15398 twips)
     parts.append(_paragraph("Сводная таблица рисков", style="Heading2"))
     if risks:
@@ -514,7 +533,9 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
                 _cell(src_label, risk_widths[2], bold=src_label == "Код (Tools)", color=_ACCENT_COLOR if src_label == "Код (Tools)" else _TEXT_COLOR, bg=row_bg, size_half_pt=16),
                 _cell(norm_text, risk_widths[3], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("quote") or "—"), risk_widths[4], italic=True, bg=row_bg, size_half_pt=16),
-                _cell(_sanitize_text(risk.get("reason") or "—"), risk_widths[5], bg=row_bg, size_half_pt=16),
+                _cell(_sanitize_text(risk.get("reason") or "—") + (
+                    " Оговорки не проверены." if risk.get("context_review") == "unchecked" else ""),
+                      risk_widths[5], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("suggestion") or "—"), risk_widths[6], bg=row_bg, size_half_pt=16),
             ]
             risk_rows.append(f"<w:tr><w:trPr><w:cantSplit/></w:trPr>{''.join(cells)}</w:tr>")
@@ -542,12 +563,35 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
                 _cell(pair_label, rel_widths[2], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(edge.get("left_quote") or "—"), rel_widths[3], italic=True, bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(edge.get("right_quote") or "—"), rel_widths[4], italic=True, bg=row_bg, size_half_pt=16),
-                _cell(_sanitize_text(edge.get("explanation") or "—"), rel_widths[5], bg=row_bg, size_half_pt=16),
+                _cell(_sanitize_text(edge.get("explanation") or "—") + (
+                    " Смысл не проверен." if edge.get("semantic_status") == "unchecked" else ""),
+                      rel_widths[5], bg=row_bg, size_half_pt=16),
             ]
             rel_rows.append(f"<w:tr><w:trPr><w:cantSplit/></w:trPr>{''.join(cells)}</w:tr>")
         parts.append(_table(rel_headers, rel_widths, rel_rows))
     else:
         parts.append(_paragraph("Связи и противоречия не зафиксированы.", italic=True, color=_MUTED_COLOR))
+
+    removed = [r for r in (result.get("context_reviews") or []) if r.get("decision") == "remove"]
+    if removed:
+        parts.append(_paragraph("Снятые замечания по контексту", style="Heading2"))
+        for item in removed:
+            parts.append(_paragraph(item.get("quote") or "—", italic=True))
+            parts.append(_paragraph(item.get("reason") or "—"))
+            if item.get("evidence"):
+                parts.append(_paragraph("Основание: " + item["evidence"], color=_MUTED_COLOR))
+
+    disputed = [r for r in (result.get("topic_scope_reviews") or []) if r.get("same_obligation") is False]
+    disputed += [r for r in (result.get("verification_summary") or {}).get("semantic_reviews", [])
+                 if r.get("decision") in ("tension", "not_related")]
+    if disputed:
+        parts.append(_paragraph("Спорные пары (не включены в подтверждённые противоречия)", style="Heading2"))
+        for pair in disputed:
+            parts.append(_paragraph(pair.get("left_quote") or "—", italic=True))
+            parts.append(_paragraph(pair.get("right_quote") or "—", italic=True))
+            if pair.get("explanation"):
+                parts.append(_paragraph(pair["explanation"]))
+            parts.append(_paragraph(pair.get("reason") or "—", color=_MUTED_COLOR))
 
     # 3. Open questions (optional)
     if open_questions:
@@ -645,6 +689,7 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
                     f"[Риск · {sev_label} · {src_label}] "
                     f"{_category_label(r.get('category'))}{norm_suffix}: "
                     f"{_sanitize_text(r.get('reason') or '')}"
+                    + (" Оговорки не проверены." if r.get("context_review") == "unchecked" else "")
                 )
                 parts.append(
                     _paragraph(
