@@ -30,7 +30,9 @@ _SCOPE = re.compile(r"потребител|личн\w+ нужд|применя\w
 
 _NUMBER = r"\d+(?:\.\d+)*"
 _HEADING = re.compile(rf"^\s*(?:(раздел|приложение)\s*№?\s*)?({_NUMBER})(?=[.)\s]|$)", re.I)
-_REFERENCE = re.compile(rf"\b(пп?\.|пункт[а-яё]*|раздел[а-яё]*|приложени[а-яё]*)\s*№?\s*({_NUMBER})\b", re.I)
+_REFERENCE = re.compile(
+    rf"\b(пп?\.|пункт[а-яё]*|раздел[а-яё]*|приложени[а-яё]*)\s*№?\s*"
+    rf"({_NUMBER}(?:\s*(?:,|;|и\b|или\b|а также\b)\s*№?\s*{_NUMBER})*)\b", re.I)
 
 
 def _context(blocks, batch):
@@ -40,8 +42,9 @@ def _context(blocks, batch):
     parts = re.split(r"\n(?=\s*(?:\d+(?:\.\d+)*[.)]?\s|(?:раздел|приложение)\s))|\n\n+", text, flags=re.I)
     local = [p for p in parts if any(r["quote"] in p for r in batch)]
     refs, annexes = set(), set()
-    for prefix, number in _REFERENCE.findall("\n".join(local + [r["quote"] for r in batch])):
-        (annexes if prefix.lower().startswith("приложени") else refs).add(number)
+    for prefix, sequence in _REFERENCE.findall("\n".join(local + [r["quote"] for r in batch])):
+        targets = annexes if prefix.lower().startswith("приложени") else refs
+        targets.update(re.findall(_NUMBER, sequence))
     selected = []
     for part in parts:
         heading = _HEADING.match(part)

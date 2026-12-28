@@ -159,3 +159,17 @@ class DisputedScopeTests(unittest.TestCase):
         result["blocks"] = pl.split_blocks("1. Заявки принимаются по почте.")
         pl.find_conflicts(result, client=client)
         self.assertEqual(result["topic_scope_reviews"], [])
+
+
+class ReferenceListTests(unittest.TestCase):
+    def test_explicit_list_beats_descendants_of_a_large_section(self):
+        from product_review import _context
+        quote = "См. раздел 4 и исключения в пунктах 5.2, 7.4, 8.3 и 11.10."
+        text = ("1. Условия.\n1.2. " + quote + "\n4. Оплата.\n" +
+                "".join(f"4.{n}. " + "Порядок расчёта оплаты. " * 25 + "\n" for n in range(1, 25)) +
+                "5.2. Выбор способа.\n7.4. Письменное уведомление.\n"
+                "8.3. Основание выплаты.\n11.10. Особые обстоятельства.")
+        context = _context([{"text": text}], [{"quote": quote}])
+        for item in ("Выбор способа", "Письменное уведомление", "Основание выплаты", "Особые обстоятельства"):
+            self.assertTrue(item in context, item)
+        self.assertLessEqual(len(context), 9800)
