@@ -135,3 +135,27 @@ class ExceptionReviewTests(unittest.TestCase):
             pl.review_risk_context(r, client=client)
             self.assertEqual(r["context_reviews"][0]["decision"], expected)
             self.assertEqual(len(r["risks"]), int(expected == "unchecked"))
+
+
+class DisputedScopeTests(unittest.TestCase):
+    def test_disagreement_is_inspectable_and_replaced_on_next_check(self):
+        blocks = pl.split_blocks("4.1. Погрузка.\n4.1.1. Заявки исполняются в течение пяти дней.\n\n"
+                                 "4.2. Разгрузка.\n4.2.1. Заявки исполняются в течение семи дней.")
+        result = dict(blocks=blocks, relations=[], calls=[])
+
+        def client(prompt, schema, **options):
+            if "conflicts" in schema["properties"]:
+                return dict(conflicts=[dict(left=0, right=1, same_scope=True, incompatible=True,
+                                            no_exception=True, reason="Разные сроки")]), {}
+            return dict(same_obligation=False, reason="Разные этапы доставки"), {}
+
+        pl.find_conflicts(result, client=client)
+        self.assertEqual(result["relations"], [])
+        item = result["topic_scope_reviews"][0]
+        self.assertIn("пяти дней", item["left_quote"])
+        self.assertIn("семи дней", item["right_quote"])
+        self.assertEqual(item["explanation"], "Разные сроки")
+        self.assertEqual(item["reason"], "Разные этапы доставки")
+        result["blocks"] = pl.split_blocks("1. Заявки принимаются по почте.")
+        pl.find_conflicts(result, client=client)
+        self.assertEqual(result["topic_scope_reviews"], [])

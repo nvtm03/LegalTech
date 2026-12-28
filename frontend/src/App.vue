@@ -137,6 +137,9 @@ const visibleRisks = computed(() => (result.value?.risks || [])
   })))
 const visibleOpenQuestions = computed(() => (result.value?.open_questions || []).filter(q => !selected.value || q.block_id === selected.value))
 const visibleRelations = computed(() => (result.value?.relations || []).filter(e => !selected.value || e.left_id === selected.value || e.right_id === selected.value))
+const disputedRelations = computed(() => (result.value?.topic_scope_reviews || []).filter(e =>
+  !e.same_obligation && e.left_quote && e.right_quote &&
+  (!selected.value || e.left_id === selected.value || e.right_id === selected.value)))
 
 function sourceBadgeLabel(item) {
   return item?.source === 'deterministic_tool' ? 'Код (Tools)' : 'Модель (LLM)'
@@ -643,7 +646,17 @@ async function removeAnalysis() {
           </template>
 
           <h3 v-if="visibleRelations.length || result.relation_review?.status==='completed'">Связи между условиями</h3>
-          <p v-if="result.relation_review?.status==='completed' && !visibleRelations.length" class="muted">Связи в проверенных условиях не найдены.</p>
+          <p v-if="result.relation_review?.status==='completed' && !visibleRelations.length && !disputedRelations.length" class="muted">Связи в проверенных условиях не найдены.</p>
+          <details v-if="disputedRelations.length">
+            <summary>Спорные пары ({{ disputedRelations.length }})</summary>
+            <p class="muted">Проверки разошлись в оценке. Эти пары не включены в счётчик противоречий.</p>
+            <article v-for="(pair,i) in disputedRelations" :key="i" class="risk">
+              <blockquote>{{ pair.left_quote }}</blockquote>
+              <blockquote>{{ pair.right_quote }}</blockquote>
+              <p><strong>Возможное противоречие.</strong> {{ pair.explanation }}</p>
+              <p><strong>Почему возникло сомнение.</strong> {{ pair.reason }}</p>
+            </article>
+          </details>
           <article
             v-for="(edge,i) in visibleRelations"
             :id="`edge-card-${edge.id}`"

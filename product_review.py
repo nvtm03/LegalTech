@@ -248,6 +248,8 @@ def _parent_scope(quote, parents):
 
 def find_conflicts(result, *, client, provider=None, model=None):
     """Second pass over topic-matched clauses. No text or coordinates come from the model."""
+    result["topic_scope_reviews"] = []
+    result.pop("topic_review", None)
     passages = _passages(result["blocks"])
     if len(passages) < 2:
         return
@@ -296,7 +298,10 @@ def find_conflicts(result, *, client, provider=None, model=None):
                 _allow_resume(result, exc)
                 result["topic_review"] = "unchecked"
                 continue
-            result.setdefault("topic_scope_reviews", []).append(dict(scope, left=i, right=j))
+            result["topic_scope_reviews"].append(dict(
+                scope, left=i, right=j, explanation=edge["explanation"],
+                left_id=edge["left_id"], right_id=edge["right_id"],
+                left_quote=edge["left_quote"], right_quote=edge["right_quote"]))
             if not scope["same_obligation"]:
                 continue
         result["relations"].append(edge)
