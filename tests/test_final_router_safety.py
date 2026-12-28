@@ -128,3 +128,30 @@ class RouterSafetyTests(unittest.TestCase):
         self.assertEqual(self.posts, ["gemini-3.1-flash-lite"])
         self.assertEqual(next(iter(self.cache.values()))["id"], "job_pending")
 
+
+    def test_terminal_malformed_result_raises_typed_error_not_attribute_error(self):
+        for result in (["bad"], 42, None, {"text": ["bad"]}):
+            with self.subTest(result=result), patch("model_client.load_env"), patch.dict(os.environ, {"ROUTER_API_KEY": "synthetic"}):
+                self.cache.clear()
+                remote = {"id": "job_bad", "status": "done", "result": result}
+                with patch("model_client._request", return_value=remote) as request:
+                    for _ in range(2):
+                        with self.assertRaises(ModelError) as error:
+                            generate_json("synthetic", {}, provider="router", model="gemini-3.1-flash-lite",
+                                          checkpoint=self.checkpoint)
+                        self.assertEqual(error.exception.error_code, "provider_invalid_response")
+                        self.assertEqual(error.exception.retry_action, "retry")
+                    self.assertEqual(request.call_count, 1)
+
+    def test_malformed_fallback_or_usage_does_not_destroy_valid_answer(self):
+        for fallback in (["bad"], {"served_by": ["bad"]}, "bad"):
+            with self.subTest(fallback=fallback), patch("model_client.load_env"), patch.dict(os.environ, {"ROUTER_API_KEY": "synthetic"}):
+                self.cache.clear()
+                job = {"id":"job_good", "status":"done", "result":{"text":'{"ok": true}', "usage":[42]},
+                       "fallback":fallback}
+                with patch("model_client._request", return_value=job):
+                    answer, meta = generate_json("synthetic", {}, provider="router", model="gemini-3.1-flash-lite",
+                                                  checkpoint=self.checkpoint)
+                self.assertEqual(answer, {"ok": True})
+                self.assertEqual(meta["usage"], {})
+                self.assertEqual(meta["served_by"], "unknown")

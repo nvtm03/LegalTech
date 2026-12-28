@@ -112,3 +112,46 @@ class PendingJobRecoveryTests(unittest.TestCase):
 
     def test_required_stage_can_escape_pending_without_replaying_extraction(self):
         self.exercise(hard=True)
+
+    def test_terminal_invalid_optional_output_is_explicitly_retried_without_replaying_success(self):
+        posts = []
+        bad = True
+        def remote(url, key, body=None, **options):
+            prompt = body["contents"][0]["parts"][0]["text"]
+            posts.append(prompt)
+            result = ["invalid terminal object"] if prompt == "context" and bad else {"text": "{}"}
+            return {"id": "job_" + str(len(posts)), "status": "done", "result": result}
+
+        def analyze(text, *args, client, **kwargs):
+            result = dict(blocks=[], risks=[], calls=[])
+            for stage in ("extraction", "context", "semantic-check"):
+                try:
+                    _, meta = client(stage, {"type": "object"}, provider="router", model="gemini-3.1-flash-lite")
+                    result["calls"].append(dict(meta, stage=stage))
+                except ModelError as exc:
+                    mark_review_incomplete(result, exc, stage="context_review")
+            return result
+
+        def wait(client, url):
+            for _ in range(100):
+                job = client.get(url).json()
+                if job["status"] not in ("queued", "running"):
+                    return job
+                time.sleep(.01)
+            self.fail("worker did not finish")
+
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"ROUTER_API_KEY": "synthetic"}), \
+                patch("app.analyze_document", side_effect=analyze), patch("model_client._request", side_effect=remote):
+            with TestClient(app.create_app(Path(tmp) / "job.db"), base_url="http://localhost") as client:
+                ident = client.post("/api/analyses", json={"text":"Синтетический текст для проверки",
+                                                            "provider":"router", "fallback":False}).json()["id"]
+                url = "/api/analyses/" + ident
+                before = wait(client, url)
+                self.assertEqual((before["status"], before["retry_action"]), ("partial", "retry"))
+                self.assertEqual(before["result"]["review_failures"][0]["kind"], "provider_invalid_response")
+                self.assertEqual(posts, ["extraction", "context", "semantic-check"])
+                bad = False
+                self.assertEqual(client.post(url + "/retry").status_code, 202)
+                after = wait(client, url)
+                self.assertEqual(after["status"], "done")
+                self.assertEqual(posts, ["extraction", "context", "semantic-check", "context"])

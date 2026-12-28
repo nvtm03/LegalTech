@@ -284,14 +284,24 @@ def _call_single_model(
         if job.get("status") != "done":
             raise ModelError("Router не выполнил задачу. Проверьте её статус в Monitoring.",
                              error_code="router_job_failed")
-        result = job.get("result") or {}
+        result = job.get("result")
+        if not isinstance(result, dict):
+            raise ModelError("Router завершил задачу, но не вернул корректный объект результата.",
+                             error_code="provider_invalid_response")
         if result.get("finishReason") not in (None, "STOP"):
             raise ModelError("Модель вернула незавершённый ответ. Уменьшите размер документа.", error_code="model_output_incomplete")
-        raw = result.get("text", "")
+        raw = result.get("text")
+        if not isinstance(raw, str):
+            raise ModelError("Router завершил задачу, но не вернул текст ответа.", error_code="provider_invalid_response")
+        usage = result.get("usage")
+        routing = job.get("fallback")
+        served_by = routing.get("served_by", model) if isinstance(routing, dict) else model if routing is None else "unknown"
+        if not isinstance(served_by, str) or not served_by.strip():
+            served_by = "unknown"
         metadata = {
             "job_id": job_id,
-            "usage": result.get("usage", {}),
-            "served_by": (job.get("fallback") or {}).get("served_by", model),
+            "usage": usage if isinstance(usage, dict) else {},
+            "served_by": served_by,
             "resumed": cache_hit,
         }
     elif provider == "google":
