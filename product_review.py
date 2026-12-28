@@ -131,11 +131,19 @@ def review_risk_context(result, *, client, provider=None, model=None):
                 if not Draft202012Validator(_CONTEXT_SCHEMA).is_valid(answer):
                     raise ModelError("Неполная проверка оговорок")
                 matched = {}
+                duplicates = set()
                 for review in answer["reviews"]:
                     n = int(review["index"])  # Schema-validated integer, possibly encoded as 1.0.
-                    if not 0 <= n < len(indices) or indices[n] in matched:
-                        return {}
-                    matched[indices[n]] = dict(review, index=indices[n])
+                    if not 0 <= n < len(indices):
+                        continue
+                    original = indices[n]
+                    if original in matched or original in duplicates:
+                        matched.pop(original, None)
+                        duplicates.add(original)
+                        continue
+                    matched[original] = dict(review, index=original)
+                # A duplicate is ambiguous, not evidence for removing a risk.
+                # Unique in-range verdicts still belong to their original risks.
                 return matched
             except (ModelError, TimeoutError, OSError) as exc:
                 _allow_resume(result, exc)

@@ -217,3 +217,47 @@ class IncompleteReviewTests(unittest.TestCase):
         pl.review_risk_context(result, client=client)
         self.assertEqual(requests, [quotes, [quotes[0], quotes[2]]])
         self.assertEqual([row["reason"] for row in result["context_reviews"]], quotes)
+
+    def test_illegal_and_duplicate_context_indices_do_not_discard_unique_verdicts(self):
+        from tests.test_recheck_context import Q1, risk, run
+        result = run(fake([risk(Q1)], []))
+        seed = result["risks"][0]
+        quotes = [Q1, "Отмена доступа без уведомления.", "Возврат средств исключён."]
+        result["risks"] = [dict(seed, quote=q) for q in quotes]
+        requests = []
+
+        def verdict(index, decision, evidence):
+            return dict(index=index, decision=decision, reason="Проверено", evidence=evidence)
+
+        def client(prompt, schema, **options):
+            items = json.loads(prompt)["risks"]
+            requests.append([item["quote"] for item in items])
+            if len(requests) == 1:
+                return {"reviews": [
+                    verdict(1, "keep", quotes[1]),
+                    verdict(0, "keep", quotes[0]),
+                    verdict(0, "remove", quotes[0]),
+                    verdict(99, "remove", quotes[2]),
+                    verdict(-1, "remove", quotes[2]),
+                ]}, {}
+            return {"reviews": [verdict(0, "keep", items[0]["quote"])]}, {}
+
+        pl.review_risk_context(result, client=client)
+        self.assertEqual(requests, [quotes, [quotes[0], quotes[2]]])
+        self.assertEqual([x["decision"] for x in result["context_reviews"]],
+                         ["keep", "keep", "unchecked"])
+        self.assertEqual([x["quote"] for x in result["risks"]], quotes)
+
+    def test_empty_context_response_is_never_treated_as_clean(self):
+        from tests.test_recheck_context import Q1, risk, run
+        result = run(fake([risk(Q1)], []))
+        count = []
+
+        def client(prompt, schema, **options):
+            count.append(1)
+            return {"reviews": []}, {}
+
+        pl.review_risk_context(result, client=client)
+        self.assertEqual(len(count), 1)
+        self.assertEqual(result["context_reviews"][0]["decision"], "unchecked")
+        self.assertEqual(result["risks"][0]["quote"], Q1)
