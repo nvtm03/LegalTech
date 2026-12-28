@@ -1249,6 +1249,7 @@ def review_relations(
     max_pairs=10,
     risk_anchored=True,
     only_involving_block_id=None,
+    mandatory_pairs=(),
 ):
     calls, relations = [], []
     dropped_invalid_edges = []
@@ -1267,6 +1268,11 @@ def review_relations(
             only_involving_block_id=only_involving_block_id,
         )
         reviews = [[lookup[p["left_id"]], lookup[p["right_id"]]] for p in proposed]
+        seen = {frozenset(b["id"] for b in group) for group in reviews}
+        for pair in mandatory_pairs:
+            if frozenset(pair) not in seen:
+                reviews.append([lookup[i] for i in dict.fromkeys(pair)])
+                seen.add(frozenset(pair))
         scope = "incremental_block_pairs"
         index = blocks
     elif len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if (model or "").startswith("gemma") else 11000):
@@ -1881,6 +1887,26 @@ def _shift_edge_offsets(edge, side, delta, edit_end):
     return out
 
 
+def _restore_conflicts(edges, previous, blocks):
+    """Absence from a new extraction is not evidence that a conflict was resolved."""
+    lookup = {b["id"]: b for b in blocks}
+    for old in previous:
+        if old["kind"] != "contradiction" or old.get("source") == "deterministic_tool":
+            continue
+        edge = old.copy()
+        for side in ("left", "right"):
+            block = lookup[edge[side + "_id"]]
+            quote = edge[side + "_quote"]
+            pos = block["text"].find(quote)
+            if pos < 0:
+                break
+            edge[side + "_start"] = block["start"] + pos
+            edge[side + "_end"] = block["start"] + pos + len(quote)
+        else:
+            if not any(_semantic_key(e) == _semantic_key(edge) and e["kind"] == "contradiction" for e in edges):
+                edges.append(edge)
+
+
 def edit_block_and_recheck(
     result,
     full_text,
@@ -1892,8 +1918,9 @@ def edit_block_and_recheck(
     model=None,
     max_repairs=1,
     enable_llm_judge=False,
+    product_review=True,
 ):
-    """Replace one block's text, shift downstream offsets, and incrementally re-verify ONLY that block and its edges."""
+    """Recheck edited risks and rebuild the graph when it fits in one request."""
     import time
     from datetime import datetime, timezone
 
@@ -2005,7 +2032,10 @@ def edit_block_and_recheck(
     combined_risks = _merge_deterministic_risks(kept_llm_risks + new_block_risks, tool_findings["risks"])
     combined_questions = kept_questions + new_block_questions
 
-    # 5. Incrementally re-run relations ONLY for pairs involving block_id
+    # v9 keeps known pairs outside the candidate budget.
+    whole = product_review and len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if is_gemma else 11000)
+    known = [(e["left_id"], e["right_id"]) for e in res.get("relations", [])
+             if product_review and block_id in (e["left_id"], e["right_id"])]
     finding_ids = {r["block_id"] for r in combined_risks} | {q["block_id"] for q in combined_questions}
     inc_llm_rels, rel_calls, rel_meta = review_relations(
         blocks,
@@ -2021,9 +2051,17 @@ def edit_block_and_recheck(
         cross_references=tool_findings["cross_references"],
         max_pairs=6,
         risk_anchored=True,
-        only_involving_block_id=block_id,
+        only_involving_block_id=None if whole else block_id,
+        mandatory_pairs=known,
     )
     inc_calls.extend(rel_calls)
+    if product_review:
+        res["product_version"] = "v9"
+        res["relation_review"] = rel_meta
+        if whole:
+            kept_llm_relations = []
+        _restore_conflicts(inc_llm_rels, [e for e in res.get("relations", [])
+                           if whole or block_id in (e["left_id"], e["right_id"])], blocks)
     combined_relations = _merge_deterministic_relations(kept_llm_relations + inc_llm_rels, tool_findings["relations"])
 
     summary = res.get("verification_summary", {})
@@ -2121,6 +2159,7 @@ def rewrite_block_safely(
     model=None,
     max_repairs=1,
     enable_llm_judge=False,
+    product_review=True,
 ):
     """Generate a legally safer rewrite of one block using its risks/relations, then stress-test incrementally."""
     ans, meta = suggest_block(result, block_id, instruction, client=client, provider=provider, model=model)
@@ -2134,6 +2173,7 @@ def rewrite_block_safely(
         model=model,
         max_repairs=max_repairs,
         enable_llm_judge=enable_llm_judge,
+        product_review=product_review,
     )
     edit_entry["changes_summary"] = ans.get("changes_summary", "")
     edit_entry["rewrite_generated"] = True

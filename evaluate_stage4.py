@@ -859,7 +859,7 @@ def _edit_latencies(calls):
 
 
 def run_block_edit_stress_test(provider: str = "google", model: str = "gemini-3.1-flash-lite",
-                               *, client=None, semantic_review=False):
+                               *, client=None, semantic_review=False, product_review=False):
     from app import DEMO_SAMPLES
     from risk_methodology import METHODOLOGY_VERSION as active_version
     client = client or make_client(provider, model, timeout=240, retries=2)
@@ -906,6 +906,7 @@ def run_block_edit_stress_test(provider: str = "google", model: str = "gemini-3.
             model=model,
             max_repairs=1,
             enable_llm_judge=False,
+            product_review=product_review,
         )
         new_calls = upd_res.get("calls", [])[len(base_res.get("calls", [])):]
         rewrite_lat, recheck_lat = _edit_latencies(new_calls)
@@ -948,7 +949,7 @@ def run_block_edit_stress_test(provider: str = "google", model: str = "gemini-3.
         print(f"  [block-edit] {sid} ({needle}) | R: {entry['risks_before']}->{entry['risks_after']} | C: {entry['contradictions_before']}->{entry['contradictions_after']} | calls: {entry['incremental_calls']} vs {full_calls} | docx_rt={rt_ok}", flush=True)
 
     out = {
-        "benchmark": "block-editing-v8" if semantic_review else "block-editing-stress-test-v1",
+        "benchmark": "block-editing-v9" if product_review else "block-editing-v8" if semantic_review else "block-editing-stress-test-v1",
         "methodology_version": active_version if semantic_review else METHODOLOGY_VERSION,
         "provider": provider,
         "model": model,
