@@ -95,3 +95,30 @@ class RecoveryTests(unittest.TestCase):
         self.assertTrue(result.get("partial"))
         self.assertEqual(result["risks"][0]["context_review"], "unchecked")
         self.assertEqual(result["relation_review"]["retry_action"], "resume")
+
+    def test_classifier_outage_is_retryable_and_not_a_successful_empty_report(self):
+        for status in (429, 503):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as directory, \
+                    patch.dict(os.environ, {"GEMINI_API_KEY": "test"}), \
+                    patch("model_client._request") as remote:
+                remote.side_effect = [
+                    ModelError("temporary", http_status=status, transient=True),
+                    {"candidates": [{"content": {"parts": [{"text": '{"doc_type":"terms","confidence":0.2}'}]}}]},
+                ]
+                with TestClient(create_app(Path(directory)/"type.db"), base_url="http://localhost") as client:
+                    task = client.post("/api/analyses", json={"provider": "google", "fallback": False,
+                                       "text": "Стороны определяют дальнейший порядок работы."}).json()
+                    url = "/api/analyses/" + task["id"]
+                    for state in ("failed", "done"):
+                        for _ in range(100):
+                            job = client.get(url).json()
+                            if job["status"] not in ("queued", "running"):
+                                break
+                            time.sleep(.01)
+                        self.assertEqual(job["status"], state)
+                        if state == "failed":
+                            self.assertIsNone(job.get("result"))
+                            self.assertEqual(client.post(url + "/" + job["retry_action"]).status_code, 202)
+                    self.assertTrue(job["result"]["rules_only"])
+                    self.assertEqual(job["result"]["calls"][0]["stage"], "classification")
+                    self.assertEqual(remote.call_count, 2)
