@@ -592,8 +592,10 @@ def _supported_title(sample):
                 and re.search(r"\b(?:даю|выражаю)\s+(?:сво[её]\s+)?согласие\b", candidate, re.I)
                 and re.search(r"персональн\w+\s+данн", candidate, re.I)):
             return "consent"
-        # Stop once the actual provisions start, avoiding embedded headings.
+        # Stop once a non-front-matter heading or clause starts so body text is not mistaken for the title.
         if re.match(r"\d+(?:\.\d+)*[.)]?\s*(?:термины|общие положения|предмет)", line, re.I):
+            break
+        if not _FRONT_MATTER.match(line):
             break
     return None
 
@@ -657,9 +659,7 @@ def classify_doc_type(text: str, *, client=None, provider=None, model=None, prod
             "scores": scores,
         }
 
-    if (top_score >= 6.0 and margin >= 2.0 and
-            (not product_review or (confidence >= .45 and
-             not (generic_offer and top_type in ("consent", "privacy"))))):
+    if not product_review and top_score >= 6.0 and margin >= 2.0:
         return {
             "detected_doc_type": top_type,
             "doc_type_source": "auto_heuristic",
@@ -676,7 +676,12 @@ def classify_doc_type(text: str, *, client=None, provider=None, model=None, prod
             f"<document_excerpt>\n{excerpt}\n</document_excerpt>"
         )
         if product_review:
-            prompt = prompt.replace("into exactly one type:", "into one supported type or other (неподдерживаемый тип):", 1)
+            prompt = (
+                "Classify this Russian legal document by its operative legal nature into one supported type "
+                "(consent, privacy, terms, service_contract) or other (any document outside those four types). "
+                "Do not classify by incidental mentions of personal data, services, or offer wording.\n"
+                f"<document_excerpt>\n{excerpt}\n</document_excerpt>"
+            )
         try:
             ans, meta = client(
                 prompt,
@@ -707,6 +712,13 @@ def classify_doc_type(text: str, *, client=None, provider=None, model=None, prod
             if product_review:
                 raise
 
+    if product_review:
+        return {
+            "detected_doc_type": "unknown",
+            "doc_type_source": "auto_fallback",
+            "confidence": 0.0,
+            "scores": scores,
+        }
     return {
         "detected_doc_type": top_type if top_score > 0 else "unknown",
         "doc_type_source": "auto_heuristic" if top_score > 0 else "auto_fallback",
