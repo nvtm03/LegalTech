@@ -685,6 +685,7 @@ async function removeAnalysis() {
               <div class="risk-heading"><span>{{ labels[q.category] || 'Условие договора' }}</span></div>
               <blockquote>{{ q.quote }}</blockquote>
               <p><strong>Чего не хватает в тексте:</strong> {{ q.missing_fact }}</p>
+              <p v-if="q.internal_clause_present && q.resolved_block_ids?.length" class="notice">Упомянутый пункт присутствует в этом же документе ({{ q.resolved_block_ids.map(id => blockTitles[id] || id).join(', ') }}).</p>
               <p><strong>Что уточнить:</strong> {{ q.question_for_lawyer }}</p>
               <small v-if="blockTitles[q.block_id]">Раздел: {{ blockTitles[q.block_id] }}</small>
             </article>

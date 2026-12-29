@@ -2249,6 +2249,8 @@ def edit_block_and_recheck(
     res["risks"] = combined_risks
     res["open_questions"] = combined_questions
     res["relations"] = combined_relations
+    if product_review:
+        annotate_open_question_refs(res)
     _refresh_risk_context(combined_risks, combined_relations)
     res["risk_counts"] = {s: sum(r["severity"] == s for r in combined_risks) for s in SEVERITIES}
     res["document_sha256"] = hashlib.sha256(updated_text.encode()).hexdigest()
