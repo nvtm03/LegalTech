@@ -36,7 +36,7 @@ def start(client, text, provider="router", fallback=False):
 
 class QuotaAccountingTests(unittest.TestCase):
     def test_partial_relation_groups_report_successful_calls_and_resume_same_checkpoints(self):
-        chunks = [f"{i+1}. " + ("Документы оформляются по согласованному шаблону. " * 49).strip()
+        chunks = [f"{i+1}. " + ("Документы оформляются по согласованному шаблону. " * 65).strip()
                   for i in range(18)]
         text = "\n\n".join(chunks)
         blocks = []

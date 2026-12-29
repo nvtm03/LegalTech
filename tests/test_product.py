@@ -19,7 +19,7 @@ class EditGraphTests(unittest.TestCase):
                 groups.append([b["id"] for b in original["blocks"] if b["id"] in prompt])
             return fake([], [])(prompt, schema, **kw)
 
-        new = "1. " + ("Подробнее. " * (700 if long else 1)) + Q1
+        new = "1. " + ("Подробнее. " * (1400 if long else 1)) + Q1
         updated, text, history = pl.edit_block_and_recheck(original, T, "b001", new, client=client)
         if long:
             self.assertIn(["b001", "b003"], groups)

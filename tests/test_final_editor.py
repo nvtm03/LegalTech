@@ -99,6 +99,23 @@ class InlineScopeTests(unittest.TestCase):
                 draft, _ = pl.suggest_block(self.record(old, "неустойка составляет 5%"), "b001", client=client)
                 self.assertEqual(draft["new_text"].encode(), old.replace("5%", "1%").encode())
 
+    def test_bare_full_calendar_dates_do_not_block_inline_edit(self):
+        for old in (
+            "1. Договор заключён 15.05.2026 между Сторонами. Оплата в течение 90 дней.",
+            "2. Период оказания услуг 01.01.2026 — 31.12.2026. Неустойка 5%.",
+        ):
+            with self.subTest(old=old):
+                draft, _ = pl.suggest_block(
+                    self.record(old, old.split(". ", 1)[1]),
+                    "b001",
+                    client=lambda prompt, schema, **k: (
+                        dict(new_text=json.loads(prompt)["lines"][0].replace("5%", "1%").replace("90", "30"),
+                             changes_summary="Уточнено"),
+                        {},
+                    ),
+                )
+                self.assertIn("Уточнено", draft["changes_summary"])
+
     def test_reference_list_cannot_swallow_possible_heading_after_semicolon(self):
         old = "4.1 неустойка составляет 5% по пп. 4.2 и 4.3; 4.2 Срок оплаты 90 дней."
         with self.assertRaisesRegex(pl.ModelError, "Неоднозначная граница"):

@@ -20,7 +20,7 @@ from risk_methodology import (
     risk_instructions_compact,
     segmentation_instructions,
 )
-from product_review import find_conflicts, has_inline_clauses, mark_review_incomplete, patch_lines, review_risk_context
+from product_review import annotate_open_question_refs, find_conflicts, has_inline_clauses, mark_review_incomplete, patch_lines, review_risk_context
 from validators import drafting_errors, extract_cross_references, run_deterministic_validators
 
 PROMPT_VERSION = "risk-checklist-v1"
@@ -1298,7 +1298,7 @@ def review_relations(
                 seen.add(frozenset(pair))
         scope = "incremental_block_pairs"
         index = blocks
-    elif len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if (model or "").startswith("gemma") else 11000):
+    elif len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if (model or "").startswith("gemma") else (22000 if product_review else 11000)):
         reviews = [blocks] if blocks else []
         scope = "all_blocks_in_one_call"
         index = blocks
@@ -1364,8 +1364,9 @@ def review_relations(
     pair_count = len(reviews)
     if product_review and len(reviews) > 1:
         # Never split a selected pair. Pack overlapping pairs into one review when they fit.
+        # Keep non-gemma groups within 22 KB UTF-8 so prompt+system+schema stays safely below model_client's 48 KB guard.
         groups = []
-        limit = 3500 if (model or "").startswith("gemma") else 11000
+        limit = 3500 if (model or "").startswith("gemma") else 22000
         for pair in reviews:
             for group in groups:
                 union = group + [b for b in pair if b not in group]
@@ -1962,6 +1963,7 @@ def analyze_document(
     if product_review:
         result["product_version"] = "v9"
         result["drafting_errors"] = drafting_errors(text)
+        annotate_open_question_refs(result)
         if (result.get("relation_review") or {}).get("status") != "failed":
             review_risk_context(result, client=client, provider=provider, model=model)
         else:
@@ -2168,7 +2170,7 @@ def edit_block_and_recheck(
     combined_questions = kept_questions + new_block_questions
 
     # v9 keeps known pairs outside the candidate budget.
-    whole = product_review and len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if is_gemma else 11000)
+    whole = product_review and len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if is_gemma else 22000)
     known = [(e["left_id"], e["right_id"]) for e in res.get("relations", [])
              if product_review and block_id in (e["left_id"], e["right_id"])]
     finding_ids = {r["block_id"] for r in combined_risks} | {q["block_id"] for q in combined_questions}

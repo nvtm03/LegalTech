@@ -90,3 +90,58 @@ class ReviewRecoveryTests(unittest.TestCase):
 
     def test_successful_full_recheck_clears_previous_partial_state(self):
         self.exercise(edit=True)
+
+    def test_topic_scope_cap_marks_result_partial_with_review_failure(self):
+        import product_review as pr
+
+        blocks = [
+            {"id": f"b{i:03d}", "start": i * 200, "end": i * 200 + 120,
+             "text": f"{i}.1. Срок оплаты услуг составляет {i + 10} календарных дней.\n"
+                     f"{i}.2. Срок оплаты услуг составляет {i + 30} календарных дней."}
+            for i in range(1, 9)
+        ]
+        result = {"blocks": blocks, "relations": [], "calls": [], "open_questions": []}
+
+        def client(prompt, schema, **options):
+            props = schema["properties"]
+            if "conflicts" in props:
+                return {"conflicts": [
+                    {"left": idx * 2, "right": idx * 2 + 1,
+                     "same_scope": True, "no_exception": True, "incompatible": True,
+                     "reason": "Разные сроки оплаты."}
+                    for idx in range(7)
+                ]}, {"provider": "router", "model": "test", "served_by": "test"}
+            return {"reason": "Разные разделы.", "same_obligation": True}, {"provider": "router", "model": "test", "served_by": "test"}
+
+        # Give each clause a distinct parent heading so parent_scope differs.
+        for idx, b in enumerate(blocks, 1):
+            b["text"] = f"{idx}. Раздел {idx}\n{idx}.1. Срок оплаты составляет {idx + 10} дней.\n{idx + 10}. Раздел B\n{idx + 10}.1. Срок оплаты составляет {idx + 30} дней."
+            b["start"] = idx * 300
+            b["end"] = b["start"] + len(b["text"])
+
+        pr.find_conflicts(result, client=client)
+        self.assertEqual(result["topic_review"], "unchecked")
+        self.assertTrue(result.get("partial"))
+        self.assertTrue(any(f.get("stage") == "topic_scope" for f in result.get("review_failures", [])))
+
+    def test_open_question_citing_existing_clause_is_annotated(self):
+        import product_review as pr
+
+        result = {
+            "blocks": [
+                {"id": "b001", "start": 0, "end": 80, "text": "4.4 В случае расторжения договора по инициативе Заказчика средства возвращаются."},
+                {"id": "b002", "start": 90, "end": 160, "text": "8.6.3 по инициативе Заказчика в порядке п. 4.4. настоящего Договора."},
+            ],
+            "open_questions": [
+                {
+                    "block_id": "b002",
+                    "quote": "8.6.3 по инициативе Заказчика в порядке п. 4.4. настоящего Договора.",
+                    "missing_fact": "Пункт 4.4 не представлен в предоставленном тексте, условия отказа неизвестны.",
+                    "question_for_lawyer": "Предусматривает ли пункт 4.4 право на отказ?",
+                }
+            ],
+        }
+        pr.annotate_open_question_refs(result)
+        q = result["open_questions"][0]
+        self.assertEqual(q.get("resolved_block_ids"), ["b001"])
+        self.assertTrue(q.get("internal_clause_present"))
