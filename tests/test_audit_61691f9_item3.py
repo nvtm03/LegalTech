@@ -1,4 +1,4 @@
-"""Red->green tests for audit item 3 (61691f9): low temperature for v9, unchanged v8."""
+"""Verify neither v9 nor v8 nor suggest_block overrides model default temperature (0 API calls)."""
 import json
 import os
 import unittest
@@ -42,12 +42,11 @@ class AuditItem3TemperatureTests(unittest.TestCase):
             )
         return captured
 
-    def test_v9_sets_low_temperature_in_request_config(self):
+    def test_v9_does_not_force_temperature_zero(self):
         configs = self._run_and_capture_configs(product_review=True)
         self.assertTrue(configs)
         for cfg in configs:
-            self.assertIn("temperature", cfg)
-            self.assertLessEqual(cfg["temperature"], 0.1)
+            self.assertNotIn("temperature", cfg)
 
     def test_v8_does_not_set_temperature_in_request_config(self):
         configs = self._run_and_capture_configs(product_review=False)
@@ -55,7 +54,7 @@ class AuditItem3TemperatureTests(unittest.TestCase):
         for cfg in configs:
             self.assertNotIn("temperature", cfg)
 
-    def test_suggest_block_sets_temperature_only_for_v9(self):
+    def test_suggest_block_does_not_force_temperature_zero(self):
         text = "1. Исполнитель не возмещает любые убытки."
         result = {
             "blocks": [{"id": "b001", "start": 0, "end": len(text), "text": text}],
@@ -73,7 +72,7 @@ class AuditItem3TemperatureTests(unittest.TestCase):
 
         pl.suggest_block(result, "b001", client=make_client(seen_v9), product_review=True)
         pl.suggest_block(result, "b001", client=make_client(seen_v8), product_review=False)
-        self.assertEqual(seen_v9, [0.0])
+        self.assertEqual(seen_v9, [None])
         self.assertEqual(seen_v8, [None])
 
 
