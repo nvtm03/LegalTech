@@ -127,6 +127,26 @@ export function recoveryRequest(confirmNewRequest = false) {
   return confirmNewRequest ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm_new_request: true})} : {method: "POST"}
 }
 
+export const PROGRESS_STAGE_LABELS = {
+  classification: 'Определяем тип документа.',
+  segmentation: 'Выделяем смысловые блоки.',
+  risk_analysis: 'Проверяем формулировки.',
+  relations: 'Проверяем связи между разделами.',
+  topic_conflicts: 'Ищем дополнительные противоречия.',
+  topic_scope: 'Уточняем область действия условий.',
+  semantic_judge: 'Перепроверяем смысл противоречий.',
+  context_review: 'Проверяем оговорки и исключения.',
+  exception_review: 'Уточняем действие исключения.',
+}
+
+export function statusErrorMessage(job) {
+  if (!job || !['failed', 'partial'].includes(job.status)) return ''
+  if (job.status === 'failed' && !job.result && typeof job.error === 'string' && job.error.trim()) {
+    return job.error.trim()
+  }
+  return 'Анализ завершён не полностью. Успешные ответы сохранены. Продолжите проверку позже.'
+}
+
 const DEFAULT_ANALYSIS_MODEL = 'gemini-3.1-flash-lite'
 export function modelSettings(health, preferredProvider = '', preferredModel = '') {
   const providers = ['router', 'google'].filter(p => health?.[p + '_configured'] === true)

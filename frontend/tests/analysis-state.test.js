@@ -74,3 +74,19 @@ test('rate-limit diagnostics show provider-supplied wait and distinguish stages 
   assert.match(skipped, /не отправлен/)
   assert.match(skipped, /ограничени/)
 })
+
+test('failed job without result surfaces the safe server error and all progress stages have labels', async () => {
+  const { PROGRESS_STAGE_LABELS, statusErrorMessage } = await import('../src/analysis-state.js')
+  assert.equal(
+    statusErrorMessage({ status: 'failed', result: null, error: 'API: достигнут лимит запросов (HTTP 429)' }),
+    'API: достигнут лимит запросов (HTTP 429)'
+  )
+  assert.match(
+    statusErrorMessage({ status: 'partial', result: { blocks: [] }, error: 'ignored' }),
+    /Успешные ответы сохранены/
+  )
+  assert.equal(statusErrorMessage({ status: 'done', result: { blocks: [] } }), '')
+  for (const stage of ['classification', 'segmentation', 'risk_analysis', 'relations', 'topic_conflicts', 'topic_scope', 'semantic_judge', 'context_review', 'exception_review']) {
+    assert.ok(PROGRESS_STAGE_LABELS[stage], `Missing label for ${stage}`)
+  }
+})
