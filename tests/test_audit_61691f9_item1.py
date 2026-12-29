@@ -216,6 +216,56 @@ class AuditItem1FallbackTests(unittest.TestCase):
                             self.assertEqual(second["status"], "failed")
                             self.assertEqual(posts, ["gemini-3.1-flash-lite"])
 
+    def test_fastapi_editor_suggest_block_fallback_true_switches_on_429_and_503(self):
+        import json
+        from tests.test_block_editor_api import _seed_done_job, _REVISED
+
+        for exc, expect_dup in (
+            (ModelError("rate limit", http_status=429, transient=True), False),
+            (ModelError("service unavailable", http_status=503, transient=True), True),
+        ):
+            with self.subTest(http=exc.http_status):
+                posts = []
+
+                def remote(url, key, body=None, **options):
+                    model = body.get("model", "google")
+                    posts.append(model)
+                    if model == "gemini-3.1-flash-lite":
+                        raise exc
+                    return {
+                        "id": "job_editor_fallback",
+                        "status": "done",
+                        "result": {
+                            "text": json.dumps({"new_text": _REVISED, "changes_summary": "Уточнено."}, ensure_ascii=False),
+                            "usage": {"total": 10},
+                        },
+                    }
+
+                with tempfile.TemporaryDirectory() as tmp, \
+                        patch("app.load_env"), \
+                        patch("model_client.load_env"), \
+                        patch.dict(os.environ, {"ROUTER_API_KEY": "synthetic", "GEMINI_API_KEY": "synthetic"}), \
+                        patch("model_client._request", side_effect=remote), \
+                        patch("model_client.time.sleep"):
+                    application = app.create_app(Path(tmp) / "job.db")
+                    with TestClient(application, base_url="http://localhost") as client:
+                        ident, _ = _seed_done_job(client, application, "")
+                        url = "/api/analyses/" + ident
+                        old = client.get(url).json()
+                        cfg = dict(old["input"], provider="router", model="gemini-3.1-flash-lite", fallback=True)
+                        with application.state.db as db:
+                            db.execute("UPDATE jobs SET input=? WHERE id=?", (json.dumps(cfg), ident))
+                        state = client.get(url).json()
+                        resp = client.post(
+                            url + "/suggest-block",
+                            json={"block_id": "b002", "expected_version": state["edit_version"]},
+                        )
+                        self.assertEqual(resp.status_code, 200)
+                        self.assertEqual(posts, ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"])
+                        if expect_dup:
+                            after = client.get(url).json()
+                            self.assertTrue(any(r.get("possible_duplicate") for r in after["reported_terminal_consumption"]))
+
 
 if __name__ == "__main__":
     unittest.main()
