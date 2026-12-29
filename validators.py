@@ -978,11 +978,12 @@ _POSTAL_FORMS = (
     re.compile(r"\b(?:г\.|город)\s*[А-ЯЁ][а-яё-]+,\s*\d{7,8}(?!\d)", re.I),
 )
 _WITHDRAWAL = r"(?:после|со\s+дня|с\s+(?:даты|момента))\s+(?:получения\s+)?отзыва\s+(?:(?:настоящего|указанного)\s+)?согласия"
-_WITHDRAWAL_BARE = (
+_WITHDRAWAL_SHORT = (
     r"(?:после|со\s+дня|с\s+(?:даты|момента))\s+(?:получения\s+)?отзыва"
-    r"(?:\s+(?:(?:настоящего|указанного)\s+)?согласия)?"
-    r"(?![ \t]+(?:оферт|доверенност|заявк|заказ|лиценз|акцепт|договор|сертификат|ключ|товар|продукц))"
+    r"(?:\s+(?:(?:настоящего|указанного)\s+)?согласия|\s+(?:субъект\w*|пользовател\w*))?"
+    r"(?=[.,;:\n]|$)"
 )
+_PD_OR_CONSENT_RE = re.compile(r"согласи\w*|персональн\w+\s+данн\w*|\bпдн\b", re.I)
 _DATA_ACTION = (r"(?:оператор\s+)?(?:(?:персональн\w+\s+)?данн\w*\s+(?:удаля\w*|уничтожа\w*)|"
                 r"(?:удаля\w*|уничтожа\w*)\s+(?:их|(?:персональн\w+\s+)?данн\w*)|"
                 r"прекраща\w*\s+обработк\w*|прекращени\w*\s+обработк\w*)")
@@ -991,8 +992,9 @@ _DEADLINE_FORMS = (
     re.compile(rf"\bданные[^.!?\n]{{0,100}}до (?:момента )?отзыва согласия\.\s+"
                rf"(?:после этого\s+)?оператор (?:удаляет|уничтожает) их {_DAYS}", re.I),
     re.compile(rf"\b{_WITHDRAWAL}[^.!?\n]{{0,60}}?{_DATA_ACTION}[^.!?\n]{{0,80}}?{_DAYS}", re.I),
-    re.compile(rf"\b{_DATA_ACTION}[^.!?\n]{{0,80}}?{_DAYS}[^.!?\n]{{0,60}}?{_WITHDRAWAL_BARE}", re.I),
-    re.compile(rf"\b{_DAYS}\s+{_WITHDRAWAL_BARE}(?=[.,;:\s]|$)", re.I),
+    re.compile(rf"\b{_DATA_ACTION}[^.!?\n]{{0,80}}?{_DAYS}[^.!?\n]{{0,60}}?{_WITHDRAWAL_SHORT}", re.I),
+    re.compile(rf"\b{_DAYS}\s+{_WITHDRAWAL}", re.I),
+    re.compile(rf"\b{_DAYS}\s+{_WITHDRAWAL_SHORT}", re.I),
 )
 
 
@@ -1069,8 +1071,17 @@ def drafting_errors(text):
             # change the locality of the address itself.
             if not _FOREIGN_ADDRESS_RE.search(m[0]):
                 add(m, "postal", "Сверьте индекс. Для адреса в РФ требуется шесть цифр.")
+    seen_deadlines = set()
     for pattern in _DEADLINE_FORMS:
         for m in pattern.finditer(text):
-            if int(m[1]) > 30:
-                add(m, "deadline", "Срок удаления после отзыва больше 30 дней. Проверьте основания хранения.")
+            if int(m[1]) <= 30:
+                continue
+            window = text[max(0, m.start() - 220):min(len(text), m.end() + 120)]
+            if not _PD_OR_CONSENT_RE.search(window):
+                continue
+            span = (m.start(), m.end())
+            if span in seen_deadlines:
+                continue
+            seen_deadlines.add(span)
+            add(m, "deadline", "Срок удаления после отзыва больше 30 дней. Проверьте основания хранения.")
     return sorted(errors, key=lambda e: e["start"])
