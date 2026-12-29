@@ -8,7 +8,7 @@ import re
 
 from jsonschema import Draft202012Validator
 
-from model_client import ModelError, generate_json
+from model_client import ModelError, generate_json, merge_reported_terminal_consumption
 from risk_methodology import (
     ALL_BLOCK_TYPES,
     CLASSIFICATION_DESCRIPTIONS,
@@ -20,7 +20,7 @@ from risk_methodology import (
     risk_instructions_compact,
     segmentation_instructions,
 )
-from product_review import find_conflicts, has_inline_clauses, mark_review_incomplete, patch_lines, review_risk_context
+from product_review import annotate_open_question_refs, find_conflicts, has_inline_clauses, mark_review_incomplete, patch_lines, review_risk_context
 from validators import drafting_errors, extract_cross_references, run_deterministic_validators
 
 PROMPT_VERSION = "risk-checklist-v1"
@@ -1253,9 +1253,29 @@ def review_relations(
     only_involving_block_id=None,
     mandatory_pairs=(),
     product_review=False,
+    partial_state=None,
 ):
     calls, relations = [], []
     dropped_invalid_edges = []
+    # Keep successful response metadata accessible if a later group fails.
+    # This is used only by the v9 product caller; v8 results stay unchanged.
+    if partial_state is not None:
+        partial_state.update(calls=calls, review_groups_completed=0, reported_terminal_consumption=[])
+        upstream_client = client
+
+        def client(prompt, schema, **options):
+            try:
+                answer, meta = upstream_client(prompt, schema, **options)
+            except ModelError as exc:
+                partial_state["reported_terminal_consumption"] = merge_reported_terminal_consumption(
+                    partial_state["reported_terminal_consumption"], exc.reported_terminal_consumption)
+                raise
+            if "_reported_terminal_consumption" in meta:
+                meta = dict(meta)
+                partial_state["reported_terminal_consumption"] = merge_reported_terminal_consumption(
+                    partial_state["reported_terminal_consumption"], meta.pop("_reported_terminal_consumption"))
+            return answer, meta
+
     lookup = {b["id"]: b for b in blocks}
     risk_ids = set(priority_block_ids or ())
     if risks:
@@ -1278,7 +1298,7 @@ def review_relations(
                 seen.add(frozenset(pair))
         scope = "incremental_block_pairs"
         index = blocks
-    elif len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if (model or "").startswith("gemma") else 11000):
+    elif len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if (model or "").startswith("gemma") else (22000 if product_review else 11000)):
         reviews = [blocks] if blocks else []
         scope = "all_blocks_in_one_call"
         index = blocks
@@ -1309,9 +1329,13 @@ def review_relations(
                 + "\n</block_index>"
             )
             candidates, meta = client(prompt, PAIR_SCHEMA, provider=provider, model=model, system=RELATION_SYSTEM)
+            if partial_state is not None:
+                # A completed response still consumed a call if its schema is invalid.
+                calls.append({**meta, "stage": "relation_selection"})
             if list(Draft202012Validator(PAIR_SCHEMA).iter_errors(candidates)):
                 raise ModelError("Неверная схема отбора связей.")
-            calls.append({**meta, "stage": "relation_selection"})
+            if partial_state is None:
+                calls.append({**meta, "stage": "relation_selection"})
             raw_pairs = list(candidates["pairs"])
         for pair in raw_pairs:
             left, right = pair["left_id"], pair["right_id"]
@@ -1340,8 +1364,9 @@ def review_relations(
     pair_count = len(reviews)
     if product_review and len(reviews) > 1:
         # Never split a selected pair. Pack overlapping pairs into one review when they fit.
+        # Keep non-gemma groups within 22 KB UTF-8 so prompt+system+schema stays safely below model_client's 48 KB guard.
         groups = []
-        limit = 3500 if (model or "").startswith("gemma") else 11000
+        limit = 3500 if (model or "").startswith("gemma") else 22000
         for pair in reviews:
             for group in groups:
                 union = group + [b for b in pair if b not in group]
@@ -1351,6 +1376,8 @@ def review_relations(
             else:
                 groups.append(pair.copy())
         reviews = groups
+    if partial_state is not None:
+        partial_state.update(review_groups_total=len(reviews), scope=scope)
     for i, review in enumerate(reviews):
         if stage_progress:
             stage_progress("relations", i, len(reviews))
@@ -1437,6 +1464,8 @@ def review_relations(
             edge["review_status"] = "unreviewed"
             edge["source"] = "llm"
             relations.append(edge)
+        if partial_state is not None:
+            partial_state["review_groups_completed"] = i + 1
         if stage_progress:
             stage_progress("relations", i + 1, len(reviews))
     return (
@@ -1446,6 +1475,7 @@ def review_relations(
             "status": "completed" if reviews else "no_candidates",
             "scope": scope,
             "review_groups_completed": len(reviews),
+            **({"review_groups_total": len(reviews)} if product_review else {}),
             "candidate_pairs_reviewed": pair_count if scope != "all_blocks_in_one_call" else None,
             "index_blocks": len(index),
             "risk_blocks_indexed": sum(1 for item in index if item.get("id") in risk_ids),
@@ -1866,6 +1896,7 @@ def analyze_document(
     result["relation_review"] = {"status": "skipped"}
     if check_relations:
         finding_ids = {r["block_id"] for r in result["risks"]} | {q["block_id"] for q in result["open_questions"]}
+        relation_state = {} if product_review else None
         try:
             llm_relations, relation_calls, result["relation_review"] = review_relations(
                 result["blocks"],
@@ -1884,6 +1915,7 @@ def analyze_document(
                 max_pairs=relation_max_pairs,
                 risk_anchored=relation_risk_anchored,
                 product_review=product_review,
+                partial_state=relation_state,
             )
             result["relations"] = _merge_deterministic_relations(llm_relations, tool_findings["relations"])
             result["calls"].extend(relation_calls)
@@ -1892,7 +1924,16 @@ def analyze_document(
             result["relations"] = _merge_deterministic_relations([], tool_findings["relations"])
             result["relation_review"] = {"status": "failed", "error": str(exc), "retry_action": exc.retry_action, "exhaustive": False}
             if product_review:
+                # On failure the relation function cannot return its normal
+                # tuple. Keep prior completed-call metadata and group counts,
+                # but do not publish unfinished LLM candidates as confirmed.
+                result["calls"].extend(relation_state.get("calls", []))
+                for field in ("review_groups_completed", "review_groups_total", "scope"):
+                    if field in relation_state:
+                        result["relation_review"][field] = relation_state[field]
                 mark_review_incomplete(result, exc, stage="relations")
+        if product_review and relation_state.get("reported_terminal_consumption"):
+            result["reported_terminal_consumption"] = relation_state["reported_terminal_consumption"]
         result["limitations"][-1] = (
             "Связи проверяются отдельным проходом; на длинных документах приоритизируются блоки с рисками и ссылками. "
             "Полнота не доказана; нормативная база не подключена."
@@ -1922,6 +1963,7 @@ def analyze_document(
     if product_review:
         result["product_version"] = "v9"
         result["drafting_errors"] = drafting_errors(text)
+        annotate_open_question_refs(result)
         if (result.get("relation_review") or {}).get("status") != "failed":
             review_risk_context(result, client=client, provider=provider, model=model)
         else:
@@ -2128,7 +2170,7 @@ def edit_block_and_recheck(
     combined_questions = kept_questions + new_block_questions
 
     # v9 keeps known pairs outside the candidate budget.
-    whole = product_review and len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if is_gemma else 11000)
+    whole = product_review and len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if is_gemma else 22000)
     known = [(e["left_id"], e["right_id"]) for e in res.get("relations", [])
              if product_review and block_id in (e["left_id"], e["right_id"])]
     finding_ids = {r["block_id"] for r in combined_risks} | {q["block_id"] for q in combined_questions}
@@ -2207,6 +2249,8 @@ def edit_block_and_recheck(
     res["risks"] = combined_risks
     res["open_questions"] = combined_questions
     res["relations"] = combined_relations
+    if product_review:
+        annotate_open_question_refs(res)
     _refresh_risk_context(combined_risks, combined_relations)
     res["risk_counts"] = {s: sum(r["severity"] == s for r in combined_risks) for s in SEVERITIES}
     res["document_sha256"] = hashlib.sha256(updated_text.encode()).hexdigest()

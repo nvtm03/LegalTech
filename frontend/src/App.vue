@@ -12,6 +12,8 @@ import {
   hasPlaceholder,
   reviewFailureLabel,
   recoveryRequest,
+  PROGRESS_STAGE_LABELS,
+  statusErrorMessage,
   modelSettings,
   request as apiRequest,
 } from './analysis-state.js'
@@ -373,7 +375,7 @@ async function poll(id, restore = false) {
     }
     error.value = ''
     if (['queued', 'running'].includes(next.status)) timer = setTimeout(() => poll(id), 2000)
-    else { busy.value = false; if (['failed','partial'].includes(next.status)) error.value = 'Анализ завершён не полностью. Успешные ответы сохранены. Продолжите проверку позже.' }
+    else { busy.value = false; error.value = statusErrorMessage(next) }
   } catch (e) {
     if (disposed) return
     if (e.status === 401) {
@@ -549,7 +551,7 @@ async function removeAnalysis() {
         <p v-if="health && !provider" class="error" role="alert">Анализ пока недоступен. Владелец приложения должен настроить подключение к ИИ.</p>
         <button class="primary" :disabled="actionsDisabled || text.trim().length<20 || !provider" @click="analyze">{{ busy ? 'Анализируем документ…' : 'Проанализировать документ' }}</button>
         <p v-if="loadingFile" class="muted" role="status">Извлекаем текст из файла…</p>
-        <p v-if="busy" class="muted" role="status">{{ ({ segmentation: 'Выделяем смысловые блоки.', risk_analysis: 'Проверяем формулировки.', relations: 'Проверяем связи между разделами.' })[job?.progress?.stage] || 'Подготавливаем анализ.' }} Это может занять несколько минут.</p>
+        <p v-if="busy" class="muted" role="status">{{ PROGRESS_STAGE_LABELS[job?.progress?.stage] || 'Подготавливаем анализ.' }} Это может занять несколько минут.</p>
         <p v-if="blockBusy" class="muted" role="status">{{ proposing ? 'Готовим предложение без сохранения…' : 'Перепроверяем изменённый блок и связанные условия…' }}</p>
         <p v-if="error" class="error" role="alert">{{ error }} <a v-if="loginRequired" href="/login">Войти снова</a></p>
         <button v-if="['failed','partial'].includes(job?.status) && !busy" class="text-button" :disabled="actionsDisabled" @click="resume(job.retry_action)">Продолжить анализ</button>
@@ -683,6 +685,7 @@ async function removeAnalysis() {
               <div class="risk-heading"><span>{{ labels[q.category] || 'Условие договора' }}</span></div>
               <blockquote>{{ q.quote }}</blockquote>
               <p><strong>Чего не хватает в тексте:</strong> {{ q.missing_fact }}</p>
+              <p v-if="q.internal_clause_present && q.resolved_block_ids?.length" class="notice">Упомянутый пункт присутствует в этом же документе ({{ q.resolved_block_ids.map(id => blockTitles[id] || id).join(', ') }}).</p>
               <p><strong>Что уточнить:</strong> {{ q.question_for_lawyer }}</p>
               <small v-if="blockTitles[q.block_id]">Раздел: {{ blockTitles[q.block_id] }}</small>
             </article>

@@ -89,7 +89,13 @@ export function reviewFailureLabel(failure = {}) {
   let explanation
   if (failure.kind === 'provider_http_error') {
     const status = failure.http_status
-    if (status === 429) explanation = 'ограничение API (HTTP 429); остаток квоты неизвестен.'
+    if (status === 429) {
+      explanation = 'ограничение API (HTTP 429); остаток квоты неизвестен.'
+      const wait = failure.retry_after_seconds
+      if (Number.isInteger(wait) && wait >= 0 && wait <= 604800) {
+        explanation += ' При ответе сервис указал ожидание ' + wait + ' с.'
+      }
+    }
     else if (Number.isInteger(status) && status >= 100 && status <= 599) explanation = 'ответ API с ошибкой (HTTP ' + status + ').'
     else explanation = 'ошибка ответа API.'
   } else {
@@ -111,6 +117,7 @@ export function reviewFailureLabel(failure = {}) {
       incomplete_review: 'получены не все решения.',
       insufficient_evidence: 'недостаточно независимых доказательств решения.',
       provider_temporary: 'временный сбой сервиса.',
+      quota_paused: 'новый вызов не отправлен после ограничения API; проверка не завершена.',
     }[failure.kind] || 'причина сбоя не уточнена.'
   }
   return stage + ': ' + explanation
@@ -118,6 +125,26 @@ export function reviewFailureLabel(failure = {}) {
 
 export function recoveryRequest(confirmNewRequest = false) {
   return confirmNewRequest ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm_new_request: true})} : {method: "POST"}
+}
+
+export const PROGRESS_STAGE_LABELS = {
+  classification: 'Определяем тип документа.',
+  segmentation: 'Выделяем смысловые блоки.',
+  risk_analysis: 'Проверяем формулировки.',
+  relations: 'Проверяем связи между разделами.',
+  topic_conflicts: 'Ищем дополнительные противоречия.',
+  topic_scope: 'Уточняем область действия условий.',
+  semantic_judge: 'Перепроверяем смысл противоречий.',
+  context_review: 'Проверяем оговорки и исключения.',
+  exception_review: 'Уточняем действие исключения.',
+}
+
+export function statusErrorMessage(job) {
+  if (!job || !['failed', 'partial'].includes(job.status)) return ''
+  if (job.status === 'failed' && !job.result && typeof job.error === 'string' && job.error.trim()) {
+    return job.error.trim()
+  }
+  return 'Анализ завершён не полностью. Успешные ответы сохранены. Продолжите проверку позже.'
 }
 
 const DEFAULT_ANALYSIS_MODEL = 'gemini-3.1-flash-lite'
