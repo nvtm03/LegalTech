@@ -539,7 +539,8 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
                 _cell(norm_text, risk_widths[3], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("quote") or "—"), risk_widths[4], italic=True, bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("reason") or "—") + (
-                    " Оговорки не проверены." if risk.get("context_review") == "unchecked" else ""),
+                    " Оговорки не проверены." if risk.get("context_review") == "unchecked" else "") + (
+                    f" {_sanitize_text(risk['context_note'])}" if risk.get("context_note") else ""),
                       risk_widths[5], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("suggestion") or "—"), risk_widths[6], bg=row_bg, size_half_pt=16),
             ]

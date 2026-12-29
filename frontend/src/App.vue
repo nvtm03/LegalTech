@@ -668,6 +668,7 @@ async function removeAnalysis() {
             <p v-if="r.context_review==='unchecked'" class="notice">Оговорки не проверены. Сверьте связанные пункты.</p>
             <p v-if="r.legal_source" class="muted">Норма для сверки: {{ r.legal_source }}</p>
             <p v-if="r.context_status==='review_with_related_clause'" class="notice">Для этого условия найдена оговорка. Рассмотрите обе формулировки вместе.</p>
+            <p v-if="r.context_status==='inline_caveat'" class="notice">{{ r.context_note || 'В самой формулировке есть оговорка, но она не устраняет риск; требуется проверка.' }}</p>
             <div v-if="r.suggestion" class="suggestion"><span>Что можно уточнить</span><p>{{ r.suggestion }}</p></div>
             <div v-if="!result.rules_only" class="risk-actions">
               <small v-if="blockTitles[r.block_id]">Раздел: {{ blockTitles[r.block_id] }}</small>
