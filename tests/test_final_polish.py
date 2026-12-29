@@ -68,6 +68,36 @@ class PolishTests(unittest.TestCase):
                 self.assertEqual(len(base["risks"]), 1)
                 self.assertEqual(base["risks"][0]["context_review"], "unchecked")
 
+    def test_inline_statutory_carveout_allows_narrowed_removal(self):
+        quote = (
+            "В случае невозможности достичь согласия спор передаётся в суд по месту нахождения Компании, "
+            "если иное не предусмотрено применимым законодательством Российской Федерации."
+        )
+        carveout = (
+            "спор передаётся в суд по месту нахождения Компании, "
+            "если иное не предусмотрено применимым законодательством Российской Федерации."
+        )
+        base = {
+            "blocks": [{"id": "b001", "start": 0, "end": len(quote), "text": quote}],
+            "risks": [dict(block_id="b001", criterion_id="consumer_unfair_terms", severity="medium",
+                           source="llm", quote=quote, quote_start=0, quote_end=len(quote), reason="Подсудность")],
+            "risk_counts": {"low": 0, "medium": 1, "high": 0, "critical": 0},
+            "open_questions": [],
+            "calls": [],
+        }
+
+        def client(prompt, schema, **options):
+            return dict(reviews=[dict(
+                index=0, decision="remove",
+                reason="Оговорка сохраняет императивные правила подсудности для потребителей.",
+                evidence=carveout,
+            )]), {}
+
+        pl.review_risk_context(base, client=client)
+        self.assertEqual(base["risks"], [])
+        self.assertFalse(base.get("partial", False))
+        self.assertEqual(base["context_reviews"][0]["decision"], "remove")
+
     def test_suggestion_includes_actual_conflicts_and_can_target_an_unflagged_block(self):
         old = "4.1. Срок 90 дней.  4.2. Канал связи не меняется."
         edge = dict(kind="contradiction", left_id="b001", right_id="b002",

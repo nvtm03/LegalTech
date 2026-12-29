@@ -25,6 +25,13 @@ _CONTEXT_ITEM = {"type": "object", "properties": _FIELDS, "required": list(_FIEL
                  "propertyOrdering": list(_FIELDS)}
 _CONTEXT_SCHEMA = {"type": "object", "required": ["reviews"], "properties": {
     "reviews": {"type": "array", "items": _CONTEXT_ITEM}}}
+_INLINE_CARVEOUT_RE = re.compile(
+    r"(?:если\s+иное\s+не\s+(?:предусмотрено|установлено)\s+(?:применимым\s+|действующим\s+)?(?:законодательств\w*|законом)|"
+    r"за\s+исключением\s+случаев|"
+    r"не\s+(?:применяется|распространяется)\s+(?:к|на)\s+потребител\w*|"
+    r"в\s+части,\s+не\s+противоречащей\s+(?:применимому\s+|действующему\s+)?(?:законодательств\w*|закону))",
+    re.I,
+)
 _REVIEW_ROW = Draft202012Validator(_CONTEXT_ITEM)
 _SCOPE = re.compile(r"потребител|личн\w+ нужд|применя\w+ к|распространя\w+ на|определени|понимается|"
                     r"расторж|отказ|прекращ|за исключением|не применяется|вправе вернуть", re.I)
@@ -209,9 +216,13 @@ def review_risk_context(result, *, client, provider=None, model=None):
             evidence_words = " ".join(re.findall(r"\w+", evidence.casefold()))
             quote_words = " ".join(re.findall(r"\w+", r["quote"].casefold()))
             decision = row.get("decision")
+            same_span_without_carveout = (
+                f" {evidence_words} " in f" {quote_words} "
+                and not (evidence_words != quote_words and _INLINE_CARVEOUT_RE.search(evidence))
+            )
             if not row.get("reason", "").strip() or (decision == "remove" and (
                     len(evidence) < 10 or evidence not in " ".join(context.split())
-                    or not evidence_words or f" {evidence_words} " in f" {quote_words} ")):
+                    or not evidence_words or same_span_without_carveout)):
                 decision = "unchecked"
                 if i in row_meta and row.get("decision") != "unchecked":
                     mark_review_incomplete(result, meta=row_meta[i], stage="context_review", kind="insufficient_evidence")

@@ -327,6 +327,11 @@ def _expand_postal_snippet(text: str, start: int, end: int, max_len: int = 90) -
     if line_end < 0:
         line_end = len(text)
     sent_start, sent_end = _sentence_bounds(text, start, end)
+    while sent_end < len(text) and re.search(r"\b(?:г|ул|д|корп|стр|оф|пом|кв)\.$", text[start:sent_end].rstrip(), re.I):
+        _, next_end = _sentence_bounds(text, start, min(sent_end + 1, len(text)))
+        if next_end <= sent_end:
+            break
+        sent_end = next_end
     seg_start = max(line_start, sent_start)
     seg_end = min(line_end, sent_end)
     if seg_end - seg_start <= max_len:

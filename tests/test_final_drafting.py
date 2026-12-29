@@ -53,7 +53,7 @@ class DraftingVariantsTests(unittest.TestCase):
         b1 = [{"id": "b001", "start": 0, "end": 120,
                "text": "Оператор работает в России и Казахстане, адрес: 1420500, г. Казань, ул. Баумана, д. 1."}]
         risks, _ = check_requisites_and_postal_codes(b1)
-        self.assertTrue(any("1420500" in r["quote"] for r in risks))
+        self.assertTrue(any("1420500" in r["quote"] and "Казань" in r["quote"] for r in risks))
 
         b2 = [{"id": "b001", "start": 0, "end": 140,
                "text": "Данные обрабатываются до момента отзыва согласия. После этого Оператор удаляет их в течение 60 дней."}]
