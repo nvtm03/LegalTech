@@ -677,9 +677,16 @@ def classify_doc_type(text: str, *, client=None, provider=None, model=None, prod
         )
         if product_review:
             prompt = (
-                "Classify this Russian legal document by its operative legal nature into one supported type "
-                "(consent, privacy, terms, service_contract) or other (any document outside those four types). "
-                "Do not classify by incidental mentions of personal data, services, or offer wording.\n"
+                "Classify this Russian legal document by its PRIMARY operative legal nature and heading "
+                "into one supported type:\n"
+                "- consent: согласие субъекта на обработку персональных данных (152-ФЗ)\n"
+                "- privacy: политика конфиденциальности / политика в отношении обработки персональных данных\n"
+                "- terms: пользовательское соглашение / условия использования цифрового сайта, сервиса или платформы\n"
+                "- service_contract: договор возмездного оказания услуг (гл. 39 ГК РФ)\n"
+                "- other: любой иной документ вне этих четырёх типов (например, трудовой, аренды, проката, купли-продажи, "
+                "поставки, займа, агентирования, цессии, претензия, отдельный акт приёмки, дополнительное соглашение).\n"
+                "Judge by the document's main title and operative subject matter, NOT by incidental mentions of "
+                "personal data, services, payment, acceptance acts, or offer wording.\n"
                 f"<document_excerpt>\n{excerpt}\n</document_excerpt>"
             )
         try:
