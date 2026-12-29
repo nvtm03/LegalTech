@@ -16,8 +16,10 @@ Do not infer a consumer relationship where the terms expressly exclude it. Chang
 exiting a contract are different actions. An exception must actually cure this risk; an unrelated
 permission, a contradiction or an onerous condition does not cure it. Keep plausible adverse terms.
 Remove only clear mismatches or effective exceptions. For removal copy exact independent supporting
-text from context, not merely the risk quote itself. If no independent evidence is available, retain the
-risk for review. Ask only if a missing fact is essential.
+text from context, not merely the risk quote itself. Boilerplate saving clauses such as "если иное не
+предусмотрено законом" or unilateral exceptions such as "за исключением случаев, определяемых
+Исполнителем" inside the risk quote itself do not eliminate the risk; keep the risk. If no
+independent evidence is available, retain the risk for review. Ask only if a missing fact is essential.
 Return one review per index, with short reasons in Russian. Do not invent law or facts."""
 _FIELDS = {"index": {"type": "integer"}, "evidence": {"type": "string"},
            "reason": {"type": "string"}, "decision": {"type": "string", "enum": ["keep", "remove", "ask"]}}
@@ -216,23 +218,38 @@ def review_risk_context(result, *, client, provider=None, model=None):
             evidence_words = " ".join(re.findall(r"\w+", evidence.casefold()))
             quote_words = " ".join(re.findall(r"\w+", r["quote"].casefold()))
             decision = row.get("decision")
-            same_span_without_carveout = (
-                f" {evidence_words} " in f" {quote_words} "
-                and not (evidence_words != quote_words and _INLINE_CARVEOUT_RE.search(evidence))
-            )
-            if not row.get("reason", "").strip() or (decision == "remove" and (
+            evidence_inside_quote = bool(evidence_words) and f" {evidence_words} " in f" {quote_words} "
+            inline_carveout_retained = False
+            if (decision == "remove" and row.get("reason", "").strip() and len(evidence) >= 10
+                    and evidence in " ".join(context.split()) and evidence_inside_quote
+                    and _INLINE_CARVEOUT_RE.search(evidence)):
+                # Inline boilerplate or unilateral carve-outs inside the risk quote
+                # do not eliminate the risk and must not mark the analysis partial.
+                decision = "keep"
+                inline_carveout_retained = True
+            elif not row.get("reason", "").strip() or (decision == "remove" and (
                     len(evidence) < 10 or evidence not in " ".join(context.split())
-                    or not evidence_words or same_span_without_carveout)):
+                    or not evidence_words or evidence_inside_quote)):
                 decision = "unchecked"
                 if i in row_meta and row.get("decision") != "unchecked":
                     mark_review_incomplete(result, meta=row_meta[i], stage="context_review", kind="insufficient_evidence")
-            records.append(dict(row, decision=decision, block_id=r["block_id"], quote=r["quote"],
-                                criterion_id=r["criterion_id"]))
+            review_record = dict(row, decision=decision, block_id=r["block_id"], quote=r["quote"],
+                                 criterion_id=r["criterion_id"])
+            if inline_carveout_retained:
+                review_record["inline_carveout_retained"] = True
+            records.append(review_record)
             if decision == "ask":
                 questions.append(dict(r, source="context_review", missing_fact=row["reason"],
                                       question_for_lawyer="Применяется ли условие в этом случае?"))
             elif decision != "remove":
-                kept.append(dict(r, context_review=decision))
+                kept_risk = dict(r, context_review=decision)
+                if inline_carveout_retained:
+                    kept_risk["context_status"] = "inline_caveat"
+                    kept_risk["context_note"] = (
+                        "В самой формулировке есть оговорка («если иное не предусмотрено законом» / "
+                        "«за исключением случаев»), но она не устраняет риск; требуется проверка."
+                    )
+                kept.append(kept_risk)
     kept = _merge_repeats(kept)
     result.update(risks=kept, open_questions=questions, context_reviews=records)
     result["risk_counts"] = {s: sum(r["severity"] == s for r in kept) for s in result["risk_counts"]}

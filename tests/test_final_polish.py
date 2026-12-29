@@ -94,9 +94,12 @@ class PolishTests(unittest.TestCase):
             )]), {}
 
         pl.review_risk_context(base, client=client)
-        self.assertEqual(base["risks"], [])
+        self.assertEqual(len(base["risks"]), 1)
         self.assertFalse(base.get("partial", False))
-        self.assertEqual(base["context_reviews"][0]["decision"], "remove")
+        self.assertEqual(base["context_reviews"][0]["decision"], "keep")
+        self.assertTrue(base["context_reviews"][0].get("inline_carveout_retained"))
+        self.assertEqual(base["risks"][0]["context_status"], "inline_caveat")
+        self.assertTrue(base["risks"][0].get("context_note"))
 
     def test_suggestion_includes_actual_conflicts_and_can_target_an_unflagged_block(self):
         old = "4.1. Срок 90 дней.  4.2. Канал связи не меняется."
