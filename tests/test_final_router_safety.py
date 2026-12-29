@@ -17,13 +17,16 @@ class RouterSafetyTests(unittest.TestCase):
             self.cache[key] = value
         return self.cache.get(key)
 
-    def invoke(self):
+    def invoke(self, *, fallback=True):
+        kwargs = (
+            dict(retries=2, fallback_models=["gemini-3.5-flash-lite", "gemini-3.6-flash"], cross_provider_fallback=True)
+            if fallback
+            else dict(retries=0, fallback_models=None, cross_provider_fallback=False)
+        )
         with patch("model_client.load_env"), patch("model_client.time.sleep"), \
                 patch.dict(os.environ, {"ROUTER_API_KEY": "synthetic", "GEMINI_API_KEY": "synthetic"}):
             return generate_json("synthetic", {"type": "object"}, provider="router",
-                                 model="gemini-3.1-flash-lite", checkpoint=self.checkpoint, retries=2,
-                                 fallback_models=["gemini-3.5-flash-lite", "gemini-3.6-flash"],
-                                 cross_provider_fallback=True)
+                                 model="gemini-3.1-flash-lite", checkpoint=self.checkpoint, **kwargs)
 
     def test_ambiguous_post_is_not_resent_or_switched_on_resume(self):
         for exc in (
@@ -42,7 +45,7 @@ class RouterSafetyTests(unittest.TestCase):
                 with patch("model_client._request", side_effect=remote):
                     for _ in range(2):
                         with self.assertRaises(ModelError) as error:
-                            self.invoke()
+                            self.invoke(fallback=False)
                         self.assertEqual(error.exception.error_code, "router_submission_unknown")
                         self.assertEqual(error.exception.retry_action, "resume")
                 self.assertEqual(self.posts, ["gemini-3.1-flash-lite"])
@@ -104,7 +107,7 @@ class RouterSafetyTests(unittest.TestCase):
 
         with patch("model_client._request", side_effect=remote):
             with self.assertRaises(ModelError) as error:
-                self.invoke()
+                self.invoke(fallback=False)
         self.assertEqual(error.exception.retry_action, "resume")
         self.assertEqual(self.posts, ["gemini-3.1-flash-lite"])
         self.assertEqual(len(self.cache), 1)

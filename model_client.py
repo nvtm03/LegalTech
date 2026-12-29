@@ -134,6 +134,7 @@ def _safe_reported_model(value):
 def merge_reported_consumption(*groups):
     """Deduplicate sanitized provider reports by attempt, not verdict or billed cost."""
     result = {}
+    allowed_outcomes = _TERMINAL_OUTCOMES | {"parsed_response", "possible_duplicate_submission"}
     for records in groups:
         if not isinstance(records, (list, tuple)):
             continue
@@ -144,24 +145,40 @@ def merge_reported_consumption(*groups):
             if (not isinstance(provider, str) or provider not in _USAGE_FIELDS or not isinstance(identity, str)
                     or not re.fullmatch(r"(?:router|google):[A-Za-z0-9._-]{1,140}", identity)
                     or not identity.startswith(provider + ":") or not isinstance(outcome, str)
-                    or outcome not in _TERMINAL_OUTCOMES | {"parsed_response"}):
+                    or outcome not in allowed_outcomes):
                 continue
             usage = _safe_reported_usage(provider, record.get("usage"))
             parsed = outcome == "parsed_response"
+            possible_dup = outcome == "possible_duplicate_submission"
             # A parsed provider response was observed even if usage was not
             # reported. Do not invent token counts for that response.
-            if not parsed and not usage:
+            if not parsed and not usage and not possible_dup:
                 continue
             safe = dict(attempt_id=identity, provider=provider, model=_safe_reported_model(record.get("model")),
                         served_by=_safe_reported_model(record.get("served_by")), usage=usage, outcome=outcome,
                         counts_as_success=parsed)
             if parsed:
                 safe["usage_reported"] = bool(usage)
+            if possible_dup:
+                safe["possible_duplicate"] = True
             job_id = record.get("job_id")
             if provider == "router" and isinstance(job_id, str) and re.fullmatch(r"job_[A-Za-z0-9._-]{1,128}", job_id):
                 safe["job_id"] = job_id
             result.setdefault(identity, safe)
     return list(result.values())
+
+
+def _possible_duplicate_attempt(provider, model, cache_key):
+    return merge_reported_consumption([{
+        "attempt_id": f"{provider}:unconfirmed_{cache_key[:32]}",
+        "provider": provider,
+        "model": model,
+        "served_by": "unknown",
+        "usage": {},
+        "outcome": "possible_duplicate_submission",
+        "counts_as_success": False,
+        "possible_duplicate": True,
+    }])
 
 
 def merge_reported_terminal_consumption(*groups):
@@ -285,6 +302,8 @@ def _call_single_model(
     thinking_level=None,
     stop_on_rate_limit=False,
     report_successful_consumption=False,
+    allow_submission_retry=False,
+    auto_retry_inline=False,
 ):
     started = time.monotonic()
     resolved_thinking = thinking_level if thinking_level is not None else _default_thinking_level(model, provider)
@@ -320,44 +339,80 @@ def _call_single_model(
         cache_key = hashlib.sha256(json.dumps({"provider": provider, **payload}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         job = checkpoint(cache_key) if checkpoint else None
         rejected = isinstance(job, dict) and job.get("status") == "submission_rejected"
-        cache_hit = bool(job) and not rejected
+        is_unknown = isinstance(job, dict) and job.get("status") == "submission_unknown"
+        cache_hit = bool(job) and not rejected and not is_unknown
+        duplicate_records = []
 
-        def submission_unknown(http_status=None):
+        def submission_unknown(http_status=None, *, auto_retry_used=False):
             # Persist an ambiguity marker before a possible repeat. A lost
             # response is not evidence that the remote job was never accepted.
             marker = {"status": "submission_unknown"}
             if type(http_status) is int:
                 marker["http_status"] = http_status
+            if allow_submission_retry:
+                marker["possible_duplicate"] = True
+            if auto_retry_used:
+                marker["auto_retry_used"] = True
             if checkpoint:
                 checkpoint(cache_key, marker)
             exc = ModelError("Не удалось подтвердить отправку Router. Повторный запрос может создать дубликат.",
                              retry_action="resume", transient=True, http_status=http_status,
                              error_code="router_submission_unknown")
             exc.job_status = "submission_unknown"
+            if duplicate_records:
+                exc.reported_terminal_consumption = merge_reported_terminal_consumption(
+                    exc.reported_terminal_consumption, duplicate_records
+                )
             raise exc
 
-        if isinstance(job, dict) and job.get("status") == "submission_unknown":
-            submission_unknown(job.get("http_status"))
-        if not job or rejected:
-            # Write ahead of POST so a broken connection or interrupted worker
-            # cannot silently submit the same unconfirmed request twice.
-            if checkpoint:
-                checkpoint(cache_key, {"status": "submission_unknown"})
-            try:
-                job = _request(base, key, payload, timeout=min(30, timeout))
-            except (ModelError, TimeoutError, OSError) as exc:
-                status = getattr(exc, "http_status", None)
-                if status in (400, 401, 403, 404, 405, 413, 415, 422, 429):
-                    # An explicit rejection has no accepted job ID. In
-                    # particular, do not hammer another model on HTTP 429.
-                    if checkpoint:
-                        checkpoint(cache_key, {"status": "submission_rejected"})
-                    if status == 429:
-                        exc.retry_action = "resume"
-                    raise
-                submission_unknown(status)
-            if not isinstance(job, dict) or not isinstance(job.get("id"), str) or not job["id"].startswith("job_"):
-                submission_unknown()
+        can_retry_unknown = is_unknown and allow_submission_retry and not job.get("auto_retry_used")
+        if is_unknown and not can_retry_unknown:
+            if allow_submission_retry and job.get("possible_duplicate"):
+                duplicate_records.extend(_possible_duplicate_attempt(provider, model, cache_key))
+            submission_unknown(job.get("http_status"), auto_retry_used=bool(job.get("auto_retry_used")))
+        if not job or rejected or can_retry_unknown:
+            used_auto_retry = bool(can_retry_unknown)
+            if can_retry_unknown:
+                duplicate_records.extend(_possible_duplicate_attempt(provider, model, cache_key))
+            max_post_attempts = 2 if (allow_submission_retry and auto_retry_inline and not used_auto_retry) else 1
+            for post_attempt in range(max_post_attempts):
+                # Write ahead of POST so a broken connection or interrupted worker
+                # cannot silently submit the same unconfirmed request twice.
+                if checkpoint:
+                    pre_marker = {"status": "submission_unknown"}
+                    if used_auto_retry:
+                        pre_marker["auto_retry_used"] = True
+                        pre_marker["possible_duplicate"] = True
+                    checkpoint(cache_key, pre_marker)
+                try:
+                    job = _request(base, key, payload, timeout=min(30, timeout))
+                except (ModelError, TimeoutError, OSError) as exc:
+                    status = getattr(exc, "http_status", None)
+                    if status in (400, 401, 403, 404, 405, 413, 415, 422, 429):
+                        # An explicit rejection has no accepted job ID.
+                        if checkpoint:
+                            checkpoint(cache_key, {"status": "submission_rejected"})
+                        if status == 429:
+                            exc.retry_action = "resume"
+                        if duplicate_records:
+                            exc.reported_terminal_consumption = merge_reported_terminal_consumption(
+                                exc.reported_terminal_consumption, duplicate_records
+                            )
+                        raise
+                    if allow_submission_retry:
+                        duplicate_records.extend(_possible_duplicate_attempt(provider, model, cache_key))
+                    if post_attempt + 1 < max_post_attempts:
+                        used_auto_retry = True
+                        continue
+                    submission_unknown(status, auto_retry_used=used_auto_retry)
+                if not isinstance(job, dict) or not isinstance(job.get("id"), str) or not job["id"].startswith("job_"):
+                    if allow_submission_retry:
+                        duplicate_records.extend(_possible_duplicate_attempt(provider, model, cache_key))
+                    if post_attempt + 1 < max_post_attempts:
+                        used_auto_retry = True
+                        continue
+                    submission_unknown(auto_retry_used=used_auto_retry)
+                break
             if checkpoint:
                 checkpoint(cache_key, job)
         if not isinstance(job, dict) or not isinstance(job.get("id"), str) or not job["id"].startswith("job_"):
@@ -407,7 +462,7 @@ def _call_single_model(
                 poll_failures = 0
             except (ModelError, TimeoutError, OSError) as exc:
                 poll_failures += 1
-                if ((stop_on_rate_limit and getattr(exc, "http_status", None) == 429)
+                if (getattr(exc, "http_status", None) == 429
                         or not getattr(exc, "transient", True) or poll_failures > retries):
                     raise pending_error(exc, job.get("status"))
                 continue
@@ -439,6 +494,8 @@ def _call_single_model(
             "served_by": served_by,
             "resumed": cache_hit,
         }
+        if duplicate_records:
+            metadata["_reported_terminal_consumption"] = duplicate_records
     elif provider == "google":
         key = os.getenv("GEMINI_API_KEY")
         if not key:
@@ -552,6 +609,11 @@ def generate_json(
     failed_attempts = []
     terminal_consumption = []
     last_error = None
+    has_fallback = bool(
+        len(candidates) > 1 or (cross_provider_fallback and provider == "router" and os.getenv("GEMINI_API_KEY"))
+    )
+    allow_submission_retry = bool(has_fallback or retries > 0)
+    auto_retry_inline = bool(retries > 0 and not has_fallback)
     for idx, candidate in enumerate(candidates):
         use_router_fallback = router_fallback and candidate in ("gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen")
         try:
@@ -568,7 +630,14 @@ def generate_json(
                 thinking_level=thinking_level,
                 stop_on_rate_limit=stop_on_rate_limit,
                 report_successful_consumption=report_successful_consumption,
+                allow_submission_retry=allow_submission_retry,
+                auto_retry_inline=auto_retry_inline,
             )
+            if "_reported_terminal_consumption" in meta:
+                meta = dict(meta)
+                terminal_consumption = merge_reported_terminal_consumption(
+                    terminal_consumption, meta.pop("_reported_terminal_consumption")
+                )
             if trace:
                 meta["fallback_trace"] = trace
             if report_terminal_consumption and terminal_consumption:
@@ -581,14 +650,27 @@ def generate_json(
             trace.append({"provider": provider, "model": candidate, "error": str(exc)})
             failed_attempts.append(_failed_model_attempt(provider, candidate, exc))
             exc.model_attempts = failed_attempts.copy()
-            if stop_on_rate_limit and exc.http_status == 429:
+            if getattr(exc, "router_job_known", False):
                 exc.retry_action = "resume"
                 raise
+            if exc.http_status == 429:
+                if provider == "router" and has_fallback:
+                    if idx + 1 >= len(candidates):
+                        break
+                    continue
+                if stop_on_rate_limit:
+                    exc.retry_action = "resume"
+                    raise
+            if exc.error_code == "router_submission_unknown" and has_fallback:
+                if idx + 1 >= len(candidates):
+                    break
+                continue
             if exc.retry_action == "resume" and (checkpoint is not None or provider == "router"):
                 raise
             if idx + 1 >= len(candidates):
                 break
     if (cross_provider_fallback and provider == "router" and last_error is not None
+            and not getattr(last_error, "router_job_known", False)
             and (last_error.transient or last_error.error_code == "router_job_failed") and os.getenv("GEMINI_API_KEY")):
         fallback_google_model = "gemini-3.1-flash-lite"
         try:
