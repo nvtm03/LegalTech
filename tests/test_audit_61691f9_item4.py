@@ -109,6 +109,47 @@ class AuditItem4InlineCarveoutTests(unittest.TestCase):
         self.assertFalse(result.get("partial", False))
         self.assertEqual(result["context_reviews"][0]["decision"], "remove")
 
+    def test_unilateral_discretion_intensifier_outside_short_quote_retains_risk(self):
+        sentence = (
+            "Оплаченные средства не возвращаются ни при каких условиях, "
+            "за исключением случаев, определяемых Исполнителем по своему усмотрению."
+        )
+        quote = "Оплаченные средства не возвращаются"
+        evidence = "ни при каких условиях, за исключением случаев, определяемых Исполнителем по своему усмотрению"
+        result = self._run_remove(sentence, quote, evidence)
+        self.assertEqual(len(result["risks"]), 1)
+        self.assertFalse(result.get("partial", False))
+        self.assertEqual(result["risks"][0]["context_review"], "keep")
+        self.assertEqual(result["risks"][0]["context_status"], "inline_caveat")
+
+    def test_five_boilerplate_phrases_adjacent_to_short_quote_retain_risk(self):
+        quote = "Оплаченные средства не возвращаются"
+        phrases = (
+            "если иное прямо не предусмотрено законом",
+            "если законом не установлено иное",
+            "в пределах, допускаемых законодательством РФ",
+            "насколько это разрешено применимым правом",
+            "кроме случаев, прямо предусмотренных законом",
+        )
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                sentence = f"{quote}, {phrase}."
+                result = self._run_remove(sentence, quote, phrase)
+                self.assertEqual(len(result["risks"]), 1)
+                self.assertFalse(result.get("partial", False))
+                self.assertEqual(result["risks"][0]["context_review"], "keep")
+                self.assertEqual(result["risks"][0]["context_status"], "inline_caveat")
+
+    def test_real_willful_breach_exception_allows_removal(self):
+        sentence = "Исполнитель не несёт ответственности за убытки, кроме случаев умышленного нарушения."
+        evidence = "кроме случаев умышленного нарушения"
+        for quote in (sentence, "Исполнитель не несёт ответственности за убытки"):
+            with self.subTest(quote=quote):
+                result = self._run_remove(sentence, quote, evidence)
+                self.assertEqual(result["risks"], [])
+                self.assertFalse(result.get("partial", False))
+                self.assertEqual(result["context_reviews"][0]["decision"], "remove")
+
 
 if __name__ == "__main__":
     unittest.main()
