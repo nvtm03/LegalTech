@@ -104,7 +104,7 @@ class CompletedConsumptionTests(unittest.TestCase):
         allowed=False
         def remote(url,key,body=None,**options):
             prompt=body["contents"][0]["parts"][0]["text"]
-            model=body["model"]
+            model=body.get("model","google")
             posts.append((prompt,model))
             if prompt=="extract":
                 if model==MODEL:
@@ -121,7 +121,8 @@ class CompletedConsumptionTests(unittest.TestCase):
                 except ModelError as exc:
                     mark_review_incomplete(result,exc,stage="context_review")
             return result
-        with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{"ROUTER_API_KEY":"synthetic"}), \
+        with tempfile.TemporaryDirectory() as tmp,patch("app.load_env"),patch("model_client.load_env"), \
+                patch.dict(os.environ,{"ROUTER_API_KEY":"synthetic"}), \
                 patch("app.analyze_document",side_effect=analyze),patch("model_client._request",side_effect=remote):
             with TestClient(app.create_app(Path(tmp)/"job.db"),base_url="http://localhost") as client:
                 url=start(client,fallback=True)
@@ -158,7 +159,8 @@ class CompletedConsumptionTests(unittest.TestCase):
                 _,meta=client(stage,{"type":"object"},provider="router",model=MODEL)
                 calls.append(dict(meta,stage=stage))
             return dict(blocks=[],risks=[],calls=calls)
-        with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{"ROUTER_API_KEY":"synthetic"}), \
+        with tempfile.TemporaryDirectory() as tmp,patch("app.load_env"),patch("model_client.load_env"), \
+                patch.dict(os.environ,{"ROUTER_API_KEY":"synthetic"}), \
                 patch("app.analyze_document",side_effect=analyze),patch("model_client._request",side_effect=remote):
             with TestClient(app.create_app(Path(tmp)/"job.db"),base_url="http://localhost") as client:
                 row=wait(client,start(client))
