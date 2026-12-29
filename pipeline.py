@@ -1298,7 +1298,7 @@ def review_relations(
                 seen.add(frozenset(pair))
         scope = "incremental_block_pairs"
         index = blocks
-    elif len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if (model or "").startswith("gemma") else (22000 if product_review else 11000)):
+    elif len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if (model or "").startswith("gemma") else 11000):
         reviews = [blocks] if blocks else []
         scope = "all_blocks_in_one_call"
         index = blocks
@@ -1364,9 +1364,9 @@ def review_relations(
     pair_count = len(reviews)
     if product_review and len(reviews) > 1:
         # Never split a selected pair. Pack overlapping pairs into one review when they fit.
-        # Keep non-gemma groups within 22 KB UTF-8 so prompt+system+schema stays safely below model_client's 48 KB guard.
+        # Keep non-gemma groups within 11 KB UTF-8 so pairwise relation checks stay focused and retain recall.
         groups = []
-        limit = 3500 if (model or "").startswith("gemma") else 22000
+        limit = 3500 if (model or "").startswith("gemma") else 11000
         for pair in reviews:
             for group in groups:
                 union = group + [b for b in pair if b not in group]
@@ -2185,7 +2185,7 @@ def edit_block_and_recheck(
     combined_questions = kept_questions + new_block_questions
 
     # v9 keeps known pairs outside the candidate budget.
-    whole = product_review and len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if is_gemma else 22000)
+    whole = product_review and len(json.dumps(blocks, ensure_ascii=False).encode()) <= (3500 if is_gemma else 11000)
     known = [(e["left_id"], e["right_id"]) for e in res.get("relations", [])
              if product_review and block_id in (e["left_id"], e["right_id"])]
     finding_ids = {r["block_id"] for r in combined_risks} | {q["block_id"] for q in combined_questions}
