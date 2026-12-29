@@ -300,6 +300,7 @@ def _call_single_model(
     router_fallback,
     retries,
     thinking_level=None,
+    temperature=None,
     stop_on_rate_limit=False,
     report_successful_consumption=False,
     allow_submission_retry=False,
@@ -312,6 +313,8 @@ def _call_single_model(
         "responseSchema": schema,
         "maxOutputTokens": 4096 if model.startswith("gemma") else 8192,
     }
+    if temperature is not None:
+        config["temperature"] = temperature
     if resolved_thinking:
         if provider == "google":
             config["thinkingConfig"] = {"thinkingLevel": resolved_thinking.upper()}
@@ -588,6 +591,7 @@ def generate_json(
     retries=0,
     fallback_models=None,
     thinking_level=None,
+    temperature=None,
     cross_provider_fallback=False,
     stop_on_rate_limit=False,
     report_terminal_consumption=False,
@@ -628,6 +632,7 @@ def generate_json(
                 router_fallback=use_router_fallback,
                 retries=retries,
                 thinking_level=thinking_level,
+                temperature=temperature,
                 stop_on_rate_limit=stop_on_rate_limit,
                 report_successful_consumption=report_successful_consumption,
                 allow_submission_retry=allow_submission_retry,
@@ -685,6 +690,7 @@ def generate_json(
                 router_fallback=False,
                 retries=retries,
                 thinking_level=thinking_level,
+                temperature=temperature,
                 stop_on_rate_limit=stop_on_rate_limit,
                 report_successful_consumption=report_successful_consumption,
             )

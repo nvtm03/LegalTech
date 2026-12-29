@@ -1657,6 +1657,17 @@ def _refresh_risk_context(risks, relations):
             risk.pop("context_status")
 
 
+V9_TEMPERATURE = 0.0
+
+
+def _with_v9_temperature(client):
+    """Inject low temperature on v9 (product_review=True) model calls without altering v8."""
+    def wrapped(prompt, schema, **options):
+        options.setdefault("temperature", V9_TEMPERATURE)
+        return client(prompt, schema, **options)
+    return wrapped
+
+
 def analyze_document(
     text,
     doc_type="unknown",
@@ -1687,6 +1698,8 @@ def analyze_document(
         max_repairs = 2 if variant == "methodology" else 0
     use_llm_judge = (variant == "methodology") if enable_llm_judge is None else bool(enable_llm_judge)
     use_validators = (variant == "methodology") if enable_deterministic_validators is None else bool(enable_deterministic_validators)
+    if product_review:
+        client = _with_v9_temperature(client)
 
     cls_info = {}
     outside_scope = product_review and unsupported_title(text)
@@ -2062,6 +2075,8 @@ def edit_block_and_recheck(
     from datetime import datetime, timezone
 
     started = time.monotonic()
+    if product_review:
+        client = _with_v9_temperature(client)
     new_clean = (new_text or "").strip()
     if not new_clean:
         raise ValueError("Новый текст блока не может быть пустым.")
@@ -2288,6 +2303,7 @@ def edit_block_and_recheck(
 
 def resume_edited_semantic(result, *, client, provider=None, model=None):
     """Continue failed edited-context batches using the saved graph, not new extraction."""
+    client = _with_v9_temperature(client)
     res = copy.deepcopy(result)
     changed = res["semantic_review_edit_block"]
     previous = res["verification_summary"]["semantic_reviews"]
@@ -2329,6 +2345,7 @@ def resume_edited_semantic(result, *, client, provider=None, model=None):
 
 def resume_edited_context(result, *, client, provider=None, model=None):
     """Retry the saved context/exception packets without rebuilding the edited graph."""
+    client = _with_v9_temperature(client)
     res = copy.deepcopy(result)
     context_stages = {"context_review", "exception_review"}
     others = [failure for failure in res.get("review_failures", []) if failure.get("stage") not in context_stages]
