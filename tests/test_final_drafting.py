@@ -17,6 +17,7 @@ class DraftingVariantsTests(unittest.TestCase):
             ("reference", "Оплата согласно п.п. 1.1, 9.9."),
             ("deadline", "После отзыва согласия данные уничтожаются в течение 90 дней."),
             ("deadline", "Оператор прекращает обработку в течение 90 дней со дня отзыва согласия."),
+            ("deadline", "Данные обрабатываются до момента отзыва согласия. После этого Оператор удаляет их в течение 60 дней."),
             ("postal", "г. Москва, 1190019, ул. Арбат"),
             ("postal", "Адрес: 1190019, Москва"),
         )
@@ -45,3 +46,17 @@ class DraftingVariantsTests(unittest.TestCase):
         ):
             with self.subTest(line=line):
                 self.assertEqual(drafting_errors(heading + line), [])
+
+    def test_validators_catch_mixed_country_kazan_and_cross_sentence_operator_deletion(self):
+        from validators import check_requisites_and_postal_codes, check_statutory_deadlines_152fz
+
+        b1 = [{"id": "b001", "start": 0, "end": 120,
+               "text": "Оператор работает в России и Казахстане, адрес: 1420500, г. Казань, ул. Баумана, д. 1."}]
+        risks, _ = check_requisites_and_postal_codes(b1)
+        self.assertTrue(any("1420500" in r["quote"] for r in risks))
+
+        b2 = [{"id": "b001", "start": 0, "end": 140,
+               "text": "Данные обрабатываются до момента отзыва согласия. После этого Оператор удаляет их в течение 60 дней."}]
+        drisks = check_statutory_deadlines_152fz(b2, doc_type="consent")
+        self.assertEqual(len(drisks), 1)
+        self.assertEqual(drisks[0]["legal_source"], "152-ФЗ, ст. 21 (ч. 5)")
