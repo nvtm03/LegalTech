@@ -16,6 +16,17 @@ from tests.test_block_editor_api import _seed_done_job, _REVISED
 class EditorRouterRecoveryTests(unittest.TestCase):
     def exercise(self, route, pending=False):
         posts, gets = [], []
+
+        def legal_state(state):
+            # Usage observations may grow even when a suggestion is not
+            # applied. The actual document/version/history must not change.
+            state = dict(state)
+            state["result"] = dict(state["result"])
+            for name in ("reported_terminal_consumption", "reported_successful_consumption", "observed_completed_calls"):
+                state.pop(name, None)
+                state["result"].pop(name, None)
+            return state
+
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"ROUTER_API_KEY": "synthetic",
                                                                                 "LLM_TIMEOUT_SECONDS": "1"}):
             app = create_app(Path(directory) / "job.db")
@@ -50,7 +61,9 @@ class EditorRouterRecoveryTests(unittest.TestCase):
                     for _ in range(2):
                         response = client.post(end, json=payload)
                         self.assertEqual(response.status_code, 502)
-                        self.assertEqual(client.get(url).json(), before)
+                        current = client.get(url).json()
+                        self.assertEqual(legal_state(current), legal_state(before))
+                        self.assertEqual(current["observed_completed_calls"], 1 if route == "rewrite" else 0)
                     expected_posts = 2 if route == "rewrite" else 1
                     self.assertEqual(len(posts), expected_posts)
                     if pending:
@@ -61,7 +74,10 @@ class EditorRouterRecoveryTests(unittest.TestCase):
                         self.assertEqual(response.json()["new_text"], _REVISED)
                         self.assertEqual(len(posts), expected_posts)
                         self.assertEqual(gets, ["job_pending"])
-                        self.assertEqual(client.get(url).json(), before)
+                        current = client.get(url).json()
+                        self.assertEqual(legal_state(current), legal_state(before))
+                        self.assertEqual(current["observed_completed_calls"], 1)
+                        self.assertEqual(current["reported_successful_consumption"][0]["job_id"], "job_pending")
 
     def test_suggest_retries_unknown_submission_without_model_duplication(self):
         self.exercise("suggest")

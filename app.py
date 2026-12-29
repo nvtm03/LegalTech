@@ -31,7 +31,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from docx_exporter import export_annotated_docx, export_clean_docx
 from llm_layer import load_env
-from model_client import ModelError, generate_json, model_error_details, merge_reported_terminal_consumption
+from model_client import ModelError, generate_json, model_error_details, merge_reported_consumption
 from pipeline import MAX_DOCUMENT_CHARS, analyze_document, edit_block_and_recheck, resume_edited_context, resume_edited_semantic, rewrite_block_safely, suggest_block
 from prepare_clean_corpus import clean_pdf
 from risk_methodology import unsupported_title
@@ -513,18 +513,35 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    def record_terminal_consumption(job_id, records):
-        safe = merge_reported_terminal_consumption(records)
+    def record_model_consumption(job_id, *records):
+        safe = merge_reported_consumption(*records)
         if safe:
             with lock, app.state.db as db:
                 db.executemany("INSERT OR IGNORE INTO reported_model_consumption VALUES (?,?,?)",
                                [(job_id, item["attempt_id"], json.dumps(item, ensure_ascii=False)) for item in safe])
 
-    def read_terminal_consumption(job_id):
+    def model_consumption_summary(job_id):
         with lock:
             rows = app.state.db.execute("SELECT record_json FROM reported_model_consumption WHERE analysis_id=? ORDER BY rowid",
                                         (job_id,)).fetchall()
-        return merge_reported_terminal_consumption([json.loads(row["record_json"]) for row in rows])
+        observed = merge_reported_consumption([json.loads(row["record_json"]) for row in rows])
+        parsed = [item for item in observed if item["counts_as_success"]]
+        unsuccessful = [item for item in observed if not item["counts_as_success"]]
+        # This is an independent per-attempt observation ledger. The legal
+        # result's calls list overlaps it; do not add those two counts.
+        return {"reported_terminal_consumption": unsuccessful,
+                "reported_successful_consumption": parsed, "observed_completed_calls": len(parsed)}
+
+    def model_consumption_into(job_id, result):
+        # Direct product relation review may supply an unsuccessful record;
+        # dedupe it against the durable worker observations.
+        record_model_consumption(job_id, result.pop("reported_terminal_consumption", []),
+                                 result.pop("reported_successful_consumption", []))
+        result.pop("observed_completed_calls", None)
+        accounting = model_consumption_summary(job_id)
+        if accounting["reported_terminal_consumption"] or accounting["reported_successful_consumption"]:
+            result.update(accounting)
+        return accounting
 
     def work(job_id, payload, expected_input, edit_history=None, resume_result=None):
         def update(*, expected_status="running", **values):
@@ -577,16 +594,18 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                     raise _quota_paused_error()
                 try:
                     answer, meta = generate_json(prompt, schema, **{**options, "stop_on_rate_limit": True,
-                                                                     "report_terminal_consumption": True})
+                                                                     "report_terminal_consumption": True,
+                                                                     "report_successful_consumption": True})
                 except (ModelError, TimeoutError, OSError) as exc:
-                    record_terminal_consumption(job_id, getattr(exc, "reported_terminal_consumption", []))
+                    record_model_consumption(job_id, getattr(exc, "reported_terminal_consumption", []))
                     if getattr(exc, "http_status", None) == 429:
                         quota_paused = True
                     exc.checkpoint_key = last_call_key
                     raise
-                if "_reported_terminal_consumption" in meta:
+                if "_reported_terminal_consumption" in meta or "_reported_successful_consumption" in meta:
                     meta = dict(meta)
-                    record_terminal_consumption(job_id, meta.pop("_reported_terminal_consumption"))
+                    record_model_consumption(job_id, meta.pop("_reported_terminal_consumption", []),
+                                             meta.pop("_reported_successful_consumption", []))
                 if last_call_key:
                     meta = dict(meta, _checkpoint_key=last_call_key)
                 return answer, meta
@@ -624,10 +643,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
                 )
             if edit_history:
                 result["edit_history"] = edit_history
-            record_terminal_consumption(job_id, result.pop("reported_terminal_consumption", []))
-            reported = read_terminal_consumption(job_id)
-            if reported:
-                result["reported_terminal_consumption"] = reported
+            model_consumption_into(job_id, result)
             is_partial = result.get('partial', False)
             review = result.get('relation_review', {})
             retry_keys = result.pop("_retry_call_keys", None)
@@ -731,16 +747,16 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             row = app.state.db.execute("SELECT * FROM jobs WHERE id=? AND owner=?", (job_id,request.state.owner)).fetchone()
         if not row:
             raise HTTPException(404, "Анализ не найден. Запустите новый.")
-        reported = read_terminal_consumption(job_id)
+        accounting = model_consumption_summary(job_id)
         result = json.loads(row["result"]) if row["result"] else None
-        if result is not None and reported:
-            # Account for completed unsuccessful suggestions as well, while
-            # leaving the saved document revision token unchanged.
-            result["reported_terminal_consumption"] = reported
+        if result is not None and (accounting["reported_terminal_consumption"] or accounting["reported_successful_consumption"]):
+            # Include provider observations from suggestions without changing
+            # the saved legal document revision token.
+            result.update(accounting)
         return {"id": row["id"], "status": row["status"], "created_at": row["created_at"],
                 "edit_version": edit_version(row["input"], row["result"]),
                 "progress": json.loads(row["progress"]), "input":json.loads(row['input']) if row['input'] else None,
-                "result": result, "reported_terminal_consumption": reported,
+                "result": result, **accounting,
                 "error": row["error"], "retry_action":row["retry_action"] or "resume",
                 **_recovery_info(_failure_state(row["failed_call_key"], row["retry_action"])
                                  if row["status"] in ("failed", "partial") else _failure_state(None))}
@@ -845,10 +861,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
 
     def _save_edit(row, saved_input, updated_res, updated_text, edit_entry):
         saved_input["text"] = updated_text
-        record_terminal_consumption(row["id"], updated_res.pop("reported_terminal_consumption", []))
-        reported = read_terminal_consumption(row["id"])
-        if reported:
-            updated_res["reported_terminal_consumption"] = reported
+        accounting = model_consumption_into(row["id"], updated_res)
         status = "partial" if updated_res.get("partial") else "done"
         retry_keys = updated_res.pop("_retry_call_keys", None)
         pending_keys = updated_res.pop("_pending_call_keys", {})
@@ -882,7 +895,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
         return {"id": row["id"], "status": status, "input": saved_input, "result": updated_res,
                 "edit_version": edit_version(input_json, result_json),
                 "retry_action": retry_action or "resume", "edit": edit_entry,
-                "reported_terminal_consumption": reported, **_recovery_info(state)}
+                **accounting, **_recovery_info(state)}
 
     def _editor_model_client(job_id, **config):
         # The same analysis ID and exact provider/prompt/schema fingerprint
@@ -907,16 +920,18 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             try:
                 answer, meta = generate_json(prompt, schema, **{**config, **options, "checkpoint": checkpoint,
                                                                  "stop_on_rate_limit": True,
-                                                                 "report_terminal_consumption": True})
+                                                                 "report_terminal_consumption": True,
+                                                                 "report_successful_consumption": True})
             except (ModelError, TimeoutError, OSError) as exc:
-                record_terminal_consumption(job_id, getattr(exc, "reported_terminal_consumption", []))
+                record_model_consumption(job_id, getattr(exc, "reported_terminal_consumption", []))
                 if getattr(exc, "http_status", None) == 429:
                     quota_paused = True
                 exc.checkpoint_key = client.last_key
                 raise
-            if "_reported_terminal_consumption" in meta:
+            if "_reported_terminal_consumption" in meta or "_reported_successful_consumption" in meta:
                 meta = dict(meta)
-                record_terminal_consumption(job_id, meta.pop("_reported_terminal_consumption"))
+                record_model_consumption(job_id, meta.pop("_reported_terminal_consumption", []),
+                                         meta.pop("_reported_successful_consumption", []))
             if client.last_key:
                 meta = dict(meta, _checkpoint_key=client.last_key)
             return answer, meta

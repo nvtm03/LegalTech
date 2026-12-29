@@ -131,8 +131,8 @@ def _safe_reported_model(value):
     return value if isinstance(value, str) and re.fullmatch(r"(?:(?:google|router)/)?(?:gemini|gemma)-[A-Za-z0-9._-]{1,60}", value) else "unknown"
 
 
-def merge_reported_terminal_consumption(*groups):
-    """Deduplicate sanitized consumption by attempt, not by prompt or billed cost."""
+def merge_reported_consumption(*groups):
+    """Deduplicate sanitized provider reports by attempt, not verdict or billed cost."""
     result = {}
     for records in groups:
         if not isinstance(records, (list, tuple)):
@@ -144,14 +144,19 @@ def merge_reported_terminal_consumption(*groups):
             if (not isinstance(provider, str) or provider not in _USAGE_FIELDS or not isinstance(identity, str)
                     or not re.fullmatch(r"(?:router|google):[A-Za-z0-9._-]{1,140}", identity)
                     or not identity.startswith(provider + ":") or not isinstance(outcome, str)
-                    or outcome not in _TERMINAL_OUTCOMES):
+                    or outcome not in _TERMINAL_OUTCOMES | {"parsed_response"}):
                 continue
             usage = _safe_reported_usage(provider, record.get("usage"))
-            if not usage:
+            parsed = outcome == "parsed_response"
+            # A parsed provider response was observed even if usage was not
+            # reported. Do not invent token counts for that response.
+            if not parsed and not usage:
                 continue
             safe = dict(attempt_id=identity, provider=provider, model=_safe_reported_model(record.get("model")),
                         served_by=_safe_reported_model(record.get("served_by")), usage=usage, outcome=outcome,
-                        counts_as_success=False)
+                        counts_as_success=parsed)
+            if parsed:
+                safe["usage_reported"] = bool(usage)
             job_id = record.get("job_id")
             if provider == "router" and isinstance(job_id, str) and re.fullmatch(r"job_[A-Za-z0-9._-]{1,128}", job_id):
                 safe["job_id"] = job_id
@@ -159,21 +164,43 @@ def merge_reported_terminal_consumption(*groups):
     return list(result.values())
 
 
-def _terminal_consumption(exc, *, provider, model, served_by, usage, remote_id=None):
-    """Attach known usage to an unusable terminal response, without promoting it."""
-    if exc.error_code not in _TERMINAL_OUTCOMES or not _safe_reported_usage(provider, usage):
-        return exc
+def merge_reported_terminal_consumption(*groups):
+    return [record for record in merge_reported_consumption(*groups) if not record["counts_as_success"]]
+
+
+def _reported_attempt(*, provider, model, served_by, usage, remote_id, outcome):
     if isinstance(remote_id, str) and remote_id:
         safe_id = (remote_id if provider == "router" and re.fullmatch(r"job_[A-Za-z0-9._-]{1,128}", remote_id)
                    else hashlib.sha256(remote_id.encode(errors="surrogatepass")).hexdigest())
     else:
         # A synchronous response without an ID is a distinct local attempt.
-        # It is never a cached failed Router job.
+        # The generated identity is stored with its parsed checkpoint once.
         safe_id = uuid4().hex
     item = dict(attempt_id=provider+":"+safe_id, provider=provider, model=model, served_by=served_by,
-                usage=usage, outcome=exc.error_code, job_id=remote_id)
-    exc.reported_terminal_consumption = merge_reported_terminal_consumption(exc.reported_terminal_consumption, [item])
+                usage=usage, outcome=outcome, job_id=remote_id)
+    return merge_reported_consumption([item])
+
+
+def _terminal_consumption(exc, *, provider, model, served_by, usage, remote_id=None):
+    """Attach known usage to an unusable terminal response, without promoting it."""
+    if exc.error_code not in _TERMINAL_OUTCOMES or not _safe_reported_usage(provider, usage):
+        return exc
+    items = _reported_attempt(provider=provider, model=model, served_by=served_by,
+                              usage=usage, remote_id=remote_id, outcome=exc.error_code)
+    exc.reported_terminal_consumption = merge_reported_terminal_consumption(exc.reported_terminal_consumption, items)
     return exc
+
+
+def _scrub_observed_call_meta(meta, provider):
+    """Hosted reporting publishes only known, safe usage/model/remote-ID fields."""
+    meta = dict(meta)
+    meta["usage"] = _safe_reported_usage(provider, meta.get("usage"))
+    meta["model"] = _safe_reported_model(meta.get("model"))
+    meta["served_by"] = _safe_reported_model(meta.get("served_by"))
+    job_id = meta.get("job_id")
+    if not isinstance(job_id, str) or not re.fullmatch(r"job_[A-Za-z0-9._-]{1,128}", job_id):
+        meta.pop("job_id", None)
+    return meta
 
 
 def _parse_json_response(raw):
@@ -257,6 +284,7 @@ def _call_single_model(
     retries,
     thinking_level=None,
     stop_on_rate_limit=False,
+    report_successful_consumption=False,
 ):
     started = time.monotonic()
     resolved_thinking = thinking_level if thinking_level is not None else _default_thinking_level(model, provider)
@@ -422,7 +450,18 @@ def _call_single_model(
                                               ensure_ascii=False).encode()).hexdigest()
         hit = checkpoint(cache_key) if checkpoint else None
         if hit:
-            return hit["parsed"], dict(hit["meta"], resumed=True)
+            meta = dict(hit["meta"], resumed=True)
+            if report_successful_consumption:
+                meta = _scrub_observed_call_meta(meta, provider)
+                # Older caches have no stable direct-attempt identity. Do
+                # not invent a fresh observed attempt from their old metadata.
+                observed = merge_reported_consumption(meta.pop("_reported_successful_consumption", []))
+                observed = [item for item in observed if item["counts_as_success"]]
+                if observed:
+                    meta["_reported_successful_consumption"] = observed
+            else:
+                meta.pop("_reported_successful_consumption", None)
+            return hit["parsed"], meta
         result = None
         for attempt in range(retries + 1):
             try:
@@ -471,6 +510,9 @@ def _call_single_model(
         _terminal_consumption(exc, **terminal_context)
         raise
     meta = {"provider": provider, "model": model, "latency_s": round(time.monotonic() - started, 3), **metadata}
+    if report_successful_consumption:
+        meta = _scrub_observed_call_meta(meta, provider)
+        meta["_reported_successful_consumption"] = _reported_attempt(**terminal_context, outcome="parsed_response")
     if provider == "google" and checkpoint:
         checkpoint(cache_key, dict(parsed=parsed, meta=meta))
     return parsed, meta
@@ -492,6 +534,7 @@ def generate_json(
     cross_provider_fallback=False,
     stop_on_rate_limit=False,
     report_terminal_consumption=False,
+    report_successful_consumption=False,
 ):
     load_env()
     provider = provider or os.getenv("LLM_PROVIDER", "router")
@@ -524,6 +567,7 @@ def generate_json(
                 retries=retries,
                 thinking_level=thinking_level,
                 stop_on_rate_limit=stop_on_rate_limit,
+                report_successful_consumption=report_successful_consumption,
             )
             if trace:
                 meta["fallback_trace"] = trace
@@ -560,6 +604,7 @@ def generate_json(
                 retries=retries,
                 thinking_level=thinking_level,
                 stop_on_rate_limit=stop_on_rate_limit,
+                report_successful_consumption=report_successful_consumption,
             )
         except ModelError as exc:
             exc.reported_terminal_consumption = merge_reported_terminal_consumption(
