@@ -164,3 +164,27 @@ class EditorRouterRecoveryTests(unittest.TestCase):
                 self.assertEqual(resumed["pending_attempts"], 2)
                 self.assertEqual(posts.count(context_prompt), 1)
                 self.assertEqual(len(resumed["result"]["edit_history"]), 1)
+
+    def test_editor_with_fallback_disabled_does_not_retry_transient_google_errors(self):
+        attempts = []
+
+        def remote(url, key, body=None, **options):
+            attempts.append(url)
+            raise ModelError("temporary outage", http_status=503, transient=True)
+
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic",
+                                                                                "LLM_TIMEOUT_SECONDS": "60"}):
+            app = create_app(Path(directory) / "job.db")
+            with TestClient(app, base_url="http://localhost") as client:
+                ident, _ = _seed_done_job(client, app, "")
+                url = "/api/analyses/" + ident
+                original = client.get(url).json()
+                saved_input = dict(original["input"], provider="google", fallback=False)
+                with app.state.db as db:
+                    db.execute("UPDATE jobs SET input=? WHERE id=?", (json.dumps(saved_input), ident))
+                before = client.get(url).json()
+                with patch("model_client._request", side_effect=remote), patch("model_client.time.sleep"):
+                    response = client.post(url + "/suggest-block",
+                                           json={"block_id": "b002", "expected_version": before["edit_version"]})
+                self.assertEqual(response.status_code, 502)
+                self.assertEqual(len(attempts), 1)

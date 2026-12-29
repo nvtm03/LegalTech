@@ -994,7 +994,7 @@ def create_app(db_path=None, *, public_origins=(), demo_password=None):
             )
         return provider, model, _editor_model_client(
             job_id,
-            retries=2,
+            retries=0,
             router_fallback=False,
             fallback_models=None,
             cross_provider_fallback=False,
