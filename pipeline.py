@@ -2374,6 +2374,8 @@ def resume_edited_context(result, *, client, provider=None, model=None):
 
 def suggest_block(result, block_id, instruction=None, *, client, provider=None, model=None, product_review=True):
     """Return a draft without editing or rechecking the saved document."""
+    if product_review:
+        client = _with_v9_temperature(client)
     blocks = result.get("blocks", [])
     target = next((b for b in blocks if b["id"] == block_id), None)
     if target is None:

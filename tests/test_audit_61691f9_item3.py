@@ -55,6 +55,27 @@ class AuditItem3TemperatureTests(unittest.TestCase):
         for cfg in configs:
             self.assertNotIn("temperature", cfg)
 
+    def test_suggest_block_sets_temperature_only_for_v9(self):
+        text = "1. Исполнитель не возмещает любые убытки."
+        result = {
+            "blocks": [{"id": "b001", "start": 0, "end": len(text), "text": text}],
+            "risks": [{"block_id": "b001", "quote": text, "quote_start": 0, "quote_end": len(text), "suggestion": "Уточнить"}],
+            "relations": [],
+            "product_version": "v9",
+        }
+        seen_v9, seen_v8 = [], []
+
+        def make_client(bucket):
+            def client(prompt, schema, **options):
+                bucket.append(options.get("temperature"))
+                return {"new_text": text, "changes_summary": "Без изменений."}, {}
+            return client
+
+        pl.suggest_block(result, "b001", client=make_client(seen_v9), product_review=True)
+        pl.suggest_block(result, "b001", client=make_client(seen_v8), product_review=False)
+        self.assertEqual(seen_v9, [0.0])
+        self.assertEqual(seen_v8, [None])
+
 
 if __name__ == "__main__":
     unittest.main()
