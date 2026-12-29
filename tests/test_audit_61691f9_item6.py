@@ -27,6 +27,13 @@ class AuditItem6OpenQuestionRefsTests(unittest.TestCase):
         self.assertNotIn("resolved_block_ids", q)
         self.assertFalse(q.get("internal_clause_present", False))
 
+    def test_external_reglament_ref_with_trailing_dot_is_not_resolved(self):
+        result = self._base_result("Указанный п. 4.4. Регламента не представлен в предоставленном тексте.")
+        annotate_open_question_refs(result)
+        q = result["open_questions"][0]
+        self.assertNotIn("resolved_block_ids", q)
+        self.assertFalse(q.get("internal_clause_present", False))
+
     def test_external_law_article_ref_is_not_resolved_to_current_contract(self):
         result = self._base_result("Указанный п. 2 ст. 10 Закона не представлен в предоставленном тексте.")
         annotate_open_question_refs(result)
