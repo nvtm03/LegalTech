@@ -16,11 +16,12 @@ Check the supplied definitions, applicability, termination rights and cross-refe
 Do not infer a consumer relationship where the terms expressly exclude it. Changing terms and
 exiting a contract are different actions. An exception must actually cure this risk; an unrelated
 permission, a contradiction or an onerous condition does not cure it. Keep plausible adverse terms.
-Remove only clear mismatches or effective exceptions. For removal copy exact independent supporting
-text from context, not merely the risk quote itself. Boilerplate saving clauses such as "если иное не
-предусмотрено законом" or unilateral exceptions such as "за исключением случаев, определяемых
-Исполнителем" inside the risk quote itself do not eliminate the risk; keep the risk. If no
-independent evidence is available, retain the risk for review. Ask only if a missing fact is essential.
+Remove only clear mismatches or effective substantive exceptions (such as intent/gross negligence
+or consumer carve-outs). For removal copy exact independent supporting text from context, not merely
+the risk quote itself. Boilerplate saving clauses such as "если иное не предусмотрено законом" or
+unilateral exceptions such as "за исключением случаев, определяемых Исполнителем" do not eliminate
+the risk whether inside or adjacent to the quote; keep the risk. If no independent evidence is
+available, retain the risk for review. Ask only if a missing fact is essential.
 Return one review per index, with short reasons in Russian. Do not invent law or facts."""
 _FIELDS = {"index": {"type": "integer"}, "evidence": {"type": "string"},
            "reason": {"type": "string"}, "decision": {"type": "string", "enum": ["keep", "remove", "ask"]}}
@@ -28,13 +29,34 @@ _CONTEXT_ITEM = {"type": "object", "properties": _FIELDS, "required": list(_FIEL
                  "propertyOrdering": list(_FIELDS)}
 _CONTEXT_SCHEMA = {"type": "object", "required": ["reviews"], "properties": {
     "reviews": {"type": "array", "items": _CONTEXT_ITEM}}}
-_INLINE_CARVEOUT_RE = re.compile(
+_EMPTY_CARVEOUT_RE = re.compile(
     r"(?:если\s+иное\s+не\s+(?:предусмотрено|установлено)\s+(?:применимым\s+|действующим\s+)?(?:законодательств\w*|законом)|"
-    r"за\s+исключением\s+случаев|"
-    r"не\s+(?:применяется|распространяется)\s+(?:к|на)\s+потребител\w*|"
-    r"в\s+части,\s+не\s+противоречащей\s+(?:применимому\s+|действующему\s+)?(?:законодательств\w*|закону))",
+    r"в\s+части,\s+не\s+противоречащей\s+(?:применимому\s+|действующему\s+)?(?:законодательств\w*|закону)|"
+    r"в\s+пределах,\s+(?:допустимых|разреш[её]нных|установленных)\s+(?:применимым\s+|действующим\s+)?(?:законодательств\w*|законом)|"
+    r"за\s+исключением\s+случаев,\s+(?:прямо\s+)?(?:предусмотренных|установленных)\s+(?:применимым\s+|действующим\s+)?(?:законодательств\w*|законом)|"
+    r"за\s+исключением\s+случаев,\s+(?:прямо\s+)?(?:определяемых|устанавливаемых|указанных)\s+"
+    r"(?:исполнител\w*|оператор\w*|компани\w*|администраци\w*|провайдер\w*|сервис\w*|правообладател\w*))",
     re.I,
 )
+_REAL_EXCEPTION_RE = re.compile(
+    r"(?:не\s+(?:применя\w*|распространя\w*|ограничива\w*)\s+(?:к|на)\s+(?:потребител\w*|физическ\w+\s+лиц\w*|граждан\w*)|"
+    r"за\s+исключением\s+(?:случаев\s+)?(?:прям\w+\s+)?(?:умысл\w*|умышленн\w*|груб\w+\s+неосторожност\w*|причинения\s+вреда\s+жизни|вреда\s+здоровь\w*)|"
+    r"кроме\s+(?:случаев\s+)?(?:умысл\w*|груб\w+\s+неосторожност\w*|потребител\w*)|"
+    r"(?:не\s+ограничивает|сохраняет)\s+(?:ответственность\s+за\s+умысел|права\s+потребител\w*))",
+    re.I,
+)
+_CARVEOUT_STOPWORDS = frozenset({"и", "но", "а", "или", "при", "этом", "если", "рф", "российской", "федерации", "в", "по", "к", "на", "не", "за"})
+
+
+def _is_empty_carveout_only(evidence, quote):
+    """True when evidence relies only on boilerplate/unilateral carve-outs (inside or outside quote)."""
+    if not _EMPTY_CARVEOUT_RE.search(evidence) or _REAL_EXCEPTION_RE.search(evidence):
+        return False
+    cleaned = _EMPTY_CARVEOUT_RE.sub(" ", evidence)
+    ev_words = [w for w in re.findall(r"\w+", cleaned.casefold()) if w not in _CARVEOUT_STOPWORDS]
+    q_words = {w for w in re.findall(r"\w+", quote.casefold()) if w not in _CARVEOUT_STOPWORDS}
+    remaining = [w for w in ev_words if w not in q_words]
+    return len(remaining) < 4
 _REVIEW_ROW = Draft202012Validator(_CONTEXT_ITEM)
 _SCOPE = re.compile(r"потребител|личн\w+ нужд|применя\w+ к|распространя\w+ на|определени|понимается|"
                     r"расторж|отказ|прекращ|за исключением|не применяется|вправе вернуть", re.I)
@@ -220,23 +242,33 @@ def review_risk_context(result, *, client, provider=None, model=None):
             quote_words = " ".join(re.findall(r"\w+", r["quote"].casefold()))
             decision = row.get("decision")
             evidence_inside_quote = bool(evidence_words) and f" {evidence_words} " in f" {quote_words} "
-            inline_carveout_retained = False
-            if (decision == "remove" and row.get("reason", "").strip() and len(evidence) >= 10
-                    and evidence in " ".join(context.split()) and evidence_inside_quote
-                    and _INLINE_CARVEOUT_RE.search(evidence)):
-                # Inline boilerplate or unilateral carve-outs inside the risk quote
-                # do not eliminate the risk and must not mark the analysis partial.
+            empty_carveout_retained = False
+            valid_remove_evidence = (
+                decision == "remove"
+                and bool(row.get("reason", "").strip())
+                and len(evidence) >= 10
+                and evidence in " ".join(context.split())
+                and bool(evidence_words)
+            )
+            if valid_remove_evidence and _is_empty_carveout_only(evidence, r["quote"]):
+                # Empty boilerplate or unilateral carve-outs do not eliminate the risk,
+                # whether inside the quote or adjacent to a shorter quote.
                 decision = "keep"
-                inline_carveout_retained = True
-            elif not row.get("reason", "").strip() or (decision == "remove" and (
-                    len(evidence) < 10 or evidence not in " ".join(context.split())
-                    or not evidence_words or evidence_inside_quote)):
+                empty_carveout_retained = True
+            elif valid_remove_evidence and evidence_inside_quote:
+                if evidence_words != quote_words and _REAL_EXCEPTION_RE.search(evidence):
+                    decision = "remove"
+                else:
+                    decision = "unchecked"
+                    if i in row_meta and row.get("decision") != "unchecked":
+                        mark_review_incomplete(result, meta=row_meta[i], stage="context_review", kind="insufficient_evidence")
+            elif not row.get("reason", "").strip() or (decision == "remove" and not valid_remove_evidence):
                 decision = "unchecked"
                 if i in row_meta and row.get("decision") != "unchecked":
                     mark_review_incomplete(result, meta=row_meta[i], stage="context_review", kind="insufficient_evidence")
             review_record = dict(row, decision=decision, block_id=r["block_id"], quote=r["quote"],
                                  criterion_id=r["criterion_id"])
-            if inline_carveout_retained:
+            if empty_carveout_retained:
                 review_record["inline_carveout_retained"] = True
             records.append(review_record)
             if decision == "ask":
@@ -244,11 +276,11 @@ def review_risk_context(result, *, client, provider=None, model=None):
                                       question_for_lawyer="Применяется ли условие в этом случае?"))
             elif decision != "remove":
                 kept_risk = dict(r, context_review=decision)
-                if inline_carveout_retained:
+                if empty_carveout_retained:
                     kept_risk["context_status"] = "inline_caveat"
                     kept_risk["context_note"] = (
-                        "В самой формулировке есть оговорка («если иное не предусмотрено законом» / "
-                        "«за исключением случаев»), но она не устраняет риск; требуется проверка."
+                        "В формулировке есть общая или односторонняя оговорка, но она не устраняет риск; "
+                        "требуется проверка."
                     )
                 kept.append(kept_risk)
     kept = _merge_repeats(kept)
@@ -509,12 +541,32 @@ def has_inline_clauses(text):
 
 _MISSING_INTERNAL_CLAUSE_RE = re.compile(
     r"не\s+(?:представлен|привед[её]н|указан|содержится)\s+в\s+(?:предоставленном\s+)?тексте", re.I)
-_EXTERNAL_REF_AFTER_RE = re.compile(
-    r"^\.?[ \t\u00a0]*(?:(?:ч\.|част\w*|п\.|пп\.|ст\.|стать\w*)\s*\d+(?:\.\d+)*\.?[ \t\u00a0]*)*"
-    r"(?:регламент\w*|политик\w*|правил\w*|положени\w*|закон\w*|кодекс\w*|приказ\w*|"
-    r"постановлени\w*|инструкци\w*|тариф\w*|федеральн\w+\s+закон\w*|гк\s+рф|фз\b)",
+_OWN_DOC_STEMS = (
+    "договор", "соглашени", "оферт", "правил", "политик", "согласи", "услови", "регламент",
+)
+_DOC_NOUN_AFTER_RE = re.compile(
+    r"^\.?[ \t\u00a0]*(?P<self>(?:настоящ\w+|данн\w+|эт\w+)[ \t\u00a0]+)?"
+    r"(?P<noun>приложени\w*|техническ\w+[ \t\u00a0]+задани\w*|спецификаци\w*|график\w*|протокол\w*|"
+    r"акт\w*|доп\w*[ \t\u00a0]+соглашени\w*|регламент\w*|положени\w*|инструкци\w*|порядк\w*|"
+    r"тариф\w*|договор\w*|соглашени\w*|оферт\w*|правил\w*|политик\w*|согласи\w*|услови\w*|"
+    r"контракт\w*|закон\w*|кодекс\w*|приказ\w*|постановлени\w*)",
     re.I,
 )
+_STATUTE_AFTER_IMMEDIATE_RE = re.compile(
+    r"^\.?[ \t\u00a0]*(?:(?:ч\.|част\w*|п\.|пп\.|ст\.|стать\w*)\s*\d+(?:\.\d+)*\.?[ \t\u00a0]*)*"
+    r"(?:закон\w*|кодекс\w*|федеральн\w+\s+закон\w*|гк\s+рф|фз\b)",
+    re.I,
+)
+_OTHER_DOC_QUALIFIER_RE = re.compile(
+    r"^[ \t\u00a0]*(?:№|N|#|\d|\b(?:аренды|поставки|подряда|займа|цессии|лицензи\w*|купли|страхования|хранения|уступки|поручительства)\b)",
+    re.I,
+)
+
+
+def _own_doc_stems(blocks):
+    head = (blocks[0]["text"][:450] if blocks else "").casefold()
+    title_lines = " ".join(head.splitlines()[:4])
+    return {stem for stem in _OWN_DOC_STEMS if re.search(rf"\b{stem}", title_lines)}
 
 
 def annotate_open_question_refs(result):
@@ -523,6 +575,7 @@ def annotate_open_question_refs(result):
     blocks = result.get("blocks") or []
     if not questions or not blocks:
         return
+    own_stems = _own_doc_stems(blocks)
     owners = {}
     for block in blocks:
         for line in re.finditer(r"(?m)^[ \t]*(?:(раздел|приложение)\s*№?\s*)?(\d+(?:\.\d+)*)(?=[.)\s]|$)", block["text"], re.I):
@@ -533,14 +586,22 @@ def annotate_open_question_refs(result):
         text = " ".join((q.get("quote", ""), q.get("missing_fact", "")))
         found = []
         for m in _REFERENCE.finditer(text):
-            after = text[m.end():m.end() + 70]
+            after = text[m.end():m.end() + 80]
             before = text[max(0, m.start() - 50):m.start()]
             after_clause = re.split(r"[!?;\n]", after, 1)[0]
             before_clause = re.split(r"[!?;\n]", before)[-1]
-            if (_EXTERNAL_REF_AFTER_RE.match(after_clause)
+            if (_STATUTE_AFTER_IMMEDIATE_RE.match(after_clause)
                     or _EXTERNAL_STATUTE_AFTER_RE.search(after_clause)
                     or _EXTERNAL_STATUTE_BEFORE_RE.search(before_clause)):
                 continue
+            doc_match = _DOC_NOUN_AFTER_RE.match(after_clause)
+            if doc_match:
+                if not doc_match.group("self"):
+                    noun = doc_match.group("noun").casefold()
+                    tail = after_clause[doc_match.end():]
+                    matches_own = any(noun.startswith(stem) for stem in own_stems)
+                    if not matches_own or _OTHER_DOC_QUALIFIER_RE.match(tail):
+                        continue
             prefix, seq = m.group(1), m.group(2)
             low = prefix.lower()
             bucket = "annex:" if low.startswith("приложени") else "section:" if low.startswith("раздел") else ""
