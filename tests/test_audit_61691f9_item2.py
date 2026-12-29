@@ -85,6 +85,57 @@ class AuditItem2ClassificationTests(unittest.TestCase):
         self.assertEqual(res["detected_doc_type"], "consent")
         self.assertEqual(res["doc_type_source"], "auto_heuristic")
 
+    def test_ambiguous_false_supported_and_mixed_titles_ask_model(self):
+        titles = [
+            "Договор уступки прав требования по договору оказания услуг",
+            "Договор поручительства по договору оказания услуг",
+            "Договор о расторжении договора оказания услуг",
+            "Согласие супруга на обработку земельного участка",
+            "Договор на аренду серверов и оказание услуг",
+            "Договор хранения данных и оказания услуг хостинга",
+        ]
+        for title in titles:
+            with self.subTest(title=title):
+                called = []
+
+                def client(prompt, schema, **options):
+                    called.append(1)
+                    return {"doc_type": "other", "reasoning": "Спорный заголовок", "confidence": 0.9}, {}
+
+                res = classify_doc_type(title + "\n\n1. Стороны согласовали условия.", client=client, product_review=True)
+                self.assertEqual(len(called), 1, f"{title} did not ask model: {res}")
+                self.assertEqual(res["doc_type_source"], "auto_llm")
+
+    def test_15_new_unseen_headings_ask_model(self):
+        new_headings = [
+            "Договор мены оборудования и обслуживания",
+            "Соглашение о новации обязательств по договору оказания услуг",
+            "Договор факторинга по договору оказания услуг",
+            "Договор дарения исключительных прав",
+            "Согласие родителя на выезд ребёнка за границу",
+            "Договор коммерческой концессии",
+            "Договор простого товарищества",
+            "Соглашение о задатке по договору оказания услуг",
+            "Мировое соглашение по спору о договоре оказания услуг",
+            "Договор доверительного управления имуществом",
+            "Договор энергоснабжения",
+            "Договор контрактации сельскохозяйственной продукции",
+            "Договор аренды оборудования и оказания технической поддержки",
+            "Договор подряда и оказания пусконаладочных услуг",
+            "Согласие собственника на обработку фасада здания",
+        ]
+        for title in new_headings:
+            with self.subTest(title=title):
+                called = []
+
+                def client(prompt, schema, **options):
+                    called.append(1)
+                    return {"doc_type": "other", "reasoning": "Новый заголовок", "confidence": 0.9}, {}
+
+                res = classify_doc_type(title + "\n\n1. Стороны согласовали условия.", client=client, product_review=True)
+                self.assertEqual(len(called), 1, f"{title} did not ask model: {res}")
+                self.assertEqual(res["doc_type_source"], "auto_llm")
+
 
 if __name__ == "__main__":
     unittest.main()

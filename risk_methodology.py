@@ -553,6 +553,12 @@ _FRONT_MATTER = re.compile(
     r"редакция\b|версия\b|[«\d]+\s*[а-яё]*\s*\d*)", re.I)
 
 
+_MIXED_SERVICE_TITLE = re.compile(
+    r"\bи\b[^.!?\n]{0,50}?(?:(?:оказани\w+|предоставлени\w+)\s+(?:[а-яё-]+\s+){0,3}услуг\w*|услуг\w*\s+хостинг\w*|техническ\w+\s+поддержк\w*)",
+    re.I,
+)
+
+
 def unsupported_title(text):
     lines = [line.strip(' \t#«»"') for line in text[:850].lstrip(chr(0xfeff)).splitlines() if line.strip()]
     for i, line in enumerate(lines[:12]):
@@ -561,6 +567,8 @@ def unsupported_title(text):
         title = re.sub(r"^((?:публичный )?(?:договор|контракт|соглашение)) (?:№|N|#)\s*[\w./–-]+\s+",
                        r"\1 ", title, flags=re.I)
         if _UNSUPPORTED_TITLE.match(title):
+            if _MIXED_SERVICE_TITLE.search(line):
+                return False
             return True
         if not _FRONT_MATTER.match(line):
             # Do not reinterpret a contract merely mentioned by a document.
@@ -571,9 +579,9 @@ def unsupported_title(text):
 # v9: identify the operative kind in the front matter, not an agreement
 # merely mentioned by another document. The v8 scoring path stays unchanged.
 _SUPPORTED_HEADINGS = {
-    "consent": r"(?:форма\s+согласия\s+субъекта\s+персональных\s+данных|согласие(?:\s+\w+){0,4}\s+на\s+обработку)",
+    "consent": r"(?:форма\s+согласия\s+субъекта\s+персональных\s+данных|согласие(?:\s+[а-яё-]+){0,4}\s+на\s+обработку\s+(?:[а-яё-]+\s+){0,3}(?:персональн\w+\s+данн\w*|пдн\b|cookie))",
     "privacy": r"политика\b(?:[^.!?]{0,200}?)(?:конфиденциальности|персональных\s+данных)",
-    "service_contract": r"(?:соглашение\s+об\s+уровне\s+обслуживания|(?:договор|оферта|правила|условия)\b[^.!?]{0,150}?(?:оказани\w+|предоставлени\w+)\s+(?:[а-яё-]+\s+){0,4}услуг\w*\b)",
+    "service_contract": r"(?:соглашение\s+об\s+уровне\s+обслуживания|(?:публичн\w+\s+)?(?:договор(?:[\s-]+оферт\w*)?|оферт\w*|правила|условия)(?:\s+(?:№|N|#)\s*[\w./–-]+)?\s+(?:(?:на|о|об)\s+)?(?:(?:возмездн\w+|платн\w+|информационн\w+|техническ\w+|облачн\w+|телематическ\w+|сервисн\w+|рекламн\w+|маркетингов\w+|консультационн\w+|образовательн\w+|юридическ\w+|дополнительн\w+)\s+){0,3}(?:оказани\w+|предоставлени\w+)\s+(?:[а-яё-]+\s+){0,4}услуг\w*\b)",
     "terms": r"(?:пользовательское\s*соглашение|условия\s+(?:использования|единого\s+доступа)|соглашение\s+об\s+использовании)",
 }
 _HEADING_PREFIX = re.compile(r"^(?:настоящ\w+\s+)?", re.I)
