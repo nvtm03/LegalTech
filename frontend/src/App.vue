@@ -149,6 +149,8 @@ const visibleRelations = computed(() => (result.value?.relations || []).filter(e
 const disputedRelations = computed(() => (result.value?.topic_scope_reviews || []).filter(e =>
   !e.same_obligation && e.left_quote && e.right_quote &&
   (!selected.value || e.left_id === selected.value || e.right_id === selected.value)))
+const removedReviews = computed(() => (result.value?.context_reviews || []).filter(r => r.decision === 'remove'))
+const hasHighOrCriticalRemoved = computed(() => removedReviews.value.some(r => r.severity === 'high' || r.severity === 'critical'))
 
 function sourceBadgeLabel(item) {
   return item?.source === 'deterministic_tool' ? 'Проверка кодом' : 'ИИ-анализ'
@@ -668,6 +670,10 @@ async function removeAnalysis() {
             <p v-if="r.context_review==='unchecked'" class="notice">Оговорки не проверены. Сверьте связанные пункты.</p>
             <p v-if="r.legal_source" class="muted">Норма для сверки: {{ r.legal_source }}</p>
             <p v-if="r.context_status==='review_with_related_clause'" class="notice">Для этого условия найдена оговорка. Рассмотрите обе формулировки вместе.</p>
+            <template v-if="r.context_status==='conflict_with_other_clause'">
+              <p class="notice">{{ r.context_note || 'Проверьте вместе со связанным пунктом: формулировки противоречат друг другу.' }}</p>
+              <blockquote v-if="r.related_clause_quote">{{ r.related_clause_quote }}</blockquote>
+            </template>
             <p v-if="r.context_status==='inline_caveat'" class="notice">{{ r.context_note || 'В самой формулировке есть оговорка, но она не устраняет риск; требуется проверка.' }}</p>
             <div v-if="r.suggestion" class="suggestion"><span>Что можно уточнить</span><p>{{ r.suggestion }}</p></div>
             <div v-if="!result.rules_only" class="risk-actions">
@@ -676,9 +682,12 @@ async function removeAnalysis() {
             </div>
           </article>
 
-          <details v-if="result.context_reviews?.some(r => r.decision === 'remove')">
-            <summary>Снятые замечания</summary>
-            <p v-for="(r,i) in result.context_reviews.filter(r => r.decision === 'remove')" :key="i">{{ r.quote }} — {{ r.reason }} «{{ r.evidence }}»</p>
+          <details v-if="removedReviews.length" :open="hasHighOrCriticalRemoved">
+            <summary>Снятые замечания ({{ removedReviews.length }})</summary>
+            <p v-for="(r,i) in removedReviews" :key="i">
+              <span v-if="r.severity && severity[r.severity]" class="badge" :class="r.severity">{{ severity[r.severity] }}</span>
+              {{ r.quote }} — {{ r.reason }} <template v-if="r.evidence">«{{ r.evidence }}»</template>
+            </p>
           </details>
           <template v-if="visibleOpenQuestions.length">
             <h3>Вопросы для уточнения</h3>

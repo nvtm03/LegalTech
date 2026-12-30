@@ -540,7 +540,8 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
                 _cell(_sanitize_text(risk.get("quote") or "—"), risk_widths[4], italic=True, bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("reason") or "—") + (
                     " Оговорки не проверены." if risk.get("context_review") == "unchecked" else "") + (
-                    f" {_sanitize_text(risk['context_note'])}" if risk.get("context_note") else ""),
+                    f" {_sanitize_text(risk['context_note'])}" if risk.get("context_note") else "") + (
+                    f" Связанный пункт: «{_sanitize_text(risk['related_clause_quote'])}»" if risk.get("related_clause_quote") else ""),
                       risk_widths[5], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("suggestion") or "—"), risk_widths[6], bg=row_bg, size_half_pt=16),
             ]
@@ -583,6 +584,10 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
     if removed:
         parts.append(_paragraph("Снятые замечания по контексту", style="Heading2"))
         for item in removed:
+            sev_key = _sanitize_text(item.get("severity") or "").strip().lower()
+            if sev_key in _SEVERITY_STYLES:
+                sev_label, _, sev_fg = _SEVERITY_STYLES[sev_key]
+                parts.append(_paragraph(f"Уровень: {sev_label}", bold=True, color=sev_fg))
             parts.append(_paragraph(item.get("quote") or "—", italic=True))
             parts.append(_paragraph(item.get("reason") or "—"))
             if item.get("evidence"):

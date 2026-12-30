@@ -1651,6 +1651,8 @@ def _refresh_risk_context(risks, relations):
             )
         ]
         risk["related_relation_ids"] = related
+        if risk.get("context_status") in ("conflict_with_other_clause", "inline_caveat"):
+            continue
         if related:
             risk["context_status"] = "review_with_related_clause"
         elif risk.get("context_status") == "review_with_related_clause":
