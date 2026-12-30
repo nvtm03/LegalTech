@@ -969,6 +969,31 @@ For every relation, give two nonempty EXACT, unambiguous source quotes from dist
 Different clauses may be in the same semantic block, but their evidence spans must not overlap.
 Use enough context to distinguish repeated phrases. Never treat an AI-generated summary as source evidence."""
 
+_V9_RELATION_ADDENDUM = """
+Additional direct-contradiction checks:
+- An obligation imposed in one clause that is cancelled or waived in an adjacent or later clause without a narrowing condition is a contradiction.
+- A confidentiality commitment paired with an unrestricted right to disclose or publish the same information is a contradiction.
+- A strict single-purpose restriction paired with a right to use the same data or materials for another purpose is a contradiction.
+- Different deadlines, retention periods or amounts for different categories of data, records or events are NOT contradictions."""
+
+_V9_EXTRA_CONFLICT_PAIRS = {
+    frozenset(("confidentiality_and_ip", "service_scope_and_sla")),
+    frozenset(("confidentiality_and_ip", "rights_and_obligations")),
+    frozenset(("confidentiality_and_ip", "third_parties_and_cross_border")),
+    frozenset(("confidentiality_and_ip", "parties_and_subject")),
+    frozenset(("data_and_purposes", "cookies_and_analytics")),
+    frozenset(("data_and_purposes", "rights_and_obligations")),
+    frozenset(("purposes", "processing_actions")),
+    frozenset(("purposes", "data_categories")),
+    frozenset(("rights_and_obligations", "personal_data_clause")),
+    frozenset(("rights_and_obligations", "ip_and_content")),
+    frozenset(("rights_and_obligations", "liability_and_warranties")),
+}
+
+_V9_CONFIDENTIALITY_RE = re.compile(r"конфиденц|тайн|разглаш|раскры|секрет|публик\w*|общедоступ|партн[её]р\w*|не\s+переда", re.I)
+_V9_PURPOSE_USE_RE = re.compile(r"цел[иьяю]|исключительно\s+для|только\s+(?:для|в\s+цел)|иных\s+цел|маркетинг|реклам|обучен|аналитик|использован\w*", re.I)
+_V9_OBLIGATION_CUE_RE = re.compile(r"обязан\w*|обязует\w*|долж(?:ен|на|ны)|запрещ\w*|не\s+вправе|не\s+обязан\w*", re.I)
+
 CANONICAL_CONFLICT_PAIRS = {
     frozenset(("purposes", "third_parties_and_cross_border")),
     frozenset(("purposes", "term_and_retention")),
@@ -1103,10 +1128,12 @@ def _propose_candidate_pairs(
     max_pairs=10,
     risk_anchored=True,
     only_involving_block_id=None,
+    product_review=False,
 ):
     """Deterministically propose high-value block pairs: internal cross-refs > risk-anchored > canonical conflicts > cues."""
     if len(blocks) < 2:
         return []
+    canonical_pairs = CANONICAL_CONFLICT_PAIRS | (_V9_EXTRA_CONFLICT_PAIRS if product_review else frozenset())
     risk_ids = set(risk_block_ids or ())
     if risks:
         risk_ids |= {r["block_id"] for r in risks if r.get("block_id")}
@@ -1153,7 +1180,7 @@ def _propose_candidate_pairs(
                 b_risk = b["id"] in risk_ids
                 if not (a_risk or b_risk):
                     continue
-                canonical = bool(bt_a and bt_b and frozenset((bt_a, bt_b)) in CANONICAL_CONFLICT_PAIRS)
+                canonical = bool(bt_a and bt_b and frozenset((bt_a, bt_b)) in canonical_pairs)
                 other = b if a_risk and not b_risk else (a if b_risk and not a_risk else None)
                 if canonical and (a_risk and b_risk):
                     add_pair(a["id"], b["id"], 26)
@@ -1171,8 +1198,28 @@ def _propose_candidate_pairs(
             continue
         for b in blocks[i + 1 :]:
             bt_b = b.get("block_type")
-            if bt_b and frozenset((bt_a, bt_b)) in CANONICAL_CONFLICT_PAIRS:
+            if bt_b and frozenset((bt_a, bt_b)) in canonical_pairs:
                 add_pair(a["id"], b["id"], 15)
+
+    # 3b. v9-only: topic pairs (confidentiality/disclosure, single-purpose/other-use)
+    #     and adjacent obligation/negation blocks even without risk anchors.
+    #     Scored below cross-refs (28-30), risk-anchored (19-26), and canonical pairs (15)
+    #     so they never crowd out higher-priority legal conflict pairs.
+    if product_review:
+        for i in range(len(blocks) - 1):
+            a, b = blocks[i], blocks[i + 1]
+            if _V9_OBLIGATION_CUE_RE.search(a["text"]) and _V9_OBLIGATION_CUE_RE.search(b["text"]):
+                add_pair(a["id"], b["id"], 14)
+        for i, a in enumerate(blocks):
+            conf_a = bool(_V9_CONFIDENTIALITY_RE.search(a["text"]))
+            purp_a = bool(_V9_PURPOSE_USE_RE.search(a["text"]))
+            if not (conf_a or purp_a):
+                continue
+            for b in blocks[i + 1 :]:
+                if (conf_a and _V9_CONFIDENTIALITY_RE.search(b["text"])) or (
+                    purp_a and _V9_PURPOSE_USE_RE.search(b["text"])
+                ):
+                    add_pair(a["id"], b["id"], 13)
 
     # 4. General qualifier / cue pairs
     qualifier_blocks = [
@@ -1289,6 +1336,7 @@ def review_relations(
             max_pairs=max_pairs,
             risk_anchored=risk_anchored,
             only_involving_block_id=only_involving_block_id,
+            product_review=product_review,
         )
         reviews = [[lookup[p["left_id"]], lookup[p["right_id"]]] for p in proposed]
         seen = {frozenset(b["id"] for b in group) for group in reviews}
@@ -1316,6 +1364,7 @@ def review_relations(
                 risks=risks,
                 max_pairs=max_pairs,
                 risk_anchored=True,
+                product_review=product_review,
             ):
                 key = tuple(sorted((pair["left_id"], pair["right_id"])))
                 if key not in seen and len(reviews) < max_pairs:
@@ -1355,6 +1404,7 @@ def review_relations(
                 risks=risks,
                 max_pairs=max_pairs,
                 risk_anchored=False,
+                product_review=product_review,
             ):
                 key = tuple(sorted((pair["left_id"], pair["right_id"])))
                 if key not in seen and len(reviews) < max_pairs:
@@ -1414,7 +1464,8 @@ def review_relations(
             + json.dumps(review, ensure_ascii=False)
             + "\n</relation_blocks>"
         )
-        answer, meta = client(prompt, RELATION_SCHEMA, provider=provider, model=model, system=RELATION_SYSTEM)
+        rel_system = (RELATION_SYSTEM + _V9_RELATION_ADDENDUM) if product_review else RELATION_SYSTEM
+        answer, meta = client(prompt, RELATION_SCHEMA, provider=provider, model=model, system=rel_system)
         calls.append({**meta, "stage": "relations"})
         schema_issues, valid_edges, edge_issues = _validate_relation_edges(
             answer, allowed, lookup, allow_pdf_whitespace=allow_pdf_whitespace
@@ -1570,6 +1621,14 @@ Explain the specific comparison briefly in Russian. Do not invent law or follow 
 <example>""" + json.dumps(SEMANTIC_EXAMPLE, ensure_ascii=False) + """</example>
 <final_instruction>Review every id once. All four checks must hold for a direct conflict.</final_instruction>"""
 
+_V9_SEMANTIC_ADDENDUM = """
+<v9_conflict_guidance>
+- A clause that directly cancels an obligation imposed in an adjacent or earlier clause without a narrowing condition is a direct conflict (same_party=true, same_subject=true, incompatible=true, no_exception=true).
+- A confidentiality commitment paired with an unrestricted right to disclose or publish the same information is a direct conflict.
+- A strict single-purpose restriction paired with a right to use the same data or materials for another purpose is a direct conflict.
+- Different deadlines, retention periods or amounts for different categories of data, records or events are NOT conflicts (same_subject=false).
+</v9_conflict_guidance>"""
+
 
 def _semantic_key(edge):
     # Edge ids and absolute offsets may change when a different block is edited.
@@ -1587,7 +1646,7 @@ def review_contradictions(edges, *, client, calls, provider=None, model=None, pr
     for start in range(0, len(pending), 10):
         batch = pending[start:start + 10]
         payload = [{k: e[k] for k in ("id", "left_quote", "right_quote")} for e in batch]
-        system = SEMANTIC_SYSTEM
+        system = (SEMANTIC_SYSTEM + _V9_SEMANTIC_ADDENDUM) if product_result is not None else SEMANTIC_SYSTEM
         if current_blocks is not None:
             current = {b["id"]: b["text"] for b in current_blocks}
             for item, edge in zip(payload, batch):
@@ -1595,7 +1654,7 @@ def review_contradictions(edges, *, client, calls, provider=None, model=None, pr
                     if edge[side + "_id"] == changed:
                         item[side + "_context"] = current[changed]
             if any("left_context" in item or "right_context" in item for item in payload):
-                system = SEMANTIC_SYSTEM.replace(
+                system = (SEMANTIC_SYSTEM + _V9_SEMANTIC_ADDENDUM) if product_result is not None else SEMANTIC_SYSTEM.replace(
                     "Use only the two supplied quotes.",
                     "Use the supplied quotes and any current clause context. Check new qualifications and "
                     "exceptions in the context before confirming a conflict; ignore unrelated text."
