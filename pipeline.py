@@ -1654,7 +1654,7 @@ def review_contradictions(edges, *, client, calls, provider=None, model=None, pr
                     if edge[side + "_id"] == changed:
                         item[side + "_context"] = current[changed]
             if any("left_context" in item or "right_context" in item for item in payload):
-                system = (SEMANTIC_SYSTEM + _V9_SEMANTIC_ADDENDUM) if product_result is not None else SEMANTIC_SYSTEM.replace(
+                system = system.replace(
                     "Use only the two supplied quotes.",
                     "Use the supplied quotes and any current clause context. Check new qualifications and "
                     "exceptions in the context before confirming a conflict; ignore unrelated text."

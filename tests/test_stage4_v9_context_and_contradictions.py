@@ -395,5 +395,432 @@ class ContradictionRecallAndPrecisionTests(unittest.TestCase):
         self.assertNotIn(frozenset(("b004", "b005")), pair_set)
 
 
+class ReviewFeedbackB893a8cTests(unittest.TestCase):
+    def _base_result(self, blocks, quote, *, doc_type="terms", block_id="b001",
+                     criterion_id="liability_intentional_excluded",
+                     severity="high", category="liability",
+                     reason="Одностороннее невыгодное условие."):
+        block = next(b for b in blocks if b["id"] == block_id)
+        q_start = block["start"] + block["text"].index(quote)
+        return {
+            "doc_type": doc_type,
+            "detected_doc_type": doc_type,
+            "blocks": blocks,
+            "risks": [
+                {
+                    "block_id": block_id,
+                    "criterion_id": criterion_id,
+                    "category": category,
+                    "severity": severity,
+                    "source": "llm",
+                    "quote": quote,
+                    "quote_start": q_start,
+                    "quote_end": q_start + len(quote),
+                    "reason": reason,
+                }
+            ],
+            "risk_counts": {s: int(s == severity) for s in ("low", "medium", "high", "critical")},
+            "open_questions": [],
+            "relations": [],
+            "calls": [],
+        }
+
+    # --- Item 1: pipeline.py review_contradictions with current_blocks + product_result ---
+
+    def test_v9_edited_context_semantic_judge_gets_context_instruction_and_v9_addendum(self):
+        b1 = "1.1. Оператор хранит контактную почту в течение 30 дней, кроме случаев исполнения налоговых обязанностей."
+        b2 = "2.1. Оператор удаляет контактную почту по запросу пользователя в течение 10 рабочих дней."
+        blocks = [
+            {"id": "b001", "start": 0, "end": len(b1), "text": b1},
+            {"id": "b002", "start": len(b1) + 1, "end": len(b1) + 1 + len(b2), "text": b2},
+        ]
+        edge = {
+            "id": "rel-1",
+            "kind": "contradiction",
+            "source": "llm",
+            "left_id": "b001",
+            "right_id": "b002",
+            "left_quote": "Оператор хранит контактную почту в течение 30 дней",
+            "right_quote": b2,
+            "left_start": 5,
+            "left_end": 5 + len("Оператор хранит контактную почту в течение 30 дней"),
+            "right_start": blocks[1]["start"],
+            "right_end": blocks[1]["end"],
+            "explanation": "Разные сроки хранения.",
+        }
+        seen = {}
+
+        def judge(prompt, schema, **options):
+            seen["system"] = options.get("system", "")
+            seen["payload"] = json.loads(prompt)
+            return (
+                {
+                    "reviews": [
+                        {
+                            "id": "rel-1",
+                            "same_party": True,
+                            "same_subject": True,
+                            "incompatible": False,
+                            "no_exception": False,
+                            "reason": "Добавлено исключение для налоговых обязанностей.",
+                        }
+                    ]
+                },
+                {},
+            )
+
+        kept, _ = pl.review_contradictions(
+            [edge], client=judge, calls=[], changed="b001",
+            current_blocks=blocks, product_result={"blocks": blocks},
+        )
+        self.assertIn("left_context", seen["payload"][0])
+        self.assertIn("Use the supplied quotes and any current clause context.", seen["system"])
+        self.assertNotIn("Use only the two supplied quotes.", seen["system"])
+        self.assertIn("<v9_conflict_guidance>", seen["system"])
+        self.assertEqual(kept, [])
+
+    def test_v9_resume_edited_semantic_gets_context_instruction_and_v9_addendum(self):
+        b1 = "1.1. Подрядчик направляет отчёт раз в месяц, если стороны не согласовали иной график в заказе."
+        b2 = "2.1. Подрядчик не направляет регулярные отчёты по стандартному тарифу."
+        blocks = [
+            {"id": "b001", "start": 0, "end": len(b1), "text": b1},
+            {"id": "b002", "start": len(b1) + 1, "end": len(b1) + 1 + len(b2), "text": b2},
+        ]
+        result = {
+            "blocks": blocks,
+            "risks": [],
+            "relations": [
+                {
+                    "id": "rel-1",
+                    "kind": "contradiction",
+                    "source": "llm",
+                    "left_id": "b001",
+                    "right_id": "b002",
+                    "left_quote": "Подрядчик направляет отчёт раз в месяц",
+                    "right_quote": b2,
+                    "left_start": 5,
+                    "left_end": 5 + len("Подрядчик направляет отчёт раз в месяц"),
+                    "right_start": blocks[1]["start"],
+                    "right_end": blocks[1]["end"],
+                    "explanation": "Расхождение по отчётности.",
+                    "semantic_status": "unchecked",
+                }
+            ],
+            "calls": [],
+            "partial": True,
+            "semantic_review_edit_block": "b001",
+            "review_failures": [{"stage": "semantic_judge", "retry_action": "resume"}],
+            "relation_review": {"status": "completed", "retry_action": "resume"},
+            "verification_summary": {"semantic_reviews": []},
+        }
+        seen = {}
+
+        def judge(prompt, schema, **options):
+            seen["system"] = options.get("system", "")
+            seen["payload"] = json.loads(prompt)
+            return (
+                {
+                    "reviews": [
+                        {
+                            "id": "rel-1",
+                            "same_party": True,
+                            "same_subject": True,
+                            "incompatible": False,
+                            "no_exception": False,
+                            "reason": "Есть оговорка про иной график в заказе.",
+                        }
+                    ]
+                },
+                {},
+            )
+
+        updated = pl.resume_edited_semantic(result, client=judge)
+        self.assertIn("left_context", seen["payload"][0])
+        self.assertIn("Use the supplied quotes and any current clause context.", seen["system"])
+        self.assertNotIn("Use only the two supplied quotes.", seen["system"])
+        self.assertIn("<v9_conflict_guidance>", seen["system"])
+        self.assertEqual(updated["relations"], [])
+        self.assertFalse(updated.get("partial", False))
+
+    def test_v9_edit_block_and_recheck_added_exception_clears_contradiction(self):
+        old_b1 = "1.1. Компания публикует отзывы клиентов на сайте."
+        new_b1 = "1.1. Компания публикует отзывы клиентов на сайте, за исключением случаев письменного отказа клиента."
+        b2 = "2.1. Компания не вправе публиковать отзывы без согласия клиента."
+        full_text = f"{old_b1}\n{b2}"
+        blocks = [
+            {"id": "b001", "title": "1. Публикация", "summary": old_b1, "start": 0, "end": len(old_b1), "text": old_b1},
+            {"id": "b002", "title": "2. Согласие", "summary": b2, "start": len(old_b1) + 1, "end": len(full_text), "text": b2},
+        ]
+        result = {
+            "product_version": "v9",
+            "doc_type": "terms",
+            "detected_doc_type": "terms",
+            "input_origin": "text",
+            "prompt_version": "risk-methodology-v8",
+            "blocks": blocks,
+            "risks": [],
+            "risk_counts": {"low": 0, "medium": 0, "high": 0, "critical": 0},
+            "open_questions": [],
+            "relations": [
+                {
+                    "id": "rel-1",
+                    "kind": "contradiction",
+                    "source": "llm",
+                    "left_id": "b001",
+                    "right_id": "b002",
+                    "left_quote": old_b1.rstrip("."),
+                    "right_quote": b2,
+                    "left_start": 0,
+                    "left_end": len(old_b1.rstrip(".")),
+                    "right_start": blocks[1]["start"],
+                    "right_end": blocks[1]["end"],
+                    "explanation": "Публикация отзывов без согласия.",
+                    "semantic_status": "contradiction",
+                }
+            ],
+            "relation_review": {"status": "completed"},
+            "calls": [],
+            "verification_summary": {"semantic_reviews": []},
+        }
+        seen_judge = {}
+
+        def fake_client(prompt, schema, **options):
+            props = schema.get("properties", {})
+            if "reviews" in props and "reviews" in schema.get("required", []):
+                # Distinguish semantic_judge vs context_review by item schema fields
+                item_props = props["reviews"]["items"]["properties"]
+                if "same_party" in item_props:
+                    seen_judge["system"] = options.get("system", "")
+                    seen_judge["payload"] = json.loads(prompt)
+                    return (
+                        {
+                            "reviews": [
+                                {
+                                    "id": p["id"],
+                                    "same_party": True,
+                                    "same_subject": True,
+                                    "incompatible": False,
+                                    "no_exception": False,
+                                    "reason": "Добавленное исключение о письменном отказе снимает противоречие.",
+                                }
+                                for p in seen_judge["payload"]
+                            ]
+                        },
+                        {},
+                    )
+                return ({"reviews": []}, {})
+            if "relations" in props:
+                return ({"relations": []}, {})
+            if "conflicts" in props:
+                return ({"conflicts": []}, {})
+            if "risks" in props:
+                return (
+                    {
+                        "blocks": [{"id": "b001", "title": "1. Публикация", "summary": new_b1}],
+                        "risks": [],
+                        "open_questions": [],
+                    },
+                    {},
+                )
+            return ({}, {})
+
+        updated, updated_text, _ = pl.edit_block_and_recheck(
+            result, full_text, "b001", new_b1,
+            client=fake_client, product_review=True,
+        )
+        self.assertIn(new_b1, updated_text)
+        self.assertIn("left_context", seen_judge["payload"][0])
+        self.assertIn("письменного отказа клиента", seen_judge["payload"][0]["left_context"])
+        self.assertIn("Use the supplied quotes and any current clause context.", seen_judge["system"])
+        self.assertNotIn("Use only the two supplied quotes.", seen_judge["system"])
+        self.assertIn("<v9_conflict_guidance>", seen_judge["system"])
+        self.assertEqual(updated["relations"], [])
+
+    # --- Item 2: product_review.py review_risk_context reclassify guard ---
+
+    def test_remove_with_same_criterion_id_still_removes_risk(self):
+        b1 = "5.1. Исполнитель ограничивает ответственность суммой вознаграждения за квартал."
+        b2 = "5.2. Ограничение ответственности не распространяется на потребителей и случаи умысла."
+        blocks = [
+            {"id": "b001", "title": "5. Ответственность", "start": 0, "end": len(b1), "text": b1},
+            {"id": "b002", "title": "5. Исключение", "start": len(b1) + 1, "end": len(b1) + 1 + len(b2), "text": b2},
+        ]
+        result = self._base_result(blocks, b1, doc_type="terms", criterion_id="liability_intentional_excluded", category="liability")
+
+        def client(prompt, schema, **options):
+            return (
+                {
+                    "reviews": [
+                        {
+                            "index": 0,
+                            "decision": "remove",
+                            "suggested_criterion_id": "liability_intentional_excluded",
+                            "evidence": b2,
+                            "reason": "Ограничение прямо не действует для потребителей и умысла.",
+                        }
+                    ]
+                },
+                {},
+            )
+
+        pr.review_risk_context(result, client=client)
+        self.assertEqual(result["risks"], [])
+        self.assertEqual(result["context_reviews"][0]["decision"], "remove")
+
+    def test_remove_with_same_category_criterion_still_removes_risk(self):
+        b1 = "5.1. Платформа ограничивает ответственность суммой месячной подписки."
+        b2 = "5.2. Ограничение ответственности не распространяется на потребителей."
+        blocks = [
+            {"id": "b001", "title": "5. Ответственность", "start": 0, "end": len(b1), "text": b1},
+            {"id": "b002", "title": "5. Исключение", "start": len(b1) + 1, "end": len(b1) + 1 + len(b2), "text": b2},
+        ]
+        result = self._base_result(blocks, b1, doc_type="terms", criterion_id="liability_intentional_excluded", category="liability")
+
+        def client(prompt, schema, **options):
+            return (
+                {
+                    "reviews": [
+                        {
+                            "index": 0,
+                            "decision": "remove",
+                            "suggested_criterion_id": "consumer_unfair_terms",
+                            "evidence": b2,
+                            "reason": "Потребители прямо выведены из-под ограничения.",
+                        }
+                    ]
+                },
+                {},
+            )
+
+        pr.review_risk_context(result, client=client)
+        self.assertEqual(result["risks"], [])
+        self.assertEqual(result["context_reviews"][0]["decision"], "remove")
+
+    def test_remove_with_wrong_doc_type_criterion_still_removes_risk(self):
+        b1 = "2.1. Оператор обрабатывает данные для доставки заказа и обратной связи."
+        b2 = "2.2. Обработка осуществляется строго в объёме, указанном субъектом в форме заказа."
+        blocks = [
+            {"id": "b001", "title": "2. Цели", "start": 0, "end": len(b1), "text": b1},
+            {"id": "b002", "title": "2. Ограничение", "start": len(b1) + 1, "end": len(b1) + 1 + len(b2), "text": b2},
+        ]
+        result = self._base_result(blocks, b1, doc_type="consent", criterion_id="purpose_open_ended", category="purpose_and_scope")
+
+        def client(prompt, schema, **options):
+            return (
+                {
+                    "reviews": [
+                        {
+                            "index": 0,
+                            "decision": "remove",
+                            "suggested_criterion_id": "service_acceptance_trap",
+                            "evidence": b2,
+                            "reason": "Цель конкретизирована пунктом 2.2.",
+                        }
+                    ]
+                },
+                {},
+            )
+
+        pr.review_risk_context(result, client=client)
+        self.assertEqual(result["risks"], [])
+        self.assertEqual(result["context_reviews"][0]["decision"], "remove")
+
+    def test_remove_with_other_category_matching_doc_type_reclassifies(self):
+        b1 = "4.3. Услуги считаются принятыми автоматически через один рабочий день при отсутствии письменного отказа."
+        b2 = "4.4. При наличии мотивированных возражений составляется протокол расхождений."
+        blocks = [
+            {"id": "b001", "title": "4. Приёмка", "start": 0, "end": len(b1), "text": b1},
+            {"id": "b002", "title": "4. Возражения", "start": len(b1) + 1, "end": len(b1) + 1 + len(b2), "text": b2},
+        ]
+        result = self._base_result(
+            blocks, b1, doc_type="service_contract",
+            criterion_id="liability_intentional_excluded", category="liability",
+        )
+
+        def client(prompt, schema, **options):
+            return (
+                {
+                    "reviews": [
+                        {
+                            "index": 0,
+                            "decision": "remove",
+                            "suggested_criterion_id": "service_acceptance_trap",
+                            "evidence": b2,
+                            "reason": "Не относится к ответственности, но создаёт риск автоматической приёмки.",
+                        }
+                    ]
+                },
+                {},
+            )
+
+        pr.review_risk_context(result, client=client)
+        self.assertEqual(len(result["risks"]), 1)
+        self.assertEqual(result["risks"][0]["criterion_id"], "service_acceptance_trap")
+        self.assertEqual(result["risks"][0]["category"], "acceptance_and_quality")
+        self.assertEqual(result["risks"][0]["context_review"], "reclassified")
+
+    def test_reclassify_ignores_criterion_for_other_doc_type_and_keeps_original(self):
+        b1 = "2.1. Оператор вправе использовать данные для собственных проектов."
+        blocks = [{"id": "b001", "title": "2. Цели", "start": 0, "end": len(b1), "text": b1}]
+        result = self._base_result(blocks, b1, doc_type="consent", criterion_id="purpose_open_ended", category="purpose_and_scope")
+
+        def client(prompt, schema, **options):
+            return (
+                {
+                    "reviews": [
+                        {
+                            "index": 0,
+                            "decision": "reclassify",
+                            "suggested_criterion_id": "service_acceptance_trap",
+                            "evidence": "",
+                            "reason": "Некорректно предложен критерий другого типа документа.",
+                        }
+                    ]
+                },
+                {},
+            )
+
+        pr.review_risk_context(result, client=client)
+        self.assertEqual(len(result["risks"]), 1)
+        self.assertEqual(result["risks"][0]["criterion_id"], "purpose_open_ended")
+        self.assertEqual(result["risks"][0]["context_review"], "keep")
+
+    # --- Item 3: product_review.py ungrounded decision="conflict" ---
+
+    def test_conflict_with_ungrounded_quote_keeps_risk_as_unconfirmed(self):
+        b1 = "4.2. Платформа вправе передавать сведения о заказах внешним рекламным партнёрам."
+        fabricated = "9.9. Платформа гарантирует абсолютную тайну и никогда не передаёт сведения партнёрам."
+        blocks = [{"id": "b001", "title": "4. Данные", "start": 0, "end": len(b1), "text": b1}]
+        result = self._base_result(blocks, b1, doc_type="privacy", criterion_id="third_parties_unrestricted", category="third_parties")
+
+        def client(prompt, schema, **options):
+            return (
+                {
+                    "reviews": [
+                        {
+                            "index": 0,
+                            "decision": "conflict",
+                            "evidence": fabricated,
+                            "reason": "Предположительно противоречит другому пункту.",
+                        }
+                    ]
+                },
+                {},
+            )
+
+        pr.review_risk_context(result, client=client)
+        self.assertEqual(len(result["risks"]), 1)
+        kept = result["risks"][0]
+        self.assertNotIn("related_clause_quote", kept)
+        self.assertIn("не подтверждён", kept["context_note"])
+        self.assertNotIn("противоречат друг другу", kept["context_note"])
+        self.assertIs(result["context_reviews"][0]["related_clause_verified"], False)
+
+        doc_text = visible(docx_exporter.export_annotated_docx(result))
+        self.assertIn("не подтверждён", doc_text)
+        self.assertNotIn("противоречат друг другу", doc_text)
+        self.assertNotIn(fabricated, doc_text)
+
+
 if __name__ == "__main__":
     unittest.main()

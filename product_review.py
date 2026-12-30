@@ -209,6 +209,24 @@ def _find_clause_label(blocks, evidence):
     return "связанным пунктом"
 
 
+_SUPPORTED_DOC_TYPES = frozenset(("consent", "privacy", "terms", "service_contract"))
+
+
+def _can_reclassify(risk, suggested_criterion_id, effective_doc_type):
+    """True only when suggested criterion differs in category and applies to this doc type."""
+    if suggested_criterion_id not in _CRITERIA_BY_ID:
+        return False
+    if suggested_criterion_id == risk.get("criterion_id"):
+        return False
+    spec = _CRITERIA_BY_ID[suggested_criterion_id]
+    current_category = risk.get("category") or _CRITERIA_BY_ID.get(risk.get("criterion_id"), {}).get("category")
+    if spec.get("category") == current_category:
+        return False
+    if effective_doc_type in _SUPPORTED_DOC_TYPES and effective_doc_type not in spec.get("doc_types", ()):
+        return False
+    return True
+
+
 def review_risk_context(result, *, client, provider=None, model=None):
     raw = result.setdefault("risk_candidates", result["risks"])
     kept, seen, pending = [], set(), []
@@ -222,8 +240,14 @@ def review_risk_context(result, *, client, provider=None, model=None):
             pending.append(r)
             seen.add(key)
     records = []
-    available_criteria = {cid: spec.get("title_ru") or spec.get("category") or cid
-                          for cid, spec in _CRITERIA_BY_ID.items()}
+    effective_doc_type = result.get("doc_type")
+    if not effective_doc_type or effective_doc_type == "unknown":
+        effective_doc_type = result.get("detected_doc_type") or "unknown"
+    available_criteria = {
+        cid: spec.get("title_ru") or spec.get("category") or cid
+        for cid, spec in _CRITERIA_BY_ID.items()
+        if effective_doc_type not in _SUPPORTED_DOC_TYPES or effective_doc_type in spec.get("doc_types", ())
+    }
     for start in range(0, len(pending), 6):
         batch = pending[start:start + 6]
         context = _context(result["blocks"], batch)
@@ -303,8 +327,8 @@ def review_risk_context(result, *, client, provider=None, model=None):
             quote_words = " ".join(re.findall(r"\w+", r["quote"].casefold()))
             decision = row.get("decision")
             suggested_criterion_id = (row.get("suggested_criterion_id") or "").strip()
-            # Never drop a genuinely adverse risk that was merely placed under the wrong criterion.
-            if decision == "remove" and suggested_criterion_id in _CRITERIA_BY_ID:
+            # Never drop a genuinely adverse risk that belongs to a different applicable category.
+            if decision == "remove" and _can_reclassify(r, suggested_criterion_id, effective_doc_type):
                 decision = "reclassify"
             evidence_inside_quote = bool(evidence_words) and f" {evidence_words} " in f" {quote_words} "
             empty_carveout_retained = False
@@ -329,7 +353,7 @@ def review_risk_context(result, *, client, provider=None, model=None):
                     decision = "unchecked"
                     if i in row_meta and row.get("decision") != "unchecked":
                         mark_review_incomplete(result, meta=row_meta[i], stage="context_review", kind="insufficient_evidence")
-                elif suggested_criterion_id in _CRITERIA_BY_ID:
+                elif _can_reclassify(r, suggested_criterion_id, effective_doc_type):
                     reclassified_to = suggested_criterion_id
                     decision = "reclassified"
                 else:
@@ -363,6 +387,10 @@ def review_risk_context(result, *, client, provider=None, model=None):
                 review_record["inline_carveout_retained"] = True
             if reclassified_to:
                 review_record["reclassified_to"] = reclassified_to
+            grounded_conflict_ev = ""
+            if conflict_retained:
+                grounded_conflict_ev = evidence if (len(evidence) >= 10 and evidence in norm_context and evidence_words != quote_words) else ""
+                review_record["related_clause_verified"] = bool(grounded_conflict_ev)
             records.append(review_record)
             if decision == "ask":
                 questions.append(dict(r, source="context_review", missing_fact=row["reason"],
@@ -378,14 +406,13 @@ def review_risk_context(result, *, client, provider=None, model=None):
                     if spec.get("legal_source"):
                         kept_risk["legal_source"] = spec["legal_source"]
                 if conflict_retained:
-                    grounded_ev = evidence if (len(evidence) >= 10 and evidence in norm_context and evidence_words != quote_words) else ""
-                    if grounded_ev:
-                        label = _find_clause_label(result["blocks"], grounded_ev)
-                        kept_risk["related_clause_quote"] = grounded_ev
+                    if grounded_conflict_ev:
+                        label = _find_clause_label(result["blocks"], grounded_conflict_ev)
+                        kept_risk["related_clause_quote"] = grounded_conflict_ev
                         kept_risk["related_clause_label"] = label
                         kept_risk["context_note"] = f"Проверьте вместе с {label}: формулировки противоречат друг другу."
                     else:
-                        kept_risk["context_note"] = "Проверьте вместе со связанным пунктом: формулировки противоречат друг другу."
+                        kept_risk["context_note"] = "Связанный пункт не подтверждён в тексте документа; проверьте условие отдельно."
                     kept_risk["context_status"] = "conflict_with_other_clause"
                 elif empty_carveout_retained:
                     kept_risk["context_status"] = "inline_caveat"
