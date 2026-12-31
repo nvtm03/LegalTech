@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import sys
 
-from evaluate import summarize_target_records
+from scripts.evaluate import summarize_target_records
 from model_client import ModelError, generate_json
 from pipeline import analyze_document, SYSTEM, CHECKLIST, SCHEMA
 

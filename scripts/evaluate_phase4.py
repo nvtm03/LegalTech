@@ -10,9 +10,9 @@ from pathlib import Path
 
 from model_client import ModelError, call_decision_model, generate_json
 from pipeline import analyze_document, semantic_blocks, split_blocks
-from evaluate import score_end_to_end
+from scripts.evaluate import score_end_to_end
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def eval_client(prompt, schema, **kwargs):

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import evaluate_stage4_v8 as bench
+from scripts import evaluate_stage4_v8 as bench
 
 
 class GraphBenchTests(unittest.TestCase):

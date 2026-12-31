@@ -5,8 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-import collect_corpus
-
+from scripts import collect_corpus
 TEXT=('Политика персональных данных. '+('Пользователь получает описание обработки. '*25)).rstrip()
 CONTENT=("<html><head><meta charset='utf-8'></head><main>"+TEXT+'</main></html>').encode()
 
@@ -54,7 +53,7 @@ class PageMapTests(unittest.TestCase):
     def test_pdf_coordinates_select_exact_original_page_text(self):
         from types import SimpleNamespace
         pages=[SimpleNamespace(extract_text=lambda:'Первая страница'),SimpleNamespace(extract_text=lambda:'Вторая страница')]
-        with patch('collect_corpus.PdfReader',return_value=SimpleNamespace(pages=pages)):
+        with patch('scripts.collect_corpus.PdfReader',return_value=SimpleNamespace(pages=pages)):
             helper=getattr(collect_corpus,'extract_pdf_snapshot',lambda data:('',[]))
             text,mapping=helper(b'fixture')
         self.assertEqual(text,'Первая страница\n\nВторая страница')

@@ -5,10 +5,10 @@ import hashlib
 import json
 from pathlib import Path
 
-from evaluate import score_end_to_end
+from scripts.evaluate import score_end_to_end
 from model_client import generate_json, ModelError
 from pipeline import analyze_document
-from prepare_e2e_cases import validate_families
+from scripts.prepare_e2e_cases import validate_families
 
 
 def summarize(records):

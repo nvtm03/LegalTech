@@ -9,7 +9,7 @@ from pathlib import Path
 from model_client import ModelError, generate_json
 from pipeline import analyze_document, split_blocks
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 DEFAULT_FULL_DOCS = [
     {"id": "rostelecom_hr_consent", "doc_type": "consent", "family_id": "rostelecom", "input_origin": "text"},
@@ -44,7 +44,7 @@ def main():
         "annotation": "Unmodified public documents from unseen families; model outputs require legal expert review.",
         "fingerprints": {
             name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-            for name in ("pipeline.py", "risk_methodology.py", "model_client.py", Path(__file__).name)
+            for name in ("pipeline.py", "risk_methodology.py", "model_client.py", "scripts/evaluate_full_docs.py")
         },
         "records": [],
     }

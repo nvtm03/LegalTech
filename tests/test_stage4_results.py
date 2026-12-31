@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from generate_stage4_report import build_report
+from scripts.generate_stage4_report import build_report
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,7 +67,7 @@ class Stage4ResultsTests(unittest.TestCase):
 
     def test_graph_charts_steps_and_primary_segmentation_source(self):
         from unittest.mock import patch
-        from generate_stage4_report import load
+        from scripts.generate_stage4_report import load
 
         notes = result("stage4-notes-v8")
         values = list(notes["first_boundary_f1"].values())
@@ -93,7 +93,7 @@ class Stage4ResultsTests(unittest.TestCase):
                 data["summary"]["shared"]["after"]["emitted"] = 6
             return data
 
-        with patch("generate_stage4_report.load", side_effect=altered):
+        with patch("scripts.generate_stage4_report.load", side_effect=altered):
             self.assertIn("0 → 17 → 7 → 6", build_report())
 
     def test_followup_distinguishes_fixed_cases_and_new_requests_from_baseline(self):

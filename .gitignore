@@ -14,7 +14,7 @@ results/private/
 .DS_Store
 /sites/
 /reports/*
+!/reports/README.md
+!/reports/report_week1.html
 !/reports/LegalTech-stage3-revision.html
 !/reports/LegalTech-stage4.html
-!/reports/submission-comment.txt
-!/reports/submission-fields.json

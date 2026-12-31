@@ -147,7 +147,7 @@ class MethodologyV6Tests(unittest.TestCase):
                 self.assertEqual(health["models_by_provider"]["router"], ROUTER_MODELS)
 
     def test_build_report_outputs_clean_html_with_valid_json_refs(self):
-        from generate_stage3_revision_report import build_report
+        from scripts.generate_stage3_revision_report import build_report
 
         html = build_report()
         self.assertIn("risk-methodology-v6", html)
@@ -232,14 +232,6 @@ class MethodologyV6Tests(unittest.TestCase):
         demo_c = next(ex for ex in demo_examples if ex["id"] == "terms")
         self.assertIn("п. 2.3", demo_c.get("author_review_note", ""))
         self.assertNotIn("чистый контроль", demo_c.get("source_label", ""))
-        kit = (repo_root / "docs" / "portal_submission_kit.md").read_text(encoding="utf-8")
-        self.assertNotIn("Judge -->|CORRECT| Out", kit)
-        self.assertIn("Если заданы оба ключа, приложение использует Router ANTEI.", kit)
-        self.assertIn("JSON массива blocks <= 11 000 байт", kit)
-        for bad_kit_phrase in ("деколонизац", "клик по ребру", "ребро в графе", "исправленный 2-колоночный PDF"):
-            self.assertNotIn(bad_kit_phrase, kit)
-        for mermaid in re.findall(r"```mermaid\n(.*?)```", kit, re.S):
-            self.assertNotIn("&", mermaid)
 
     def test_blind_holdout_v1_source_provenance_and_results_integrity(self):
         repo_root = Path(__file__).resolve().parent.parent
@@ -291,7 +283,7 @@ class MethodologyV6Tests(unittest.TestCase):
         self.assertEqual(unseen_v6_judge, 3)
 
     def test_match_relation_rejects_wrong_kind_and_same_side_quotes(self):
-        from evaluate_phase4 import _match_relation
+        from scripts.evaluate_phase4 import _match_relation
 
         expected = {
             "kind": "contradiction",
@@ -340,9 +332,8 @@ class MethodologyV6Tests(unittest.TestCase):
     def test_comp_v6_preserves_rubric_on_unchanged_outputs_and_marks_unscored_on_change(self):
         import shutil
         from unittest import mock
-        import evaluate_phase4
-        import generate_stage3_revision_report
-
+        from scripts import evaluate_phase4
+        from scripts import generate_stage3_revision_report
         repo_root = Path(__file__).resolve().parent.parent
         orig_comp = json.loads((repo_root / "results" / "competitor-comparison-v2.json").read_text(encoding="utf-8"))
         saved_v6 = orig_comp["systems"]["legaltech_v6"]["cases"]

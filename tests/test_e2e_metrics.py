@@ -1,7 +1,5 @@
 import unittest
-import evaluate
-
-
+from scripts import evaluate
 class EndToEndMetricTests(unittest.TestCase):
     def test_correct_category_in_wrong_location_is_not_a_hit(self):
         case={'target_category':'retention','expected_target_present':True,'target_start':100,'target_end':150,'reference_starts':[0,100,200]}
@@ -44,7 +42,7 @@ class OutcomeTests(unittest.TestCase):
 
 class SummaryTests(unittest.TestCase):
     def test_historical_clean_label_with_mislocalized_finding_is_not_counted_correct(self):
-        from evaluate_e2e import summarize
+        from scripts.evaluate_e2e import summarize
         summary=summarize([{'model':'fixture','segmentation':'semantic','ok':True,'expected_target_present':False,
             'target_found':False,'matches_expected':True,'mislocalized':1}])['fixture/semantic']
         self.assertEqual(summary['localized_correct'],0)

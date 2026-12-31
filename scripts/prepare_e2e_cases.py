@@ -2,7 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
-from build_benchmark import build_pairs
+from scripts.build_benchmark import build_pairs
 
 def validate_families(specs, development):
     if {s['family_id'] for s in specs} & {s['family_id'] for s in development}:

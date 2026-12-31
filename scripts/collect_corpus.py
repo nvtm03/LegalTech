@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 from pypdf import PdfReader
 from llm_layer import CTX
 
-ROOT = Path(__file__).resolve().parent / "data/corpus"
+ROOT = Path(__file__).resolve().parents[1] / "data/corpus"
 
 
 def extract_pdf_snapshot(content):

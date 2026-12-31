@@ -373,7 +373,7 @@ class MethodologyV7Tests(unittest.TestCase):
         self.assertEqual(tu_families & dev_families, set())
 
     def test_block_edit_latency_separates_rewrite_from_recheck(self):
-        from evaluate_stage4 import _edit_latencies
+        from scripts.evaluate_stage4 import _edit_latencies
 
         calls = [{"stage": "relations", "latency_s": 1.15},
                  {"stage": "block_rewrite", "latency_s": 3.2},
@@ -383,7 +383,7 @@ class MethodologyV7Tests(unittest.TestCase):
 
     def test_stage4_report_is_self_contained_clean_and_accurate(self):
         import re
-        from generate_stage4_report import build_report
+        from scripts.generate_stage4_report import build_report
 
         html = build_report()
         ext_urls = re.findall(r'(?:src|href)=["\'](https?://[^"\']+)["\']', html)
@@ -395,7 +395,7 @@ class MethodologyV7Tests(unittest.TestCase):
 
     def test_stage4_experiment_table_and_sources(self):
         import re
-        import generate_stage4_report as report
+        from scripts import generate_stage4_report as report
         html = report.build_report()
         self.assertEqual(re.search(r"<h2[^>]*>(.*?)</h2>", html)[1], "Что пробовали и что получилось")
         for value in ("сработало", "частично", "не сработало"):
@@ -406,7 +406,7 @@ class MethodologyV7Tests(unittest.TestCase):
 
     def test_report_reads_metrics_from_json_on_each_build(self):
         from unittest.mock import patch
-        import generate_stage4_report as report
+        from scripts import generate_stage4_report as report
         read = Path.read_text
 
         def changed(path, *args, **kwargs):
@@ -423,7 +423,7 @@ class MethodologyV7Tests(unittest.TestCase):
         self.assertNotIn("72.10%", html)
 
     def test_report_distinguishes_replayed_graph_from_fixed_model_edges(self):
-        import generate_stage4_report as report
+        from scripts import generate_stage4_report as report
 
         load = report.load
 

@@ -5,9 +5,9 @@ import json
 from math import comb
 from pathlib import Path
 
-from evaluate_exam import summarize
+from scripts.evaluate_exam import summarize
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 EVAL = ROOT / "data/evaluation"
 OUT_PATH = ROOT / "reports/LegalTech-stage4.html"
@@ -584,12 +584,12 @@ def build_report():
     clean-real-full-docs-e2e-v4/v5, segmentation-eval-v3/v4, block-editing-stress-test-v1,
     model-comparison-stage4-v1, failed-experiments-stage4-v1 и stage4-observations. В последнем файле указаны источники дополнительных наблюдений.</p>
     <p>Продуктовые проверки — product-v9 и product-recheck-v9. Сравнение версий — graph-S-v8, blind-v7-v8, requests-v8, dev-D-v8, short-unknown-v8, stage4-notes-v8, block-editing-v8, app-samples-v8 и final-checks-v8.
-    Экзамен — exam-2026-12-31, документы и ключ в data/evaluation/exam_2026_12_31, подсчёт evaluate_exam.py.
-    Набор и разметка — stage4_graph_probe_v1 и graph_labels_S в data/evaluation. Прогоны — evaluate_stage4_v8.py.</p>
+    Экзамен — exam-2026-12-31, документы и ключ в data/evaluation/exam_2026_12_31, подсчёт scripts/evaluate_exam.py.
+    Набор и разметка — stage4_graph_probe_v1 и graph_labels_S в data/evaluation. Прогоны — scripts/evaluate_stage4_v8.py.</p>
     <pre>python -m unittest discover -s tests
-python evaluate_exam.py
-python generate_stage4_report.py</pre>
-    <p>Для повторного получения ответов через evaluate_stage4.py понадобятся кэш или доступ к модели. Результаты нового запуска могут отличаться.</p>""")
+python -m scripts.evaluate_exam
+python -m scripts.generate_stage4_report</pre>
+    <p>Для повторного получения ответов через scripts/evaluate_stage4.py понадобятся кэш или доступ к модели. Результаты нового запуска могут отличаться.</p>""")
     return HEAD + content + END
 
 

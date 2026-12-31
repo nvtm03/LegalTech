@@ -14,7 +14,7 @@ from pathlib import Path
 
 from app import _extract_docx_bytes
 from docx_exporter import export_annotated_docx, export_clean_docx
-from evaluate_phase4 import (
+from scripts.evaluate_phase4 import (
     _locate_block_id,
     _match_needle_in_risk,
     _match_relation,
@@ -37,7 +37,7 @@ from pipeline import (
 )
 from risk_methodology import V7_VERSION as METHODOLOGY_VERSION, classify_doc_type
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "results"
 CLEAN_V1_DIR = ROOT / "data/corpus/clean"
 CLEAN_V2_DIR = ROOT / "data/corpus/clean_v2"

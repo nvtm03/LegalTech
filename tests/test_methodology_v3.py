@@ -197,7 +197,7 @@ class MethodologyV3Tests(unittest.TestCase):
         self.assertEqual("".join(fragmented.split()), "".join("".join(b["text"].split()) for b in blocks))
 
     def test_stage3_revision_report_is_self_contained(self):
-        from generate_stage3_revision_report import build_report
+        from scripts.generate_stage3_revision_report import build_report
 
         html = build_report()
         self.assertIn("risk-methodology-v6", html)

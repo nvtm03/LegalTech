@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 EXAM = ROOT / "data/evaluation/exam_2026_12_31"
 RUNS = ROOT / "results/exam-2026-12-31.json"
 NEW_DOCS = ("P_course_terms", "Q_marketing_service", "R_job_consent")

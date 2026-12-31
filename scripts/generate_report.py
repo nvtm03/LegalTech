@@ -4,9 +4,9 @@ from html import escape
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from evaluate import summarize_category_records
+from scripts.evaluate import summarize_category_records
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def render():

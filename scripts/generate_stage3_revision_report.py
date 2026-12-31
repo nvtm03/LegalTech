@@ -6,10 +6,10 @@ import json
 from pathlib import Path
 import re
 
-from evaluate_phase4 import _match_relation
+from scripts.evaluate_phase4 import _match_relation
 from risk_methodology import ALL_BLOCK_TYPES, CRITERIA_SPECS, METHODOLOGY_VERSION
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 BLOCK_TYPE_RU = {
     "operator_and_subject": "Оператор и субъект",

@@ -6,11 +6,11 @@ import hashlib
 import json
 from pathlib import Path
 
-from evaluate import score_end_to_end
+from scripts.evaluate import score_end_to_end
 from model_client import ModelError, generate_json
 from pipeline import CATEGORIES, analyze_document
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PAIRS = ROOT / "data/evaluation/methodology_pairs.json"
 VARIANTS = ("checklist", "methodology")
 
@@ -79,7 +79,7 @@ def main():
     cases = json.loads(args.cases.read_text(encoding="utf-8")) if args.cases else list(load_cases())
     if args.pairs is not None:
         cases = cases[: 2 * args.pairs]
-    paths = (args.cases or PAIRS, ROOT / "pipeline.py", ROOT / "risk_methodology.py", ROOT / "model_client.py", ROOT / "evaluate.py", Path(__file__))
+    paths = (args.cases or PAIRS, ROOT / "pipeline.py", ROOT / "risk_methodology.py", ROOT / "model_client.py", ROOT / "scripts/evaluate.py", Path(__file__))
     report = {
         "created_at": datetime.now(timezone.utc).isoformat(),
         "dataset": args.cases.stem if args.cases else "methodology-synthetic-pairs-v1",

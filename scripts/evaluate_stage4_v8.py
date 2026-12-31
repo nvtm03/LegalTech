@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import time
 
-from evaluate_phase4 import _match_needle_in_risk, _match_relation, score_end_to_end, summarize_scored_rows
+from scripts.evaluate_phase4 import _match_needle_in_risk, _match_relation, score_end_to_end, summarize_scored_rows
 from model_client import ModelError, generate_json
 from pipeline import analyze_document, review_contradictions
 
@@ -226,8 +226,8 @@ def blind(live=False, phase="blind-v7"):
 
 def final_short(phase, live=False):
     """Run only once, after all other experiments. S has no changes on relation-free cases."""
-    from evaluate_stage4 import _eval_cases_variant, _verify_frozen_truly_unseen
-    from generate_stage4_report import counts, scored, scores
+    from scripts.evaluate_stage4 import _eval_cases_variant, _verify_frozen_truly_unseen
+    from scripts.generate_stage4_report import counts, scored, scores
 
     frozen = _verify_frozen_truly_unseen()
     cases = read(DATA / "truly_unseen_v1.json")
@@ -259,7 +259,7 @@ def request_summary():
 
 def development(phase, live=False):
     """Match run_dev_val's criterion-first binary scoring, without writing to the v7 file."""
-    from generate_stage4_report import counts, scores
+    from scripts.generate_stage4_report import counts, scores
 
     rows = []
     for case in read(DATA / "stage4_dev_val.json"):
@@ -283,7 +283,7 @@ def samples(live=False, model="gemini-3.6-flash"):
     from docx_exporter import export_annotated_docx, export_clean_docx
 
     rows = []
-    from evaluate_stage4 import original_editor_samples
+    from scripts.evaluate_stage4 import original_editor_samples
     for sample in original_editor_samples(DEMO_SAMPLES):
         name = sample["id"]
         requested = "unknown" if name == "sample_service_contract" else sample["doc_type"]
@@ -331,7 +331,7 @@ def main():
     elif args.step == "samples":
         samples(args.live)
     elif args.step == "editor":
-        from evaluate_stage4 import run_block_edit_stress_test
+        from scripts.evaluate_stage4 import run_block_edit_stress_test
         run_block_edit_stress_test(client=client_for("F3-edit", "editor", args.live), semantic_review=True)
     elif args.step == "requests":
         request_summary()

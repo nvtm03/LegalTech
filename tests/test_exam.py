@@ -2,7 +2,7 @@
 import json
 import unittest
 
-import evaluate_exam as exam
+from scripts import evaluate_exam as exam
 
 
 class ExamTests(unittest.TestCase):

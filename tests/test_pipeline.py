@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from model_client import ModelError, generate_json
 from pipeline import MAX_DOCUMENT_CHARS, analyze_document, split_blocks, validate_answer
-from evaluate import score
+from scripts.evaluate import score
 
 
 def good_answer(blocks):

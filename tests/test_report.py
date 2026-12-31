@@ -3,9 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-import generate_report
-
-
+from scripts import generate_report
 class ReportTests(unittest.TestCase):
     # Would catch silently omitting new measured results or changing their denominator.
     def test_real_fragment_pilot_is_rendered_with_its_own_denominator(self):

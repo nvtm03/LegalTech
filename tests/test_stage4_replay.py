@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import evaluate_stage4 as evaluation
+from scripts import evaluate_stage4 as evaluation
 
 
 class Stage4ReplayTests(unittest.TestCase):

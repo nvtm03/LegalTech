@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'build_benchmark.py'
+SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/build_benchmark.py'
 
 
 class BenchmarkTests(unittest.TestCase):

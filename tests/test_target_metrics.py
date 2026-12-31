@@ -1,7 +1,5 @@
 import unittest
-import evaluate
-
-
+from scripts import evaluate
 class TargetMetricsTests(unittest.TestCase):
     # Would catch counting missing responses as clean documents or treating unlabelled categories as false positives.
     def test_errors_are_not_true_negatives_and_off_target_findings_are_not_scored(self):
