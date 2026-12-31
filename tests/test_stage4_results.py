@@ -79,7 +79,7 @@ class Stage4ResultsTests(unittest.TestCase):
         self.assertIn("task-175.log", report)
         self.assertEqual(report.count("<article>"), 7)
         product = result("product-v9")
-        self.assertIn("Разметки людьми ещё нет", report)
+        self.assertIn("Точность на этих текстах ещё не измерена", report)
         self.assertEqual(len(product["services"]), 15)
         self.assertEqual(len(product["steps"]), 7)
         for card in product["steps"]:
