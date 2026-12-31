@@ -33,6 +33,10 @@ _CATEGORY_LABELS = {
     "other": "Прочее",
 }
 
+_CRITERION_LABELS = {
+    "service_refusal_blocked_782": "Отказ от договора",
+}
+
 _SEVERITY_STYLES: dict[str, tuple[str, str, str]] = {
     # severity -> (Russian label, background hex, text hex)
     "critical": ("Критический", "FADBD8", "922B21"),
@@ -213,7 +217,10 @@ def _doc_type_label(result: dict[str, Any]) -> str:
     return raw
 
 
-def _category_label(category: Any) -> str:
+def _category_label(category: Any, criterion_id: Any = None) -> str:
+    cid = _sanitize_text(criterion_id or "").strip()
+    if cid in _CRITERION_LABELS:
+        return _CRITERION_LABELS[cid]
     raw = _sanitize_text(category or "other").strip() or "other"
     return _CATEGORY_LABELS.get(raw, raw)
 
@@ -534,7 +541,7 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
             norm_text = _sanitize_text(risk.get("legal_source") or risk.get("criterion_id") or "—")
             cells = [
                 _cell(sev_label, risk_widths[0], bold=True, color=sev_fg, bg=sev_bg, size_half_pt=16),
-                _cell(_category_label(risk.get("category")), risk_widths[1], bg=row_bg, size_half_pt=16),
+                _cell(_category_label(risk.get("category"), risk.get("criterion_id")), risk_widths[1], bg=row_bg, size_half_pt=16),
                 _cell(src_label, risk_widths[2], bold=src_label == "Проверка кодом", color=_ACCENT_COLOR if src_label == "Проверка кодом" else _TEXT_COLOR, bg=row_bg, size_half_pt=16),
                 _cell(norm_text, risk_widths[3], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(risk.get("quote") or "—"), risk_widths[4], italic=True, bg=row_bg, size_half_pt=16),
@@ -616,7 +623,7 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
             q_text = _sanitize_text(q.get("question_for_lawyer") or q.get("question") or "—")
             cells = [
                 _cell(block_label(q.get("block_id")), q_widths[0], bold=True, bg=row_bg, size_half_pt=16),
-                _cell(_category_label(q.get("category")), q_widths[1], bg=row_bg, size_half_pt=16),
+                _cell(_category_label(q.get("category"), q.get("criterion_id")), q_widths[1], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(q.get("missing_fact") or "—"), q_widths[2], bg=row_bg, size_half_pt=16),
                 _cell(q_text, q_widths[3], bg=row_bg, size_half_pt=16),
                 _cell(_sanitize_text(q.get("quote") or "—"), q_widths[4], italic=True, bg=row_bg, size_half_pt=16),
@@ -696,7 +703,7 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
                 norm_suffix = f" ({norm})" if norm else ""
                 marker_text = (
                     f"[Риск · {sev_label} · {src_label}] "
-                    f"{_category_label(r.get('category'))}{norm_suffix}: "
+                    f"{_category_label(r.get('category'), r.get('criterion_id'))}{norm_suffix}: "
                     f"{_sanitize_text(r.get('reason') or '')}"
                     + (" Оговорки не проверены." if r.get("context_review") == "unchecked" else "")
                 )
@@ -716,7 +723,7 @@ def export_annotated_docx(result: dict, title: str = "Отчёт анализа 
 
             for q in questions_by_block.get(bid, []):
                 q_text = _sanitize_text(q.get("question_for_lawyer") or q.get("question") or q.get("missing_fact") or "")
-                marker_text = f"[Вопрос · {_category_label(q.get('category'))}] {q_text}"
+                marker_text = f"[Вопрос · {_category_label(q.get('category'), q.get('criterion_id'))}] {q_text}"
                 parts.append(
                     _paragraph(
                         marker_text,

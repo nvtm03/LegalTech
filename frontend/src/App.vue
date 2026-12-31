@@ -15,6 +15,8 @@ import {
   PROGRESS_STAGE_LABELS,
   statusErrorMessage,
   modelSettings,
+  riskCategoryLabel,
+  buildGraphLayout,
   request as apiRequest,
 } from './analysis-state.js'
 
@@ -66,66 +68,15 @@ const contradictionsCount = computed(() => (result.value?.relations || []).filte
 const toolFindingsCount = computed(() => (result.value?.risks || []).filter(r => r.source === 'deterministic_tool').length)
 const editHistory = computed(() => (result.value?.edit_history || []).slice().reverse())
 
-const graphLayout = computed(() => {
-  const blocks = result.value?.blocks || []
-  const rels = result.value?.relations || []
-  const risks = result.value?.risks || []
-  if (!rels.length) return null
-  const cols = Math.min(4, blocks.length)
-  const nodeW = 166, nodeH = 62, gapX = 28, gapY = 42, padX = 16, padY = 20
-  const nodes = blocks.map((b, i) => {
-    const col = i % cols
-    const row = Math.floor(i / cols)
-    const x = padX + col * (nodeW + gapX)
-    const y = padY + row * (nodeH + gapY)
-    const riskCount = risks.filter(r => r.block_id === b.id).length
-    const title = blockTitles.value[b.id]
-    const edgeHighlighted = selectedEdge.value && (selectedEdge.value.left_id === b.id || selectedEdge.value.right_id === b.id)
-    return {
-      ...b,
-      x, y,
-      cx: x + nodeW / 2,
-      cy: y + nodeH / 2,
-      w: nodeW,
-      h: nodeH,
-      riskCount,
-      title,
-      edgeHighlighted,
-      shortTitle: title.length > 21 ? `${title.slice(0, 20)}…` : title,
-    }
-  })
-  const byId = Object.fromEntries(nodes.map(n => [n.id, n]))
-  const edges = rels.map((r, idx) => {
-    const a = byId[r.left_id]
-    const b = byId[r.right_id]
-    if (!a || !b) return null
-    const sameRow = Math.abs(a.cy - b.cy) < 1
-    const mx = (a.cx + b.cx) / 2
-    const my = (a.cy + b.cy) / 2
-    const arcLift = a.id === b.id ? -38 : sameRow ? -28 - (idx % 3) * 10 : 0
-    const ctrlX = a.id === b.id ? a.cx + 34 : mx + (sameRow ? 0 : (idx % 2 === 0 ? -24 : 24))
-    const ctrlY = my + arcLift
-    const d = a.id === b.id
-      ? `M ${a.cx - 16} ${a.y} Q ${a.cx} ${a.y - 34} ${a.cx + 16} ${a.y}`
-      : `M ${a.cx} ${a.cy} Q ${ctrlX} ${ctrlY} ${b.cx} ${b.cy}`
-    return {
-      id: r.id || `rel-${idx}`,
-      kind: r.kind,
-      left_id: r.left_id,
-      right_id: r.right_id,
-      color: relationColor[r.kind] || '#6b765f',
-      label: `${relationLabel[r.kind]}: ${a.title} ↔ ${b.title}`,
-      d,
-    }
-  }).filter(Boolean)
-  const rows = Math.ceil(nodes.length / cols)
-  return {
-    width: padX * 2 + cols * nodeW + (cols - 1) * gapX,
-    height: padY * 2 + rows * nodeH + Math.max(0, rows - 1) * gapY,
-    nodes,
-    edges,
-  }
-})
+const graphLayout = computed(() => buildGraphLayout({
+  blocks: result.value?.blocks || [],
+  relations: result.value?.relations || [],
+  risks: result.value?.risks || [],
+  blockTitles: blockTitles.value,
+  selectedEdge: selectedEdge.value,
+  relationColor,
+  relationLabel,
+}))
 
 function arrayBufferToBase64(buffer) {
   const bytes = new Uint8Array(buffer)
@@ -657,7 +608,7 @@ async function removeAnalysis() {
           <p v-if="!result.rules_only && !visibleRisks.length" class="muted">{{ selected ? 'В этом разделе замечаний нет.' : 'В проверенных формулировках риски не найдены.' }}</p>
           <article v-for="(r,i) in visibleRisks" :key="i" class="risk">
             <div class="risk-heading">
-              <span>{{ labels[r.category] || 'Замечание к формулировке' }}</span>
+              <span>{{ riskCategoryLabel(r, 'Замечание к формулировке') }}</span>
               <span class="badge-group">
                 <span class="badge" :class="r.source === 'deterministic_tool' ? 'tool' : 'llm'">{{ sourceBadgeLabel(r) }}</span>
                 <span class="badge" :class="r.severity">{{ severity[r.severity] }}</span>
@@ -692,7 +643,7 @@ async function removeAnalysis() {
           <template v-if="visibleOpenQuestions.length">
             <h3>Вопросы для уточнения</h3>
             <article v-for="(q,i) in visibleOpenQuestions" :key="'oq'+i" class="risk">
-              <div class="risk-heading"><span>{{ labels[q.category] || 'Условие договора' }}</span></div>
+              <div class="risk-heading"><span>{{ riskCategoryLabel(q, 'Условие договора') }}</span></div>
               <blockquote>{{ q.quote }}</blockquote>
               <p><strong>Чего не хватает в тексте:</strong> {{ q.missing_fact }}</p>
               <p v-if="q.internal_clause_present && q.resolved_block_ids?.length" class="notice">Упомянутый пункт присутствует в этом же документе ({{ q.resolved_block_ids.map(id => blockTitles[id] || id).join(', ') }}).</p>
