@@ -77,7 +77,7 @@ class Stage4ResultsTests(unittest.TestCase):
         self.assertIn("0 → 17 → 7 → 1", report)
         self.assertIn("ablation-stage4-v1 · n = 27", report)
         self.assertIn("task-175.log", report)
-        self.assertEqual(report.count("<article>"), 7)
+        self.assertEqual(report.count('<article class="card">'), 7)
         product = result("product-v9")
         self.assertIn("Точность на этих текстах ещё не измерена", report)
         self.assertEqual(len(product["services"]), 15)

@@ -21,27 +21,51 @@ def pct(x):
     return f"{100*x:.2f}%"
 
 
+BADGES = {"сработало": ("ok", "Сработало"), "частично": ("part", "Частично"), "не сработало": ("fail", "Не сработало")}
+
+
 def table(columns, rows, *, interactive=False):
-    """Use labelled rows on small screens so long findings stay readable."""
-    headers = "".join(f"<th>{escape(title)}</th>" for title in columns)
+    """Render a sortable table that scrolls inside its card on small screens."""
+    headers = "".join(f'<th scope="col">{escape(title)}<span class="si">⇅</span></th>' for title in columns)
     body = []
     for row in rows:
         status = f' data-status="{escape(row[-1])}"' if interactive else ""
-        cells = "".join(f'<td data-label="{escape(title)}">{escape(str(value))}</td>'
-                        for title, value in zip(columns, row, strict=True))
+        cells = "".join(f"<td>{escape(str(value))}</td>" for value in (row[:-1] if interactive else row))
+        if interactive:
+            kind, label = BADGES[row[-1]]
+            cells = cells.replace("<td>", '<td class="name">', 1) + f'<td><span class="badge {kind}">{label}</span></td>'
+        assert len(row) == len(columns)
         body.append(f"<tr{status}>{cells}</tr>")
-    return f'<div class="table-wrap"><table><thead><tr>{headers}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
+    return f'<div class="table-wrap tscroll"><table class="t"><thead><tr>{headers}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
+
+
+def bars(title, values, caption, *, maximum=1, form=pct):
+    """Horizontal bars with a shared axis; each value may name its colour class."""
+    rows = "".join(f'<div class="bar"><span>{escape(item[0])}</span><i><b class="{item[2] if len(item) > 2 else "teal"}" '
+                   f'style="width:{pct(item[1] / maximum)}"></b></i><strong>{form(item[1])}</strong></div>' for item in values)
+    ticks = "".join(f"<em>{form(maximum * part / 4) if maximum != 1 else f'{25 * part}%'}</em>" for part in range(5))
+    return (f'<figure class="svgbox"><h4>{title}</h4>{rows}<div class="bar axis"><span></span><div>{ticks}</div><strong></strong></div>'
+            f'<figcaption>{escape(caption)}</figcaption></figure>')
 
 
 def chart(title, values, source):
-    rows = "".join(f'<div class="bar"><span>{escape(label)}</span><i><b style="width:{pct(value)}"></b></i>'
-                   f'<strong>{pct(value)}</strong></div>' for label, value in values)
-    return f'<figure><h4>{title}</h4>{rows}<figcaption>Шкала от 0 до 100% · {escape(source)}</figcaption></figure>'
+    return bars(title, values, f"Проценты (%) · {source}")
 
 
-def section(title, takeaway, content):
-    return (f'<details open><summary><h2>{title}</h2></summary>'
-            f'<p class="lead"><strong>Вывод</strong> · {takeaway}</p>{content}</details>')
+def takeaway_line(text):
+    first = text[0].lower() if text[1:2].islower() or text[1:2] == " " else text[0]
+    return f'<p class="take"><b>Вывод:</b> {first}{text[1:]}</p>'
+
+
+def section(sid, title, takeaway, content):
+    return (f'<details class="sec" id="{sid}" open><summary><div><h2>{title}</h2></div><span class="chev"></span></summary>'
+            f'{takeaway_line(takeaway)}{content}</details>')
+
+
+def part(title, takeaway, content, opened=False):
+    """Nested block inside a numbered section."""
+    return (f'<details class="sub"{" open" if opened else ""}><summary><h3>{title}</h3><span class="chev"></span></summary>'
+            f'{takeaway_line(takeaway)}{content}</details>')
 
 
 def scored(variant):
@@ -195,36 +219,36 @@ def build_report():
     ref = next(x for x in attempts if x["doc_id"] == alt["doc_id"] and x["risk_anchored"])
     models = load("model-comparison-stage4-v1")
     rows = [
-        ("Методика v7", "Сравнили автоопределение v7 с чек-листом и v6_compat при заданном типе.",
+        ("Методика v7", "Сравнил автоопределение v7 с чек-листом и v6_compat при заданном типе.",
          f'{pct(auto["f1"])} на {auto["n_scored"]} против {pct(check["f1"])} на {check["n_scored"]}.',
          f"Лучше чек-листа, но прирост к прошлой методике составляет {delta:g} п.п. Короткий набор слишком лёгкий.", "частично"),
-        ("Дерево решений", "Разделили условия и исключения в запросе.",
+        ("Дерево решений", "Разделил условия и исключения в запросе.",
          f'{pct(steps[0][4])} → {pct(steps[1][4])}, p ≈ {steps[1][-1]:.3f}.',
          "Единственный шаг с p < 0.05 до поправки за несколько сравнений.", "сработало"),
-        ("Judge и Fixer", "Добавили проверку и исправление ответа.",
+        ("Judge и Fixer", "Добавил проверку и исправление ответа.",
          f'{pct(steps[1][4])} → {pct(steps[2][4])} на общих примерах (n = {common}).',
          "Повышения F1 на этом срезе нет.", "частично"),
-        ("Проверки кодом", "Сопоставили реквизиты и сроки.",
+        ("Проверки кодом", "Сопоставил реквизиты и сроки.",
          f'Найден индекс {adr["typo"]}. Устранены ложные связи между адресами разных компаний ({tools}).',
          "Два правильно записанных индекса одного оператора теперь не сравниваются.", "частично"),
-        ("Склейка подпунктов", "Объединили части одного пункта после разбиения.",
+        ("Склейка подпунктов", "Объединил части одного пункта после разбиения.",
          f'Границы {trajectory}. Тип блока {block_type}.', "На настроечных текстах точность типа упала.", "частично"),
-        ("Полные документы", f'Разбили длинные тексты на части. Лимит {obs["max_chars"]} символов.',
+        ("Полные документы", f'Разбил длинные тексты на части. Лимит {obs["max_chars"]} символов.',
          f'{completion}, отдельно hh_terms ({cs["hh_terms_chars"]} символов).',
          "Исторический прогон завершён. Полнота анализа требует отдельной оценки.", "сработало"),
         ("Граф с опорой на риски", f'При выборе до {ref["max_pairs"]} пар приоритет у рисков и ссылок.',
          f'Обе цитаты на прежних документах {regression}. На чистых текстах {noise}.',
          "После исправления правил число сигналов снизилось. Совпадений по обеим цитатам больше не стало.", "не сработало"),
-        ("Граф без опоры", f'Подняли лимит до {alt["max_pairs"]} пар.',
+        ("Граф без опоры", f'Поднял лимит до {alt["max_pairs"]} пар.',
          f'Сначала завершено {len(complete)}/{len({x["doc_id"] for x in attempts})} сравнений, после пересчёта {len(paired)}/{len({x["doc_id"] for x in attempts})}.',
          "Вызовов стало больше, строгих попаданий столько же.", "частично"),
-        ("Ключевые слова", "Отсеяли тексты без слов-триггеров до модели.",
+        ("Ключевые слова", "Отсеял тексты без слов-триггеров до модели.",
          f'Прошли {keyword["passed_filter"]} из {keyword["n_positive_cases"]}.',
          "Скрытые условия исчезают до анализа.", "не сработало"),
-        ("Перепроверка графа v9", "Изменили пункт и пересмотрели связанные пары.",
+        ("Перепроверка графа v9", "Изменил пункт и пересмотрел связанные пары.",
          f'Риски {ed["total_risks_before"]} → {ed["total_risks_after"]}, противоречия {ed["total_contradictions_before"]} → {ed["total_contradictions_after"]}.',
          "В одном документе появилась дополнительная связь. Сумма скрывает это изменение.", "частично"),
-        ("Экспорт DOCX", "Сопоставили выгрузку и повторно извлечённый текст.",
+        ("Экспорт DOCX", "Сопоставил выгрузку и повторно извлечённый текст.",
          f'{sum(x["docx_roundtrip_lossless"] for x in scenarios)}/{len(scenarios)} совпадений без учёта пробелов.',
          "Исходное форматирование и таблицы не восстанавливаются.", "сработало"),
     ]
@@ -241,14 +265,15 @@ def build_report():
                     ("До правки", sum(x["contradictions_count"] for x in subset)),
                     ("Правила v7", metrics["shared"]["before"]["emitted"]),
                     ("Судья v8", metrics["shared"]["after"]["emitted"])]
-    noise_chart = "".join(
-        f'<div class="bar"><span>{name}</span><i><b style="width:{pct(count/max(1, max(v for _, v in noise_values)))}"></b></i>'
-        f'<strong>{count}</strong></div>' for name, count in noise_values)
+    colours = ("slate", "red", "amber", "teal")
+    noise_chart = bars("Число противоречий на пяти общих чистых документах", [(name, count, colour) for (name, count), colour in zip(noise_values, colours)],
+                       f"Количество связей, меньше — лучше · n = {len(shared)} · clean-real-full-docs-e2e-v4/v5 и graph-S-v8",
+                       maximum=max(v for _, v in noise_values), form=lambda value: f"{value:g}")
     steps_html = "".join(
-        '<article><h3>' + escape(card["title"]) + '</h3>' +
+        '<article class="card"><div class="bar3"></div><h3>' + escape(card["title"]) + '</h3>' +
         "".join(f'<p><b>{k}</b> · {escape(card[k])}</p>' for k in ("Что", "Как", "Почему", "Критерий")) +
         '</article>' for card in product["steps"])
-    rows.append(("Смысловой судья", "Проверили совместимость условий по двум цитатам.",
+    rows.append(("Смысловой судья", "Проверил совместимость условий по двум цитатам.",
                  f'На {probe["docs"]} текстах доля подтверждённых рёбер {pct(before["precision"])} → {pct(after["precision"])}.',
                  f'Выбран S (v8). На настроечных текстах потеряно верных рёбер — {ba["confirmed"]-bb["confirmed"]}.',
                  "сработало"))
@@ -257,29 +282,44 @@ def build_report():
     def ratio(group, name):
         return f"{ex[group][name]}/{ex[group][name + '_total']} ({ex[group][name]/ex[group][name + '_total']:.0%})"
     rows[:0] = [
-        ("Экзамен на девяти документах", "Ключ сохранили до запуска. Шесть документов сравнили на двух версиях, три добавили новыми.",
+        ("Экзамен на девяти документах", "Ключ сохранил до запуска. Шесть документов сравнил на двух версиях, три добавил новыми.",
          f"Новые: риски {ratio('new','risks')}, противоречия {ratio('new','contradictions')}. Прежние: риски {ratio('known_after','risks')}, противоречия {ratio('known_after','contradictions')}.",
          "Важные риски находятся устойчиво. Цель 75% по противоречиям не достигнута.", "частично"),
-        ("Поиск пар по темам v9", "Добавили пары о сроках, оплате и согласии к прежнему отбору.",
+        ("Поиск пар по темам v9", "Добавил пары о сроках, оплате и согласии к прежнему отбору.",
          f"Обе цитаты на восьми документах {graph_old}/8 → {graph_new}/8, на четырёх других {sum(x['before'][1] for x in probe_review)}/8 → {sum(x['after'][1] for x in probe_review)}/8.",
          f"Полнота выросла, на {len(clean_review)} текстах без вставок сигналов столько же.", "сработало"),
     ]
+    corpus_size = len(list((ROOT / "data/corpus/clean_v2").glob("*.txt"))) + (services_size := len(list((ROOT / "data/corpus/service_clean").glob("*.txt"))))
+    P = {}
     content = f"""
-    <header><small>ИТМО × ANTEI · Этап 4 · Тимофей Новиков</small>
-    <h1>Проверка и правка договоров услуг</h1>
-    <p>Цель этапа — добавить договоры услуг, проверить систему на новых данных и дать пользователю исправлять пункты с пересчётом последствий.
-    На экзамене из девяти документов за два прогона найдено {ex['all_after']['risks']} из {ex['all_after']['risks_total']} заложенных рисков, на {ex['all_after']['controls']} проверок обычных пунктов ложных замечаний {ex['all_after']['false_alarms']}.
+    <header class="hero"><div class="wrap">
+    <div class="eyebrow">Performance Engineering, ANTEI × ИТМО. Этап 4</div>
+    <h1>Модульный конструктор договоров</h1>
+    <p class="sub">Договоры услуг, правка пунктов с перепроверкой и экзамен на новых документах.</p>
+    <div class="meta"><span>Студент: Новиков Тимофей Витальевич</span></div>
+    <div class="stats">
+    <div class="stat"><b>{corpus_size}</b><span>полных документов в корпусе, из них {services_size} новых договоров услуг</span></div>
+    <div class="stat"><b>{current['injected_risks_hits']} из {current['injected_risks_total']}</b><span>внесённых рисков найдено в {current['docs_count']} полных документах</span></div>
+    <div class="stat"><b>{ex['new']['contradictions']} из {ex['new']['contradictions_total']}</b><span>противоречий найдено на новых документах экзамена · цель 75%</span></div>
+    </div>
+    <div class="tldr"><b>Кратко.</b> Я добавил договоры услуг и редактор: пользователь исправляет пункт, а система сразу перепроверяет связанные условия.
+    На экзамене из девяти документов за два прогона найдено {ex['all_after']['risks']} из {ex['all_after']['risks_total']} заложенных рисков, на {ex['all_after']['controls']} проверках обычных пунктов ложных замечаний {ex['all_after']['false_alarms']}.
     На трёх новых документах результат скромнее: риски {ratio('new','risks')}, противоречия {ratio('new','contradictions')}.
     После правок в {ed['scenarios_risk_reduced']} из {len(scenarios)} сценариев рисков стало меньше, сумма противоречий не изменилась.
-    Дальше — проверка на настоящих договорах, симуляция споров сторон и генерация договора.</p></header>
-    <nav><button id="expand">Развернуть всё</button><button id="collapse">Свернуть всё</button><button id="print">Печать</button></nav>
-    <section id="attempts"><h2>Что пробовали и что получилось</h2>
-    <nav><label>Статус <select id="filter"><option value="">Все</option><option>сработало</option><option>частично</option><option>не сработало</option></select></label>
-    <button id="sort">Сортировать по подходу ↕</button></nav>
+    Дальше — разметка настоящих договоров, симуляция споров сторон и генерация договора.</div>
+    </div></header>
+    <nav class="topnav" aria-label="Разделы отчёта"><div class="wrap">{NAV}<span class="sp"></span>
+    <button class="btn pri" id="print" type="button">Печать / PDF</button></div></nav>
+    <main class="wrap">
+    <div class="tools filters"><button class="btn" id="expand" type="button">Развернуть всё</button><button class="btn" id="collapse" type="button">Свернуть всё</button></div>
+    <section class="sec" id="attempts"><h2>Что пробовали и что получилось</h2>
+    <div class="filters" role="group" aria-label="Фильтр статусов"><button class="fbtn" type="button" data-f="" aria-pressed="true">Все ({len(rows)})</button>
+    <button class="fbtn" type="button" data-f="сработало" aria-pressed="false">Сработало</button><button class="fbtn" type="button" data-f="частично" aria-pressed="false">Частично</button>
+    <button class="fbtn" type="button" data-f="не сработало" aria-pressed="false">Не сработало</button><span class="small muted">Клик по заголовку столбца сортирует таблицу</span></div>
     {table(["Подход","Что делали","Результат","Вывод","Статус"],rows,interactive=True)}
-    <p class="lead"><strong>Вердикт</strong> · Редактор помогает сопоставлять версии. Каждую связь нужно читать вместе с обеими цитатами.
-    Лучше всего работают поиск важных рисков и проверки кодом, слабее всего поиск противоречий.</p>
-    <details><summary>Что означают v6, v7, v8 и v9</summary>
+    <div class="verdict"><b>Вердикт:</b> Редактор помогает сопоставлять версии. Каждую связь нужно читать вместе с обеими цитатами.
+    Лучше всего работают поиск важных рисков и проверки кодом, слабее всего поиск противоречий.</div>
+    <details class="panel small"><summary><b>Что означают v6, v7, v8 и v9</b></summary>
     {table(["Версия","Что в ней появилось"],[("v6","Методика прошлого этапа. В сравнениях v6_compat."),
       ("v7","Договоры услуг, дерево решений и проверки кодом."),
       ("v8 (вариант S)","Смысловой судья для противоречий. Запросы на поиск рисков прежние."),
@@ -296,18 +336,18 @@ def build_report():
         for n, times in sorted(pairs.items()):
             missed_rows.append((EXAM_NAMES[doc], n.replace("|", " и "), "Противоречие: " + key["contr"][n], f"{times} из {len(scores_)}"))
     kb, ka, kn = (ex[k] for k in ("known_before", "known_after", "new"))
-    content += section("Экзамен 31 декабря", "На новых документах результат ниже, чем на знакомых. Это главная оценка этапа.", f"""
+    P["exam"] = section("exam", "3. Экзамен 31 декабря", "На новых документах результат ниже, чем на знакомых. Это главная оценка этапа.", f"""
     <p>Факт · Девять документов четырёх видов: три договора услуг, по два согласия, политики и пользовательских соглашения.
     В семь внесены риски и противоречия, два полностью корректны. Для каждого отмечены и обычные пункты, на которых замечаний быть не должно.
     Набор синтетический: документы и ключ подготовлены с помощью ИИ до первого запуска, контрольная сумма сохранена. Каждый документ прошёл весь путь приложения с автоопределением типа.</p>
     {table(["Набор","Прогонов","Риски","Важные риски","Противоречия","Лишние связи","Ложные риски на обычных пунктах"],[
         (name, g["runs"], *(f"{g[k]}/{g[k+'_total']} ({g[k]/g[k+'_total']:.0%})" for k in ("risks","important","contradictions")), g["extra"], f"{g['false_alarms']} из {g['controls']}")
         for name, g in (("Шесть прежних, до исправлений", kb), ("Шесть прежних, после", ka), ("Три новых, после", kn))])}
-    {chart("Полнота на экзамене", [(label, g[k]/g[k+"_total"]) for label, g, k in (
-        ("Риски · прежние, до", kb, "risks"), ("Риски · прежние, после", ka, "risks"), ("Риски · новые", kn, "risks"),
-        ("Противоречия · прежние, до", kb, "contradictions"), ("Противоречия · прежние, после", ka, "contradictions"), ("Противоречия · новые", kn, "contradictions"))],
+    {chart("Полнота на экзамене", [(label, g[k]/g[k+"_total"], colour) for label, g, k, colour in (
+        ("Риски · прежние, до", kb, "risks", "slate"), ("Риски · прежние, после", ka, "risks", "teal"), ("Риски · новые", kn, "risks", "amber"),
+        ("Противоречия · прежние, до", kb, "contradictions", "slate"), ("Противоречия · прежние, после", ka, "contradictions", "teal"), ("Противоречия · новые", kn, "contradictions", "amber"))],
         f'exam-2026-12-31 · {kb["runs"]}, {ka["runs"]} и {kn["runs"]} прогонов · Gemini 3.1 Flash Lite')}
-    <p>Интерпретация · Между версиями расширили отбор: добавили пары о конфиденциальности и раскрытии, о единственной цели и другом использовании, соседние обязанности, одна из которых отменяет другую. Правила сравнения уточнили в запросе. Вклад каждого изменения отдельно не измерен.
+    <p>Интерпретация · Между версиями расширил отбор: добавил пары о конфиденциальности и раскрытии, о единственной цели и другом использовании, соседние обязанности, одна из которых отменяет другую. Правила сравнения уточнил в запросе. Вклад каждого изменения отдельно не измерен.
     Эти документы уже использовались при исправлениях, поэтому переносимость показывают только три новых.
     Лишних связей на прежних стало {ka['extra']} за {ka['runs']} прогонов вместо {kb['extra']} за {kb['runs']}, на новых их {kn['extra']} за {kn['runs']}.</p>
     <h3>Что система пропустила</h3>
@@ -319,28 +359,9 @@ def build_report():
     <p>Гипотеза · Помогут отдельные критерии о составе данных и о конфиденциальности, а критерий оплаты нужно разбить на отдельные вопросы. Проверять нужно на новых документах.
     Нестабильные пропуски зависят от модели, их частоту нужно мерить не менее чем в трёх прогонах.</p>
     <p>Ограничения · Документы короткие, их всего девять. Две лишние связи при просмотре оказались похожи на настоящие конфликты, поэтому ключ мог быть неполным.
-    Первый запуск новой версии остановили из-за ошибки в нашей схеме ответа и повторили после исправления. Ключ не менялся.
-    После экзамена уточнили одну фразу запроса и отображение, повторно девять документов не запускали.</p>""")
-    content += section("Что нового может пользователь", "Предложение можно отклонить без изменения договора.", """
-    <p>Загрузите TXT, PDF или DOCX, укажите вид документа либо оставьте автоопределение. Добавлены договоры услуг.
-    Нажмите на ребро графа, чтобы сопоставить цитаты. В блоке выберите «Предложить редакцию», проверьте разницу и заготовки в скобках.
-    «Сохранить и перепроверить» проверяет пункт и известные пары. Для короткого текста граф строится целиком. «Вернуть прежнюю редакцию» повторяет проверку с прежним текстом.
-    Доступны чистый DOCX и отчёт с журналом изменений.</p>""")
-    content += section("Как работает анализ", "Каждую цитату программа ищет в исходном блоке.", """
-    """ + SCHEME + """
-    <div class="flow"><span>Пользователь</span> ↔ <span>Vue</span> ↔ <span>FastAPI</span> ↔ <span>SQLite и модель через сервер</span></div>
-    <div class="flow narrow"><span>Текст и тип</span> → <span>Блоки</span> → <span>Риски и проверка цитат · Judge и Fixer</span> → <span>Правила</span> → <span>Выбор пар и связи</span> → <span>Смысловой судья</span> → <span>Редактор</span></div>
-    <p>Связи из правил сохраняются. Для противоречий модели судья сопоставляет сторону, предмет, несовместимость и отсутствие исключения.
-    Код требует четыре положительных ответа. При недоступности судьи связь остаётся с предупреждением до повторной проверки при следующей правке.
-    Причины отклонения сохраняются в JSON.</p>
-    <p>Модель проверяет спорные ответы и может исправить их. Если после повторной попытки цитата обрывает условие,
-    программа отбрасывает этот риск. Правила отдельно проверяют реквизиты, сроки и внутренние ссылки.</p>
-    <h3>Отсев адресных пар · validators.py</h3>
-    <pre>if not is_typo_pair or (a["is_valid"] and b["is_valid"]):
-    continue</pre>
-    <h3>Фрагмент схемы ответа · pipeline.py</h3>
-    <pre>"propertyOrdering": ["id", "title", "summary"]</pre>""")
-    content += section("Данные и ограничения", "Короткие примеры проверяют реакцию на конкретную формулировку.", f"""
+    Первый запуск новой версии остановил из-за ошибки в своей схеме ответа и повторил после исправления. Ключ не менялся.
+    После экзамена уточнил одну фразу запроса и отображение, повторно девять документов не запускал.</p>""")
+    P["data"] = part("Состав наборов и ограничения", "Короткие примеры проверяют реакцию на конкретную формулировку.", f"""
     <p>В корпусе {len(list((ROOT/'data/corpus/service_clean').glob('*.txt')))} публичных договоров услуг. Для настройки выделено {dev['n']} примеров,
     F1 на них {pct(dev['f1'])}. В замороженном truly_unseen_v1 — {len(raw)} примера, {len({x['family_id'] for x in raw})} компаний.
     Это синтетические контрастные пары по мотивам публичных документов. Метка real_clean_slice обозначает исходную сторону пары.
@@ -357,7 +378,7 @@ def build_report():
     missed = sum(bool(c["expected_target_present"]) for c in variants["checklist_given"]["cases"]
                  if c.get("error") and not c["expect_open_question"])
     error_matrix["fn"] += missed
-    content += section("Результаты на коротких примерах", f"Прирост к v6_compat равен {delta:g} п.п.", f"""
+    P["short"] = part("Короткие примеры", f"Прирост к v6_compat равен {delta:g} п.п.", f"""
     <p>Целевая проверка учитывает попадание в заданную категорию. В строгом режиме любой риск на отрицательном примере считается ложной тревогой.
     В обоих случаях на положительном нужен целевой флаг. P — доля верных сигналов, R — доля найденных целей, F1 — их гармоническое среднее.</p>
     {chart("Целевой F1 по режимам",[(k,v['summary']['f1']) for k,v in variants.items()],f'truly-unseen-v1-eval · n = {check["n_scored"]}–{auto["n_scored"]}')}
@@ -374,7 +395,7 @@ def build_report():
     <h3>Confusion matrix по категориям рисков</h3>
     <p>TP и TN — верные срабатывания и верные отрицания, FP и FN — лишние флаги и пропуски.</p>{category_table(variants)}""")
     labels = ["Чек-лист", "+ дерево решений", "+ Judge/Fixer", "+ правила"]
-    content += section("Вклад компонентов", "Без общего набора сравнение смешивает две причины изменения F1.", f"""
+    P["ablation"] = part("Вклад каждого компонента", "Без общего набора сравнение смешивает две причины изменения F1.", f"""
     <p>Источники — настройка ({ablation['dev_val_count']}) и часть замороженного набора ({ablation['frozen_slice_count']}).
     После исключения незавершённых случаев использовано пересечение идентификаторов.</p>
     {chart("Целевой F1 на общих примерах", [(label,row[4]) for label,row in zip(labels,steps)],f'ablation-stage4-v1 · n = {common}')}
@@ -396,8 +417,8 @@ def build_report():
     for key, name in (("risks","Риски"), ("contradictions","Противоречия")):
         tally = Counter(x["verdict"] for x in audit[key])
         retrospective.append((name,len(audit[key]),tally["TP"],tally["FP"],tally["disputed"],pct(tally["TP"]/len(audit[key]))))
-    content += section("Полные документы и граф", "Строгий критерий требует найти обе цитаты.", f"""
-    <p>Факт · {current['injected_relations_verbatim_hits']}/{current['injected_relations_total']} ({current['strict_both_quotes_recall']:.1%}) по цитатам.
+    P["full"] = part("Полные документы и поиск противоречий", f"Внесённые риски найдены почти все, {current['injected_risks_hits']} из {current['injected_risks_total']}. Противоречия искать труднее: {graph_old} из 8 в v8 и {graph_new} из 8 в v9.", f"""
+    <p>Факт · {current['injected_relations_verbatim_hits']}/{current['injected_relations_total']} ({current['strict_both_quotes_recall']:.1%}) противоречий с обеими верными цитатами у v7, ниже подробности этого прогона.
     Проверка ищет первые {obs['quote_prefix_chars']} символов каждого эталонного фрагмента в двух разных цитатах одного ребра без учёта регистра.
     Нумерация пункта может повлиять на результат. По совпадению пары блоков результат изменился
     с {hist['injected_relations_block_pair_hits']}/{hist['injected_relations_total']} до {current['injected_relations_block_pair_hits']}/{current['injected_relations_total']}.
@@ -418,9 +439,8 @@ def build_report():
     При сохранении прежних ответов модели получилось столько же — {clean['comparison']['fixed_graph']['orig6_contradictions']}.</p>
     {table(["Документ","Модель","Символов","Было","Из них код","Фикс. граф","Пересчёт","Новых ответов"],[(x['doc_id'],', '.join(x['post_t01']['replay']['served_by']),x['chars'],x['contradictions_count'],x['tool_contradictions_count'],x['post_t01']['fixed_graph']['contradictions_count'],x['post_t01']['replay']['contradictions_count'],x['post_t01']['live_responses']) for x in clean['docs']])}
     <p>Соответствующие строки в JSON — post_t01.replay, сводки — comparison.replay. В дополнительных экспериментах использованы другие настройки.</p>""")
-    content += section("Смысловая проверка графа · v8", "Вариант S прошёл четыре условия. На этих документах стало меньше сигналов при прежней полноте.", f"""
-    <figure><h4>Число противоречий на пяти общих чистых документах</h4>
-    {noise_chart}<figcaption>Количество рёбер · n = {len(shared)} · clean-real-full-docs-e2e-v4/v5 и graph-S-v8</figcaption></figure>
+    P["judge"] = part("Смысловая проверка противоречий · v8", "Вариант S прошёл четыре условия. На этих документах стало меньше сигналов при прежней полноте.", f"""
+    {noise_chart}
     <p>Порядок изменений на общих текстах — {noise} → {noise_values[-1][1]}. На всех семи текстах без вставок число спорных связей составило
     {metrics['other']['after']['emitted']+metrics['shared']['after']['emitted']}. Чистый текст не гарантирует отсутствия конфликта.</p>
     <p>Связи размечены с помощью ИИ до просмотра решений судьи. Всего их было {sum(x['before']['emitted'] for x in metrics.values())}.
@@ -451,9 +471,9 @@ def build_report():
     detail = [(x["doc_id"],pct(prev[x["doc_id"]]["semantic_boundary_metrics"]["f1"]),
                *(pct(x["semantic_boundary"][k]) for k in ("precision","recall","f1")),
                pct(x["block_type_accuracy"]["char_weighted_accuracy"])) for x in seg4["docs"]]
-    content += section("Сегментация и выбор модели", "Тексты для оценки границ использовались и для настройки.", f"""
+    P["segmentation"] = part("Качество разбивки и выбор модели", "Склейка вернула качество границ к прежнему уровню, но точность типов упала. Тексты использовались и для настройки.", f"""
     <p>Средний F1 границ при допуске {seg4['tolerance_chars']} символов по документам, n = {new['docs_count']}. Путь от v3 через первую попытку v4 до склейки — {trajectory}.
-    Промежуточное значение — среднее {len(notes['first_boundary_f1'])} значений F1. Источник — {escape(notes['source'])}.
+    Промежуточное значение — среднее {len(notes['first_boundary_f1'])} значений F1. Источник — {escape(notes['source'][0].lower() + notes['source'][1:])}.
     У правил по заголовкам {pct(new['macro_rule_heading_boundary_f1'])}, у простого разбиения {pct(new['macro_rule_boundary_f1'])}.
     Доля символов в блоках верного типа {block_type}.</p>
     {table(["Документ","F1 v3","P v4","R v4","F1 v4","Тип v4"],detail)}
@@ -461,9 +481,8 @@ def build_report():
     <h3>Сравнение моделей</h3><p>Для сравнения взяли по первой паре каждого типа, всего {models['hard_slice_size']} примеров.
     Для 3.8-flash роутер перенаправлял запросы на другие модели, поэтому сравнение исключено.</p>
     {table(["Фактическая модель","Оценено","P","R","F1","Время, с"],[(x['requested_model'],x['summary']['n_scored'],*(pct(x['summary'][k]) for k in ('precision','recall','f1')),x['total_latency_s']) for x in models['models'].values() if x.get('status')=='ok' and not x.get('fallback_occurred') and x.get('served_by_counts',{}).get(x['requested_model'])==models['hard_slice_size']])}""")
-    content += section("Разбор ошибок", "Меньше предупреждений после правки ещё не означает, что устранено само условие.", f"""
-    <h3>Редактор · пять правок в четырёх документах</h3>
-    <p>В прежней версии после изменения блока эвристика могла пропустить известную пару. Поэтому старый счётчик нельзя использовать для оценки устранённых противоречий.
+    P["editor"] = part("Редактор: пять правок в четырёх документах", "Меньше предупреждений после правки ещё не означает, что устранено само условие.", f"""
+        <p>В прежней версии после изменения блока эвристика могла пропустить известную пару. Поэтому старый счётчик нельзя использовать для оценки устранённых противоречий.
     При точечной замене штрафа известная связь сохранилась. Изменённые строки ИИ сверяются по номерам, остальные остаются дословными.</p>
     <p>Здесь изолировано исправление графа на исходных пяти сценариях с разбиением по абзацам. Сохранённые ответы 3.1 Flash Lite дополнены ответами 3.5 Flash Lite.
     Время суммировано по ответам, один договор использован дважды. Это не сравнение скорости моделей. У согласия связей стало на одну меньше, у политики на одну больше.</p>
@@ -476,7 +495,7 @@ def build_report():
     <p>Интерпретация · Сравнение адресов разных компаний породило ложные связи. После исправления на {adr['docs']} текстах
     при делении по абзацам осталось {adr['after']} из {adr['before']} противоречий кода. Сохранена находка {adr['typo']}.
     Это отдельная проверка валидатора без модели.</p>""")
-    content += section("Что не получилось и почему", "Простое увеличение числа пар не помогло, помог отбор по темам.", f"""
+    P["failed"] = section("failed", "7. Что не получилось и почему", "Простое увеличение числа пар не помогло, помог отбор по темам.", f"""
     <h3>Противоречия ниже цели</h3>
     <p>Факт · На новых документах найдено {ratio('new','contradictions')} при цели 75%. Лишних связей {ex['new']['extra']} за {ex['new']['runs']} прогонов.
     В согласии на обработку данных система дважды сопоставила сроки хранения разных данных и приняла их за конфликт.</p>
@@ -494,9 +513,9 @@ def build_report():
     <ul><li>Ключевые слова пропустили только {pct(keyword['prefilter_recall_ceiling'])} положительных случаев к модели. Такой фильтр исключили.</li>
     <li>На коротких документах потеря известных пар делала снижение счётчика ненадёжным. Теперь пара с прежними цитатами остаётся до явного решения судьи.</li>
     <li>Гипотеза · При объединении подпунктов модель присваивает разным условиям общий тип, что может объяснить падение точности типа. Нужен контроль на новых документах.</li></ul>""")
-    content += section("Следующие шаги", "Сначала проверка на настоящих договорах, затем функции, которые отличают продукт: симуляция споров и генерация.",
-                       f'<div class="cards">{steps_html}</div>')
-    appendix = section("Повторная проверка после исправлений", "Промежуточная проверка 28 декабря на сохранённых ответах. Итоговый результат — в разделе об экзамене.", f"""
+    P["next"] = section("next", "8. Следующие шаги", "Сначала проверка на настоящих договорах, затем функции, которые отличают продукт: симуляция споров и генерация.",
+                       f'<div class="grid g2">{steps_html}</div>')
+    P["recheck"] = part("Повторная проверка после исправлений", "Промежуточная проверка 28 декабря на сохранённых ответах. Итоговый результат — в разделе об экзамене.", f"""
     <p>На учебном договоре о сроках оплаты модель повторно проверила полные цитаты. Противоречие сохранилось,
     хотя на вход проверки поступила укороченная версия одной цитаты. При редактуре соседний пункт на той же строке
     остался без изменений. Код отдельно нашёл ошибку в сумме с копейками и обратный порядок дат с обозначением года.</p>
@@ -529,7 +548,7 @@ def build_report():
     <p>Полные парные разборы v8 и v9 доступны для {rerun_services} из {len(followup['services'])} договоров услуг.
     В журнале повтора подтверждено ответов модели — {followup['responses']}. Повторное чтение сохранённых ответов сюда не входит.
     Первоначальные измерения ниже сохранены для сопоставления.</p>""")
-    appendix += section("Первоначальная проверка продукта v9", "Модель получает прежние инструкции v8. Новые проверки выполняются отдельно.", f"""
+    P["first"] = part("Первоначальная проверка продукта v9", "Модель получает прежние инструкции v8. Новые проверки выполняются отдельно.", f"""
     <p>Программа распознала пять неподдерживаемых заголовков и ещё один пример аренды до обращения к модели.
     При неопределённом типе она просит выбрать его вручную. В режиме правил полного анализа нет.
     Сохранение прежнего типа проверено на 42 исходных текстах, их очищенных версиях и 15 договорах услуг.
@@ -576,8 +595,7 @@ def build_report():
     Таблица пяти правок ниже относится к исходным примерам.
     При проверке на блоках Callibri десять выбранных пар помещаются в восемь запросов вместо одиннадцати с отбором.
     Это расчёт числа запросов на построение графа без исправлений, дополнительных проверок и измерения задержки.</p>""")
-    content += appendix.replace("<details open>", "<details>")
-    content += section("Источники и как воспроизвести", "Автономная сборка читает локальные данные.", """
+    P["sources"] = section("sources", "Использованные материалы и источники", "Отчёт собирается из файлов репозитория одной командой.", """
     <p>Исходные тексты — data/corpus/service_clean и clean_v2. Ссылки на источники примеров — data/evaluation/truly_unseen_v1.json.
     Разметка прошлого этапа — full_docs_precision_audit_v1.json.</p>
     <p>В results/ использованы truly-unseen-v1-eval, stage4-dev-val-v7, ablation-stage4-v1, bad-full-docs-e2e-v3/v4,
@@ -590,6 +608,52 @@ def build_report():
 python -m scripts.evaluate_exam
 python -m scripts.generate_stage4_report</pre>
     <p>Для повторного получения ответов через scripts/evaluate_stage4.py понадобятся кэш или доступ к модели. Результаты нового запуска могут отличаться.</p>""")
+    P["feedback"] = section("feedback", "1. Что изменилось после отзыва от 17 декабря",
+        "Анализ теперь показывает причины и пропуски, а у каждого следующего шага есть способ, причина и критерий.",
+        table(["Что требовалось", "Что сделано", "Где посмотреть"], [
+            ("Отзыв: плохо проанализированы результаты", "В основных опытах отделил факты от предположений, назвал причины и ограничения. Отдельно перечислены все пропуски экзамена и опыты, после которых стало хуже.", "Разделы 3, 6 и 7"),
+            ("Отзыв: плохо описаны следующие шаги", f"{len(product['steps'])} шагов: что сделать, как, почему и по какому числу понять, что готово.", "Раздел 8"),
+            ("Задание: расширить датасеты", f"Добавлены {services_size} публичных договоров услуг, полные документы с внесёнными нарушениями и экзамен из девяти документов.", "Разделы 3 и 5"),
+            ("Задание: улучшить функции для пользователя", "Появились редактор с перепроверкой, выгрузка в Word, проверки кодом и схема связей.", "Раздел 2"),
+            ("Задание: опыты на новых данных и по новым методикам", "Версии сравнены на одних и тех же документах, вклад компонентов измерен по шагам.", "Раздел 6"),
+            ("Задание: продумать план", "В план вошли симуляция споров, генерация договора и договоры купли-продажи из карточки проекта.", "Раздел 8")]))
+    card = lambda title, what, why: f'<div class="card"><div class="bar3"></div><h3>{title}</h3><p>{what}</p><p class="muted"><b>Зачем:</b> {why}</p></div>'
+    P["features"] = section("features", "2. Что нового может пользователь",
+        "Проблемный пункт можно исправить в приложении и сразу увидеть последствия для остального договора.",
+        '<div class="grid g2">' + "".join((
+            card("Редактор с перепроверкой", f"ИИ предлагает редакцию, экран показывает «было — стало». После сохранения система заново проверяет пункт и его связи. В пяти сценариях рисков стало {ed['total_risks_after']} вместо {ed['total_risks_before']}. Прежний текст можно вернуть.", "черновик не меняет договор, решение остаётся за пользователем."),
+            card("Экспорт в Word", f"Скачиваются чистый договор и отчёт с рисками, нормами и журналом правок. Текст совпал в {sum(x['docx_roundtrip_lossless'] for x in scenarios)} из {len(scenarios)} выгрузок без учёта пробелов.", "дальше с договором работают в Word, второй стороне нужно обоснование правок."),
+            card("Проверки кодом", f"Без модели находятся неверные суммы, даты, ссылки на пункты, индексы, ИНН и ОГРН. На {adr['docs']} документах ложных связей стало {adr['after']} вместо {adr['before']}.", "точные признаки надёжнее проверять программой."),
+            card("Договоры услуг и схема связей", "Вид документа определяется автоматически. Нажатие на линию схемы открывает обе связанные цитаты.", "последствия условия часто зависят от другого пункта."))) + "</div>")
+    P["pipeline"] = section("pipeline", "4. От документа к результату",
+        "Каждую цитату программа ищет в исходном тексте, а противоречие модели подтверждает отдельная проверка.", """
+    <div class="filters" role="group" aria-label="Выбор схемы">
+    <button class="fbtn pbtn" type="button" data-m="overview" aria-pressed="true">Общая схема</button><button class="fbtn pbtn" type="button" data-m="seg" aria-pressed="false">Разбивка на блоки</button>
+    <button class="fbtn pbtn" type="button" data-m="risks" aria-pressed="false">Проверка рисков</button><button class="fbtn pbtn" type="button" data-m="rels" aria-pressed="false">Поиск связей</button>
+    <button class="fbtn pbtn" type="button" data-m="edit" aria-pressed="false">Правка пункта</button></div>
+    <div class="svgbox scrollx"><svg id="arch" viewBox="0 0 960 144" role="img" aria-label="Схема анализа договора"></svg></div>
+    <div class="panel small" id="archInfo">Выберите шаг на схеме, чтобы увидеть его условия.</div>
+    <h3>Кто и что решает</h3>
+    <ul><li><b>Код</b> сверяет цитаты, координаты, реквизиты, суммы и даты. Его находки модель не удаляет.</li>
+    <li><b>Модель</b> ищет риски по критериям и сравнивает условия. Для противоречия нужны четыре положительных ответа: та же сторона, тот же предмет, условия несовместимы, исключения нет.</li>
+    <li><b>Пользователь</b> принимает или отклоняет правку. Непроверенная связь остаётся с пометкой.</li></ul>
+    <div class="grid g2"><div class="codewrap"><div class="codehead"><span>validators.py · отсев адресных пар</span><button class="copy-btn" type="button">Копировать</button></div>
+    <pre class="code">if not is_typo_pair or (a["is_valid"] and b["is_valid"]):
+    continue</pre></div>
+    <div class="codewrap"><div class="codehead"><span>pipeline.py · четыре вопроса судьи</span><button class="copy-btn" type="button">Копировать</button></div>
+    <pre class="code">"same_party", "same_subject",
+"incompatible", "no_exception"</pre></div></div>""")
+    P["corpus"] = section("corpus", "5. Данные и качество разбивки",
+        f"В корпусе {corpus_size} полных документов. Разбивка стала целостнее для редактора, но средний F1 почти не вырос.",
+        P["segmentation"].replace('<details class="sub">', '<details class="sub" open>', 1) + P["data"])
+    P["tests"] = section("tests", "6. Результаты экспериментов",
+        "Сильнее всего помогли дерево решений и отбор пар по темам. Поиск противоречий остаётся слабым местом.",
+        P["full"].replace('<details class="sub">', '<details class="sub" open>', 1) + P["short"] + P["ablation"] + P["judge"] + P["editor"] + P["recheck"] + P["first"])
+    content += "".join(P[key] for key in ("feedback", "features", "exam", "pipeline", "corpus", "tests", "failed", "next", "sources"))
+    content += '<footer class="foot">Модульный конструктор договоров · Этап 4 · Новиков Тимофей Витальевич</footer></main>'
+    labels = {"Факт": "fact", "Интерпретация": "interp", "Гипотеза": "hyp", "Ограничения": "limit"}
+    for name, kind in labels.items():
+        content = content.replace(f">{name} · ", f'><span class="lab {kind}">{name}</span> ')
     return HEAD + content + END
 
 
@@ -599,100 +663,189 @@ EXAM_NAMES = {"P_course_terms": "Соглашение онлайн-школы (�
               "Z_event_fair": "Договор на мероприятие"}
 
 
-def scheme():
-    """Draw the analysis path; narrow screens use the text chips below it."""
-    top = ["Текст TXT, PDF, DOCX|тип документа", "Смысловые блоки|координаты в тексте", "Риски и вопросы|модель и критерии",
-           "Проверка цитат|код, Judge, Fixer"]
-    bottom = ["Проверки кодом|индексы, суммы, сроки", "Связи и темы|отбор пар блоков", "Смысловой судья|и проверка оговорок",
-              "Редактор и Word|правка, перепроверка"]
-    parts = []
-    for y, names in ((20, top), (150, bottom)):
-        for n, name in enumerate(names):
-            x = 10 + n * 250
-            title, note = name.split("|")
-            parts.append(f'<rect x="{x}" y="{y}" width="205" height="78" rx="10"/><text x="{x+102}" y="{y+33}" class="t">{title}</text>'
-                         f'<text x="{x+102}" y="{y+57}">{note}</text>')
-            if n < 3:
-                parts.append(f'<path d="M{x+207} {y+39}h38" marker-end="url(#a)"/>')
-    parts.append('<path d="M862 100v24H112v22" marker-end="url(#a)"/><path d="M800 230v24H362v-22" marker-end="url(#a)" class="back"/>'
-                 '<text x="581" y="272">после правки связи проверяются снова</text>')
-    return ('<figure class="scheme"><h4>Путь договора от загрузки до правки</h4><svg viewBox="0 0 980 285" role="img" '
-            'aria-label="Схема анализа договора"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
-            'orient="auto"><path d="M0 0 10 5 0 10z"/></marker></defs>' + "".join(parts) + '</svg></figure>')
-
-
-SCHEME = scheme()
+NAV = "".join(f'<a href="#{sid}">{label}</a>' for sid, label in (
+    ("attempts", "Итоги"), ("feedback", "1. Доработки"), ("features", "2. Функции"), ("exam", "3. Экзамен"), ("pipeline", "4. Архитектура"),
+    ("corpus", "5. Данные"), ("tests", "6. Эксперименты"), ("failed", "7. Неудачи"), ("next", "8. Дальше"), ("sources", "Источники")))
 
 HEAD = """<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Этап 4 · Модульный конструктор договоров</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;padding:clamp(12px,3vw,42px);max-width:1340px;background:#f4f4ef;
-font:16px/1.55 system-ui,sans-serif;color:#1b322f;overflow-wrap:anywhere}
-header,details,section,figure{padding:clamp(14px,3vw,34px);background:white;border:1px solid #d5dfd9;border-radius:14px;margin:12px 0}
-header{background:#123d37;color:#fff}header p{max-width:85ch}small{color:#d8f294;letter-spacing:.08em}
-h1,h2,h3,h4{line-height:1.16;margin:.3em 0 .6em}h1{font-size:clamp(28px,4vw,54px);max-width:24ch}
-h2{font-size:clamp(22px,2.4vw,32px)}summary h2{display:inline}h3{margin-top:1.4em}
-summary,button,select{cursor:pointer}nav,.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
-button,select,.flow span{font:inherit;max-width:100%;border:1px solid #bbcec5;border-radius:8px;background:#fff;color:#19483b;padding:8px 12px}
-button:hover,.flow span{background:#edf5dd}table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
-td,th{padding:10px 6px;text-align:left;vertical-align:top;border-bottom:1px solid #d9e3dd}
-th{background:#e8f1ec}tbody tr:nth-child(even){background:#f9faf7}
-#attempts th:nth-child(2),#attempts th:nth-child(4){width:24%}#attempts td:last-child{font-weight:bold;color:#146148}
-[data-status="частично"] td:last-child{color:#825615!important}[data-status="не сработало"] td:last-child{color:#a63626!important}
-.lead,pre{background:#eef4df;padding:14px;border-left:4px solid #86a337}pre{white-space:pre-wrap;background:#173b35;color:white}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
-article{border:1px solid #d8e5e0;border-radius:12px;padding:16px;break-inside:avoid}
-article h3{margin-top:0;color:#19483b}article p:last-child{background:#eef4df;padding:10px;margin-bottom:0}
-.scheme svg{width:100%;height:auto;display:block}.scheme rect{fill:#edf5dd;stroke:#86a337}
-.scheme text{font:14px system-ui,sans-serif;text-anchor:middle;fill:#38524c}.scheme .t{font-weight:700;font-size:16px;fill:#173b35}
-.scheme path{fill:none;stroke:#237765;stroke-width:2}.scheme marker path{fill:#237765;stroke:none}.scheme .back{stroke-dasharray:6 5}
-section>details{padding:12px 16px}section>details>summary{font-weight:600}
-li{margin:10px 0}figure{background:#f8faf8}.bar{display:grid;grid-template-columns:12rem 1fr 5rem;gap:10px;align-items:center;margin:14px 0}
-.bar i,.bar b{height:15px;display:block;background:#d8e5e0;border-radius:3px}.bar b{background:#237765}
-figcaption{font-size:14px;color:#425650}
-@media screen and (max-width:1000px){
-table,tbody,tr,td{display:block}thead{display:none}tr{margin:12px 0;border:1px solid #d8e5e0;border-radius:8px}
-td{padding:7px 10px;display:grid;gap:6px;grid-template-columns:30% 1fr}td:before{content:attr(data-label);font-weight:600}
-.bar{grid-template-columns:1fr auto}.bar i{grid-row:2;grid-column:1/-1}}
-@media screen and (min-width:761px){.narrow{display:none}}@media screen and (max-width:760px){.scheme{display:none}}
-@media screen and (max-width:450px){td{display:block}td:before{display:block;font-size:13px;color:#576b60}}
+:root{--black:#050504;--ink:#16140F;--text:#2B2924;--muted:#6E6A60;--line:#E4E0D6;--paper:#fff;--soft:#F6F4EF;--bg:#EDEAE3;
+--amber:#E2A12B;--amber-deep:#B67A0E;--amber-wash:#FCF3E1;--amber-text:#7A5208;
+--teal:#1F8A7A;--teal-wash:#E6F4F1;--teal-text:#155F54;
+--slate:#3D4B63;--slate-wash:#EBEEF4;--red:#B3261E;--red-wash:#FBEAE8;--red-text:#8C1D17;
+--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+--disp:"Bricolage Grotesque","Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:68px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15.5px/1.6 var(--sans);overflow-wrap:break-word}
+h1,h2,h3,h4{color:var(--ink);margin:0;font-family:var(--disp);letter-spacing:-.015em}
+h2{font-size:clamp(21px,3vw,27px);line-height:1.15;font-weight:800}
+h3{font-size:17px;line-height:1.25;font-weight:700;margin:18px 0 8px}
+h4{font-size:15px;font-weight:700;margin-bottom:4px}
+p{margin:0 0 10px}a{color:var(--amber-text)}ul,ol{margin:0 0 10px;padding-left:20px}li{margin-bottom:5px}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--soft);padding:1px 6px;border-radius:5px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.hero{background:var(--black);color:#EDE9DF;padding:38px 0 32px}
+.hero .wrap{display:flex;flex-direction:column;gap:14px}
+.hero h1{color:#fff;font-size:clamp(25px,4.3vw,41px);line-height:1.08;font-weight:800;letter-spacing:-.025em;max-width:980px}
+.hero .sub{font-size:15.5px;color:#D6D1C4;max-width:940px;margin:0}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#C9C3B5}
+.hero .meta span{border:1px solid #3a372e;border-radius:999px;padding:3px 11px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:var(--amber)}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:4px}
+.stat{border-top:3px solid var(--amber);padding-top:10px}
+.stat b{display:block;font:800 clamp(22px,3.2vw,32px)/1.08 var(--disp);color:#fff;letter-spacing:-.025em}
+.stat span{font-size:12.8px;color:#D0CABC}
+.tldr{background:#12110D;border:1px solid #2E2B23;border-left:3px solid var(--amber);border-radius:10px;padding:12px 15px;font-size:14.2px;color:#E6E1D5;line-height:1.55}
+.tldr b{color:var(--amber)}
+.topnav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.topnav .wrap{display:flex;gap:5px;align-items:center;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.topnav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:12.8px;font-weight:600;padding:5px 10px;border-radius:999px}
+.topnav a:hover{color:var(--ink)}.topnav a[aria-current=true]{background:var(--ink);color:#fff}
+.topnav .sp{flex:1}
+.btn{font:600 12.5px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.btn.pri{border-color:var(--ink)}
+.btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:20px 0 48px}
+section.sec,details.sec{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;padding:20px 22px 22px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec:not([open])>summary{margin-bottom:0}
+details.sec>summary .chev{flex-shrink:0;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-top:4px;background:var(--soft)}
+details.sec[open]>summary .chev::after{content:"Свернуть ▲"}
+details.sec:not([open])>summary .chev::after{content:"Развернуть ▼"}
+.stag{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--amber-text);margin-bottom:4px}
+.stag::before{content:"";width:20px;height:2px;background:var(--amber)}
+.take{background:var(--amber-wash);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 14px;font-size:14.5px}
+.take b{color:#6b4a07}
+.verdict{background:var(--teal-wash);border-left:3px solid var(--teal);border-radius:0 10px 10px 0;padding:10px 14px;margin:8px 0 0;font-size:14.2px;color:#12453D}
+.lab{display:inline-block;font:700 10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.lab.fact{background:var(--teal-wash);color:var(--teal-text)}.lab.interp{background:var(--slate-wash);color:var(--slate)}.lab.hyp{background:var(--amber-wash);color:var(--amber-text)}
+.grid{display:grid;gap:14px}.grid>*{min-width:0}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.card .bar{height:3px;width:34px;background:var(--amber);border-radius:2px;margin-bottom:8px}
+.panel{background:var(--soft);border-radius:12px;padding:15px}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.chip.a{background:var(--amber-wash);border-color:#F1D9A6;color:var(--amber-text)}.chip.s{background:var(--slate-wash);border-color:#CBD3E2;color:var(--slate)}.chip.t{background:var(--teal-wash);border-color:#BFE3DC;color:var(--teal-text)}.chip.r{background:var(--red-wash);border-color:#F0C5C1;color:var(--red-text)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.ok{background:var(--teal-wash);color:var(--teal-text)}.badge.part{background:var(--amber-wash);color:var(--amber-text)}.badge.fail{background:var(--red-wash);color:var(--red-text)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}
+.fbtn{font:600 12.5px var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--text)}
+.fbtn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+table.t{width:100%;border-collapse:collapse;font-size:13.2px;min-width:640px}
+table.t caption{text-align:left;font-weight:700;color:var(--ink);padding:10px 12px;caption-side:top}
+table.t th{text-align:left;background:var(--soft);font-weight:700;color:var(--ink);padding:9px 12px;border-bottom:2px solid var(--ink);cursor:pointer;user-select:none;white-space:nowrap}
+table.t th:hover{background:#EAE6DB}
+table.t th .si{font-size:10px;margin-left:5px;color:var(--muted)}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+.codewrap{background:var(--black);color:#EAE6DC;border-radius:12px;overflow:hidden;border:1px solid #2A2720;margin-bottom:12px}
+.codehead{display:flex;align-items:center;justify-content:space-between;padding:8px 13px;background:#11100C;border-bottom:1px solid #28251E;font:600 12px var(--mono);color:#C9C3B5}
+.copy-btn{font:600 11.5px var(--sans);border:1px solid #4A4539;background:#1A1812;color:#EDE9DF;border-radius:999px;padding:3px 10px;cursor:pointer}
+.copy-btn:hover{background:var(--amber);color:var(--black);border-color:var(--amber)}
+pre.code{margin:0;padding:12px 14px;overflow-x:auto;font:400 12.2px/1.55 var(--mono);color:#ECE8DF;white-space:pre}
+.svgbox{position:relative;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;margin-bottom:12px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:6px 10px;border-radius:8px;font-size:12px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.22);opacity:0;transition:opacity .12s;z-index:20;max-width:260px}
+.node{cursor:pointer;outline:none}.node rect{transition:stroke-width .12s,opacity .12s}.node:hover rect,.node:focus rect,.node.act rect{stroke-width:2.8}
+.legbtn{font:600 12px var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.legbtn[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.legdot{width:10px;height:10px;border-radius:3px;display:inline-block}
+figure{margin:12px 0}figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+svg{max-width:100%;height:auto;display:block}
+.foot{font-size:12.5px;color:var(--muted);padding:18px 0 36px;border-top:1px solid var(--line)}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:440px){section.sec,details.sec{padding:15px 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.topnav,.filters,.copy-btn,.chev{display:none!important}body{background:#fff}section.sec,details.sec{border:1px solid #ccc;break-inside:avoid}.card,figure,.tscroll{break-inside:avoid}}
+.topnav .wrap{overflow-x:auto;scrollbar-width:none}.topnav .wrap::-webkit-scrollbar{display:none}
+.tools{margin:16px 0 12px;justify-content:flex-end}section.sec>h2{margin-bottom:12px}td.name{font-weight:700;color:var(--ink);min-width:150px}
+.lab.limit{background:var(--red-wash);color:var(--red-text)}
+details.sub{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 12px;background:#fff}
+details.sub>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}details.sub>summary::-webkit-details-marker{display:none}
+details.sub>summary h3{margin:0}details.sub[open]>summary{margin-bottom:12px}
+.chev{flex-shrink:0;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--soft)}
+details.sub[open]>summary .chev::after{content:"Свернуть ▲"}details.sub:not([open])>summary .chev::after{content:"Развернуть ▼"}
+details.panel{margin-top:14px}details.panel>summary{cursor:pointer}details.panel .tscroll{margin-top:12px;background:#fff}
+.card h3{margin-top:0}.card p:last-child{margin-bottom:0}.bar3{height:3px;width:34px;background:var(--amber);border-radius:2px;margin-bottom:8px}
+.bar{display:grid;grid-template-columns:13rem 1fr 4.5rem;gap:10px;align-items:center;margin:9px 0;font-size:13.2px}
+.bar i{height:14px;background:var(--soft);border-radius:3px;display:block}.bar b{height:14px;display:block;border-radius:3px;min-width:2px}
+.bar b.teal{background:var(--teal)}.bar b.slate{background:var(--slate)}.bar b.amber{background:var(--amber)}.bar b.red{background:var(--red)}
+.axis div{display:flex;justify-content:space-between;border-top:1px solid var(--text);padding-top:3px}.axis em{font-style:normal;font-size:11px;color:var(--muted)}
+.scrollx{overflow-x:auto}.scrollx svg{min-width:760px}pre{white-space:pre-wrap}#archInfo{margin-bottom:14px}
 [hidden]{display:none!important}
-@media print{.cards{display:block}body{padding:0;background:#fff;font-size:10pt}nav{display:none}
-header,section,details,figure{border:none;padding:0}header,small,pre{color:#111;background:#fff}
-table{font-size:8pt}td,th{padding:4px}tr,figure,pre{break-inside:avoid}h2,h3,summary{break-after:avoid}
-.bar b{print-color-adjust:exact}details>summary{list-style:none}}
+@media(max-width:860px){.bar{grid-template-columns:1fr auto}.bar i{grid-row:2;grid-column:1/-1}.axis div{grid-column:1/-1}.axis span,.axis strong{display:none}}
+@media(max-width:560px){.stats{grid-template-columns:1fr}}
+@media print{.topnav,.filters,.copy-btn,.chev{display:none!important}details.sec{break-inside:auto}table.t{min-width:0;font-size:8.5pt}table.t td,table.t th{padding:4px 5px;white-space:normal}.tscroll{overflow:visible}.scrollx svg{min-width:0}tr{break-inside:avoid}h2,h3,summary{break-after:avoid}.hero{padding:18px 0}}
 </style></head><body>"""
 
 END = """<script>
-const parts = [...document.querySelectorAll('details')]
-const list = document.querySelector('#attempts tbody')
-const filter = document.querySelector('#filter')
-const show = state => parts.forEach(item => item.open = state)
-document.querySelector('#expand').onclick = () => show(true)
-document.querySelector('#collapse').onclick = () => show(false)
-function applyFilter() {
-  for (const row of list.rows) row.hidden = Boolean(filter.value && filter.value !== row.dataset.status)
-}
-filter.onchange = applyFilter
-let direction = 1
-document.querySelector('#sort').onclick = () => {
-  const rows = [...list.rows]
-  rows.sort((a,b) => direction * a.cells[0].textContent.localeCompare(b.cells[0].textContent, 'ru'))
-  list.append(...rows)
-  direction *= -1
-}
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
+const press = (all, one) => all.forEach(b => b.setAttribute('aria-pressed', String(b === one)))
+const list = $('#attempts tbody'), filters = $$('#attempts .fbtn')
+let chosen = ''
+const applyFilter = () => { for (const row of list.rows) row.hidden = Boolean(chosen && chosen !== row.dataset.status) }
+filters.forEach(b => b.onclick = () => { chosen = b.dataset.f; press(filters, b); applyFilter() })
+$$('table.t th').forEach(th => { let dir = 1; th.onclick = () => {
+  const body = th.closest('table').tBodies[0], n = th.cellIndex
+  const rows = [...body.rows].sort((a, b) => dir * a.cells[n].textContent.localeCompare(b.cells[n].textContent, 'ru', {numeric: true}))
+  body.append(...rows); dir *= -1 } })
+const S = {
+overview: [['1. Текст', 'TXT, PDF, DOCX', 'вид документа', 'Сервер извлекает текст и определяет вид документа. Если уверенности мало, тип выбирает пользователь.'],
+ ['2. Блоки', 'Смысловые разделы', 'координаты в тексте', 'Модель группирует фрагменты, код следит, чтобы текст не потерялся.'],
+ ['3. Риски и связи', 'Критерии и темы', 'две проверки', 'Риски подтверждаются цитатой и сверяются с оговорками. Противоречия проходят смысловую проверку. Точные ошибки ищет код.'],
+ ['4. Правка', 'Редактор и Word', 'журнал изменений', 'После правки перепроверяются пункт и его связи. Договор и отчёт выгружаются в Word.']],
+seg: [['1. Фрагменты', 'Абзацы и пункты', 'точные координаты', 'Код делит текст на фрагменты и запоминает место каждого.'],
+ ['2. Группировка', 'Модель', 'по смыслу', 'Соседние фрагменты об одном условии собираются в блок.'],
+ ['3. Проверка', 'Код', 'полнота и порядок', 'Если фрагмент пропущен или повторён, группировка запрашивается снова.'],
+ ['4. Склейка', 'Код', 'подпункты вместе', 'Короткие подпункты одного условия объединяются, чтобы править его целиком.']],
+risks: [['1. Критерий', 'Вопросы да или нет', 'для вида документа', 'Модель отвечает, есть ли явное условие, исключение и достаточно ли контекста.'],
+ ['2. Цитата', 'Код', 'дословно в тексте', 'Программа ищет цитату в исходном блоке. Не найдена — ответ идёт на проверку.'],
+ ['3. Исправление', 'Judge и Fixer', 'до двух попыток', 'Judge решает, можно ли исправить ответ, Fixer исправляет. Безнадёжный ответ отбрасывается.'],
+ ['4. Оговорки', 'Весь договор', 'снять или оставить', 'Риск сверяется с другими пунктами. Причина снятия видна пользователю.']],
+rels: [['1. Отбор пар', 'Риски, ссылки, темы', 'короткий текст целиком', 'Короткий договор сравнивается сразу весь. В длинном отбираются пары пунктов.'],
+ ['2. Сравнение', 'Модель', 'две цитаты', 'Для связи нужны точные цитаты из обоих пунктов.'],
+ ['3. Судья', 'Четыре вопроса', 'сторона, предмет, конфликт', 'Противоречие остаётся, только если все четыре ответа положительные.'],
+ ['4. Схема', 'Линии и карточки', 'спорные отдельно', 'Подтверждённые связи видны на схеме, спорные пары показаны отдельно.']],
+edit: [['1. Черновик', 'Модель', 'договор не меняется', 'Предлагается новая редакция строк с риском, номера пунктов сверяет код.'],
+ ['2. Сравнение', 'Пользователь', 'было — стало', 'Черновик можно исправить, принять или отклонить.'],
+ ['3. Перепроверка', 'Пункт и связи', 'при сбое без изменений', 'Проверяются изменённый пункт и все известные связи с ним.'],
+ ['4. Журнал', 'Две версии', 'можно вернуть', 'Возврат прежней редакции проходит ту же проверку.']]}
+const C = [['#F6F4EF', '#CFC9BA', '#6E6A60'], ['#EBEEF4', '#CBD3E2', '#3D4B63'], ['#FCF3E1', '#F1D9A6', '#7A5208'], ['#E6F4F1', '#BFE3DC', '#155F54']]
+const draw = mode => {
+  const svg = $('#arch'); let out = '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#6E6A60"/></marker></defs>'
+  S[mode].forEach(([tag, name, note], i) => { const x = 4 + i * 243, [bg, line, ink] = C[i]
+    out += `<g class="node" tabindex="0" data-i="${i}"><rect x="${x}" y="14" width="218" height="112" rx="10" fill="${bg}" stroke="${line}" stroke-width="1.6"/>
+    <text x="${x + 14}" y="42" font-size="12.5" font-weight="700" fill="${ink}">${tag}</text><text x="${x + 14}" y="70" font-size="15" font-weight="700" fill="#16140F">${name}</text>
+    <text x="${x + 14}" y="98" font-size="12.5" fill="#4A463E">${note}</text></g>`
+    if (i < 3) out += `<path d="M${x + 220} 70h20" stroke="#6E6A60" stroke-width="1.8" marker-end="url(#arr)"/>` })
+  svg.innerHTML = out
+  const act = i => { $$('#arch .node').forEach((g, n) => g.classList.toggle('act', n === i)); $('#archInfo').innerHTML = `<b>${S[mode][i][0]}:</b> ${S[mode][i][3]}` }
+  $$('#arch .node').forEach((g, i) => { g.onclick = g.onmouseenter = g.onfocus = () => act(i) }); act(0) }
+const modes = $$('.pbtn'); modes.forEach(b => b.onclick = () => { press(modes, b); draw(b.dataset.m) }); draw('overview')
+$$('.copy-btn').forEach(b => b.onclick = () => { const text = b.closest('.codewrap').querySelector('pre').textContent
+  const done = () => { b.textContent = 'Скопировано ✓'; setTimeout(() => b.textContent = 'Копировать', 1500) }
+  try { navigator.clipboard.writeText(text).then(done).catch(() => {}) } catch (_) {} })
+const all = $$('main details'), show = state => all.forEach(d => d.open = state)
+$('#expand').onclick = () => show(true); $('#collapse').onclick = () => show(false); $('#print').onclick = () => window.print()
 let previous
-window.onbeforeprint = () => {
-  previous = parts.map(item => item.open)
-  show(true)
-  for (const row of list.rows) row.hidden = false
-}
-window.onafterprint = () => {
-  parts.forEach((item, index) => item.open = previous[index])
-  applyFilter()
-}
-document.querySelector('#print').onclick = () => window.print()
+window.onbeforeprint = () => { previous = all.map(d => d.open); show(true); for (const row of list.rows) row.hidden = false }
+window.onafterprint = () => { all.forEach((d, i) => d.open = previous[i]); applyFilter() }
+const links = $$('.topnav a'), targets = links.map(a => $(a.getAttribute('href')))
+const mark = id => links.forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + id)))
+links.forEach((a, i) => a.onclick = e => { e.preventDefault(); if (targets[i].tagName === 'DETAILS') targets[i].open = true
+  targets[i].scrollIntoView({behavior: 'smooth', block: 'start'}); mark(targets[i].id) })
+if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && mark(e.target.id)), {rootMargin: '-35% 0px -55% 0px'}); targets.forEach(s => io.observe(s)) }
+mark('attempts')
+})()
 </script></body></html>
 """
 
