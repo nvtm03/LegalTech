@@ -390,7 +390,7 @@ class MethodologyV7Tests(unittest.TestCase):
         self.assertEqual(ext_urls, [])
         for forbidden in ("router_job_id", "browser_subagent_id", "/Users/", "<td>None</td>", "<td>0.01 с</td>", "timeout 12/12"):
             self.assertNotIn(forbidden, html)
-        for required in ("3/8 (37.5%)", "97.30%", "78.22%", "Confusion matrix по категориям рисков", "table-wrap", "v6_compat_given", "53.33%", "7.32%"):
+        for required in ("3/8 (37.5%)", "97.30%", "78.22%", "Результат по видам риска", "table-wrap", "Методика прошлого этапа", "53.33%", "7.32%"):
             self.assertIn(required, html)
 
     def test_stage4_experiment_table_and_sources(self):
@@ -400,6 +400,8 @@ class MethodologyV7Tests(unittest.TestCase):
         self.assertEqual(re.search(r"<h2[^>]*>(.*?)</h2>", html)[1], "Что пробовали и что получилось")
         for value in ("сработало", "частично", "не сработало"):
             self.assertIn(f'data-status="{value}"', html)
+        visible = re.sub(r"(?s)<(style|script).*?</\1>", "", html[:html.index('id="sources"')])
+        self.assertEqual(re.findall(r"\bv\d+\b|v\d_|\w+_(?:consent|terms|privacy)\b|checklist_given", visible), [])
         for word in ("196006", "монотонн", "соседних блоках", "сбоев", "таймаут", "независимая постатейная",
                      "все значения рассчитаны", "localstorage", "http 429", "ошибки api"):
             self.assertNotIn(word, html.lower())

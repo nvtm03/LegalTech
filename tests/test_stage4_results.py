@@ -75,7 +75,7 @@ class Stage4ResultsTests(unittest.TestCase):
         self.assertEqual(round(sum(values)/len(values), 4), .6879)
         report = build_report()
         self.assertIn("0 → 17 → 7 → 1", report)
-        self.assertIn("ablation-stage4-v1 · n = 27", report)
+        self.assertIn("одни и те же 27 примеров", report)
         self.assertIn("task-175.log", report)
         self.assertEqual(report.count('<article class="card">'), 7)
         product = result("product-v9")
@@ -98,7 +98,7 @@ class Stage4ResultsTests(unittest.TestCase):
 
     def test_followup_distinguishes_fixed_cases_and_new_requests_from_baseline(self):
         report = build_report()
-        self.assertIn("Повторная проверка после исправлений", report)
+        self.assertIn("Настоящие договоры услуг и проверка оговорок", report)
         data = result("product-recheck-v9")
         self.assertTrue(data["demo"]["semantic"]["complete"])
         self.assertEqual(data["sweb"]["before"], 1)
@@ -108,7 +108,7 @@ class Stage4ResultsTests(unittest.TestCase):
         self.assertEqual(sum(sum(row["served_by"].values()) for row in data["requests"]), data["responses"])
         self.assertLessEqual(data["responses"], data["attempts"])
         self.assertEqual(len(data["services"]), 15)
-        self.assertIn(f'подтверждено ответов модели — {data["responses"]}', report)
+        self.assertIn("31 из 56 замечаний на 13 документах", report)
         for word in ("job_id", "exam_v1", "/Users/", "/private/tmp/"):
             self.assertNotIn(word, json.dumps(data))
 
