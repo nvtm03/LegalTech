@@ -82,7 +82,6 @@ class ContextReviewPreservationTests(unittest.TestCase):
                         {
                             "index": 0,
                             "decision": "reclassify",
-                            "suggested_criterion_id": "",
                             "evidence": "",
                             "reason": "Формулировка невыгодная, но не точно попадает в исходный критерий.",
                         }
@@ -820,6 +819,37 @@ class ReviewFeedbackB893a8cTests(unittest.TestCase):
         self.assertIn("не подтверждён", doc_text)
         self.assertNotIn("противоречат друг другу", doc_text)
         self.assertNotIn(fabricated, doc_text)
+
+    def test_all_model_schemas_forbid_empty_enum_lists_and_empty_enum_strings(self):
+        import risk_methodology as rm
+
+        def walk(node, path, found):
+            if isinstance(node, dict):
+                if "enum" in node:
+                    values = node["enum"]
+                    found.append((path, values))
+                    self.assertIsInstance(values, (list, tuple), f"{path}.enum must be list/tuple")
+                    self.assertGreater(len(values), 0, f"{path}.enum must not be empty")
+                    for item in values:
+                        if isinstance(item, str):
+                            self.assertTrue(item.strip(), f"{path}.enum contains empty string: {values!r}")
+                for key, val in node.items():
+                    walk(val, f"{path}.{key}", found)
+            elif isinstance(node, (list, tuple)):
+                for idx, val in enumerate(node):
+                    walk(val, f"{path}[{idx}]", found)
+
+        found = []
+        visited = []
+        for mod in (pr, pl, rm):
+            for name, obj in sorted(vars(mod).items()):
+                if name.isupper() and "SCHEMA" in name and isinstance(obj, dict):
+                    visited.append(f"{mod.__name__}.{name}")
+                    walk(obj, f"{mod.__name__}.{name}", found)
+        self.assertIn("product_review._CONTEXT_SCHEMA", visited)
+        self.assertGreater(len(found), 0)
+        self.assertNotIn("", pr._FIELDS["suggested_criterion_id"]["enum"])
+        self.assertNotIn("suggested_criterion_id", pr._CONTEXT_ITEM["required"])
 
 
 if __name__ == "__main__":

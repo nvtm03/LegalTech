@@ -19,7 +19,7 @@ exiting a contract are different actions. An exception must actually cure this r
 permission, a contradiction or an onerous condition does not cure it. Keep plausible adverse terms.
 If the quoted clause is genuinely adverse for this party but was assigned to the wrong criterion_id,
 NEVER remove it: return decision="reclassify" and set suggested_criterion_id to the best matching id
-from available_criteria (or "" if none matches better).
+from available_criteria (omit suggested_criterion_id if none matches better).
 If another clause states a general rule or exception that directly contradicts the explicit wording
 of the risky clause rather than narrowing it, NEVER remove it: return decision="conflict" with the
 exact verbatim opposing text in evidence so both clauses are displayed together for review.
@@ -35,7 +35,7 @@ _FIELDS = {
     "index": {"type": "integer"},
     "evidence": {"type": "string"},
     "reason": {"type": "string"},
-    "suggested_criterion_id": {"type": "string", "enum": [""] + sorted(_CRITERIA_BY_ID)},
+    "suggested_criterion_id": {"type": "string", "enum": sorted(_CRITERIA_BY_ID)},
     "decision": {"type": "string", "enum": ["keep", "remove", "ask", "reclassify", "conflict"]},
 }
 _REQUIRED_CONTEXT_FIELDS = ["index", "evidence", "reason", "decision"]
